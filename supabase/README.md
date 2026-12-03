@@ -32,3 +32,9 @@ Apply `migrations/202612040001_partner_applications.sql` after the workflow migr
 Patient registration now uses Supabase Auth. Set the production Site URL and allow `https://<your-domain>/auth/callback` in Supabase Auth redirect URLs (and preview domains you explicitly use). Public sign-up always creates a patient profile; staff/provider roles must be provisioned by an administrator.
 
 Care-plan requests save a message to the authorized case. They do not process a payment, issue a receipt, or mark a case paid. A payment gateway must confirm payments separately before activation.
+
+## Auth signup trigger repair
+
+`migrations/202612040002_auth_profile_trigger.sql` fixes PostgreSQL `42804` in the existing `on_auth_user_created` trigger: its metadata role expression returned `text`, while `user_profiles.role` requires `public.user_role`. The repaired function explicitly creates patients, ignores untrusted metadata roles, and preserves existing assigned roles on conflict.
+
+This repair was applied to the hosted MedBridge project through the authenticated SQL Editor on December 4, 2026. A disposable registration against the deployed `/api/auth/signup` returned HTTP 200, created a patient profile, and successfully signed in. Both the test profile and Auth account were removed afterward. The workflow/partner tables from the earlier migrations were also observed in the hosted table editor; this does not verify the full cross-role workflow.

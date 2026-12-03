@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { signupErrorResponse } from "@/lib/signup-errors";
 export async function POST(req: NextRequest) {
   try {
     const b = await req.json();
@@ -32,12 +33,18 @@ export async function POST(req: NextRequest) {
       email,
       password,
       options: {
-        data: { full_name: name },
+        data: { full_name: name, phone, country },
         emailRedirectTo: new URL("/auth/callback", req.url).toString(),
       },
     });
-    if (error)
-      return NextResponse.json({ error: error.message }, { status: 400 });
+    if (error) {
+      const failure = signupErrorResponse(error);
+      console.error("Signup rejected by Auth", {
+        code: error.code,
+        status: error.status,
+      });
+      return NextResponse.json(failure.body, { status: failure.status });
+    }
     if (data.user && data.user.identities?.length) {
       const { error: profileError } = await supabaseAdmin
         .from("user_profiles")
@@ -67,7 +74,7 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json(
       { error: "Account registration unavailable. Please try again." },
-      { status: 400 },
+      { status: 503 },
     );
   }
 }
