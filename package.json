@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "seed": "tsx scripts/seed-from-csv.ts"
+    "seed": "tsx scripts/seed-from-csv.ts",
+    "accounts:provision": "node scripts/provision-role-accounts.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",

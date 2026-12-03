@@ -46,3 +46,20 @@ Password sign-in uses `/api/auth/login` to commit the Supabase session cookies a
 Protected routes verify JWT claims and read database roles, rather than trusting editable Auth metadata. Refreshed cookies are preserved on middleware redirects, and identity/profile reads are deduplicated only within a server render. Loading boundaries cover all six workspaces.
 
 A disposable production-mode HTTP check verified the cookie handoff, authenticated profile, patient workspace rendering, anonymous redirect, and rejection of an external return URL. The fixture was removed after the check.
+
+## Portal accounts
+
+Use the normal `/login` form. An account's role comes from `public.user_profiles`, with `id` equal to its Supabase Authentication user UUID.
+
+| Email                    | Database role       | Portal         |
+| ------------------------ | ------------------- | -------------- |
+| patient@medbridge.com    | patient             | /patient/cases |
+| operations@medbridge.com | coordinator         | /ops/cases     |
+| provider@medbridge.com   | provider_owner      | /provider      |
+| compliance@medbridge.com | compliance_reviewer | /compliance    |
+| partner@medbridge.com    | local_partner       | /partner       |
+| admin@medbridge.com      | admin               | /admin         |
+
+`npm run accounts:provision` prints a read-only plan. To create these email-confirmed accounts, set `MEDBRIDGE_ROLE_PASSWORD` in your shell, then run `node scripts/provision-role-accounts.mjs --apply`. Existing passwords are preserved unless `--reset-passwords` is also supplied. The script uses the local Supabase URL and service-role key; it never prints or stores the password in source. The provider account is affiliated with BLK-Max by default; `MEDBRIDGE_PROVIDER_HOSPITAL_ID` selects another existing hospital.
+
+For manual setup in Supabase: create the email/password user in **Authentication → Users → Add user**, confirm its email, then set the matching `user_profiles` row's role to the value above in **Table Editor**. A provider also needs `affiliated_hospital_id`. Setting a role in editable Auth user metadata does not grant portal access. Public signup deliberately creates patients only.
