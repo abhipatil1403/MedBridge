@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ShieldCheck, Lock } from "lucide-react";
+import { PortalActionButton } from "./portal-action-button";
 const COLUMNS = [
   {
     title: "Find care",
@@ -72,9 +73,21 @@ export function Footer() {
               <ul className="mt-4 space-y-3">
                 {c.links.map(([label, href]) => (
                   <li key={href}>
-                    <Link href={href} className="text-sm hover:text-[#0B5C4C]">
-                      {label}
-                    </Link>
+                    {href === "/#ai-assistant" ? (
+                      <PortalActionButton
+                        action="assistant"
+                        className="text-sm hover:text-[#0B5C4C]"
+                      >
+                        {label}
+                      </PortalActionButton>
+                    ) : (
+                      <Link
+                        href={href}
+                        className="text-sm hover:text-[#0B5C4C]"
+                      >
+                        {label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

@@ -185,6 +185,8 @@ export function CaseDetailClient({
   const [familyName, setFamilyName] = useState("");
   const [familyRelation, setFamilyRelation] = useState("Spouse");
   const [familyInvited, setFamilyInvited] = useState(false);
+  const [familySubmitting, setFamilySubmitting] = useState(false);
+  const [familyError, setFamilyError] = useState("");
 
   // Recovery Check-in State (TRIP-8)
   const [recoveryNotes, setRecoveryNotes] = useState("");
@@ -417,7 +419,9 @@ export function CaseDetailClient({
       return;
     }
     if (!doc.storage_path) {
-      alert(`Verified sample record: ${doc.file_name || doc.name}`);
+      alert(
+        "This record has no downloadable file yet. Ask your care team to upload the original in Messages.",
+      );
       return;
     }
     setDownloadingDocId(doc.id || doc.name);
@@ -799,26 +803,25 @@ export function CaseDetailClient({
                     </div>
                     <div>
                       <h4 className="font-medium text-sm text-slate-900">
-                        Priya Sharma
+                        {currentCase.coordinator?.full_name || "Your care team"}
                       </h4>
                       <p className="text-xs text-slate-500">
-                        Senior International Coordinator
+                        Case coordination
                       </p>
                       <p className="text-xs text-[#0B5C4C] font-semibold">
-                        Delhi NCR Hub
+                        Updates in your case messages
                       </p>
                     </div>
                   </div>
                   <div className="pt-1">
-                    <a
-                      href="https://wa.me/919811122222"
-                      target="_blank"
-                      rel="noreferrer"
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("messages")}
                       className="w-full bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white py-2.5 rounded-xl font-medium text-xs flex items-center justify-center gap-1.5 transition shadow"
                     >
                       <Phone strokeWidth={1.35} className="w-3.5 h-3.5" />
-                      <span>WhatsApp Coordinator</span>
-                    </a>
+                      <span>Message care team</span>
+                    </button>
                   </div>
                 </div>
 
@@ -2145,7 +2148,8 @@ export function CaseDetailClient({
         <EditorialDialog
           open={true}
           hideHeader
-          title="Invite a family member"
+          title="Request companion access"
+          busy={familySubmitting}
           onClose={() => setShowFamilyModal(false)}
           widthClass="max-w-md"
         >
@@ -2154,7 +2158,7 @@ export function CaseDetailClient({
               <div className="flex items-center gap-2">
                 <Users strokeWidth={1.35} className="w-5 h-5 text-[#0B5C4C]" />
                 <h3 className="font-medium text-sm text-slate-900">
-                  Invite a family member
+                  Request companion access
                 </h3>
               </div>
               <button
@@ -2172,12 +2176,13 @@ export function CaseDetailClient({
                   className="w-10 h-10 text-[#0B5C4C] mx-auto"
                 />
                 <h4 className="font-medium text-sm text-slate-900">
-                  Invitation Dispatched!
+                  Request saved
                 </h4>
                 <p className="text-xs text-slate-600">
-                  An encrypted co-decider link has been sent to{" "}
-                  <strong>{familyEmail}</strong>. They will have shared
-                  visibility to quotes, visa status, and coordinator chats.
+                  Your care team has received the access request for{" "}
+                  <strong>{familyEmail}</strong>. They will verify consent and
+                  identity before arranging access. No invitation email has been
+                  sent yet.
                 </p>
                 <button
                   onClick={() => {
@@ -2191,13 +2196,47 @@ export function CaseDetailClient({
               </div>
             ) : (
               <form
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
-                  setFamilyInvited(true);
+                  if (familySubmitting) return;
+                  setFamilySubmitting(true);
+                  setFamilyError("");
+                  try {
+                    const response = await fetch("/api/cases/messages", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        caseId: currentCase.id,
+                        text: `Companion access request: ${familyName.trim()} (${familyRelation}), ${familyEmail.trim()}. Please verify identity and consent before arranging access.`,
+                      }),
+                    });
+                    const result = await response.json();
+                    if (!response.ok)
+                      throw new Error(
+                        result.error || "The request could not be saved.",
+                      );
+                    setMessages((prev) => [...prev, result.message]);
+                    setFamilyInvited(true);
+                  } catch (error) {
+                    setFamilyError(
+                      error instanceof Error
+                        ? error.message
+                        : "The request could not be saved. Try again.",
+                    );
+                  } finally {
+                    setFamilySubmitting(false);
+                  }
                 }}
                 className="space-y-3 text-xs"
               >
-                <p className="text-slate-600">Invite a trusted companion.</p>
+                <p className="text-slate-600">
+                  Ask your care team to arrange access for a trusted companion.
+                </p>
+                {familyError && (
+                  <p role="alert" className="text-sm text-red-700">
+                    {familyError}
+                  </p>
+                )}
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
                     Full Name
@@ -2249,9 +2288,10 @@ export function CaseDetailClient({
                   </button>
                   <button
                     type="submit"
+                    disabled={familySubmitting}
                     className="bg-[#0B5C4C] text-white px-4 py-1.5 rounded-xl font-medium shadow cursor-pointer"
                   >
-                    Send Invitation
+                    {familySubmitting ? "Saving request…" : "Request access"}
                   </button>
                 </div>
               </form>

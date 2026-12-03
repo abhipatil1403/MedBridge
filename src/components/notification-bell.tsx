@@ -13,6 +13,7 @@ export function NotificationBell() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [markingAll, setMarkingAll] = useState(false);
+  const [error, setError] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
@@ -26,12 +27,19 @@ export function NotificationBell() {
       setLoading(true);
       const res = await fetch("/api/notifications");
       const data = await res.json();
+      if (!res.ok)
+        throw new Error(data.error || "Notifications could not be loaded.");
+      setError("");
       if (data.notifications) {
         setNotifications(data.notifications);
         setUnreadCount(data.unreadCount || 0);
       }
-    } catch {
-      // Fallback silently if offline
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : "Notifications could not be loaded. Try again.",
+      );
     } finally {
       setLoading(false);
     }
@@ -67,15 +75,22 @@ export function NotificationBell() {
     if (markingAll || unreadCount === 0) return;
     setMarkingAll(true);
     try {
-      await fetch("/api/notifications", {
+      const response = await fetch("/api/notifications", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ markAll: true }),
       });
+      if (!response.ok)
+        throw new Error(
+          "Notifications could not be marked as read. Try again.",
+        );
+      setError("");
       setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
       setUnreadCount(0);
-    } catch {
-      // Ignore
+    } catch (e) {
+      setError(
+        e instanceof Error ? e.message : "Notifications could not be updated.",
+      );
     } finally {
       setMarkingAll(false);
     }
@@ -83,18 +98,26 @@ export function NotificationBell() {
 
   const handleNotificationClick = async (notif: InAppNotification) => {
     if (!notif.is_read) {
-      // Optimistic update
-      setNotifications((prev) =>
-        prev.map((n) => (n.id === notif.id ? { ...n, is_read: true } : n)),
-      );
-      setUnreadCount((prev) => Math.max(0, prev - 1));
-
-      // Update on server
       fetch("/api/notifications", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ notificationId: notif.id }),
-      }).catch(() => {});
+      })
+        .then((response) => {
+          if (!response.ok)
+            throw new Error("Notification could not be marked as read.");
+          setNotifications((prev) =>
+            prev.map((n) => (n.id === notif.id ? { ...n, is_read: true } : n)),
+          );
+          setUnreadCount((prev) => Math.max(0, prev - 1));
+        })
+        .catch((e) =>
+          setError(
+            e instanceof Error
+              ? e.message
+              : "Notification could not be updated.",
+          ),
+        );
     }
 
     setOpen(false);
@@ -173,6 +196,18 @@ export function NotificationBell() {
           </div>
 
           {/* Notifications List */}
+          {error && (
+            <p role="alert" className="px-4 py-3 text-sm text-red-700">
+              {error}{" "}
+              <button
+                type="button"
+                className="underline"
+                onClick={fetchNotifications}
+              >
+                Retry
+              </button>
+            </p>
+          )}
           <div className="max-h-80 overflow-y-auto divide-y divide-slate-200/70">
             {notifications.length > 0 ? (
               notifications.map((notif) => {

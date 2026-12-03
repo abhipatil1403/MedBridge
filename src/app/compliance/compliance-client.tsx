@@ -36,6 +36,7 @@ export function ComplianceClient({
   const [, setAuditLogs] = useState<any[]>(initialAuditLogs);
   const [outcomeStats, setOutcomeStats] = useState<any[]>(initialOutcomeStats);
   const [processingId, setProcessingId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState("");
 
   const [scanningDedupe, setScanningDedupe] = useState(false);
   const [dedupeResults, setDedupeResults] = useState<any>(null);
@@ -57,6 +58,10 @@ export function ComplianceClient({
           body: JSON.stringify({ text: flaggedText }),
         });
         const scanData = await scanRes.json();
+        if (!scanRes.ok)
+          throw new Error(
+            scanData.error || "The wording review failed. Please try again.",
+          );
         sanitizedText =
           scanData.analysis?.reworded_compliant_text ||
           "Factual clinical credentials and NABH/JCI compliance applied.";
@@ -108,28 +113,30 @@ export function ComplianceClient({
   };
 
   const handleToggleStatApproval = async (statId: string) => {
+    if (processingId) return;
     const targetStat = outcomeStats.find((s) => s.id === statId);
     if (!targetStat) return;
     const nextApproved = !targetStat.is_approved;
-    setOutcomeStats((prev) =>
-      prev.map((s) =>
-        s.id === statId
-          ? {
-              ...s,
-              is_approved: nextApproved,
-              approved_at: nextApproved ? new Date().toISOString() : null,
-            }
-          : s,
-      ),
-    );
+    setProcessingId(statId);
+    setActionError("");
     try {
-      await fetch("/api/compliance/outcome-stats", {
+      const response = await fetch("/api/compliance/outcome-stats", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ statId, isApproved: nextApproved }),
       });
+      const result = await response.json();
+      if (!response.ok)
+        throw new Error(result.error || "The approval could not be saved.");
+      setOutcomeStats((prev) =>
+        prev.map((s) => (s.id === statId ? result.stat : s)),
+      );
     } catch (e: any) {
-      console.warn("Failed to persist stat approval:", e.message);
+      setActionError(
+        e.message || "The approval could not be saved. Try again.",
+      );
+    } finally {
+      setProcessingId(null);
     }
   };
 
@@ -142,6 +149,8 @@ export function ComplianceClient({
         body: JSON.stringify({ entity_type: type }),
       });
       const data = await res.json();
+      if (!res.ok)
+        throw new Error(data.error || "The duplicate scan failed. Try again.");
       setDedupeResults(data);
     } catch (e: any) {
       alert("Error running deduplication scan: " + e.message);
@@ -159,6 +168,14 @@ export function ComplianceClient({
 
   return (
     <div className="space-y-5">
+      {actionError && (
+        <p
+          role="alert"
+          className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"
+        >
+          {actionError}
+        </p>
+      )}
       <div className="flex items-center gap-1.5 border-b border-slate-200/80 overflow-x-auto text-xs font-semibold">
         {[
           {
@@ -369,9 +386,14 @@ export function ComplianceClient({
                     <button
                       type="button"
                       onClick={() => handleToggleStatApproval(stat.id)}
+                      disabled={processingId !== null}
                       className="px-2.5 py-1 rounded-lg border border-slate-200/80 bg-white hover:border-[#0B5C4C] text-xs font-semibold cursor-pointer"
                     >
-                      {stat.is_approved ? "Revoke" : "Approve"}
+                      {processingId === stat.id
+                        ? "Saving…"
+                        : stat.is_approved
+                          ? "Revoke"
+                          : "Approve"}
                     </button>
                   </td>
                 </tr>

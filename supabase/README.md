@@ -63,3 +63,9 @@ Use the normal `/login` form. An account's role comes from `public.user_profiles
 `npm run accounts:provision` prints a read-only plan. To create these email-confirmed accounts, set `MEDBRIDGE_ROLE_PASSWORD` in your shell, then run `node scripts/provision-role-accounts.mjs --apply`. Existing passwords are preserved unless `--reset-passwords` is also supplied. The script uses the local Supabase URL and service-role key; it never prints or stores the password in source. The provider account is affiliated with BLK-Max by default; `MEDBRIDGE_PROVIDER_HOSPITAL_ID` selects another existing hospital.
 
 For manual setup in Supabase: create the email/password user in **Authentication → Users → Add user**, confirm its email, then set the matching `user_profiles` row's role to the value above in **Table Editor**. A provider also needs `affiliated_hospital_id`. Setting a role in editable Auth user metadata does not grant portal access. Public signup deliberately creates patients only.
+
+## Portal action handoffs
+
+Patient **Launch Care Assistant** opens the assistant drawer in place; **New Medical Inquiry** opens the existing persisted inquiry workflow. Both use the shared portal-action event contract instead of navigating to a fragment. Legacy `#ai-assistant` / `#care-assistant` and `#new-inquiry` / `#request-quote` deep links are consumed on load. Assistant conversations opened from a patient case retain that case's context, while switching cases resets the conversation context.
+
+Desktop and mobile sidebars omit workspace destinations the signed-in role cannot open. Shared logout reports failures and performs a fresh navigation only after success. Notification read actions, operations stage updates and compliance approvals only show saved state after successful API responses. Companion access requests save a case message for care-team verification; they do not claim to send an invitation or grant access automatically.

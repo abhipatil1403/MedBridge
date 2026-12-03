@@ -102,6 +102,8 @@ export function OpsCasesClient({
   const [remindingRfqId, setRemindingRfqId] = useState<string | null>(null);
   const [stagingCaseId, setStagingCaseId] = useState<string | null>(null);
   const [rescanningWatchdog, setRescanningWatchdog] = useState(false);
+  const [advancingCaseId, setAdvancingCaseId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState("");
 
   // Live Supabase Realtime synchronization across all case lifecycle events
   useRealtimeSync([
@@ -177,7 +179,10 @@ export function OpsCasesClient({
     try {
       const res = await fetch("/api/ai/watchdog");
       const data = await res.json();
-      if (res.ok && data.stalledRfqs) {
+      if (!res.ok)
+        throw new Error(data.error || "The case scan failed. Try again.");
+      setActionError("");
+      if (data.stalledRfqs) {
         // Trigger local sync with latest scanned stalled RFQs
         setQuoteRequests((prev) => {
           const map = new Map(prev.map((r) => [r.id, r]));
@@ -187,6 +192,10 @@ export function OpsCasesClient({
           return Array.from(map.values());
         });
       }
+    } catch (e) {
+      setActionError(
+        e instanceof Error ? e.message : "The case scan failed. Try again.",
+      );
     } finally {
       setRescanningWatchdog(false);
     }
@@ -240,29 +249,33 @@ export function OpsCasesClient({
   };
 
   const advanceStage = async (caseId: string) => {
+    if (advancingCaseId) return;
     const targetCase = cases.find((c) => c.id === caseId);
     if (!targetCase) return;
     const currentIdx = STAGES.findIndex((s) => s.key === targetCase.stage);
     if (currentIdx >= STAGES.length - 1) return;
     const nextStage = STAGES[currentIdx + 1].key;
 
-    // Optimistic update
-    setCases((prev) =>
-      prev.map((c) => (c.id === caseId ? { ...c, stage: nextStage } : c)),
-    );
-
+    setAdvancingCaseId(caseId);
+    setActionError("");
     try {
       const res = await fetch("/api/cases/stage", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ caseId, nextStage }),
       });
-      if (!res.ok) {
-        const data = await res.json();
-        console.warn("Stage advance error:", data.error);
-      }
+      const data = await res.json();
+      if (!res.ok)
+        throw new Error(data.error || "The case stage could not be saved.");
+      setCases((prev) =>
+        prev.map((c) => (c.id === caseId ? { ...c, ...data.case } : c)),
+      );
     } catch (e: any) {
-      console.error("Failed to persist stage:", e);
+      setActionError(
+        e.message || "The case stage could not be saved. Try again.",
+      );
+    } finally {
+      setAdvancingCaseId(null);
     }
   };
 
@@ -285,9 +298,12 @@ export function OpsCasesClient({
         }),
       });
       const data = await res.json();
+      if (!res.ok)
+        throw new Error(data.error || "The duplicate scan failed. Try again.");
       setDedupeResult(data);
     } catch (e: any) {
-      alert("Error scanning duplicate inquiries: " + e.message);
+      setShowDedupeModal(false);
+      setActionError(e.message || "The duplicate scan failed. Try again.");
     } finally {
       setCheckingDedupe(false);
     }
@@ -305,6 +321,14 @@ export function OpsCasesClient({
 
   return (
     <div className="space-y-6">
+      {actionError && (
+        <p
+          role="alert"
+          className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"
+        >
+          {actionError}
+        </p>
+      )}
       {/* AGENT WATCHDOG INSIGHTS PANEL (Proactive SLA & Concierge Watchdog) */}
       <div className="bg-gradient-to-r from-[#0B1F3A] to-[#132D4E] rounded-xl p-5 border border-[#0B5C4C]/40 text-white shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
@@ -682,10 +706,13 @@ export function OpsCasesClient({
                             <button
                               type="button"
                               onClick={() => advanceStage(c.id)}
+                              disabled={advancingCaseId !== null}
                               className="text-xs bg-white border border-slate-200/80 hover:bg-gray-100 text-slate-700 px-2 py-1.5 rounded-xl font-medium"
                               title="Advance to Next Stage"
                             >
-                              Advance →
+                              {advancingCaseId === c.id
+                                ? "Saving…"
+                                : "Advance →"}
                             </button>
                           </div>
                         </div>

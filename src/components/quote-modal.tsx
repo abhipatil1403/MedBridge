@@ -2,6 +2,11 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { EditorialDialog } from "./editorial-dialog";
+import { usePathname } from "next/navigation";
+import {
+  clearPortalActionHash,
+  portalActionFromHash,
+} from "@/lib/portal-actions";
 export interface QuoteModalProps {
   isOpen?: boolean;
   onClose?: () => void;
@@ -14,6 +19,7 @@ export interface QuoteModalProps {
   defaultTier?: "Free" | "Assisted" | "Concierge";
 }
 export function QuoteModal(props: QuoteModalProps) {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [target, setTarget] = useState<any>({});
   const [busy, setBusy] = useState(false);
@@ -21,7 +27,37 @@ export function QuoteModal(props: QuoteModalProps) {
   const [created, setCreated] = useState<any>(null);
   const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => {
+    if (!open || created) return;
+    const controller = new AbortController();
+    fetch("/api/auth/current-user", { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (data?.profile?.role !== "patient" || controller.signal.aborted)
+          return;
+        const profile = data.profile;
+        for (const [name, value] of Object.entries({
+          patientName: profile.full_name,
+          patientEmail: profile.email,
+          patientPhone: profile.phone,
+          patientCountry: profile.country,
+        })) {
+          const input = formRef.current?.elements.namedItem(
+            name,
+          ) as HTMLInputElement | null;
+          if (input && !input.value && typeof value === "string")
+            input.value = value;
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [open, created]);
+  const previousPath = useRef(pathname);
+  useEffect(() => {
     if (props.isOpen !== undefined) return;
+    if (previousPath.current !== pathname) {
+      setOpen(false);
+      previousPath.current = pathname;
+    }
     const show = (e: Event) => {
       setTarget((e as CustomEvent).detail || {});
       setCreated(null);
@@ -29,8 +65,23 @@ export function QuoteModal(props: QuoteModalProps) {
       setOpen(true);
     };
     window.addEventListener("open_quote_modal", show);
-    return () => window.removeEventListener("open_quote_modal", show);
-  }, [props.isOpen]);
+    const fromHash = () => {
+      if (portalActionFromHash(window.location.hash) === "inquiry") {
+        show(
+          new CustomEvent("open_quote_modal", {
+            detail: { intent: "inquiry" },
+          }),
+        );
+        clearPortalActionHash();
+      }
+    };
+    window.addEventListener("hashchange", fromHash);
+    fromHash();
+    return () => {
+      window.removeEventListener("open_quote_modal", show);
+      window.removeEventListener("hashchange", fromHash);
+    };
+  }, [props.isOpen, pathname]);
   useEffect(() => {
     if (props.isOpen !== undefined) {
       setOpen(props.isOpen);
@@ -68,7 +119,13 @@ export function QuoteModal(props: QuoteModalProps) {
       open={open}
       onClose={close}
       busy={busy}
-      title={created ? "Your case is ready." : "Request a treatment quote"}
+      title={
+        created
+          ? "Your case is ready."
+          : target.intent === "inquiry"
+            ? "New medical inquiry"
+            : "Request a treatment quote"
+      }
     >
       <p className="mb-5 text-sm text-slate-500">
         {[target.procedure, target.hospitalName, target.doctorName]
@@ -204,7 +261,11 @@ export function QuoteModal(props: QuoteModalProps) {
             disabled={busy}
             className="w-full rounded-full bg-[#0B5C4C] px-6 py-3 text-base font-medium text-white disabled:opacity-50"
           >
-            {busy ? "Creating case…" : "Create case & request quote"}
+            {busy
+              ? "Creating case…"
+              : target.intent === "inquiry"
+                ? "Create medical inquiry"
+                : "Create case & request quote"}
           </button>
         </form>
       )}

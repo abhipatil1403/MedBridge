@@ -16,6 +16,7 @@ import { CaseStage } from "@/types/database";
 import { PortalShell } from "@/components/portal-shell";
 import { PriceDisplay } from "@/components/price-display";
 import { RealtimeAutoSync } from "@/components/realtime-auto-sync";
+import { PortalActionButton } from "@/components/portal-action-button";
 
 export const revalidate = 0; // Dynamic
 
@@ -94,13 +95,13 @@ export default async function PatientCasesPage() {
       title="My Medical Travel Cases"
       subtitle="Quotes, appointments and travel"
       actions={
-        <Link
-          href="/#ai-assistant"
+        <PortalActionButton
+          action="inquiry"
           className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-semibold text-xs flex items-center gap-1.5 transition shadow"
         >
           <Sparkles strokeWidth={1.35} className="w-4 h-4" />
           <span>New Medical Inquiry</span>
-        </Link>
+        </PortalActionButton>
       }
     >
       <RealtimeAutoSync
@@ -227,13 +228,13 @@ export default async function PatientCasesPage() {
                 estimates and specialist matches.
               </p>
             </div>
-            <Link
-              href="/#ai-assistant"
+            <PortalActionButton
+              action="assistant"
               className="inline-flex items-center gap-2 bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-medium text-xs transition shadow"
             >
               <Sparkles strokeWidth={1.35} className="w-4 h-4" />
               <span>Launch Care Assistant</span>
-            </Link>
+            </PortalActionButton>
           </div>
         )}
       </div>

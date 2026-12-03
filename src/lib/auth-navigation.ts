@@ -19,6 +19,16 @@ const WORKSPACE_ROLES: Record<string, string[]> = {
   admin: ["admin"],
 };
 
+/** Navigation must not offer links that middleware will immediately reject. */
+export function canOpenWorkspace(role: string, href: string) {
+  const segment = new URL(href, "https://medbridge.invalid").pathname.split(
+    "/",
+  )[1];
+  if (segment === "profile") return Object.hasOwn(ROLE_HOMES, role);
+  const roles = WORKSPACE_ROLES[segment];
+  return !Array.isArray(roles) || roles.includes(role);
+}
+
 /** Only resume an application page that the database profile may open. */
 export function loginDestination(role: string, requested?: unknown) {
   const home = ROLE_HOMES[role] || "/profile";

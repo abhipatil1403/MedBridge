@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   FileText,
   PhoneCall,
@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { CurrencySelector } from "./currency-selector";
 import { NotificationBell } from "./notification-bell";
+import { canOpenWorkspace } from "@/lib/auth-navigation";
 
 export type PortalRole =
   | "patient"
@@ -195,14 +196,16 @@ export function PortalShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [userProfile, setUserProfile] = useState<{
     full_name?: string | null;
     email?: string;
+    role?: string;
   } | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
+  const [actionError, setActionError] = useState("");
 
   const profileRef = useRef<HTMLDivElement>(null);
   const roleConfig = ROLE_NAV[role] || ROLE_NAV.patient;
@@ -244,17 +247,29 @@ export function PortalShell({
   }, [profileDropdownOpen]);
 
   const handleLogout = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    setActionError("");
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
-      setUserProfile(null);
-      setProfileDropdownOpen(false);
-      window.dispatchEvent(new Event("medbridge_auth_changed"));
-      router.push("/login");
-      router.refresh();
+      const response = await fetch("/api/auth/logout", {
+        method: "POST",
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok)
+        throw new Error("Sign out could not be completed. Please try again.");
+      window.location.replace("/login");
     } catch (err) {
-      console.error("Logout error:", err);
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : "Sign out failed. Please try again.",
+      );
+      setSigningOut(false);
     }
   };
+  const navItems = roleConfig.items.filter((item) =>
+    canOpenWorkspace(userProfile?.role || role, item.href),
+  );
 
   const displayName = userProfile?.full_name || defaultProfile.name;
   const displayEmail = userProfile?.email || defaultProfile.email;
@@ -410,10 +425,11 @@ export function PortalShell({
                     <button
                       type="button"
                       onClick={handleLogout}
+                      disabled={signingOut}
                       className="w-full flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer text-left"
                     >
                       <LogOut strokeWidth={1.35} className="w-4 h-4" />
-                      <span>Sign Out</span>
+                      <span>{signingOut ? "Signing out…" : "Sign Out"}</span>
                     </button>
                   </div>
                 </div>
@@ -422,6 +438,14 @@ export function PortalShell({
           </div>
         </div>
       </header>
+      {actionError && (
+        <p
+          role="alert"
+          className="border-b border-rose-200 bg-rose-50 px-6 py-3 text-sm text-rose-700"
+        >
+          {actionError}
+        </p>
+      )}
 
       {/* Main Split Body: w-60 Collapsible Hairline Sidebar + Dense Canvas */}
       <div className="flex-1 flex w-full">
@@ -437,7 +461,7 @@ export function PortalShell({
                   Workspace
                 </div>
               )}
-              {roleConfig.items.map((item) => {
+              {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive =
                   pathname === item.href ||
@@ -482,21 +506,18 @@ export function PortalShell({
               <div className="p-3 space-y-2 border-t border-slate-200/80">
                 <div className="flex items-center gap-1.5 text-[#0B5C4C] text-xs font-medium">
                   <HeartHandshake strokeWidth={1.35} className="w-4 h-4" />
-                  <span>24/7 Care Desk</span>
+                  <span>Care planning</span>
                 </div>
                 <p className="text-xs text-slate-500 leading-snug">
-                  Hospital admissions, tarmac ambulances &amp; e-Med visa
-                  support.
+                  Visa, travel and treatment planning resources.
                 </p>
-                <a
-                  href="https://wa.me/911140844500"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href="/travel-concierge"
                   className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg bg-[#0B1F3A] hover:bg-[#0B5C4C] text-white text-xs font-semibold transition"
                 >
                   <PhoneCall strokeWidth={1.35} className="w-3.5 h-3.5" />
-                  <span>+91 11 4084 4500</span>
-                </a>
+                  <span>Open care resources</span>
+                </Link>
               </div>
             )}
           </div>
@@ -519,7 +540,7 @@ export function PortalShell({
                   </button>
                 </div>
                 <nav className="space-y-1">
-                  {roleConfig.items.map((item) => {
+                  {navItems.map((item) => {
                     const Icon = item.icon;
                     const isActive =
                       pathname === item.href ||
@@ -547,10 +568,11 @@ export function PortalShell({
               <button
                 type="button"
                 onClick={handleLogout}
+                disabled={signingOut}
                 className="w-full py-2 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold flex items-center justify-center gap-1.5"
               >
                 <LogOut strokeWidth={1.35} className="w-4 h-4" />
-                <span>Sign Out</span>
+                <span>{signingOut ? "Signing out…" : "Sign Out"}</span>
               </button>
             </div>
             <div className="flex-1" onClick={() => setMobileMenuOpen(false)} />
