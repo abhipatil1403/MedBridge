@@ -1,27 +1,26 @@
 import { CompareClient } from './compare-client';
+import { ShieldCheck } from 'lucide-react';
 
 export default function ComparePage() {
   return (
-    <div className="bg-[#f8faf9] min-h-screen py-10">
-      <div className="container-custom space-y-8">
-        <div className="bg-white rounded-2xl p-6 sm:p-8 border border-gray-200 shadow-sm space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#2f7b62]">
-                Commercial Firewall Protected
-              </span>
-              <h1 className="text-2xl sm:text-4xl font-black text-[#0f1b2d] tracking-tight">
-                Side-by-Side Hospital & Specialist Comparator
-              </h1>
-              <p className="text-xs sm:text-sm text-gray-600 mt-1 max-w-2xl">
-                Compare up to 4 accredited healthcare providers across objective metrics: JCI/NABH standards, bed capacities, patient reviews, and indicative surgical packages.
-              </p>
-            </div>
+    <div className="bg-[#FAFAF9] min-h-screen py-6">
+      <div className="container-custom space-y-5">
+        <div className="rounded-xl border border-slate-200/80 bg-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#0B5C4C]">
+              4-Way Comparison Matrix
+            </span>
+            <h1 className="text-xl sm:text-2xl font-bold text-[#0B1F3A] tracking-tight">
+              Hospital &amp; Specialist Comparator
+            </h1>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Compare up to 4 accredited providers across 10 objective clinical, accreditation, and package cost metrics.
+            </p>
+          </div>
 
-            <div className="bg-[#f0fdfa] border border-[#2f7b62]/30 px-3 py-2 rounded-xl text-xs text-[#2f7b62] font-semibold flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#2f7b62]" />
-              <span>100% Unbiased Clinical & Accreditation Metrics</span>
-            </div>
+          <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 px-3 py-1.5 text-xs text-[#0B5C4C] font-semibold shrink-0">
+            <ShieldCheck strokeWidth={1.35} className="w-4 h-4" />
+            <span>NMC Clause 6.1 Unbiased Matrix</span>
           </div>
         </div>
 

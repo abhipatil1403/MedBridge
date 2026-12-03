@@ -1,5 +1,6 @@
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { DoctorsDirectoryClient } from './doctors-client';
+import { ShieldCheck } from 'lucide-react';
 
 export const revalidate = 60;
 
@@ -11,40 +12,41 @@ export default async function DoctorsPage({
   const resolvedParams = await searchParams;
   const initialSpecialty = typeof resolvedParams.specialty === 'string' ? resolvedParams.specialty : '';
   const initialCity = typeof resolvedParams.city === 'string' ? resolvedParams.city : '';
-  const initialSearch = typeof resolvedParams.q === 'string' ? resolvedParams.q : '';
+  const initialSearch =
+    typeof resolvedParams.search === 'string'
+      ? resolvedParams.search
+      : typeof resolvedParams.q === 'string'
+      ? resolvedParams.q
+      : '';
 
-  // Fetch all 104 doctors from live Supabase
   const { data: doctors } = await supabaseAdmin
     .from('doctors')
     .select('*')
     .order('years_of_experience', { ascending: false });
 
   return (
-    <div className="bg-[#f8faf9] min-h-screen py-10">
-      <div className="container-custom space-y-8">
-        {/* Header */}
-        <div className="bg-white rounded-2xl p-6 sm:p-8 border border-gray-200 shadow-sm space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#2f7b62]">
-                Board-Certified Specialist Network
-              </span>
-              <h1 className="text-2xl sm:text-4xl font-black text-[#0f1b2d] tracking-tight">
-                Vetted Medical Specialists in India
-              </h1>
-              <p className="text-xs sm:text-sm text-gray-600 mt-1 max-w-2xl">
-                Browse 104+ senior surgeons, interventional cardiologists, and oncologists affiliated with top JCI & NABH hospitals. All credentials verified under Indian Medical Ethics Regulations 2002.
-              </p>
-            </div>
+    <div className="bg-[#FAFAF9] min-h-screen py-6">
+      <div className="container-custom space-y-5">
+        {/* Compact Hairline Header */}
+        <div className="rounded-xl border border-slate-200/80 bg-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#0B5C4C]">
+              Board-Certified Specialist Roster
+            </span>
+            <h1 className="text-xl sm:text-2xl font-bold text-[#0B1F3A] tracking-tight">
+              Vetted Medical Specialists in India
+            </h1>
+            <p className="text-xs text-slate-500 mt-0.5">
+              {doctors?.length || 104} senior surgeons, cardiologists, and oncologists across JCI &amp; NABH centers.
+            </p>
+          </div>
 
-            <div className="bg-[#f0fdfa] border border-[#2f7b62]/30 px-3 py-2 rounded-xl text-xs text-[#2f7b62] font-semibold flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#2f7b62] animate-ping" />
-              <span>Strict Factual Credentials Only · No Superlative Bias</span>
-            </div>
+          <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 px-3 py-1.5 text-xs text-[#0B5C4C] font-semibold shrink-0">
+            <ShieldCheck strokeWidth={1.35} className="w-4 h-4" />
+            <span>NMC Clause 6.1 Neutral · Factual Credentials</span>
           </div>
         </div>
 
-        {/* Client Directory Component with Multi-Facet Filtering */}
         <DoctorsDirectoryClient
           initialDoctors={doctors || []}
           initialSpecialty={initialSpecialty}

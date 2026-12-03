@@ -203,24 +203,24 @@ export function PatientAIChat({
   return (
     <div
       className={`bg-white overflow-hidden flex flex-col ${
-        isFloating ? 'h-full' : 'rounded-2xl border border-gray-200 shadow-xl h-[560px]'
+        isFloating ? 'h-full' : 'rounded-xl border border-slate-200/80 h-[540px]'
       }`}
     >
       {/* Chat Header (Only show if not inside floating wrapper) */}
       {!isFloating && (
-        <div className="bg-[#0f1b2d] p-4 text-white flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#2f7b62] flex items-center justify-center text-white">
-              <Bot className="w-5 h-5" />
+        <div className="bg-[#0B1F3A] px-4 py-3 text-white flex items-center justify-between border-b border-slate-800">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#0B5C4C] flex items-center justify-center text-white">
+              <Bot strokeWidth={1.35} className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-sm">MedBridge Action AI Agent</h3>
-                <span className="bg-emerald-500/20 text-emerald-400 text-[10px] px-2 py-0.5 rounded-full font-semibold border border-emerald-500/30">
+                <h3 className="font-bold text-xs">MedBridge Action AI Agent</h3>
+                <span className="bg-[#14826D]/30 text-emerald-300 text-[10px] px-2 py-0.5 rounded-md font-semibold">
                   Live Tool-Calling
                 </span>
               </div>
-              <p className="text-xs text-gray-400">Powered by Groq · Executes Live Hospital & Case Workflows</p>
+              <p className="text-[11px] text-slate-400">Hospital Compare · Triage Case · Video Consult</p>
             </div>
           </div>
 
@@ -235,10 +235,10 @@ export function PatientAIChat({
                 },
               ]);
             }}
-            className="text-gray-400 hover:text-white text-xs flex items-center gap-1 transition p-1"
+            className="text-slate-400 hover:text-white text-xs flex items-center gap-1 transition p-1"
             title="Reset Chat"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
+            <RefreshCw strokeWidth={1.35} className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Reset</span>
           </button>
         </div>
@@ -274,7 +274,7 @@ export function PatientAIChat({
       )}
 
       {/* Messages Scroll Area */}
-      <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#f8faf9]">
+      <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#FAFAF9]">
         {messages
           .filter((m): m is ChatMessage => Boolean(m && m.role && m.content))
           .map((m, idx) => {
@@ -284,7 +284,7 @@ export function PatientAIChat({
                 <div className={`flex items-start gap-2 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
                   <div
                     className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-semibold ${
-                      isUser ? 'bg-gray-800 text-white' : 'bg-[#2f7b62] text-white'
+                      isUser ? 'bg-gray-800 text-white' : 'bg-[#0B5C4C] text-white'
                     }`}
                   >
                     {isUser ? <User className="w-3.5 h-3.5" /> : <Bot className="w-3.5 h-3.5" />}
@@ -297,7 +297,7 @@ export function PatientAIChat({
                         {m.agentSteps.map((step, sIdx) => (
                           <span
                             key={sIdx}
-                            className="inline-flex items-center gap-1 bg-[#f0fdfa] border border-[#2f7b62]/30 text-[#2f7b62] text-[10px] font-bold px-2 py-0.5 rounded-full"
+                            className="inline-flex items-center gap-1 bg-[#FAFAF9] border border-[#0B5C4C]/30 text-[#0B5C4C] text-[10px] font-bold px-2 py-0.5 rounded-full"
                           >
                             <CheckCircle2 className="w-2.5 h-2.5" />
                             <span>{step.label}</span>
@@ -310,8 +310,8 @@ export function PatientAIChat({
                     <div
                       className={`p-3 rounded-2xl text-xs leading-relaxed ${
                         isUser
-                          ? 'bg-[#2f7b62] text-white rounded-tr-none'
-                          : 'bg-white text-gray-800 border border-gray-200/80 shadow-2xs rounded-tl-none'
+                          ? 'bg-[#0B5C4C] text-white rounded-tr-none'
+                          : 'bg-white text-gray-800 border border-slate-200/80/80 rounded-tl-none'
                       }`}
                     >
                       <div className="whitespace-pre-line">{m.content}</div>
@@ -325,16 +325,16 @@ export function PatientAIChat({
                             return (
                               <div
                                 key={cIdx}
-                                className="bg-white border border-[#2f7b62]/30 rounded-2xl p-3 shadow-xs space-y-2.5"
+                                className="bg-white border border-[#0B5C4C]/30 rounded-2xl p-3 space-y-2.5"
                               >
                                 <div className="flex items-center justify-between border-b border-gray-100 pb-2">
                                   <div className="flex items-center gap-1.5">
-                                    <Building2 className="w-3.5 h-3.5 text-[#2f7b62]" />
-                                    <span className="font-extrabold text-[11px] text-[#0f1b2d]">
+                                    <Building2 className="w-3.5 h-3.5 text-[#0B5C4C]" />
+                                    <span className="font-extrabold text-[11px] text-[#0B1F3A]">
                                       Accredited Hospital Matches ({card.hospitals.length})
                                     </span>
                                   </div>
-                                  <span className="text-[9px] font-bold uppercase text-[#2f7b62] bg-[#f0fdfa] px-2 py-0.5 rounded-full">
+                                  <span className="text-[9px] font-bold uppercase text-[#0B5C4C] bg-[#FAFAF9] px-2 py-0.5 rounded-full">
                                     IMC Compliant
                                   </span>
                                 </div>
@@ -375,7 +375,7 @@ export function PatientAIChat({
                                           amountUsd={h.min_cost_usd}
                                           maxAmountUsd={h.max_cost_usd}
                                           size="xs"
-                                          className="text-[#2f7b62]"
+                                          className="text-[#0B5C4C]"
                                         />
                                         <div className="text-[9px] text-gray-400">
                                           ~{h.stay_days || 6}d stay
@@ -388,7 +388,7 @@ export function PatientAIChat({
                                 <button
                                   type="button"
                                   onClick={() => handleOpenSideBySideCompare(card.hospitals)}
-                                  className="w-full bg-[#2f7b62] hover:bg-[#266450] text-white py-2 px-3 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition shadow-xs cursor-pointer"
+                                  className="w-full bg-[#0B5C4C] hover:bg-[#094A3D] text-white py-2 px-3 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
                                 >
                                   <Scale className="w-3.5 h-3.5" />
                                   <span>Open Side-by-Side Compare</span>
@@ -402,12 +402,12 @@ export function PatientAIChat({
                             return (
                               <div
                                 key={cIdx}
-                                className="bg-white border-2 border-[#2f7b62]/40 rounded-2xl p-3 shadow-xs space-y-2.5"
+                                className="bg-white border-2 border-[#0B5C4C]/40 rounded-2xl p-3 space-y-2.5"
                               >
                                 <div className="flex items-center justify-between border-b border-gray-100 pb-2">
                                   <div className="flex items-center gap-1.5">
-                                    <FileCheck2 className="w-4 h-4 text-[#2f7b62]" />
-                                    <span className="font-extrabold text-xs text-[#0f1b2d]">
+                                    <FileCheck2 className="w-4 h-4 text-[#0B5C4C]" />
+                                    <span className="font-extrabold text-xs text-[#0B1F3A]">
                                       Case {card.case_number} Created
                                     </span>
                                   </div>
@@ -431,7 +431,7 @@ export function PatientAIChat({
 
                                 <Link
                                   href={`/patient/cases/${card.case_id}`}
-                                  className="w-full bg-[#0f1b2d] hover:bg-[#1b2e4b] text-white py-2 px-3 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition shadow-xs"
+                                  className="w-full bg-[#0B1F3A] hover:bg-[#1b2e4b] text-white py-2 px-3 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition"
                                 >
                                   <span>Open My Case Portal</span>
                                   <ArrowRight className="w-3.5 h-3.5" />
@@ -444,12 +444,12 @@ export function PatientAIChat({
                             return (
                               <div
                                 key={cIdx}
-                                className="bg-white border-2 border-emerald-300 rounded-2xl p-3 shadow-xs space-y-2.5"
+                                className="bg-white border-2 border-emerald-300 rounded-2xl p-3 space-y-2.5"
                               >
                                 <div className="flex items-center justify-between border-b border-gray-100 pb-2">
                                   <div className="flex items-center gap-1.5">
-                                    <Video className="w-4 h-4 text-[#2f7b62]" />
-                                    <span className="font-extrabold text-xs text-[#0f1b2d]">
+                                    <Video className="w-4 h-4 text-[#0B5C4C]" />
+                                    <span className="font-extrabold text-xs text-[#0B1F3A]">
                                       Video Teleconsult Requested
                                     </span>
                                   </div>
@@ -458,23 +458,23 @@ export function PatientAIChat({
                                   </span>
                                 </div>
 
-                                <div className="bg-[#f0fdfa] p-2.5 rounded-xl border border-[#2f7b62]/20 space-y-1 text-[11px]">
+                                <div className="bg-[#FAFAF9] p-2.5 rounded-xl border border-[#0B5C4C]/20 space-y-1 text-[11px]">
                                   <div className="font-bold text-gray-900">{card.doctor_name}</div>
                                   <div className="text-gray-600">
                                     {card.specialty} · {card.hospital_name}
                                   </div>
                                   <div className="flex items-center justify-between pt-1 text-[10px]">
                                     <span className="flex items-center gap-1 text-gray-700 font-medium">
-                                      <Calendar className="w-3 h-3 text-[#2f7b62]" />
+                                      <Calendar className="w-3 h-3 text-[#0B5C4C]" />
                                       {card.preferred_date} ({card.timezone})
                                     </span>
-                                    <PriceDisplay amountUsd={card.fee_usd} size="xs" className="text-[#2f7b62]" />
+                                    <PriceDisplay amountUsd={card.fee_usd} size="xs" className="text-[#0B5C4C]" />
                                   </div>
                                 </div>
 
                                 <Link
                                   href={`/patient/cases/${card.case_id}`}
-                                  className="w-full bg-[#2f7b62] hover:bg-[#266450] text-white py-2 px-3 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition shadow-xs"
+                                  className="w-full bg-[#0B5C4C] hover:bg-[#094A3D] text-white py-2 px-3 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition"
                                 >
                                   <span>Open Case & Video Portal</span>
                                   <ArrowRight className="w-3.5 h-3.5" />
@@ -495,16 +495,16 @@ export function PatientAIChat({
 
         {/* Real-Time Agent Step Badges while tools execute */}
         {loading && (
-          <div className="bg-white p-3 rounded-2xl border border-[#2f7b62]/30 shadow-2xs space-y-1.5 max-w-[90%]">
-            <div className="flex items-center gap-2 text-[11px] font-bold text-[#0f1b2d]">
-              <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#2f7b62]" />
+          <div className="bg-white p-3 rounded-2xl border border-[#0B5C4C]/30 space-y-1.5 max-w-[90%]">
+            <div className="flex items-center gap-2 text-[11px] font-bold text-[#0B1F3A]">
+              <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#0B5C4C]" />
               <span>AI Agent Executing Workflows...</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {liveSteps.map((step, i) => (
                 <span
                   key={i}
-                  className="inline-flex items-center gap-1 bg-[#f0fdfa] border border-[#2f7b62]/30 text-[#2f7b62] text-[10px] font-semibold px-2 py-0.5 rounded-full animate-pulse"
+                  className="inline-flex items-center gap-1 bg-[#FAFAF9] border border-[#0B5C4C]/30 text-[#0B5C4C] text-[10px] font-semibold px-2 py-0.5 rounded-full animate-pulse"
                 >
                   <Sparkles className="w-2.5 h-2.5" />
                   <span>{step}</span>
@@ -516,9 +516,9 @@ export function PatientAIChat({
 
         {/* Human Coordinator Referral CTA */}
         {showCoordinatorCTA && (
-          <div className="bg-[#f0fdfa] border border-[#2f7b62]/40 rounded-xl p-3 flex flex-col gap-2 shadow-2xs">
+          <div className="bg-[#FAFAF9] border border-[#0B5C4C]/40 rounded-xl p-3 flex flex-col gap-2">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#2f7b62]" />
+              <CheckCircle2 className="w-4 h-4 text-[#0B5C4C]" />
               <h5 className="font-bold text-xs text-gray-900">Connect with Care Coordinator</h5>
             </div>
             <p className="text-[11px] text-gray-600">Priya Sharma is on standby to evaluate your scans.</p>
@@ -526,7 +526,7 @@ export function PatientAIChat({
               href="https://wa.me/919811122222?text=Hello%20MedBridge%20Team%2C%20I%20would%20like%20a%20clinical%20evaluation%20for%20my%20case."
               target="_blank"
               rel="noreferrer"
-              className="bg-[#2f7b62] hover:bg-[#266450] text-white py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+              className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition"
             >
               <PhoneCall className="w-3 h-3" />
               <span>WhatsApp Coordinator</span>
@@ -538,14 +538,14 @@ export function PatientAIChat({
       </div>
 
       {/* Quick Prompts Bar */}
-      <div className="px-3 py-1.5 bg-gray-50 border-t border-gray-200 flex gap-1.5 overflow-x-auto no-scrollbar">
+      <div className="px-3 py-1.5 bg-gray-50 border-t border-slate-200/80 flex gap-1.5 overflow-x-auto no-scrollbar">
         {quickPrompts.map((prompt, i) => (
           <button
             key={i}
             onClick={() => handleSend(prompt)}
-            className="flex-shrink-0 text-[10px] bg-white border border-gray-300 hover:border-[#2f7b62] hover:text-[#2f7b62] text-gray-700 px-2 py-0.5 rounded-full transition flex items-center gap-1 shadow-2xs font-medium cursor-pointer"
+            className="flex-shrink-0 text-[10px] bg-white border border-gray-300 hover:border-[#0B5C4C] hover:text-[#0B5C4C] text-gray-700 px-2 py-0.5 rounded-full transition flex items-center gap-1 font-medium cursor-pointer"
           >
-            <Sparkles className="w-2.5 h-2.5 text-[#2f7b62]" />
+            <Sparkles className="w-2.5 h-2.5 text-[#0B5C4C]" />
             <span>{prompt}</span>
           </button>
         ))}
@@ -557,20 +557,20 @@ export function PatientAIChat({
           e.preventDefault();
           handleSend();
         }}
-        className="p-2.5 bg-white border-t border-gray-200 flex items-center gap-2"
+        className="p-2.5 bg-white border-t border-slate-200/80 flex items-center gap-2"
       >
         <input
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask to compare hospitals, start a case, or book a consult..."
-          className="flex-1 bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#2f7b62] transition"
+          className="flex-1 bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#0B5C4C] transition"
           disabled={loading}
         />
         <button
           type="submit"
           disabled={loading || !input.trim()}
-          className="bg-[#2f7b62] hover:bg-[#266450] disabled:opacity-50 text-white p-2 rounded-xl transition flex items-center justify-center shadow cursor-pointer"
+          className="bg-[#0B5C4C] hover:bg-[#094A3D] disabled:opacity-50 text-white p-2 rounded-xl transition flex items-center justify-center shadow cursor-pointer"
           aria-label="Send message"
         >
           <Send className="w-3.5 h-3.5" />

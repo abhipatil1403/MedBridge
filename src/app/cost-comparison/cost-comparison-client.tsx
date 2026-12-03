@@ -778,17 +778,17 @@ export function CostComparisonClient({
   };
 
   return (
-    <div className="bg-[#f8faf9] min-h-screen py-10 lg:py-12">
+    <div className="bg-[#FAFAF9] min-h-screen py-10 lg:py-12">
       <div className="container-custom space-y-10">
         {/* 1. Header Banner */}
-        <section className="bg-white rounded-3xl p-6 sm:p-10 border border-gray-200 shadow-xs space-y-4">
+        <section className="bg-white rounded-xl p-6 sm:p-10 border border-slate-200/80 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f0fdfa] text-[#2f7b62] border border-[#2f7b62]/20 text-xs font-bold uppercase tracking-wider mb-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FAFAF9] text-[#0B5C4C] border border-[#0B5C4C]/20 text-xs font-bold uppercase tracking-wider mb-2">
                 <Scale className="w-3.5 h-3.5" />
                 <span>Verified Cross-Country Healthcare Economics</span>
               </div>
-              <h1 className="text-2xl sm:text-4xl font-black text-[#0f1b2d] tracking-tight">
+              <h1 className="text-2xl sm:text-4xl font-black text-[#0B1F3A] tracking-tight">
                 Cross-Country Procedure Cost Benchmarking
               </h1>
               <p className="text-xs sm:text-sm text-gray-600 mt-1 max-w-2xl leading-relaxed">
@@ -796,13 +796,13 @@ export function CostComparisonClient({
               </p>
             </div>
 
-            <div className="bg-[#f0fdfa] border border-[#2f7b62]/30 p-4 rounded-2xl flex items-center gap-3 flex-shrink-0">
-              <div className="w-12 h-12 rounded-xl bg-[#2f7b62] text-white flex items-center justify-center font-black text-lg">
+            <div className="bg-[#FAFAF9] border border-[#0B5C4C]/30 p-4 rounded-2xl flex items-center gap-3 flex-shrink-0">
+              <div className="w-12 h-12 rounded-xl bg-[#0B5C4C] text-white flex items-center justify-center font-black text-lg">
                 {savingsPercent}%
               </div>
               <div>
                 <span className="text-[10px] font-bold text-gray-500 uppercase block">Average Net Savings</span>
-                <span className="text-xs font-black text-[#0f1b2d]">India vs {destB.name}</span>
+                <span className="text-xs font-black text-[#0B1F3A]">India vs {destB.name}</span>
               </div>
             </div>
           </div>
@@ -817,7 +817,7 @@ export function CostComparisonClient({
               <select
                 value={selectedProcKey}
                 onChange={(e) => setSelectedProcKey(e.target.value)}
-                className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-gray-900 focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-gray-900 focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
               >
                 {Object.values(PROCEDURES_DATA).map((p) => (
                   <option key={p.id} value={p.id}>
@@ -840,8 +840,8 @@ export function CostComparisonClient({
                     onClick={() => setSelectedDestKey(key)}
                     className={`py-2 px-1.5 rounded-xl text-xs font-bold transition flex flex-col items-center gap-0.5 border ${
                       selectedDestKey === key
-                        ? 'bg-[#0f1b2d] text-white border-[#0f1b2d] shadow-sm'
-                        : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
+                        ? 'bg-[#0B1F3A] text-white border-[#0B1F3A] shadow-sm'
+                        : 'bg-gray-50 text-gray-700 border-slate-200/80 hover:bg-gray-100'
                     }`}
                   >
                     <span className="text-base leading-none">{meta.flag}</span>
@@ -856,8 +856,8 @@ export function CostComparisonClient({
         {/* 2. Side-by-Side Comparison Dashboard */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Card A: India (Destination A) */}
-          <div className="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-8 border-2 border-[#2f7b62] shadow-sm flex flex-col justify-between space-y-6 relative overflow-hidden">
-            <div className="absolute top-0 right-0 bg-[#2f7b62] text-white text-[10px] font-extrabold uppercase px-3 py-1 rounded-bl-xl tracking-wider">
+          <div className="lg:col-span-6 bg-white rounded-xl p-6 sm:p-8 border-2 border-[#0B5C4C] shadow-sm flex flex-col justify-between space-y-6 relative overflow-hidden">
+            <div className="absolute top-0 right-0 bg-[#0B5C4C] text-white text-[10px] font-extrabold uppercase px-3 py-1 rounded-bl-xl tracking-wider">
               Destination A · Recommended
             </div>
 
@@ -865,18 +865,18 @@ export function CostComparisonClient({
               <div className="flex items-center gap-3">
                 <span className="text-3xl">🇮🇳</span>
                 <div>
-                  <h2 className="text-xl font-extrabold text-[#0f1b2d]">India (JCI & NABH Hospitals)</h2>
-                  <p className="text-xs text-[#2f7b62] font-bold">105+ Vetted Tertiary Hospitals</p>
+                  <h2 className="text-xl font-extrabold text-[#0B1F3A]">India (JCI & NABH Hospitals)</h2>
+                  <p className="text-xs text-[#0B5C4C] font-bold">105+ Vetted Tertiary Hospitals</p>
                 </div>
               </div>
 
               {/* Price Range */}
-              <div className="bg-[#f0fdfa] rounded-2xl p-4 border border-[#2f7b62]/20 space-y-1">
+              <div className="bg-[#FAFAF9] rounded-2xl p-4 border border-[#0B5C4C]/20 space-y-1">
                 <span className="text-[11px] text-gray-500 font-medium block">
                   Estimated Comprehensive Package
                 </span>
-                <div className="text-2xl sm:text-3xl font-black text-[#2f7b62]">
-                  <PriceDisplay amount={proc.indiaMin} maxAmount={proc.indiaMax} size="lg" className="text-[#2f7b62]" />
+                <div className="text-2xl sm:text-3xl font-black text-[#0B5C4C]">
+                  <PriceDisplay amount={proc.indiaMin} maxAmount={proc.indiaMax} size="lg" className="text-[#0B5C4C]" />
                 </div>
                 <span className="text-[10px] text-gray-500 block">
                   Includes Surgeon fees, modular OT, implants & private room
@@ -911,7 +911,7 @@ export function CostComparisonClient({
               <button
                 type="button"
                 onClick={() => setShowQuoteModal(true)}
-                className="w-full bg-[#2f7b62] hover:bg-[#266450] text-white py-3.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition shadow-md"
+                className="w-full bg-[#0B5C4C] hover:bg-[#094A3D] text-white py-3.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition shadow-md"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>Get Itemized Quote from 3 Indian Hospitals</span>
@@ -920,18 +920,18 @@ export function CostComparisonClient({
           </div>
 
           {/* Card B: Comparison Destination */}
-          <div className="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-sm flex flex-col justify-between space-y-6">
+          <div className="lg:col-span-6 bg-white rounded-xl p-6 sm:p-8 border border-slate-200/80 shadow-sm flex flex-col justify-between space-y-6">
             <div className="space-y-4">
               <div className="flex items-center gap-3">
                 <span className="text-3xl">{destB.flag}</span>
                 <div>
-                  <h2 className="text-xl font-extrabold text-[#0f1b2d]">{destB.name}</h2>
+                  <h2 className="text-xl font-extrabold text-[#0B1F3A]">{destB.name}</h2>
                   <p className="text-xs text-gray-500 font-semibold">Private Hospital Benchmark Rates</p>
                 </div>
               </div>
 
               {/* Price Range */}
-              <div className="bg-gray-50 rounded-2xl p-4 border border-gray-200 space-y-1">
+              <div className="bg-gray-50 rounded-2xl p-4 border border-slate-200/80 space-y-1">
                 <span className="text-[11px] text-gray-500 font-medium block">
                   Estimated Standard Cost (Self-Pay / Private)
                 </span>
@@ -959,8 +959,8 @@ export function CostComparisonClient({
 
                 <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
                   <span className="text-gray-400 block text-[10px] font-medium">Est. Savings in India</span>
-                  <span className="font-extrabold text-[#2f7b62] text-sm">{savingsPercent}%</span>
-                  <span className="text-[9px] text-[#2f7b62] font-semibold block">
+                  <span className="font-extrabold text-[#0B5C4C] text-sm">{savingsPercent}%</span>
+                  <span className="text-[9px] text-[#0B5C4C] font-semibold block">
                     Save <PriceDisplay amountUsd={netSavingsAmount} size="xs" showBaseUsdHint={false} />
                   </span>
                 </div>
@@ -977,20 +977,20 @@ export function CostComparisonClient({
                 </p>
               </div>
               <div className="text-right">
-                <PriceDisplay amountUsd={netSavingsAmount} size="md" className="font-black text-[#2f7b62]" />
+                <PriceDisplay amountUsd={netSavingsAmount} size="md" className="font-black text-[#0B5C4C]" />
               </div>
             </div>
           </div>
         </section>
 
         {/* 3. Itemized What's Included vs Excluded Table */}
-        <section className="bg-white rounded-3xl p-6 sm:p-10 border border-gray-200 shadow-xs space-y-6">
+        <section className="bg-white rounded-xl p-6 sm:p-10 border border-slate-200/80 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#2f7b62]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#0B5C4C]">
                 Line-by-Line Transparency
               </span>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#0f1b2d] tracking-tight mt-0.5">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B1F3A] tracking-tight mt-0.5">
                 Package Inclusions vs. Exclusions Breakdown
               </h2>
             </div>
@@ -1002,9 +1002,9 @@ export function CostComparisonClient({
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left border-collapse">
               <thead>
-                <tr className="border-b border-gray-200 bg-gray-50/70 text-gray-700 font-bold">
+                <tr className="border-b border-slate-200/80 bg-gray-50/70 text-gray-700 font-bold">
                   <th className="py-3 px-4 w-1/3">Care Element / Clinical Service</th>
-                  <th className="py-3 px-4 w-1/3 text-[#2f7b62]">India (JCI Hospital Package)</th>
+                  <th className="py-3 px-4 w-1/3 text-[#0B5C4C]">India (JCI Hospital Package)</th>
                   <th className="py-3 px-4 w-1/3 text-gray-700">{destB.name} (Typical Structure)</th>
                 </tr>
               </thead>
@@ -1014,9 +1014,9 @@ export function CostComparisonClient({
                     <td className="py-3.5 px-4 font-semibold text-gray-900">
                       {row.feature}
                     </td>
-                    <td className="py-3.5 px-4 text-[#2f7b62] font-medium">
+                    <td className="py-3.5 px-4 text-[#0B5C4C] font-medium">
                       <div className="flex items-start gap-1.5">
-                        <CheckCircle2 className="w-4 h-4 text-[#2f7b62] flex-shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-4 h-4 text-[#0B5C4C] flex-shrink-0 mt-0.5" />
                         <span>{row.india}</span>
                       </div>
                     </td>
@@ -1041,16 +1041,16 @@ export function CostComparisonClient({
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#2f7b62]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#0B5C4C]">
                 Accredited Hospital Network
               </span>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#0f1b2d] tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B1F3A] tracking-tight">
                 Top Indian Centers Performing {proc.name}
               </h2>
             </div>
             <Link
               href="/hospitals"
-              className="text-xs font-bold text-[#2f7b62] hover:underline flex items-center gap-1"
+              className="text-xs font-bold text-[#0B5C4C] hover:underline flex items-center gap-1"
             >
               <span>View all 105+ hospitals</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -1061,7 +1061,7 @@ export function CostComparisonClient({
             {hospitals.slice(0, 4).map((hosp) => (
               <div
                 key={hosp.id}
-                className="bg-white rounded-2xl border border-gray-200 p-4 shadow-xs hover:shadow-md transition space-y-3 flex flex-col justify-between"
+                className="bg-white rounded-2xl border border-slate-200/80 p-4 hover:shadow-md transition space-y-3 flex flex-col justify-between"
               >
                 <div className="space-y-2">
                   <div className="flex items-center gap-1.5 flex-wrap">
@@ -1087,12 +1087,12 @@ export function CostComparisonClient({
 
                 <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
                   <div className="text-[10px] text-gray-400">
-                    From <PriceDisplay amountUsd={proc.indiaMin} size="xs" className="font-black text-[#2f7b62]" />
+                    From <PriceDisplay amountUsd={proc.indiaMin} size="xs" className="font-black text-[#0B5C4C]" />
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowQuoteModal(true)}
-                    className="bg-[#2f7b62] hover:bg-[#266450] text-white px-3 py-1.5 rounded-xl text-xs font-bold"
+                    className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3 py-1.5 rounded-xl text-xs font-bold"
                   >
                     Request Quote
                   </button>
@@ -1103,9 +1103,9 @@ export function CostComparisonClient({
         </section>
 
         {/* 5. Ethics & Transparency Notice */}
-        <section className="bg-gray-100/70 border border-gray-200 rounded-2xl p-5 text-xs text-gray-500 space-y-2">
+        <section className="bg-gray-100/70 border border-slate-200/80 rounded-2xl p-5 text-xs text-gray-500 space-y-2">
           <div className="flex items-center gap-1.5 font-bold text-gray-700">
-            <ShieldCheck className="w-4 h-4 text-[#2f7b62]" />
+            <ShieldCheck className="w-4 h-4 text-[#0B5C4C]" />
             <span>Fair Healthcare Price Benchmarking Disclosure</span>
           </div>
           <p className="text-[11px] leading-relaxed">
@@ -1117,13 +1117,13 @@ export function CostComparisonClient({
       {/* Quote Request Modal */}
       {showQuoteModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-gray-200 animate-in fade-in zoom-in-95 duration-200 space-y-5">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200/80 animate-in fade-in zoom-in-95 duration-200 space-y-5">
             <div className="flex items-start justify-between border-b pb-3">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#2f7b62]">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#0B5C4C]">
                   Accredited Hospital Packages
                 </span>
-                <h3 className="font-extrabold text-lg text-[#0f1b2d] mt-0.5">
+                <h3 className="font-extrabold text-lg text-[#0B1F3A] mt-0.5">
                   Get Itemized Quote from 3 Indian Hospitals
                 </h3>
                 <p className="text-xs text-gray-500">
@@ -1144,16 +1144,16 @@ export function CostComparisonClient({
 
             {quoteCreatedCase ? (
               <div className="text-center py-6 space-y-4">
-                <div className="w-14 h-14 bg-emerald-100 text-[#2f7b62] rounded-full flex items-center justify-center mx-auto">
+                <div className="w-14 h-14 bg-emerald-100 text-[#0B5C4C] rounded-full flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
-                <h4 className="text-xl font-black text-[#0f1b2d]">Quote Request Initiated</h4>
+                <h4 className="text-xl font-black text-[#0B1F3A]">Quote Request Initiated</h4>
                 <p className="text-xs text-gray-600 max-w-sm mx-auto">
                   Your request for itemized comparison quotes for <strong>{proc.name}</strong> has been assigned to senior international care coordinators.
                 </p>
-                <div className="bg-[#f0fdfa] border border-[#2f7b62]/30 p-3 rounded-xl inline-block">
+                <div className="bg-[#FAFAF9] border border-[#0B5C4C]/30 p-3 rounded-xl inline-block">
                   <span className="text-[11px] text-gray-500 block">Case Tracking Reference:</span>
-                  <span className="font-mono font-black text-lg text-[#2f7b62]">{quoteCreatedCase.number}</span>
+                  <span className="font-mono font-black text-lg text-[#0B5C4C]">{quoteCreatedCase.number}</span>
                 </div>
                 <div className="pt-2 flex flex-col sm:flex-row gap-2 justify-center">
                   <button
@@ -1162,7 +1162,7 @@ export function CostComparisonClient({
                       setShowQuoteModal(false);
                       router.push(`/patient/cases/${quoteCreatedCase.id}`);
                     }}
-                    className="bg-[#2f7b62] hover:bg-[#266450] text-white px-5 py-2.5 rounded-xl text-xs font-bold transition shadow"
+                    className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2.5 rounded-xl text-xs font-bold transition shadow"
                   >
                     Open Patient Journey
                   </button>
@@ -1188,7 +1188,7 @@ export function CostComparisonClient({
                     value={patientName}
                     onChange={(e) => setPatientName(e.target.value)}
                     placeholder="e.g. Tariq Al-Mansoor"
-                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
 
@@ -1201,7 +1201,7 @@ export function CostComparisonClient({
                       value={patientEmail}
                       onChange={(e) => setPatientEmail(e.target.value)}
                       placeholder="tariq@example.com"
-                      className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                      className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                     />
                   </div>
 
@@ -1212,7 +1212,7 @@ export function CostComparisonClient({
                       value={patientPhone}
                       onChange={(e) => setPatientPhone(e.target.value)}
                       placeholder="+971 50 123 4567"
-                      className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                      className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1222,7 +1222,7 @@ export function CostComparisonClient({
                   <select
                     value={patientCountry}
                     onChange={(e) => setPatientCountry(e.target.value)}
-                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   >
                     <option value="United Arab Emirates">United Arab Emirates</option>
                     <option value="Saudi Arabia">Saudi Arabia</option>
@@ -1245,7 +1245,7 @@ export function CostComparisonClient({
                     value={clinicalNotes}
                     onChange={(e) => setClinicalNotes(e.target.value)}
                     placeholder="Mention preferred hospitals (e.g. Medanta, Apollo, Fortis), current medical reports available, or travel timeline..."
-                    className="w-full bg-gray-50 border border-gray-300 rounded-xl p-3 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl p-3 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
 
@@ -1260,7 +1260,7 @@ export function CostComparisonClient({
                   <button
                     type="submit"
                     disabled={submittingQuote}
-                    className="bg-[#2f7b62] hover:bg-[#266450] text-white px-5 py-2.5 rounded-xl font-bold flex items-center gap-1.5 transition shadow"
+                    className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2.5 rounded-xl font-bold flex items-center gap-1.5 transition shadow"
                   >
                     {submittingQuote ? 'Creating Quote Case...' : 'Request Binding Quotes'}
                     <Send className="w-3.5 h-3.5" />

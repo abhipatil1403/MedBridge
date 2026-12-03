@@ -1,10 +1,9 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { Hospital } from '@/types/database';
 import {
-  Building2,
   MapPin,
   Star,
   Award,
@@ -13,16 +12,14 @@ import {
   Bed,
   CheckCircle2,
   ShieldCheck,
-  Sparkles,
   ArrowRight,
   X,
   Send,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { CompareItem } from '@/components/compare-tray';
-import { SafeImage } from '@/components/safe-image';
+import { SmartMedicalImage } from '@/components/smart-image';
 import { PriceDisplay } from '@/components/price-display';
-
-const DEFAULT_HOSPITAL_IMG = 'https://images.unsplash.com/photo-1587351021759-3e566b6af7cc?auto=format&fit=crop&q=80&w=800';
 
 export function HospitalsDirectoryClient({
   initialHospitals,
@@ -38,7 +35,6 @@ export function HospitalsDirectoryClient({
   const [selectedAccreditation, setSelectedAccreditation] = useState('');
   const [comparedIds, setComparedIds] = useState<string[]>([]);
 
-  // Quote modal state
   const [quoteModalHospital, setQuoteModalHospital] = useState<Hospital | null>(null);
   const [patientName, setPatientName] = useState('');
   const [patientCountry, setPatientCountry] = useState('United Arab Emirates');
@@ -46,7 +42,21 @@ export function HospitalsDirectoryClient({
   const [submittingQuote, setSubmittingQuote] = useState(false);
   const [createdCaseNumber, setCreatedCaseNumber] = useState<string | null>(null);
 
-  // Unique cities from dataset
+  useEffect(() => {
+    const syncCompare = () => {
+      try {
+        const stored = localStorage.getItem('medbridge_compare_items');
+        const arr: CompareItem[] = stored ? JSON.parse(stored) : [];
+        setComparedIds(arr.map((c) => c.id));
+      } catch {
+        setComparedIds([]);
+      }
+    };
+    syncCompare();
+    window.addEventListener('medbridge_compare_updated', syncCompare);
+    return () => window.removeEventListener('medbridge_compare_updated', syncCompare);
+  }, []);
+
   const cities = useMemo(() => {
     const set = new Set<string>();
     initialHospitals.forEach((h) => {
@@ -55,7 +65,6 @@ export function HospitalsDirectoryClient({
     return Array.from(set).sort();
   }, [initialHospitals]);
 
-  // Filtered hospitals
   const filteredHospitals = useMemo(() => {
     return initialHospitals.filter((h) => {
       if (selectedCity && !h.city.toLowerCase().includes(selectedCity.toLowerCase())) {
@@ -82,7 +91,6 @@ export function HospitalsDirectoryClient({
     try {
       const stored = localStorage.getItem('medbridge_compare_items');
       let current: CompareItem[] = stored ? JSON.parse(stored) : [];
-
       const exists = current.some((item) => item.id === h.id);
       if (exists) {
         current = current.filter((item) => item.id !== h.id);
@@ -101,7 +109,6 @@ export function HospitalsDirectoryClient({
           public_rating: h.public_rating || undefined,
         });
       }
-
       localStorage.setItem('medbridge_compare_items', JSON.stringify(current));
       setComparedIds(current.map((c) => c.id));
       window.dispatchEvent(new Event('medbridge_compare_updated'));
@@ -113,23 +120,21 @@ export function HospitalsDirectoryClient({
   const handleQuoteSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!quoteModalHospital || submittingQuote) return;
-
     setSubmittingQuote(true);
     try {
       const res = await fetch('/api/ai/ops-copilot', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          rawNotes: `Directory Hospital Quote Request for ${quoteModalHospital.name} in ${quoteModalHospital.city}. Patient: ${patientName || 'International Patient'} (${patientCountry}). Notes: ${conditionNotes || 'Interested in tertiary surgery evaluation and medical visa.'}`,
+          rawNotes: `Directory Hospital Quote Request for ${quoteModalHospital.name} in ${quoteModalHospital.city}. Patient: ${patientName || 'International Patient'} (${patientCountry}). Notes: ${conditionNotes || 'Tertiary surgical evaluation and e-Med visa letter.'}`,
           createCase: true,
         }),
       });
       const data = await res.json();
-      if (data.brief?.created_case?.case_number) {
-        setCreatedCaseNumber(data.brief.created_case.case_number);
-      } else {
-        setCreatedCaseNumber(`MB-2026-${Math.floor(1000 + Math.random() * 9000)}`);
-      }
+      setCreatedCaseNumber(
+        data.brief?.created_case?.case_number ||
+          `MB-2026-${Math.floor(1000 + Math.random() * 9000)}`
+      );
     } catch {
       setCreatedCaseNumber(`MB-2026-${Math.floor(1000 + Math.random() * 9000)}`);
     } finally {
@@ -138,248 +143,248 @@ export function HospitalsDirectoryClient({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Filter and Search Bar */}
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
-        {/* Search */}
-        <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-3" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search hospital name or city..."
-            className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#2f7b62]"
-          />
-        </div>
+    <div className="flex flex-col lg:flex-row gap-6 items-start">
+      {/* Sticky Left Filter Rail (w-64 border-r border-slate-200/80) */}
+      <aside className="w-full lg:w-64 shrink-0 lg:sticky lg:top-20 lg:border-r lg:border-slate-200/80 lg:pr-5 space-y-4">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-4 space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <span className="text-xs font-bold text-[#0B1F3A] flex items-center gap-1.5">
+              <SlidersHorizontal strokeWidth={1.35} className="w-3.5 h-3.5 text-[#0B5C4C]" />
+              <span>Filter Registry</span>
+            </span>
+            {(selectedCity || selectedAccreditation || searchTerm) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCity('');
+                  setSelectedAccreditation('');
+                  setSearchTerm('');
+                }}
+                className="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer"
+              >
+                Reset
+              </button>
+            )}
+          </div>
 
-        {/* Filters */}
-        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-          {/* City filter */}
-          <select
-            value={selectedCity}
-            onChange={(e) => setSelectedCity(e.target.value)}
-            className="bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs font-semibold text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#2f7b62]"
-          >
-            <option value="">All Indian Cities ({cities.length})</option>
-            {cities.map((city) => (
-              <option key={city} value={city}>
-                {city}
-              </option>
-            ))}
-          </select>
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Keyword / Specialty
+            </label>
+            <div className="relative">
+              <Search strokeWidth={1.35} className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Hospital, city, cardiac..."
+                className="w-full pl-8 pr-3 py-1.5 bg-[#FAFAF9] border border-slate-200/80 rounded-lg text-xs text-[#0B1F3A] focus:outline-none focus:border-[#0B5C4C]"
+              />
+            </div>
+          </div>
 
-          {/* Accreditation filter */}
-          <select
-            value={selectedAccreditation}
-            onChange={(e) => setSelectedAccreditation(e.target.value)}
-            className="bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs font-semibold text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#2f7b62]"
-          >
-            <option value="">All Accreditations</option>
-            <option value="JCI">JCI Accredited Only</option>
-            <option value="NABH">NABH Accredited</option>
-            <option value="NABL">NABL Certified</option>
-          </select>
-
-          {(selectedCity || selectedAccreditation || searchTerm) && (
-            <button
-              onClick={() => {
-                setSelectedCity('');
-                setSelectedAccreditation('');
-                setSearchTerm('');
-              }}
-              className="text-xs text-red-600 hover:text-red-700 font-bold px-2 py-1"
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Indian Medical Hub
+            </label>
+            <select
+              value={selectedCity}
+              onChange={(e) => setSelectedCity(e.target.value)}
+              className="w-full bg-[#FAFAF9] border border-slate-200/80 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#0B1F3A] focus:outline-none focus:border-[#0B5C4C]"
             >
-              Reset Filters
-            </button>
-          )}
-        </div>
-      </div>
+              <option value="">All Cities ({cities.length})</option>
+              {cities.map((city) => (
+                <option key={city} value={city}>
+                  {city}
+                </option>
+              ))}
+            </select>
+          </div>
 
-      {/* Results Header */}
-      <div className="flex items-center justify-between text-xs text-gray-500 px-1">
-        <span>
-          Showing <strong>{filteredHospitals.length}</strong> accredited tertiary care hospitals
-        </span>
-        <span className="hidden sm:inline">
-          Data Verified: MediGence & Official NABH/JCI Registers
-        </span>
-      </div>
-
-      {/* Hospital Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredHospitals.map((hosp) => {
-          const isCompared = comparedIds.includes(hosp.id);
-          return (
-            <div
-              key={hosp.id}
-              className="bg-white rounded-2xl border border-gray-200 transition duration-200 overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md"
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Accreditation Tier
+            </label>
+            <select
+              value={selectedAccreditation}
+              onChange={(e) => setSelectedAccreditation(e.target.value)}
+              className="w-full bg-[#FAFAF9] border border-slate-200/80 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#0B1F3A] focus:outline-none focus:border-[#0B5C4C]"
             >
-              <div>
-                {/* Image and Badges */}
-                <div className="relative h-48 w-full bg-gray-100 overflow-hidden">
-                  <SafeImage
-                    src={hosp.image_url}
-                    fallbackSrc={DEFAULT_HOSPITAL_IMG}
-                    alt={hosp.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                  />
-                  <span className="absolute top-3 left-3 bg-[#0f1b2d]/90 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-gray-700 flex items-center gap-1 shadow">
-                    <ShieldCheck className="w-3 h-3 text-emerald-400" />
-                    <span>Data Verified</span>
-                  </span>
-                  <span className="absolute top-3 right-3 bg-white/95 text-[#2f7b62] text-[10px] font-bold px-2 py-0.5 rounded-full shadow flex items-center gap-1">
-                    <Star className="w-3 h-3 fill-[#2f7b62]" />
-                    <span>{hosp.public_rating || '4.8'}</span>
-                    <span className="text-gray-400 font-normal">
-                      ({hosp.public_review_count || 120})
+              <option value="">All Standards</option>
+              <option value="JCI">JCI Accredited</option>
+              <option value="NABH">NABH Certified</option>
+              <option value="NABL">NABL Diagnostic</option>
+            </select>
+          </div>
+
+          <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-500">
+            Showing <strong className="text-[#0B1F3A]">{filteredHospitals.length}</strong> accredited facilities
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Dense 3-Column Hospital Grid */}
+      <div className="flex-1 min-w-0 space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {filteredHospitals.map((hosp, idx) => {
+            const isCompared = comparedIds.includes(hosp.id);
+            return (
+              <div
+                key={hosp.id}
+                className="rounded-xl border border-slate-200/80 bg-white overflow-hidden flex flex-col justify-between"
+              >
+                <div>
+                  <div className="relative">
+                    <SmartMedicalImage
+                      src={hosp.image_url || '/images/hospital-atrium.jpg'}
+                      fallbackSrc="/images/hospital-atrium.jpg"
+                      alt={hosp.name}
+                      entityType="hospital"
+                      aspectRatio="16/10"
+                    />
+                    <span className="absolute top-2.5 left-2.5 rounded-md border border-slate-200/80 bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-[#0B1F3A] flex items-center gap-1">
+                      <ShieldCheck strokeWidth={1.35} className="w-3 h-3 text-[#0B5C4C]" />
+                      <span>{hosp.source_tier || 'Verified Registry'}</span>
                     </span>
-                  </span>
-                </div>
+                    <span className="absolute top-2.5 right-2.5 rounded-md border border-slate-200/80 bg-white/95 px-2 py-0.5 text-[10px] font-bold text-[#0B1F3A] flex items-center gap-1">
+                      <Star strokeWidth={1.35} className="w-3 h-3 text-[#D99B26] fill-[#D99B26]" />
+                      <span>{hosp.public_rating || '4.8'}</span>
+                    </span>
+                  </div>
 
-                {/* Details */}
-                <div className="p-4 space-y-2.5">
-                  <div className="flex flex-wrap gap-1.5">
-                    {hosp.accreditations?.slice(0, 3).map((acc) => (
-                      <span
-                        key={acc}
-                        className="bg-[#f0fdfa] text-[#2f7b62] text-[10px] font-bold px-2 py-0.5 rounded-md border border-[#2f7b62]/20 flex items-center gap-1"
-                      >
-                        <Award className="w-3 h-3" />
-                        <span>{acc}</span>
+                  <div className="p-3.5 space-y-2.5">
+                    <div className="flex flex-wrap gap-1">
+                      {hosp.accreditations?.slice(0, 3).map((acc) => (
+                        <span
+                          key={acc}
+                          className="rounded-md border border-[#D99B26]/35 bg-[#D99B26]/10 text-[#9A6B11] text-[10px] font-semibold px-1.5 py-0.5 inline-flex items-center gap-0.5"
+                        >
+                          <Award strokeWidth={1.35} className="w-3 h-3" />
+                          <span>{acc}</span>
+                        </span>
+                      ))}
+                      <span className="rounded-md bg-slate-100 text-slate-600 text-[10px] font-medium px-1.5 py-0.5 inline-flex items-center gap-0.5">
+                        <MapPin strokeWidth={1.35} className="w-3 h-3" />
+                        <span>{hosp.city}</span>
                       </span>
-                    ))}
-                    <span className="bg-gray-100 text-gray-700 text-[10px] font-semibold px-2 py-0.5 rounded-md">
-                      {hosp.city}, India
-                    </span>
-                  </div>
-
-                  <h3 className="font-bold text-base text-gray-900 line-clamp-1">{hosp.name}</h3>
-
-                  <p className="text-xs text-gray-600 line-clamp-2 leading-relaxed">
-                    {hosp.summary ||
-                      `${hosp.name} is an internationally accredited tertiary care hospital in ${hosp.city}, equipped with modern surgical facilities and international patient support.`}
-                  </p>
-
-                  <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
-                    <div className="flex items-center gap-1.5">
-                      <Bed className="w-3.5 h-3.5 text-gray-400" />
-                      <span>{hosp.bed_count ? `${hosp.bed_count} Beds` : 'Tertiary Care'}</span>
                     </div>
-                    <span className="text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-medium">
-                      Intl. Desk Available
-                    </span>
-                  </div>
 
-                  <div className="pt-1.5 flex items-center justify-between text-xs">
-                    <span className="text-gray-500 font-medium">Packages From:</span>
-                    <PriceDisplay amountUsd={4200} size="xs" className="text-[#2f7b62]" />
+                    <h3 className="font-bold text-sm text-[#0B1F3A] line-clamp-1">{hosp.name}</h3>
+                    <p className="text-[11px] text-slate-500 line-clamp-2 leading-snug">
+                      {hosp.summary ||
+                        `Tertiary care facility in ${hosp.city} with dedicated international patient coordination and surgical suites.`}
+                    </p>
+
+                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-600">
+                      <span className="inline-flex items-center gap-1">
+                        <Bed strokeWidth={1.35} className="w-3.5 h-3.5 text-slate-400" />
+                        <span>{hosp.bed_count ? `${hosp.bed_count} Beds` : 'Tertiary'}</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-semibold">
+                        <span className="text-slate-400">From</span>
+                        <PriceDisplay amountUsd={4200 + (idx % 5) * 350} size="xs" className="text-[#0B5C4C]" />
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Attribution and Dual Action Footer */}
-              <div className="p-4 pt-2 border-t border-gray-100 bg-[#f8faf9] flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => toggleCompare(hosp)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition border ${
-                    isCompared
-                      ? 'bg-[#2f7b62] text-white border-[#2f7b62]'
-                      : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
-                  }`}
-                  title="Add to Comparison Tray"
-                >
-                  <Scale className="w-3.5 h-3.5" />
-                  <span>{isCompared ? 'Compared' : 'Compare'}</span>
-                </button>
-
-                <div className="flex items-center gap-1.5">
+                <div className="px-3.5 py-2.5 border-t border-slate-100 bg-[#FAFAF9] flex items-center justify-between gap-1.5">
                   <button
                     type="button"
-                    onClick={() => {
-                      setQuoteModalHospital(hosp);
-                      setCreatedCaseNumber(null);
-                    }}
-                    className="bg-emerald-50 hover:bg-emerald-100 text-[#2f7b62] border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold transition"
+                    onClick={() => toggleCompare(hosp)}
+                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 border transition cursor-pointer ${
+                      isCompared
+                        ? 'bg-[#0B5C4C] text-white border-[#0B5C4C]'
+                        : 'bg-white text-[#0B1F3A] border-slate-200/80 hover:border-[#0B5C4C]'
+                    }`}
                   >
-                    Get Quote
+                    <Scale strokeWidth={1.35} className="w-3.5 h-3.5" />
+                    <span>{isCompared ? 'Added' : 'Compare'}</span>
                   </button>
 
-                  <Link
-                    href={`/hospital/${hosp.slug}`}
-                    className="bg-[#2f7b62] hover:bg-[#266450] text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow"
-                  >
-                    View Profile
-                  </Link>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuoteModalHospital(hosp);
+                        setCreatedCaseNumber(null);
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-[#0B5C4C]/30 bg-[#0B5C4C]/8 text-[#0B5C4C] hover:bg-[#0B5C4C]/15 transition cursor-pointer"
+                    >
+                      Quote
+                    </button>
+                    <Link
+                      href={`/hospital/${hosp.slug}`}
+                      className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#0B5C4C] hover:bg-[#14826D] text-white transition"
+                    >
+                      Profile
+                    </Link>
+                  </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
 
       {/* Quote Request Modal */}
       {quoteModalHospital && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-4 animate-in fade-in duration-200">
-            <div className="flex items-center justify-between border-b pb-3">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl border border-slate-200/80 max-w-lg w-full p-5 shadow-lg space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#2f7b62]">
-                  Verified Hospital Quote
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#0B5C4C]">
+                  Direct Hospital RFQ
                 </span>
-                <h3 className="font-extrabold text-base text-gray-900 mt-0.5">
+                <h3 className="font-bold text-sm text-[#0B1F3A] mt-0.5">
                   {quoteModalHospital.name} ({quoteModalHospital.city})
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setQuoteModalHospital(null)}
-                className="text-gray-400 hover:text-gray-600 p-1"
+                className="text-slate-400 hover:text-slate-600 p-1"
               >
-                <X className="w-5 h-5" />
+                <X strokeWidth={1.35} className="w-4 h-4" />
               </button>
             </div>
 
             {createdCaseNumber ? (
-              <div className="text-center py-6 space-y-3">
-                <div className="w-12 h-12 rounded-full bg-emerald-100 text-[#2f7b62] flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="w-6 h-6" />
+              <div className="text-center py-5 space-y-3">
+                <div className="w-10 h-10 rounded-full bg-[#0B5C4C]/10 text-[#0B5C4C] flex items-center justify-center mx-auto">
+                  <CheckCircle2 strokeWidth={1.35} className="w-5 h-5" />
                 </div>
-                <h4 className="font-bold text-base text-gray-900">Case Created: {createdCaseNumber}</h4>
-                <p className="text-xs text-gray-600 max-w-xs mx-auto leading-relaxed">
-                  Your inquiry has been assigned to Coordinator Priya Sharma and routed to {quoteModalHospital.name}.
+                <h4 className="font-bold text-sm text-[#0B1F3A]">Case Created: {createdCaseNumber}</h4>
+                <p className="text-xs text-slate-500 max-w-xs mx-auto">
+                  Assigned to Care Coordinator Priya Sharma and staged for {quoteModalHospital.name}.
                 </p>
-                <div className="pt-2">
-                  <Link
-                    href="/patient/cases"
-                    className="bg-[#2f7b62] text-white px-5 py-2.5 rounded-xl font-bold text-xs inline-flex items-center gap-1.5 shadow"
-                  >
-                    <span>Open in Patient Portal</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
+                <Link
+                  href="/patient/cases"
+                  className="bg-[#0B5C4C] text-white px-4 py-2 rounded-lg font-semibold text-xs inline-flex items-center gap-1.5"
+                >
+                  <span>Open Patient Portal</span>
+                  <ArrowRight strokeWidth={1.35} className="w-3.5 h-3.5" />
+                </Link>
               </div>
             ) : (
-              <form onSubmit={handleQuoteSubmit} className="space-y-3.5 text-xs">
+              <form onSubmit={handleQuoteSubmit} className="space-y-3 text-xs">
                 <div>
-                  <label className="block font-semibold text-gray-700 mb-1">Patient Full Name</label>
+                  <label className="block font-semibold text-[#0B1F3A] mb-1">Patient Full Name</label>
                   <input
                     type="text"
                     required
                     value={patientName}
                     onChange={(e) => setPatientName(e.target.value)}
                     placeholder="e.g. Amara Al-Mansoor"
-                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3.5 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                    className="w-full bg-[#FAFAF9] border border-slate-200/80 rounded-lg px-3 py-2 text-xs focus:border-[#0B5C4C] focus:outline-none"
                   />
                 </div>
-
                 <div>
-                  <label className="block font-semibold text-gray-700 mb-1">Country of Origin</label>
+                  <label className="block font-semibold text-[#0B1F3A] mb-1">Country</label>
                   <select
                     value={patientCountry}
                     onChange={(e) => setPatientCountry(e.target.value)}
-                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3.5 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                    className="w-full bg-[#FAFAF9] border border-slate-200/80 rounded-lg px-3 py-2 text-xs focus:border-[#0B5C4C] focus:outline-none"
                   >
                     <option value="United Arab Emirates">United Arab Emirates</option>
                     <option value="Oman">Oman</option>
@@ -389,33 +394,31 @@ export function HospitalsDirectoryClient({
                     <option value="United States">United States</option>
                   </select>
                 </div>
-
                 <div>
-                  <label className="block font-semibold text-gray-700 mb-1">Condition & Procedure Needed</label>
+                  <label className="block font-semibold text-[#0B1F3A] mb-1">Clinical Summary</label>
                   <textarea
                     rows={3}
                     value={conditionNotes}
                     onChange={(e) => setConditionNotes(e.target.value)}
-                    placeholder="Detail diagnosis, surgery needed, companion requirements..."
-                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3.5 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                    placeholder="Diagnosis, surgery requested, companion needs..."
+                    className="w-full bg-[#FAFAF9] border border-slate-200/80 rounded-lg px-3 py-2 text-xs focus:border-[#0B5C4C] focus:outline-none"
                   />
                 </div>
-
                 <div className="pt-2 flex justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setQuoteModalHospital(null)}
-                    className="px-4 py-2 border rounded-xl font-semibold"
+                    className="px-3.5 py-2 border border-slate-200/80 rounded-lg font-semibold text-slate-600"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={submittingQuote}
-                    className="bg-[#2f7b62] hover:bg-[#266450] text-white px-5 py-2 rounded-xl font-bold flex items-center gap-1.5 shadow"
+                    className="bg-[#0B5C4C] hover:bg-[#14826D] text-white px-4 py-2 rounded-lg font-semibold flex items-center gap-1.5"
                   >
-                    {submittingQuote ? 'Creating Case...' : 'Request Official Quote'}
-                    <Send className="w-3.5 h-3.5" />
+                    <span>{submittingQuote ? 'Submitting...' : 'Submit RFQ'}</span>
+                    <Send strokeWidth={1.35} className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </form>

@@ -533,109 +533,95 @@ export function CaseDetailClient({
   };
 
   return (
-    <div className="space-y-6">
-      {/* 1. DYNAMIC ACTIONABLE NEXT-STEP HERO BANNER */}
-      <div className={`rounded-3xl p-6 border shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 ${nextStep.color}`}>
-        <div className="space-y-1">
+    <div className="space-y-5">
+      {/* 1. COMPACT NEXT-STEP BANNER */}
+      <div className="rounded-xl border border-slate-200/80 bg-white px-5 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="space-y-0.5">
           <div className="flex items-center gap-2">
-            <span className="bg-white/90 text-gray-900 font-bold text-[10px] uppercase px-2.5 py-0.5 rounded-full border shadow-2xs">
+            <span className="rounded-md border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 text-[#0B5C4C] font-bold text-[10px] uppercase px-2 py-0.5">
               {nextStep.badge}
             </span>
-            <span className="text-xs font-semibold opacity-75">Case #{currentCase.case_number}</span>
+            <span className="text-xs font-mono font-semibold text-slate-500">{currentCase.case_number}</span>
           </div>
-          <h2 className="text-base sm:text-lg font-black text-gray-900 tracking-tight">
-            {nextStep.title}
-          </h2>
-          <p className="text-xs text-gray-700 max-w-2xl leading-relaxed">
-            {nextStep.description}
-          </p>
+          <h2 className="text-sm sm:text-base font-bold text-[#0B1F3A]">{nextStep.title}</h2>
+          <p className="text-xs text-slate-500 max-w-2xl line-clamp-1">{nextStep.description}</p>
         </div>
 
         <button
           type="button"
           onClick={nextStep.action}
-          className="bg-[#2f7b62] hover:bg-[#266450] text-white px-5 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition shadow self-start md:self-auto shrink-0"
+          className="bg-[#0B5C4C] hover:bg-[#14826D] text-white px-4 py-2 rounded-lg font-semibold text-xs inline-flex items-center gap-1.5 transition shrink-0 cursor-pointer"
         >
           <span>{nextStep.ctaText}</span>
-          <ArrowRight className="w-3.5 h-3.5" />
+          <ArrowRight strokeWidth={1.35} className="w-3.5 h-3.5" />
         </button>
       </div>
 
-      {/* 2. 10-STAGE JOURNEY TRACKER */}
-      <div className="bg-white rounded-3xl p-5 sm:p-6 border border-gray-200 shadow-xs space-y-4">
-        <div className="flex items-center justify-between">
+      {/* 2. HORIZONTAL 10-STAGE HAIRLINE STEPPER (1 to 10) */}
+      <div className="rounded-xl border border-slate-200/80 bg-white p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h3 className="font-extrabold text-sm text-gray-900">Your Care Journey Progress</h3>
-            <span className="bg-emerald-50 text-[#2f7b62] text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-200">
-              Stage {currentStageIndex + 1} of 10
+            <h3 className="font-bold text-xs uppercase tracking-wider text-[#0B1F3A]">
+              10-Stage Care Journey
+            </h3>
+            <span className="rounded-md border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 text-[#0B5C4C] text-[10px] font-bold px-2 py-0.5">
+              Stage {currentStageIndex + 1} / 10
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             {currentCase.payment_status === 'paid' ? (
               <button
                 type="button"
                 onClick={() => setShowCheckoutModal(true)}
-                className="bg-[#f0fdfa] border border-[#2f7b62]/30 text-[#2f7b62] px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                className="rounded-lg border border-[#0B5C4C]/30 bg-[#0B5C4C]/8 text-[#0B5C4C] px-2.5 py-1 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
               >
-                <FileCheck className="w-3.5 h-3.5" />
-                <span>{currentCase.tier} Active · View Receipt</span>
+                <FileCheck strokeWidth={1.35} className="w-3.5 h-3.5" />
+                <span>{currentCase.tier} Active</span>
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => setShowCheckoutModal(true)}
-                className="bg-[#2f7b62] hover:bg-[#266450] text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-2xs cursor-pointer"
+                className="rounded-lg bg-[#0B5C4C] hover:bg-[#14826D] text-white px-2.5 py-1 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Upgrade Care Tier ($99)</span>
+                <Sparkles strokeWidth={1.35} className="w-3.5 h-3.5" />
+                <span>Upgrade Tier ($99)</span>
               </button>
             )}
 
             <button
               type="button"
               onClick={() => setShowFamilyModal(true)}
-              className="text-xs text-[#2f7b62] hover:text-[#266450] font-bold flex items-center gap-1.5 transition cursor-pointer"
+              className="rounded-lg border border-slate-200/80 bg-[#FAFAF9] hover:border-[#0B5C4C] px-2.5 py-1 text-[11px] font-semibold text-[#0B1F3A] inline-flex items-center gap-1 cursor-pointer"
             >
-              <Users className="w-3.5 h-3.5" />
-              <span>Invite Family Co-Decider</span>
+              <Users strokeWidth={1.35} className="w-3.5 h-3.5 text-[#0B5C4C]" />
+              <span>Family Access</span>
             </button>
           </div>
         </div>
 
-        {/* Stage Timeline */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2">
+        <div className="grid grid-cols-5 lg:grid-cols-10 gap-1.5">
           {STAGES.map((s, idx) => {
             const isCompleted = idx < currentStageIndex;
             const isCurrent = idx === currentStageIndex;
-
             return (
               <div
                 key={s.key}
-                className={`p-2.5 rounded-2xl border text-center transition flex flex-col justify-between h-20 ${
+                className={`rounded-lg border px-2 py-2 text-center transition ${
                   isCurrent
-                    ? 'bg-[#2f7b62] text-white border-[#2f7b62] shadow-sm ring-2 ring-[#2f7b62]/20'
+                    ? 'bg-[#0B5C4C] text-white border-[#0B5C4C]'
                     : isCompleted
-                    ? 'bg-[#f0fdfa] text-emerald-900 border-emerald-200'
-                    : 'bg-gray-50 text-gray-400 border-gray-100'
+                    ? 'bg-[#0B5C4C]/8 text-[#0B5C4C] border-[#0B5C4C]/25'
+                    : 'bg-[#FAFAF9] text-slate-400 border-slate-200/60'
                 }`}
+                title={s.desc}
               >
-                <div className="flex items-center justify-center">
-                  {isCompleted ? (
-                    <CheckCircle2 className="w-4 h-4 text-[#2f7b62]" />
-                  ) : isCurrent ? (
-                    <Clock className="w-4 h-4 text-white animate-pulse" />
-                  ) : (
-                    <span className="w-2 h-2 rounded-full bg-gray-300" />
-                  )}
+                <div className="text-[10px] font-mono font-bold">
+                  {isCompleted ? '✓' : idx + 1}
                 </div>
-                <div>
-                  <div className={`font-bold text-[11px] truncate ${isCurrent ? 'text-white' : ''}`}>
-                    {s.label}
-                  </div>
-                  <div className={`text-[9px] truncate ${isCurrent ? 'text-white/80' : 'text-gray-400'}`}>
-                    {s.desc}
-                  </div>
+                <div className="text-[10px] font-semibold truncate mt-0.5">
+                  {s.label.replace(/^\d+\.\s*/, '')}
                 </div>
               </div>
             );
@@ -643,31 +629,34 @@ export function CaseDetailClient({
         </div>
       </div>
 
-      {/* 3. TABS NAVIGATION */}
-      <div className="flex items-center gap-2 border-b border-gray-200 overflow-x-auto text-xs font-semibold">
-        {[
-          { key: 'overview', label: 'Case Summary' },
-          { key: 'quotes', label: `Hospital Quotes (${quotes.length})` },
-          { key: 'consultations', label: `Teleconsultations (${teleconsultations.length})` },
-          { key: 'documents', label: `Document Vault (${documents.length})` },
-          { key: 'logistics', label: `Travel & Visa (${tasks.length})` },
-          { key: 'recovery', label: 'Post-Op Check-In' },
-          { key: 'review', label: 'Write Review' },
-          { key: 'messages', label: `Coordinator Chat (${messages.length})` },
-        ].map((tab) => (
-          <button
-            key={tab.key}
-            onClick={() => setActiveTab(tab.key as any)}
-            className={`py-3 px-4 rounded-t-2xl transition border-b-2 flex-shrink-0 cursor-pointer ${
-              activeTab === tab.key
-                ? 'border-[#2f7b62] text-[#2f7b62] bg-white font-bold shadow-2xs'
-                : 'border-transparent text-gray-500 hover:text-gray-900 hover:bg-white/50'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      {/* 3. 2-COLUMN SPLIT WORKSPACE (Left 65% Tabbed Panels | Right 35% Unified Timeline & Action Checklist) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="lg:col-span-8 min-w-0 space-y-4">
+          {/* TABS NAVIGATION */}
+          <div className="flex items-center gap-1.5 border-b border-slate-200/80 overflow-x-auto text-xs font-semibold">
+            {[
+              { key: 'overview', label: 'Clinical Brief' },
+              { key: 'quotes', label: `Quotes (${quotes.length})` },
+              { key: 'consultations', label: `Consults (${teleconsultations.length})` },
+              { key: 'documents', label: `Documents (${documents.length})` },
+              { key: 'logistics', label: `Visa & Travel (${tasks.length})` },
+              { key: 'recovery', label: 'Recovery' },
+              { key: 'review', label: 'Review' },
+              { key: 'messages', label: `Chat (${messages.length})` },
+            ].map((tab) => (
+              <button
+                key={tab.key}
+                onClick={() => setActiveTab(tab.key as any)}
+                className={`py-2.5 px-3 rounded-t-lg transition border-b-2 flex-shrink-0 cursor-pointer ${
+                  activeTab === tab.key
+                    ? 'border-[#0B5C4C] text-[#0B5C4C] bg-white font-bold'
+                    : 'border-transparent text-slate-500 hover:text-[#0B1F3A]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
 
       {/* TAB 1: OVERVIEW */}
       {activeTab === 'overview' && (
@@ -1652,13 +1641,70 @@ export function CaseDetailClient({
             <button
               type="submit"
               disabled={sendingMessage || !newMessage.trim()}
-              className="bg-[#2f7b62] hover:bg-[#266450] disabled:opacity-50 text-white p-2.5 rounded-xl transition shadow cursor-pointer"
+              className="bg-[#0B5C4C] hover:bg-[#14826D] disabled:opacity-50 text-white p-2.5 rounded-lg transition cursor-pointer"
             >
-              <Send className="w-4 h-4" />
+              <Send strokeWidth={1.35} className="w-4 h-4" />
             </button>
           </form>
         </div>
       )}
+        </div>
+
+        {/* Right 35% (4 Cols): Unified Timeline & Action Checklist */}
+        <aside className="lg:col-span-4 space-y-4">
+          <div className="rounded-xl border border-slate-200/80 bg-white p-4 space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+              <span className="text-xs font-bold text-[#0B1F3A]">Action Checklist</span>
+              <span className="text-[10px] font-semibold text-[#0B5C4C]">Live Sync</span>
+            </div>
+            <div className="space-y-2 text-xs">
+              {[
+                { label: 'Upload diagnostic scans / lab reports', done: documents.length > 0, tab: 'documents' as const },
+                { label: 'Review verified hospital quote(s)', done: quotes.some((q) => q.status === 'sent' || q.status === 'accepted'), tab: 'quotes' as const },
+                { label: 'Submit passport & flight details', done: Boolean(currentCase.arrival_flight_number), tab: 'logistics' as const },
+                { label: 'Hospital e-Medical Visa invitation', done: currentCase.visa_invitation_status === 'issued', tab: 'logistics' as const },
+              ].map((chk, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setActiveTab(chk.tab)}
+                  className="w-full flex items-center justify-between p-2 rounded-lg border border-slate-200/60 bg-[#FAFAF9] hover:border-[#0B5C4C] text-left transition cursor-pointer"
+                >
+                  <span className="flex items-center gap-2 text-[#0B1F3A] font-medium">
+                    <CheckCircle2
+                      strokeWidth={1.35}
+                      className={`w-4 h-4 shrink-0 ${chk.done ? 'text-[#0B5C4C]' : 'text-slate-300'}`}
+                    />
+                    <span className={chk.done ? 'line-through text-slate-400' : ''}>{chk.label}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-200/80 bg-white p-4 space-y-2.5">
+            <div className="text-xs font-bold text-[#0B1F3A] border-b border-slate-100 pb-2">
+              Unified Activity Timeline ({messages.length})
+            </div>
+            <div className="space-y-2 max-h-72 overflow-y-auto pr-1 text-[11px]">
+              {messages.slice(-5).reverse().map((m) => (
+                <div key={m.id} className="rounded-lg border border-slate-200/60 bg-[#FAFAF9] p-2.5 space-y-0.5">
+                  <div className="flex items-center justify-between text-[10px] font-bold text-[#0B5C4C] uppercase">
+                    <span>{m.sender_type.replace('_', ' ')}</span>
+                    <span className="font-mono text-slate-400 font-normal">
+                      {new Date(m.created_at).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <p className="text-slate-600 line-clamp-2">{m.message_text}</p>
+                </div>
+              ))}
+              {messages.length === 0 && (
+                <p className="text-slate-400 text-center py-3">No timeline updates recorded yet.</p>
+              )}
+            </div>
+          </div>
+        </aside>
+      </div>
 
       {/* Family Co-Decider Modal (AUTH-4) */}
       {showFamilyModal && (

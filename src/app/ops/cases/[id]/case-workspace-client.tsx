@@ -644,9 +644,9 @@ export function CaseWorkspaceClient({
   return (
     <div className="space-y-6">
       {/* TOP COMMAND STRIP: Case Status & Quick Actions */}
-      <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl p-5 border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#f0fdfa] text-[#2f7b62] flex items-center justify-center font-bold">
+          <div className="w-11 h-11 rounded-2xl bg-[#FAFAF9] text-[#0B5C4C] flex items-center justify-center font-bold">
             <UserSquare2 className="w-6 h-6" />
           </div>
           <div>
@@ -657,7 +657,7 @@ export function CaseWorkspaceClient({
               <span className="bg-blue-50 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-200">
                 Tier: {currentCase.tier}
               </span>
-              <span className="bg-[#f0fdfa] text-[#2f7b62] text-[10px] font-bold px-2 py-0.5 rounded-full border border-[#2f7b62]/20">
+              <span className="bg-[#FAFAF9] text-[#0B5C4C] text-[10px] font-bold px-2 py-0.5 rounded-full border border-[#0B5C4C]/20">
                 {currentCase.target_specialty}
               </span>
             </div>
@@ -672,7 +672,7 @@ export function CaseWorkspaceClient({
           <button
             type="button"
             onClick={() => setShowRfqModal(true)}
-            className="bg-[#2f7b62] hover:bg-[#266450] text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-xs"
+            className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"
           >
             <Send className="w-3.5 h-3.5" />
             <span>Dispatch RFQ to Hospital IPD</span>
@@ -683,7 +683,7 @@ export function CaseWorkspaceClient({
             onClick={() => setShowQuoteModal(true)}
             className="bg-white hover:bg-gray-50 border border-gray-300 text-gray-800 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition"
           >
-            <Plus className="w-3.5 h-3.5 text-[#2f7b62]" />
+            <Plus className="w-3.5 h-3.5 text-[#0B5C4C]" />
             <span>Direct Binding Quote</span>
           </button>
 
@@ -691,7 +691,7 @@ export function CaseWorkspaceClient({
             type="button"
             onClick={handle1ClickDispatchLogistics}
             disabled={dispatchingPartner}
-            className="bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-xs"
+            className="bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"
           >
             <Truck className="w-3.5 h-3.5" />
             <span>{dispatchingPartner ? 'Dispatching...' : '1-Click Ground Dispatch'}</span>
@@ -700,7 +700,7 @@ export function CaseWorkspaceClient({
           <button
             type="button"
             onClick={() => setShowWhatsAppModal(true)}
-            className="bg-[#25D366] hover:bg-[#1ebd5a] text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-xs cursor-pointer"
+            className="bg-[#25D366] hover:bg-[#1ebd5a] text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
           >
             <MessageCircle className="w-3.5 h-3.5" />
             <span>Simulate WhatsApp Inbound</span>
@@ -709,9 +709,9 @@ export function CaseWorkspaceClient({
       </div>
 
       {/* AUTONOMOUS CASE ORCHESTRATOR ACTION BAR */}
-      <div className="bg-gradient-to-r from-[#0f1b2d] via-[#13253e] to-[#163344] rounded-3xl p-4 sm:p-5 border border-[#2f7b62]/40 text-white shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-gradient-to-r from-[#0B1F3A] via-[#13253e] to-[#163344] rounded-xl p-4 sm:p-5 border border-[#0B5C4C]/40 text-white shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-[#2f7b62] flex items-center justify-center shrink-0 shadow">
+          <div className="w-11 h-11 rounded-2xl bg-[#0B5C4C] flex items-center justify-center shrink-0 shadow">
             <Bot className="w-6 h-6 text-white" />
           </div>
           <div>
@@ -733,7 +733,7 @@ export function CaseWorkspaceClient({
           type="button"
           onClick={handleRunAutonomousOrchestrator}
           disabled={orchestrating}
-          className="bg-[#2f7b62] hover:bg-[#266450] disabled:opacity-60 text-white px-5 py-2.5 rounded-2xl text-xs font-extrabold flex items-center justify-center gap-2 transition shadow-lg shrink-0 cursor-pointer"
+          className="bg-[#0B5C4C] hover:bg-[#094A3D] disabled:opacity-60 text-white px-5 py-2.5 rounded-2xl text-xs font-extrabold flex items-center justify-center gap-2 transition shadow-lg shrink-0 cursor-pointer"
         >
           {orchestrating ? (
             <RefreshCw className="w-4 h-4 animate-spin" />
@@ -748,9 +748,9 @@ export function CaseWorkspaceClient({
         {/* COLUMN 1: Case Details & Journey Controls (4 Cols) */}
         <div className="lg:col-span-4 space-y-5">
           {/* Clinical Case Profile */}
-          <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl p-5 border border-slate-200/80 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#2f7b62]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#0B5C4C]">
                 Clinical Summary
               </span>
               <span className="text-[11px] font-bold text-gray-400">
@@ -782,7 +782,7 @@ export function CaseWorkspaceClient({
           </div>
 
           {/* 10-Stage Workflow Control */}
-          <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-xs space-y-3 text-xs">
+          <div className="bg-white rounded-xl p-5 border border-slate-200/80 space-y-3 text-xs">
             <div className="flex items-center justify-between">
               <h4 className="font-extrabold text-sm text-gray-900">Journey Stage Control</h4>
               <span className="text-[10px] text-gray-400">Active Stage</span>
@@ -790,7 +790,7 @@ export function CaseWorkspaceClient({
             <select
               value={currentCase.stage}
               onChange={(e) => handleStageChange(e.target.value as CaseStage)}
-              className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs font-bold text-gray-800 focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+              className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs font-bold text-gray-800 focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
             >
               {STAGES.map((s) => (
                 <option key={s.key} value={s.key}>
@@ -830,7 +830,7 @@ export function CaseWorkspaceClient({
                   type="button"
                   onClick={handleRequestVisaLetter}
                   disabled={requestingVisa || currentCase.visa_invitation_status === 'requested'}
-                  className="w-full bg-[#f0fdfa] hover:bg-[#e0f7f2] border border-[#2f7b62]/30 text-[#2f7b62] p-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition"
+                  className="w-full bg-[#FAFAF9] hover:bg-[#e0f7f2] border border-[#0B5C4C]/30 text-[#0B5C4C] p-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition"
                 >
                   <Plane className="w-4 h-4" />
                   <span>{requestingVisa ? 'Requesting...' : 'Request Visa Invitation from Hospital'}</span>
@@ -868,15 +868,15 @@ export function CaseWorkspaceClient({
           </div>
 
           {/* Real Document Vault & Fast Upload */}
-          <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-xs space-y-3 text-xs">
+          <div className="bg-white rounded-xl p-5 border border-slate-200/80 space-y-3 text-xs">
             <div className="flex items-center justify-between pb-2 border-b border-gray-100">
               <div className="flex items-center gap-2">
-                <FileText className="w-4 h-4 text-[#2f7b62]" />
+                <FileText className="w-4 h-4 text-[#0B5C4C]" />
                 <h4 className="font-extrabold text-sm text-gray-900">
                   Case Documents Vault ({documents.length})
                 </h4>
               </div>
-              <label className="bg-[#2f7b62] hover:bg-[#266450] text-white px-2.5 py-1 rounded-xl text-[11px] font-bold cursor-pointer transition shadow-2xs flex items-center gap-1">
+              <label className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-2.5 py-1 rounded-xl text-[11px] font-bold cursor-pointer transition flex items-center gap-1">
                 <Upload className="w-3 h-3" />
                 <span>{uploadingDoc ? 'Uploading...' : 'Upload'}</span>
                 <input
@@ -898,16 +898,16 @@ export function CaseWorkspaceClient({
                   >
                     <div className="min-w-0 flex-1">
                       <p className="font-bold text-gray-900 truncate text-[11px]">{d.file_name || d.name}</p>
-                      <span className="text-[9px] text-[#2f7b62] font-semibold uppercase">{d.doc_category || 'medical_record'}</span>
+                      <span className="text-[9px] text-[#0B5C4C] font-semibold uppercase">{d.doc_category || 'medical_record'}</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleDownloadDoc(d)}
                       disabled={downloadingDocId === (d.id || d.name)}
-                      className="p-1.5 rounded-lg bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 flex-shrink-0"
+                      className="p-1.5 rounded-lg bg-white border border-slate-200/80 hover:bg-gray-50 text-gray-700 flex-shrink-0"
                       title="Download / View"
                     >
-                      <Download className="w-3.5 h-3.5 text-[#2f7b62]" />
+                      <Download className="w-3.5 h-3.5 text-[#0B5C4C]" />
                     </button>
                   </div>
                 ))
@@ -923,10 +923,10 @@ export function CaseWorkspaceClient({
         {/* COLUMN 2: RFQs, Verified Quotes & Patient Chat (5 Cols) */}
         <div className="lg:col-span-5 space-y-5">
           {/* Section 1: Dispatched Quote Requests (RFQs to Hospital IPD) */}
-          <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-xs space-y-3">
+          <div className="bg-white rounded-xl p-5 border border-slate-200/80 space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-gray-100">
               <div className="flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-[#2f7b62]" />
+                <Building2 className="w-4 h-4 text-[#0B5C4C]" />
                 <h4 className="font-extrabold text-sm text-gray-900">
                   Hospital RFQ Dispatches ({quoteRequests.length})
                 </h4>
@@ -934,7 +934,7 @@ export function CaseWorkspaceClient({
               <button
                 type="button"
                 onClick={() => setShowRfqModal(true)}
-                className="text-xs text-[#2f7b62] font-bold hover:underline flex items-center gap-1"
+                className="text-xs text-[#0B5C4C] font-bold hover:underline flex items-center gap-1"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>New RFQ</span>
@@ -944,7 +944,7 @@ export function CaseWorkspaceClient({
             {quoteRequests.length > 0 ? (
               <div className="space-y-2.5">
                 {quoteRequests.map((rfq) => (
-                  <div key={rfq.id} className="bg-gray-50 p-3.5 rounded-2xl border border-gray-200 space-y-2 text-xs">
+                  <div key={rfq.id} className="bg-gray-50 p-3.5 rounded-2xl border border-slate-200/80 space-y-2 text-xs">
                     <div className="flex items-start justify-between">
                       <div>
                         <h5 className="font-bold text-gray-900">{rfq.hospital?.name || 'Accredited Hospital'}</h5>
@@ -971,17 +971,17 @@ export function CaseWorkspaceClient({
                 ))}
               </div>
             ) : (
-              <div className="p-4 text-center bg-gray-50 rounded-2xl border border-dashed border-gray-200 text-xs text-gray-500">
+              <div className="p-4 text-center bg-gray-50 rounded-2xl border border-dashed border-slate-200/80 text-xs text-gray-500">
                 No RFQs dispatched yet. Click <strong>"Dispatch RFQ to Hospital IPD"</strong> above to send clinical summary to BLK-Max or Medanta.
               </div>
             )}
           </div>
 
           {/* Section 2: Hospital Quotes & Human Verification Flow */}
-          <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-xs space-y-3">
+          <div className="bg-white rounded-xl p-5 border border-slate-200/80 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-100">
               <div className="flex items-center gap-2">
-                <FileCheck className="w-4 h-4 text-[#2f7b62]" />
+                <FileCheck className="w-4 h-4 text-[#0B5C4C]" />
                 <h4 className="font-extrabold text-sm text-gray-900">Hospital Quotes ({quotes.length})</h4>
               </div>
               <div className="flex items-center gap-2">
@@ -990,7 +990,7 @@ export function CaseWorkspaceClient({
                     type="button"
                     onClick={handleRunQuoteAudit}
                     disabled={auditingQuotes}
-                    className="bg-[#0f1b2d] hover:bg-[#1c2f4d] text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
+                    className="bg-[#0B1F3A] hover:bg-[#1c2f4d] text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
                   >
                     {auditingQuotes ? (
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -1003,7 +1003,7 @@ export function CaseWorkspaceClient({
                 <button
                   type="button"
                   onClick={() => setShowQuoteModal(true)}
-                  className="bg-[#2f7b62] hover:bg-[#266450] text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-2xs cursor-pointer"
+                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Create Quote</span>
@@ -1025,7 +1025,7 @@ export function CaseWorkspaceClient({
                         ? 'bg-amber-50/70 border-amber-300 ring-1 ring-amber-200'
                         : isAccepted
                         ? 'bg-emerald-50/70 border-emerald-300'
-                        : 'bg-gray-50 border-gray-200'
+                        : 'bg-gray-50 border-slate-200/80'
                     }`}
                   >
                     <div className="flex items-start justify-between">
@@ -1047,7 +1047,7 @@ export function CaseWorkspaceClient({
                           {q.hospital?.name || 'Accredited Hospital'} · Doctor: {q.doctor?.full_name || 'Department Specialist'}
                         </p>
                       </div>
-                      <PriceDisplay amount={q.total_amount_usd} className="font-black text-[#2f7b62] text-sm" />
+                      <PriceDisplay amount={q.total_amount_usd} className="font-black text-[#0B5C4C] text-sm" />
                     </div>
 
                     <div className="text-[10px] text-gray-500 flex items-center justify-between">
@@ -1064,7 +1064,7 @@ export function CaseWorkspaceClient({
                         <button
                           type="button"
                           onClick={() => setVerifyingQuote(q)}
-                          className="bg-[#2f7b62] hover:bg-[#266450] text-white px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1 shadow-xs"
+                          className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1"
                         >
                           <CheckSquare className="w-3.5 h-3.5" />
                           <span>Verify & Release to Patient</span>
@@ -1079,7 +1079,7 @@ export function CaseWorkspaceClient({
 
           {/* Section 3: Ground Logistics Tasks Display */}
           {logisticsTasks.length > 0 && (
-            <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-xs space-y-3">
+            <div className="bg-white rounded-xl p-5 border border-slate-200/80 space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-gray-100">
                 <div className="flex items-center gap-2">
                   <Truck className="w-4 h-4 text-purple-600" />
@@ -1113,19 +1113,19 @@ export function CaseWorkspaceClient({
           )}
 
           {/* Section 4: Messaging Box */}
-          <div className="bg-white rounded-3xl border border-gray-200 shadow-xs flex flex-col h-[350px] overflow-hidden">
-            <div className="p-3.5 bg-gray-50 border-b border-gray-200 text-xs font-bold text-gray-800 flex items-center justify-between">
+          <div className="bg-white rounded-xl border border-slate-200/80 flex flex-col h-[350px] overflow-hidden">
+            <div className="p-3.5 bg-gray-50 border-b border-slate-200/80 text-xs font-bold text-gray-800 flex items-center justify-between">
               <span>Encrypted Patient Conversation</span>
               <span className="text-[10px] text-gray-400 font-normal">Real-Time Chat</span>
             </div>
-            <div className="flex-1 overflow-y-auto p-4 space-y-2.5 text-xs bg-[#f8faf9]">
+            <div className="flex-1 overflow-y-auto p-4 space-y-2.5 text-xs bg-[#FAFAF9]">
               {messages.map((m) => (
                 <div
                   key={m.id}
                   className={`p-3 rounded-2xl max-w-[85%] leading-relaxed ${
                     m.sender_type === 'coordinator'
-                      ? 'bg-[#2f7b62] text-white ml-auto rounded-tr-none'
-                      : 'bg-white text-gray-800 border shadow-2xs rounded-tl-none'
+                      ? 'bg-[#0B5C4C] text-white ml-auto rounded-tr-none'
+                      : 'bg-white text-gray-800 border rounded-tl-none'
                   }`}
                 >
                   <div className="text-[10px] opacity-75 font-semibold mb-0.5">
@@ -1135,18 +1135,18 @@ export function CaseWorkspaceClient({
                 </div>
               ))}
             </div>
-            <form onSubmit={handleSendMessage} className="p-2.5 bg-white border-t border-gray-200 flex items-center gap-2">
+            <form onSubmit={handleSendMessage} className="p-2.5 bg-white border-t border-slate-200/80 flex items-center gap-2">
               <input
                 type="text"
                 value={newMessage}
                 onChange={(e) => setNewMessage(e.target.value)}
                 placeholder="Send guidance or updates to patient..."
-                className="flex-1 bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                className="flex-1 bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={sendingMsg || !newMessage.trim()}
-                className="bg-[#2f7b62] text-white p-2 rounded-xl"
+                className="bg-[#0B5C4C] text-white p-2 rounded-xl"
               >
                 <Send className="w-4 h-4" />
               </button>
@@ -1156,7 +1156,7 @@ export function CaseWorkspaceClient({
 
         {/* COLUMN 3: Stage-Aware AI Copilot & Next-Best-Questions (3 Cols) */}
         <div className="lg:col-span-3 space-y-5">
-          <div className="bg-gradient-to-br from-[#0f1b2d] to-[#1e3455] rounded-3xl p-5 text-white shadow-sm space-y-4 text-xs">
+          <div className="bg-gradient-to-br from-[#0B1F3A] to-[#1e3455] rounded-xl p-5 text-white shadow-sm space-y-4 text-xs">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 font-bold text-emerald-400">
                 <Sparkles className="w-4 h-4" />
@@ -1175,7 +1175,7 @@ export function CaseWorkspaceClient({
               type="button"
               onClick={handleFetchNextQuestions}
               disabled={generatingQuestions}
-              className="w-full bg-[#2f7b62] hover:bg-[#266450] text-white py-2 rounded-xl font-bold flex items-center justify-center gap-1.5 transition shadow"
+              className="w-full bg-[#0B5C4C] hover:bg-[#094A3D] text-white py-2 rounded-xl font-bold flex items-center justify-center gap-1.5 transition shadow"
             >
               {generatingQuestions ? 'Synthesizing...' : 'Generate Next-Best-Questions'}
               <Sparkles className="w-3.5 h-3.5" />
@@ -1215,10 +1215,10 @@ export function CaseWorkspaceClient({
       {/* MODAL 1: RFQ Dispatch to Hospital IPD */}
       {showRfqModal && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
-                <Building2 className="w-5 h-5 text-[#2f7b62]" />
+                <Building2 className="w-5 h-5 text-[#0B5C4C]" />
                 <h3 className="font-extrabold text-base text-gray-900">Send RFQ to Hospital IPD Desk</h3>
               </div>
               <button onClick={() => setShowRfqModal(false)} className="text-gray-400 p-1">
@@ -1232,7 +1232,7 @@ export function CaseWorkspaceClient({
                 <select
                   value={rfqHospitalId}
                   onChange={(e) => setRfqHospitalId(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 >
                   {hospitals.map((h) => (
                     <option key={h.id} value={h.id}>
@@ -1247,7 +1247,7 @@ export function CaseWorkspaceClient({
                 <select
                   value={rfqDoctorId}
                   onChange={(e) => setRfqDoctorId(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 >
                   <option value="">Any Senior Specialist in {currentCase.target_specialty}</option>
                   {availableDoctorsForRfq.map((d) => (
@@ -1265,11 +1265,11 @@ export function CaseWorkspaceClient({
                   required
                   value={rfqClinicalNotes}
                   onChange={(e) => setRfqClinicalNotes(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl p-3 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl p-3 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
-              <div className="bg-[#f0fdfa] p-3 rounded-xl border border-[#2f7b62]/20 text-[11px] text-[#2f7b62]">
+              <div className="bg-[#FAFAF9] p-3 rounded-xl border border-[#0B5C4C]/20 text-[11px] text-[#0B5C4C]">
                 ℹ️ Once dispatched, the hospital IPD desk will receive this inquiry in their Provider Portal to submit an itemized surgical quote.
               </div>
 
@@ -1284,7 +1284,7 @@ export function CaseWorkspaceClient({
                 <button
                   type="submit"
                   disabled={dispatchingRfq}
-                  className="bg-[#2f7b62] hover:bg-[#266450] text-white px-5 py-2 rounded-xl font-bold shadow"
+                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-bold shadow"
                 >
                   {dispatchingRfq ? 'Dispatching...' : 'Send RFQ to Hospital IPD'}
                 </button>
@@ -1297,10 +1297,10 @@ export function CaseWorkspaceClient({
       {/* MODAL 2: Human Verification Checklist Modal for Draft Quotes */}
       {verifyingQuote && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
-                <CheckSquare className="w-5 h-5 text-[#2f7b62]" />
+                <CheckSquare className="w-5 h-5 text-[#0B5C4C]" />
                 <h3 className="font-extrabold text-base text-gray-900">
                   Coordinator Verification Checklist
                 </h3>
@@ -1315,7 +1315,7 @@ export function CaseWorkspaceClient({
               <div className="text-gray-600">
                 Hospital: <strong>{verifyingQuote.hospital?.name || 'Hospital'}</strong> · Stay: {verifyingQuote.estimated_stay_days} days
               </div>
-              <div className="font-bold text-[#2f7b62] text-sm pt-0.5">
+              <div className="font-bold text-[#0B5C4C] text-sm pt-0.5">
                 Amount: ${verifyingQuote.total_amount_usd.toLocaleString()} USD
               </div>
             </div>
@@ -1323,48 +1323,48 @@ export function CaseWorkspaceClient({
             <div className="space-y-2.5">
               <span className="font-bold text-gray-800 block text-xs">Clinical Verification Requirements:</span>
 
-              <label className="flex items-start gap-2 bg-gray-50 p-2.5 rounded-xl border border-gray-200 cursor-pointer">
+              <label className="flex items-start gap-2 bg-gray-50 p-2.5 rounded-xl border border-slate-200/80 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={chkInclusions}
                   onChange={(e) => setChkInclusions(e.target.checked)}
-                  className="mt-0.5 accent-[#2f7b62] w-4 h-4"
+                  className="mt-0.5 accent-[#0B5C4C] w-4 h-4"
                 />
                 <span className="text-gray-800">
                   <strong>Inclusions match diagnosis:</strong> Surgeon fees, OT charges, routine medications, and pre-op diagnostics are explicitly accounted for.
                 </span>
               </label>
 
-              <label className="flex items-start gap-2 bg-gray-50 p-2.5 rounded-xl border border-gray-200 cursor-pointer">
+              <label className="flex items-start gap-2 bg-gray-50 p-2.5 rounded-xl border border-slate-200/80 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={chkStay}
                   onChange={(e) => setChkStay(e.target.checked)}
-                  className="mt-0.5 accent-[#2f7b62] w-4 h-4"
+                  className="mt-0.5 accent-[#0B5C4C] w-4 h-4"
                 />
                 <span className="text-gray-800">
                   <strong>Inpatient stay validated:</strong> {verifyingQuote.estimated_stay_days} days is clinically sufficient for post-op monitoring before flight clearance.
                 </span>
               </label>
 
-              <label className="flex items-start gap-2 bg-gray-50 p-2.5 rounded-xl border border-gray-200 cursor-pointer">
+              <label className="flex items-start gap-2 bg-gray-50 p-2.5 rounded-xl border border-slate-200/80 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={chkPriceBenchmark}
                   onChange={(e) => setChkPriceBenchmark(e.target.checked)}
-                  className="mt-0.5 accent-[#2f7b62] w-4 h-4"
+                  className="mt-0.5 accent-[#0B5C4C] w-4 h-4"
                 />
                 <span className="text-gray-800">
                   <strong>Fair Price Benchmark:</strong> Package price conforms to regional standard without hidden patient surcharges.
                 </span>
               </label>
 
-              <label className="flex items-start gap-2 bg-gray-50 p-2.5 rounded-xl border border-gray-200 cursor-pointer">
+              <label className="flex items-start gap-2 bg-gray-50 p-2.5 rounded-xl border border-slate-200/80 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={chkSpecialistReg}
                   onChange={(e) => setChkSpecialistReg(e.target.checked)}
-                  className="mt-0.5 accent-[#2f7b62] w-4 h-4"
+                  className="mt-0.5 accent-[#0B5C4C] w-4 h-4"
                 />
                 <span className="text-gray-800">
                   <strong>Specialist credentials active:</strong> Lead surgeon is verified on the State Medical Council registry.
@@ -1378,7 +1378,7 @@ export function CaseWorkspaceClient({
                 rows={2}
                 value={verificationNotes}
                 onChange={(e) => setVerificationNotes(e.target.value)}
-                className="w-full bg-gray-50 border border-gray-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                className="w-full bg-gray-50 border border-gray-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
               />
             </div>
 
@@ -1394,7 +1394,7 @@ export function CaseWorkspaceClient({
                 type="button"
                 onClick={handleVerifyQuote}
                 disabled={submittingVerification}
-                className="bg-[#2f7b62] hover:bg-[#266450] text-white px-5 py-2 rounded-xl font-bold shadow"
+                className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-bold shadow"
               >
                 {submittingVerification ? 'Releasing...' : 'Approve & Release to Patient'}
               </button>
@@ -1406,7 +1406,7 @@ export function CaseWorkspaceClient({
       {/* MODAL 3: Direct Quote Builder */}
       {showQuoteModal && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-extrabold text-base text-gray-900">Prepare Human-Verified Binding Quote</h3>
               <button onClick={() => setShowQuoteModal(false)} className="text-gray-400 p-1">
@@ -1420,7 +1420,7 @@ export function CaseWorkspaceClient({
                 <select
                   value={selectedHospitalId}
                   onChange={(e) => setSelectedHospitalId(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 >
                   {hospitals.map((h) => (
                     <option key={h.id} value={h.id}>
@@ -1437,7 +1437,7 @@ export function CaseWorkspaceClient({
                   required
                   value={treatmentPlan}
                   onChange={(e) => setTreatmentPlan(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -1449,7 +1449,7 @@ export function CaseWorkspaceClient({
                     required
                     value={quoteAmount}
                     onChange={(e) => setQuoteAmount(e.target.value)}
-                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1459,7 +1459,7 @@ export function CaseWorkspaceClient({
                     required
                     value={stayDays}
                     onChange={(e) => setStayDays(e.target.value)}
-                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
               </div>
@@ -1475,7 +1475,7 @@ export function CaseWorkspaceClient({
                 <button
                   type="submit"
                   disabled={submittingQuote}
-                  className="bg-[#2f7b62] text-white px-5 py-2 rounded-xl font-bold shadow"
+                  className="bg-[#0B5C4C] text-white px-5 py-2 rounded-xl font-bold shadow"
                 >
                   Deliver Quote to Patient
                 </button>
@@ -1488,7 +1488,7 @@ export function CaseWorkspaceClient({
       {/* MODAL 4: Simulate Incoming WhatsApp Message */}
       {showWhatsAppModal && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-xl bg-[#25D366]/10 text-[#25D366] flex items-center justify-center font-bold">
@@ -1598,16 +1598,16 @@ export function CaseWorkspaceClient({
         <div className="fixed inset-0 z-50 bg-black/60 flex justify-end backdrop-blur-xs">
           <div className="bg-white w-full max-w-2xl h-full overflow-y-auto p-6 shadow-2xl flex flex-col justify-between space-y-5 text-xs">
             <div className="space-y-5">
-              <div className="flex items-center justify-between border-b border-gray-200 pb-4">
+              <div className="flex items-center justify-between border-b border-slate-200/80 pb-4">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#2f7b62] text-white flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-[#0B5C4C] text-white flex items-center justify-center">
                     <Bot className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="font-extrabold text-base text-[#0f1b2d]">
+                    <h3 className="font-extrabold text-base text-[#0B1F3A]">
                       Autonomous Case Orchestrator · {currentCase.case_number}
                     </h3>
-                    <p className="text-[11px] text-[#2f7b62] font-semibold">{orchestratorStep}</p>
+                    <p className="text-[11px] text-[#0B5C4C] font-semibold">{orchestratorStep}</p>
                   </div>
                 </div>
                 <button
@@ -1621,8 +1621,8 @@ export function CaseWorkspaceClient({
 
               {orchestrating ? (
                 <div className="py-16 text-center space-y-3">
-                  <RefreshCw className="w-10 h-10 text-[#2f7b62] animate-spin mx-auto" />
-                  <p className="font-bold text-sm text-[#0f1b2d]">{orchestratorStep}</p>
+                  <RefreshCw className="w-10 h-10 text-[#0B5C4C] animate-spin mx-auto" />
+                  <p className="font-bold text-sm text-[#0B1F3A]">{orchestratorStep}</p>
                   <p className="text-gray-500 max-w-md mx-auto">
                     Groq Reasoning Agent is synthesizing medical records, matching accredited JCI/NABH centers, and drafting personalized clinical RFQs...
                   </p>
@@ -1630,19 +1630,19 @@ export function CaseWorkspaceClient({
               ) : orchestrationResult ? (
                 <div className="space-y-5">
                   {/* Step 1: Clinical & Document Synthesis */}
-                  <div className="bg-[#f0fdfa] border border-[#2f7b62]/30 rounded-2xl p-4 space-y-2.5">
+                  <div className="bg-[#FAFAF9] border border-[#0B5C4C]/30 rounded-2xl p-4 space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <span className="font-extrabold text-xs text-[#2f7b62] uppercase tracking-wider">
+                      <span className="font-extrabold text-xs text-[#0B5C4C] uppercase tracking-wider">
                         Step 1 · Clinical & Document Synthesis ({orchestrationResult.documents_count || 0} Vault Files)
                       </span>
-                      <span className="bg-white border border-[#2f7b62]/20 text-[#0f1b2d] px-2.5 py-0.5 rounded-full font-bold text-[10px]">
+                      <span className="bg-white border border-[#0B5C4C]/20 text-[#0B1F3A] px-2.5 py-0.5 rounded-full font-bold text-[10px]">
                         {orchestrationResult.recommended_procedure}
                       </span>
                     </div>
                     <p className="text-gray-800 leading-relaxed">{orchestrationResult.clinical_synthesis}</p>
 
                     {orchestrationResult.missing_records?.length > 0 && (
-                      <div className="pt-2 border-t border-[#2f7b62]/15">
+                      <div className="pt-2 border-t border-[#0B5C4C]/15">
                         <span className="text-[10px] font-bold uppercase text-amber-800 block mb-1">
                           Suggested Follow-up Checklist:
                         </span>
@@ -1658,7 +1658,7 @@ export function CaseWorkspaceClient({
                   {/* Step 2 & 3: Staged RFQs (Editable Human Review Gate) */}
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="font-extrabold text-xs text-[#0f1b2d] uppercase tracking-wider">
+                      <span className="font-extrabold text-xs text-[#0B1F3A] uppercase tracking-wider">
                         Step 2 & 3 · Review & Approve Top 3 Staged RFQs
                       </span>
                       <span className="text-[11px] text-gray-500">
@@ -1673,8 +1673,8 @@ export function CaseWorkspaceClient({
                           key={rfq.hospitalId || idx}
                           className={`rounded-2xl border p-4 space-y-2.5 transition ${
                             isSelected
-                              ? 'border-[#2f7b62] bg-white shadow-xs'
-                              : 'border-gray-200 bg-gray-50 opacity-65'
+                              ? 'border-[#0B5C4C] bg-white'
+                              : 'border-slate-200/80 bg-gray-50 opacity-65'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-3">
@@ -1689,10 +1689,10 @@ export function CaseWorkspaceClient({
                                     setSelectedRfqIndices((prev) => prev.filter((i) => i !== idx));
                                   }
                                 }}
-                                className="mt-0.5 rounded text-[#2f7b62] focus:ring-[#2f7b62]"
+                                className="mt-0.5 rounded text-[#0B5C4C] focus:ring-[#0B5C4C]"
                               />
                               <div>
-                                <div className="font-extrabold text-sm text-[#0f1b2d]">
+                                <div className="font-extrabold text-sm text-[#0B1F3A]">
                                   {rfq.hospitalName}
                                 </div>
                                 <div className="text-[11px] text-gray-500">
@@ -1707,7 +1707,7 @@ export function CaseWorkspaceClient({
                                 amountUsd={rfq.minCostUsd}
                                 maxAmountUsd={rfq.maxCostUsd}
                                 size="xs"
-                                className="text-[#2f7b62]"
+                                className="text-[#0B5C4C]"
                               />
                               <div className="text-[10px] text-gray-400">{rfq.matchedPackage}</div>
                             </div>
@@ -1723,7 +1723,7 @@ export function CaseWorkspaceClient({
                               onChange={(e) =>
                                 setEditableRfqNotes((prev) => ({ ...prev, [idx]: e.target.value }))
                               }
-                              className="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-[11px] text-gray-800 focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                              className="w-full bg-gray-50 border border-slate-200/80 rounded-xl p-2.5 text-[11px] text-gray-800 focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                             />
                           </div>
                         </div>
@@ -1735,7 +1735,7 @@ export function CaseWorkspaceClient({
             </div>
 
             {orchestrationResult && !orchestrating && (
-              <div className="pt-4 border-t border-gray-200 flex items-center justify-between gap-3 sticky bottom-0 bg-white">
+              <div className="pt-4 border-t border-slate-200/80 flex items-center justify-between gap-3 sticky bottom-0 bg-white">
                 <span className="text-[11px] text-gray-500">
                   Human-in-the-Loop Gate: Dispatch updates <code className="font-mono">quote_requests</code> & notifies Hospital IPD live.
                 </span>
@@ -1751,7 +1751,7 @@ export function CaseWorkspaceClient({
                     type="button"
                     onClick={handleApproveAndDispatchAllRfqs}
                     disabled={dispatchingAllRfqs || selectedRfqIndices.length === 0}
-                    className="bg-[#2f7b62] hover:bg-[#266450] disabled:opacity-50 text-white px-5 py-2.5 rounded-xl font-extrabold flex items-center gap-1.5 shadow cursor-pointer"
+                    className="bg-[#0B5C4C] hover:bg-[#094A3D] disabled:opacity-50 text-white px-5 py-2.5 rounded-xl font-extrabold flex items-center gap-1.5 shadow cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>
@@ -1772,13 +1772,13 @@ export function CaseWorkspaceClient({
         <div className="fixed inset-0 z-50 bg-black/60 flex justify-end backdrop-blur-xs">
           <div className="bg-white w-full max-w-3xl h-full overflow-y-auto p-6 shadow-2xl flex flex-col justify-between space-y-5 text-xs">
             <div className="space-y-5">
-              <div className="flex items-center justify-between border-b border-gray-200 pb-4">
+              <div className="flex items-center justify-between border-b border-slate-200/80 pb-4">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#0f1b2d] text-emerald-400 flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-[#0B1F3A] text-emerald-400 flex items-center justify-center">
                     <Scale className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="font-extrabold text-base text-[#0f1b2d]">
+                    <h3 className="font-extrabold text-base text-[#0B1F3A]">
                       AI Quote Normalizer & Hidden-Cost Auditor
                     </h3>
                     <p className="text-[11px] text-gray-500">
@@ -1797,16 +1797,16 @@ export function CaseWorkspaceClient({
 
               {auditingQuotes ? (
                 <div className="py-16 text-center space-y-3">
-                  <RefreshCw className="w-10 h-10 text-[#2f7b62] animate-spin mx-auto" />
-                  <p className="font-bold text-sm text-[#0f1b2d]">Auditing Hospital Proposals...</p>
+                  <RefreshCw className="w-10 h-10 text-[#0B5C4C] animate-spin mx-auto" />
+                  <p className="font-bold text-sm text-[#0B1F3A]">Auditing Hospital Proposals...</p>
                   <p className="text-gray-500 max-w-md mx-auto">
                     Comparing package amounts against clinical benchmarks and scanning exclusions for hidden implant, ICU, or pharmacy costs...
                   </p>
                 </div>
               ) : auditResult ? (
                 <div className="space-y-5">
-                  <div className="bg-[#f0fdfa] border border-[#2f7b62]/30 rounded-2xl p-4 space-y-1">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#2f7b62]">
+                  <div className="bg-[#FAFAF9] border border-[#0B5C4C]/30 rounded-2xl p-4 space-y-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#0B5C4C]">
                       Executive Audit Findings
                     </span>
                     <p className="text-gray-800 leading-relaxed font-medium">
@@ -1819,17 +1819,17 @@ export function CaseWorkspaceClient({
                     {(auditResult.normalized_quotes || []).map((nq: any, idx: number) => (
                       <div
                         key={nq.quote_id || idx}
-                        className="rounded-2xl border border-gray-200 bg-white p-4 shadow-2xs space-y-3"
+                        className="rounded-2xl border border-slate-200/80 bg-white p-4 space-y-3"
                       >
                         <div className="flex items-start justify-between gap-2 pb-2 border-b border-gray-100">
                           <div>
-                            <h4 className="font-extrabold text-sm text-[#0f1b2d]">{nq.hospital_name}</h4>
+                            <h4 className="font-extrabold text-sm text-[#0B1F3A]">{nq.hospital_name}</h4>
                             <p className="text-[11px] text-gray-500">
                               {nq.doctor_name} · {nq.stay_days}d Stay
                             </p>
                           </div>
                           <div className="text-right">
-                            <PriceDisplay amountUsd={nq.total_amount_usd} size="sm" className="text-[#2f7b62]" />
+                            <PriceDisplay amountUsd={nq.total_amount_usd} size="sm" className="text-[#0B5C4C]" />
                             <div className="text-[10px] font-bold text-emerald-700">
                               Transparency: {nq.transparency_score || 85}/100
                             </div>
@@ -1880,9 +1880,9 @@ export function CaseWorkspaceClient({
                   </div>
 
                   {/* Unbiased Patient-Ready Comparison Brief */}
-                  <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-2">
+                  <div className="bg-gray-50 border border-slate-200/80 rounded-2xl p-4 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="font-extrabold text-xs text-[#0f1b2d]">
+                      <span className="font-extrabold text-xs text-[#0B1F3A]">
                         Patient-Ready Comparison Brief (IMC Neutrality Checked)
                       </span>
                       <span className="text-[10px] text-gray-400">Editable before release</span>
@@ -1891,7 +1891,7 @@ export function CaseWorkspaceClient({
                       rows={4}
                       value={editablePatientBrief}
                       onChange={(e) => setEditablePatientBrief(e.target.value)}
-                      className="w-full bg-white border border-gray-300 rounded-xl p-3 text-xs text-gray-800 focus:ring-2 focus:ring-[#2f7b62] focus:outline-none leading-relaxed"
+                      className="w-full bg-white border border-gray-300 rounded-xl p-3 text-xs text-gray-800 focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none leading-relaxed"
                     />
                   </div>
                 </div>
@@ -1899,7 +1899,7 @@ export function CaseWorkspaceClient({
             </div>
 
             {auditResult && !auditingQuotes && (
-              <div className="pt-4 border-t border-gray-200 flex items-center justify-between gap-3 sticky bottom-0 bg-white">
+              <div className="pt-4 border-t border-slate-200/80 flex items-center justify-between gap-3 sticky bottom-0 bg-white">
                 <span className="text-[11px] text-gray-500">
                   Verifies all draft quotes, advances case to Quote Sent, and delivers brief to Patient Portal.
                 </span>
@@ -1915,7 +1915,7 @@ export function CaseWorkspaceClient({
                     type="button"
                     onClick={handleReleaseComparisonBrief}
                     disabled={releasingBrief}
-                    className="bg-[#2f7b62] hover:bg-[#266450] disabled:opacity-50 text-white px-5 py-2.5 rounded-xl font-extrabold flex items-center gap-1.5 shadow cursor-pointer"
+                    className="bg-[#0B5C4C] hover:bg-[#094A3D] disabled:opacity-50 text-white px-5 py-2.5 rounded-xl font-extrabold flex items-center gap-1.5 shadow cursor-pointer"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>{releasingBrief ? 'Releasing...' : 'Verify & Release Brief to Patient'}</span>

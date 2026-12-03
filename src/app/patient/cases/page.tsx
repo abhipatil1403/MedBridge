@@ -60,37 +60,37 @@ export default async function PatientCasesPage() {
             return (
               <div
                 key={c.id}
-                className="bg-white rounded-3xl border border-gray-200 p-6 shadow-xs hover:shadow-md transition space-y-4"
+                className="bg-white rounded-xl border border-slate-200/80 p-5 space-y-3.5 hover:border-[#0B5C4C]/40 transition"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-100">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-[#f0fdfa] text-[#2f7b62] flex items-center justify-center font-bold">
-                      <FileText className="w-5 h-5" />
+                    <div className="w-9 h-9 rounded-lg bg-[#0B5C4C]/10 text-[#0B5C4C] flex items-center justify-center">
+                      <FileText strokeWidth={1.35} className="w-4 h-4" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="font-extrabold text-base text-gray-900">{c.case_number}</h3>
-                        <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${stageInfo.color}`}>
+                        <h3 className="font-bold text-sm text-[#0B1F3A]">{c.case_number}</h3>
+                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md ${stageInfo.color}`}>
                           Stage {stageInfo.step}/10: {stageInfo.name}
                         </span>
                       </div>
-                      <p className="text-xs text-gray-500 font-medium">{c.target_specialty} Care Pathway</p>
+                      <p className="text-xs text-slate-500 font-medium">{c.target_specialty} Care Pathway</p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3">
                     {c.assigned_coordinator_id && (
                       <div className="text-right hidden sm:block">
-                        <div className="text-[11px] text-gray-400">Assigned Coordinator</div>
-                        <div className="text-xs font-semibold text-gray-800">Priya Sharma</div>
+                        <div className="text-[10px] text-slate-400">Coordinator</div>
+                        <div className="text-xs font-semibold text-[#0B1F3A]">Priya Sharma</div>
                       </div>
                     )}
                     <Link
                       href={`/patient/cases/${c.id}`}
-                      className="bg-[#2f7b62] hover:bg-[#266450] text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shadow"
+                      className="bg-[#0B5C4C] hover:bg-[#14826D] text-white px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition"
                     >
                       <span>Open Case Portal</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <ArrowRight strokeWidth={1.35} className="w-3.5 h-3.5" />
                     </Link>
                   </div>
                 </div>

@@ -237,10 +237,10 @@ export function OpsCasesClient({
   return (
     <div className="space-y-6">
       {/* AGENT WATCHDOG INSIGHTS PANEL (Proactive SLA & Concierge Watchdog) */}
-      <div className="bg-gradient-to-r from-[#0f1b2d] to-[#172b47] rounded-3xl p-5 border border-[#2f7b62]/40 text-white shadow-sm space-y-4">
+      <div className="bg-gradient-to-r from-[#0B1F3A] to-[#132D4E] rounded-xl p-5 border border-[#0B5C4C]/40 text-white shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#2f7b62] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-[#0B5C4C] flex items-center justify-center shrink-0">
               <Bot className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -311,7 +311,7 @@ export function OpsCasesClient({
                           type="button"
                           onClick={() => handleSendIpdReminder(rfq)}
                           disabled={remindingRfqId === rfq.id}
-                          className="bg-[#2f7b62] hover:bg-[#266450] text-white px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 shrink-0 transition cursor-pointer"
+                          className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 shrink-0 transition cursor-pointer"
                         >
                           <BellRing className="w-3 h-3" />
                           <span>
@@ -386,7 +386,7 @@ export function OpsCasesClient({
 
       {/* SLA Alert Counter Banner */}
       {cases.some(isStalledSLA) && (
-        <div className="bg-amber-50 border border-amber-300 rounded-2xl p-4 text-xs text-amber-900 flex items-center justify-between gap-3 shadow-xs">
+        <div className="bg-amber-50 border border-amber-300 rounded-2xl p-4 text-xs text-amber-900 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0" />
             <span>
@@ -405,7 +405,7 @@ export function OpsCasesClient({
       )}
 
       {/* Control bar */}
-      <div className="bg-white p-4 sm:p-5 rounded-3xl border border-gray-200 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/80 flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="relative w-full md:w-80">
           <Search className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
           <input
@@ -413,7 +413,7 @@ export function OpsCasesClient({
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search case #, patient, condition..."
-            className="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+            className="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
           />
         </div>
 
@@ -421,7 +421,7 @@ export function OpsCasesClient({
           <button
             type="button"
             onClick={handleRunDedupeScan}
-            className="bg-[#f0fdfa] border border-[#2f7b62]/30 text-[#2f7b62] hover:bg-[#e0f7f3] px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"
+            className="bg-[#FAFAF9] border border-[#0B5C4C]/30 text-[#0B5C4C] hover:bg-[#e0f7f3] px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"
           >
             <CopyCheck className="w-4 h-4" />
             <span>Run Duplicate Inquiry Check</span>
@@ -452,12 +452,12 @@ export function OpsCasesClient({
           </select>
 
           {/* View toggle */}
-          <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200">
+          <div className="flex bg-gray-100 p-1 rounded-xl border border-slate-200/80">
             <button
               type="button"
               onClick={() => setViewMode('kanban')}
               className={`p-1.5 rounded-lg transition ${
-                viewMode === 'kanban' ? 'bg-white shadow text-[#2f7b62]' : 'text-gray-500 hover:text-gray-900'
+                viewMode === 'kanban' ? 'bg-white shadow text-[#0B5C4C]' : 'text-gray-500 hover:text-gray-900'
               }`}
               title="Kanban Board"
             >
@@ -467,7 +467,7 @@ export function OpsCasesClient({
               type="button"
               onClick={() => setViewMode('table')}
               className={`p-1.5 rounded-lg transition ${
-                viewMode === 'table' ? 'bg-white shadow text-[#2f7b62]' : 'text-gray-500 hover:text-gray-900'
+                viewMode === 'table' ? 'bg-white shadow text-[#0B5C4C]' : 'text-gray-500 hover:text-gray-900'
               }`}
               title="Table View"
             >
@@ -486,7 +486,7 @@ export function OpsCasesClient({
               return (
                 <div
                   key={col.key}
-                  className="w-72 flex-shrink-0 bg-white rounded-3xl p-4 border border-gray-200 shadow-2xs flex flex-col space-y-3"
+                  className="w-72 flex-shrink-0 bg-white rounded-xl p-4 border border-slate-200/80 flex flex-col space-y-3"
                 >
                   <div className="flex items-center justify-between pb-2 border-b border-gray-100">
                     <span className="font-extrabold text-xs text-gray-900">{col.title}</span>
@@ -506,7 +506,7 @@ export function OpsCasesClient({
                               ? 'border-rose-400 bg-rose-50/30'
                               : stalled
                               ? 'border-amber-400 bg-amber-50/30 ring-1 ring-amber-300'
-                              : 'border-gray-200'
+                              : 'border-slate-200/80'
                           }`}
                         >
                           <div className="flex items-center justify-between">
@@ -534,7 +534,7 @@ export function OpsCasesClient({
                             </div>
                           )}
 
-                          <div className="text-xs font-semibold text-[#2f7b62]">
+                          <div className="text-xs font-semibold text-[#0B5C4C]">
                             {c.target_specialty}
                           </div>
 
@@ -542,7 +542,7 @@ export function OpsCasesClient({
                             {c.condition_summary}
                           </p>
 
-                          <div className="text-[11px] text-gray-500 flex items-center justify-between pt-1 border-t border-gray-200">
+                          <div className="text-[11px] text-gray-500 flex items-center justify-between pt-1 border-t border-slate-200/80">
                             <span>Target:</span>
                             <PriceDisplay
                               amount={c.budget_min_usd || 4500}
@@ -554,7 +554,7 @@ export function OpsCasesClient({
                           <div className="pt-2 flex items-center justify-between gap-2">
                             <Link
                               href={`/ops/cases/${c.id}`}
-                              className="text-xs bg-[#2f7b62] hover:bg-[#266450] text-white px-3 py-1.5 rounded-xl font-semibold flex items-center gap-1 shadow-2xs"
+                              className="text-xs bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3 py-1.5 rounded-xl font-semibold flex items-center gap-1"
                             >
                               <span>Workspace</span>
                               <ArrowRight className="w-3 h-3" />
@@ -580,9 +580,9 @@ export function OpsCasesClient({
         </div>
       ) : (
         /* Dense Table View */
-        <div className="bg-white rounded-3xl border border-gray-200 shadow-xs overflow-x-auto">
+        <div className="bg-white rounded-xl border border-slate-200/80 overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-gray-50/80 border-b border-gray-200 text-gray-500 font-bold uppercase text-[10px]">
+            <thead className="bg-gray-50/80 border-b border-slate-200/80 text-gray-500 font-bold uppercase text-[10px]">
               <tr>
                 <th className="p-4">Case #</th>
                 <th className="p-4">Stage</th>
@@ -600,7 +600,7 @@ export function OpsCasesClient({
                   <tr key={c.id} className="hover:bg-gray-50/60 transition">
                     <td className="p-4 font-mono font-bold text-gray-900">{c.case_number}</td>
                     <td className="p-4">
-                      <span className="bg-[#f0fdfa] text-[#2f7b62] font-bold px-2.5 py-1 rounded-full text-[10px] border border-[#2f7b62]/20">
+                      <span className="bg-[#FAFAF9] text-[#0B5C4C] font-bold px-2.5 py-1 rounded-full text-[10px] border border-[#0B5C4C]/20">
                         {c.stage.replace(/_/g, ' ')}
                       </span>
                     </td>
@@ -631,7 +631,7 @@ export function OpsCasesClient({
                     <td className="p-4">
                       <Link
                         href={`/ops/cases/${c.id}`}
-                        className="bg-[#2f7b62] text-white px-3 py-1.5 rounded-xl font-bold text-xs inline-flex items-center gap-1 shadow-2xs"
+                        className="bg-[#0B5C4C] text-white px-3 py-1.5 rounded-xl font-bold text-xs inline-flex items-center gap-1"
                       >
                         <span>Open Workspace</span>
                         <ArrowRight className="w-3 h-3" />
@@ -648,10 +648,10 @@ export function OpsCasesClient({
       {/* Duplicate Inquiry Modal (CASE-7) */}
       {showDedupeModal && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
-                <CopyCheck className="w-5 h-5 text-[#2f7b62]" />
+                <CopyCheck className="w-5 h-5 text-[#0B5C4C]" />
                 <h3 className="font-extrabold text-base text-gray-900">
                   Duplicate Inquiry Analysis (CASE-7)
                 </h3>
@@ -663,7 +663,7 @@ export function OpsCasesClient({
 
             {checkingDedupe ? (
               <div className="py-8 text-center space-y-2">
-                <Sparkles className="w-8 h-8 text-[#2f7b62] animate-spin mx-auto" />
+                <Sparkles className="w-8 h-8 text-[#0B5C4C] animate-spin mx-auto" />
                 <p className="text-xs text-gray-600">Cross-referencing phone numbers, emails, and clinical intake notes...</p>
               </div>
             ) : dedupeResult ? (
@@ -687,7 +687,7 @@ export function OpsCasesClient({
                 <div className="flex justify-end pt-2">
                   <button
                     onClick={() => setShowDedupeModal(false)}
-                    className="bg-[#2f7b62] text-white px-4 py-2 rounded-xl font-bold"
+                    className="bg-[#0B5C4C] text-white px-4 py-2 rounded-xl font-bold"
                   >
                     Done
                   </button>

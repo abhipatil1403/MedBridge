@@ -3,32 +3,40 @@ import { AdminClient } from './admin-client';
 import { PortalShell } from '@/components/portal-shell';
 import { ShieldCheck } from 'lucide-react';
 
-export const revalidate = 0; // Dynamic admin console
+export const revalidate = 0;
 
 export default async function AdminPage() {
-  const { count: hospitalCount } = await supabaseAdmin.from('hospitals').select('*', { count: 'exact', head: true });
-  const { count: doctorCount } = await supabaseAdmin.from('doctors').select('*', { count: 'exact', head: true });
-  const { count: costCount } = await supabaseAdmin.from('cost_estimates').select('*', { count: 'exact', head: true });
-  const { count: complianceCount } = await supabaseAdmin.from('compliance_reviews').select('*', { count: 'exact', head: true });
-  const { count: caseCount } = await supabaseAdmin.from('cases').select('*', { count: 'exact', head: true });
-
-  const { data: specialties } = await supabaseAdmin.from('specialties').select('*').order('name');
-  const { data: sources } = await supabaseAdmin.from('source_registry').select('*');
-  const { data: auditLogs } = await supabaseAdmin
-    .from('audit_logs')
-    .select('*')
-    .order('created_at', { ascending: false })
-    .limit(30);
+  const [
+    { count: hospitalCount },
+    { count: doctorCount },
+    { count: costCount },
+    { count: complianceCount },
+    { count: caseCount },
+    { data: specialties },
+    { data: sources },
+    { data: auditLogs },
+    { data: partnerApps },
+  ] = await Promise.all([
+    supabaseAdmin.from('hospitals').select('*', { count: 'exact', head: true }),
+    supabaseAdmin.from('doctors').select('*', { count: 'exact', head: true }),
+    supabaseAdmin.from('cost_estimates').select('*', { count: 'exact', head: true }),
+    supabaseAdmin.from('compliance_reviews').select('*', { count: 'exact', head: true }),
+    supabaseAdmin.from('cases').select('*', { count: 'exact', head: true }),
+    supabaseAdmin.from('specialties').select('*').order('name'),
+    supabaseAdmin.from('source_registry').select('*'),
+    supabaseAdmin.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(40),
+    supabaseAdmin.from('partner_applications').select('*').order('created_at', { ascending: false }).limit(25),
+  ]);
 
   return (
     <PortalShell
       role="admin"
-      title="MedBridge System Administration & Governance"
-      subtitle="System health overview, authoritative crawler registry, medical specialties taxonomy, and funnel governance under Indian Medical Council regulations."
+      title="System Administration & Governance"
+      subtitle="KPI telemetry, authoritative data source registry, specialties taxonomy, CCP partner applications, and immutable audit log."
       actions={
-        <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 rounded-xl text-xs text-emerald-800 font-bold">
-          <ShieldCheck className="w-4 h-4 text-[#2f7b62]" />
-          <span>Commercial Firewall Enforced</span>
+        <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 px-3 py-1.5 text-xs text-[#0B5C4C] font-semibold">
+          <ShieldCheck strokeWidth={1.35} className="w-4 h-4" />
+          <span>Commercial Firewall Active</span>
         </div>
       }
     >
@@ -41,6 +49,7 @@ export default async function AdminPage() {
         specialties={specialties || []}
         sources={sources || []}
         auditLogs={auditLogs || []}
+        partnerApplications={partnerApps || []}
       />
     </PortalShell>
   );

@@ -24,14 +24,14 @@ export function CurrencySelector({ className = '' }: { className?: string }) {
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-1 sm:gap-1.5 px-2 py-1.5 sm:px-2.5 sm:py-1.5 rounded-full border border-[#dee2e6] hover:border-[#2f7b62] bg-white text-xs sm:text-sm font-semibold text-[#212529] whitespace-nowrap transition shadow-2xs focus:outline-none cursor-pointer shrink-0"
+        className="flex items-center gap-1 sm:gap-1.5 h-8 px-2.5 rounded-lg border border-slate-200/80 hover:border-[#0B5C4C] bg-white text-xs font-semibold text-[#0B1F3A] whitespace-nowrap transition focus:outline-none cursor-pointer shrink-0"
         title="Select Display Currency"
         aria-label="Currency Selector"
       >
-        <span className="text-xs sm:text-sm leading-none">{currentMeta.flag}</span>
-        <span className="font-bold text-xs sm:text-sm">{currentMeta.code}</span>
-        <span className="text-gray-400 font-normal hidden md:inline">({currentMeta.symbol})</span>
-        <ChevronDown className="w-3 h-3 text-gray-500" />
+        <span className="text-xs leading-none">{currentMeta.flag}</span>
+        <span className="font-bold text-xs">{currentMeta.code}</span>
+        <span className="text-slate-400 font-normal hidden md:inline">({currentMeta.symbol})</span>
+        <ChevronDown strokeWidth={1.35} className="w-3 h-3 text-slate-500" />
       </button>
 
       {open && (

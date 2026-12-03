@@ -45,7 +45,7 @@ export function ProviderClient({
   initialVisaCases: any[];
   claimedHospitals?: any[];
 }) {
-  const [activeTab, setActiveTab] = useState<'doctors' | 'rfps' | 'consultations' | 'visa' | 'facilities'>('doctors');
+  const [activeTab, setActiveTab] = useState<'rfps' | 'doctors' | 'consultations' | 'visa' | 'facilities'>('rfps');
 
   // Live Supabase Realtime synchronization across teleconsultations, quote requests, and doctors
   useRealtimeSync(['teleconsultations', 'quote_requests', 'cases', 'doctors']);
@@ -420,105 +420,105 @@ export function ProviderClient({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Hospital Identity Header Card */}
-      <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-[#f0fdfa] text-[#2f7b62] border border-[#2f7b62]/20 flex items-center justify-center font-bold">
-            <Building2 className="w-8 h-8" />
+      <div className="bg-white rounded-xl p-5 border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-lg bg-[#0B5C4C]/10 text-[#0B5C4C] border border-[#0B5C4C]/20 flex items-center justify-center">
+            <Building2 className="w-6 h-6" strokeWidth={1.35} />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg font-extrabold text-gray-900">{hospital.name}</h2>
-              <span className="bg-emerald-50 text-emerald-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-200">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-base font-bold text-[#0B1F3A] tracking-tight">{hospital.name}</h2>
+              <span className="bg-[#D99B26]/10 text-[#0B1F3A] text-[10px] font-semibold px-2 py-0.5 rounded-md border border-[#D99B26]/30">
                 {hospital.accreditation?.join(' + ') || 'JCI + NABH'}
               </span>
             </div>
-            <p className="text-xs text-gray-500 mt-0.5">
-              City: <strong className="text-gray-800">{hospital.city}, India</strong> · Operational Beds: <strong className="text-gray-800">{hospital.bed_count || 650} Beds</strong> · IPD Care Hub
+            <p className="text-xs text-slate-500 mt-0.5">
+              City: <strong className="text-[#0B1F3A] font-semibold">{hospital.city}, India</strong> · Operational Beds: <strong className="text-[#0B1F3A] font-semibold tabular-nums">{hospital.bed_count || 650} Beds</strong> · IPD Care Hub
             </p>
           </div>
         </div>
 
         {/* Quick Summary Badges */}
-        <div className="flex items-center gap-3 text-xs">
-          <div className="bg-gray-50 px-3.5 py-2 rounded-2xl border border-gray-100 text-center">
-            <span className="text-[10px] text-gray-400 block font-medium">Specialists</span>
-            <span className="font-extrabold text-[#2f7b62] text-sm">{doctors.length}</span>
-          </div>
-          <div className="bg-gray-50 px-3.5 py-2 rounded-2xl border border-gray-100 text-center">
-            <span className="text-[10px] text-gray-400 block font-medium">Pending RFQs</span>
-            <span className="font-extrabold text-amber-600 text-sm">
+        <div className="flex items-center gap-2.5 text-xs">
+          <div className="bg-[#FAFAF9] px-3 py-1.5 rounded-lg border border-slate-200/80 text-center">
+            <span className="text-[10px] text-slate-500 block font-medium">Pending RFQs</span>
+            <span className="font-bold text-[#D99B26] text-sm tabular-nums">
               {quoteRequests.filter((r) => r.status === 'pending_hospital').length}
             </span>
           </div>
-          <div className="bg-gray-50 px-3.5 py-2 rounded-2xl border border-gray-100 text-center">
-            <span className="text-[10px] text-gray-400 block font-medium">Teleconsults</span>
-            <span className="font-extrabold text-blue-600 text-sm">{teleconsultations.length}</span>
+          <div className="bg-[#FAFAF9] px-3 py-1.5 rounded-lg border border-slate-200/80 text-center">
+            <span className="text-[10px] text-slate-500 block font-medium">Specialists</span>
+            <span className="font-bold text-[#0B5C4C] text-sm tabular-nums">{doctors.length}</span>
+          </div>
+          <div className="bg-[#FAFAF9] px-3 py-1.5 rounded-lg border border-slate-200/80 text-center">
+            <span className="text-[10px] text-slate-500 block font-medium">Teleconsults</span>
+            <span className="font-bold text-[#0B1F3A] text-sm tabular-nums">{teleconsultations.length}</span>
           </div>
         </div>
       </div>
 
-      {/* 4 Dedicated Tabs Navigation */}
-      <div className="flex items-center gap-2 border-b border-gray-200 overflow-x-auto text-xs font-semibold">
+      {/* 5 Dedicated Hairline Tabs Navigation */}
+      <div className="flex items-center gap-1 border-b border-slate-200/80 overflow-x-auto text-xs font-medium">
         <button
-          onClick={() => setActiveTab('doctors')}
-          className={`py-3 px-4 rounded-t-2xl transition border-b-2 flex-shrink-0 flex items-center gap-2 ${
-            activeTab === 'doctors'
-              ? 'border-[#2f7b62] text-[#2f7b62] bg-white font-bold shadow-2xs'
-              : 'border-transparent text-gray-500 hover:text-gray-900'
+          onClick={() => setActiveTab('rfps')}
+          className={`py-2.5 px-3.5 rounded-t-lg transition border-b-2 flex-shrink-0 flex items-center gap-1.5 ${
+            activeTab === 'rfps'
+              ? 'border-[#0B5C4C] text-[#0B5C4C] bg-white font-semibold'
+              : 'border-transparent text-slate-500 hover:text-[#0B1F3A]'
           }`}
         >
-          <Stethoscope className="w-4 h-4 text-[#2f7b62]" />
-          <span>Specialist Roster ({doctors.length})</span>
+          <Send className="w-3.5 h-3.5 text-[#0B5C4C]" strokeWidth={1.35} />
+          <span>Incoming RFQs ({quoteRequests.length})</span>
         </button>
 
         <button
-          onClick={() => setActiveTab('rfps')}
-          className={`py-3 px-4 rounded-t-2xl transition border-b-2 flex-shrink-0 flex items-center gap-2 ${
-            activeTab === 'rfps'
-              ? 'border-[#2f7b62] text-[#2f7b62] bg-white font-bold shadow-2xs'
-              : 'border-transparent text-gray-500 hover:text-gray-900'
+          onClick={() => setActiveTab('doctors')}
+          className={`py-2.5 px-3.5 rounded-t-lg transition border-b-2 flex-shrink-0 flex items-center gap-1.5 ${
+            activeTab === 'doctors'
+              ? 'border-[#0B5C4C] text-[#0B5C4C] bg-white font-semibold'
+              : 'border-transparent text-slate-500 hover:text-[#0B1F3A]'
           }`}
         >
-          <Send className="w-4 h-4 text-[#2f7b62]" />
-          <span>Incoming Quote Requests ({quoteRequests.length})</span>
+          <Stethoscope className="w-3.5 h-3.5 text-[#0B5C4C]" strokeWidth={1.35} />
+          <span>Doctor Roster ({doctors.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('consultations')}
-          className={`py-3 px-4 rounded-t-2xl transition border-b-2 flex-shrink-0 flex items-center gap-2 ${
+          className={`py-2.5 px-3.5 rounded-t-lg transition border-b-2 flex-shrink-0 flex items-center gap-1.5 ${
             activeTab === 'consultations'
-              ? 'border-[#2f7b62] text-[#2f7b62] bg-white font-bold shadow-2xs'
-              : 'border-transparent text-gray-500 hover:text-gray-900'
+              ? 'border-[#0B5C4C] text-[#0B5C4C] bg-white font-semibold'
+              : 'border-transparent text-slate-500 hover:text-[#0B1F3A]'
           }`}
         >
-          <Video className="w-4 h-4 text-[#2f7b62]" />
+          <Video className="w-3.5 h-3.5 text-[#0B5C4C]" strokeWidth={1.35} />
           <span>Teleconsultations ({teleconsultations.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('visa')}
-          className={`py-3 px-4 rounded-t-2xl transition border-b-2 flex-shrink-0 flex items-center gap-2 ${
+          className={`py-2.5 px-3.5 rounded-t-lg transition border-b-2 flex-shrink-0 flex items-center gap-1.5 ${
             activeTab === 'visa'
-              ? 'border-[#2f7b62] text-[#2f7b62] bg-white font-bold shadow-2xs'
-              : 'border-transparent text-gray-500 hover:text-gray-900'
+              ? 'border-[#0B5C4C] text-[#0B5C4C] bg-white font-semibold'
+              : 'border-transparent text-slate-500 hover:text-[#0B1F3A]'
           }`}
         >
-          <FileCheck className="w-4 h-4 text-[#2f7b62]" />
-          <span>e-Med Visa Letters ({visaCases.length})</span>
+          <FileCheck className="w-3.5 h-3.5 text-[#0B5C4C]" strokeWidth={1.35} />
+          <span>Visa Letters ({visaCases.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('facilities')}
-          className={`py-3 px-4 rounded-t-2xl transition border-b-2 flex-shrink-0 flex items-center gap-2 ${
+          className={`py-2.5 px-3.5 rounded-t-lg transition border-b-2 flex-shrink-0 flex items-center gap-1.5 ${
             activeTab === 'facilities'
-              ? 'border-[#2f7b62] text-[#2f7b62] bg-white font-bold shadow-2xs'
-              : 'border-transparent text-gray-500 hover:text-gray-900'
+              ? 'border-[#0B5C4C] text-[#0B5C4C] bg-white font-semibold'
+              : 'border-transparent text-slate-500 hover:text-[#0B1F3A]'
           }`}
         >
-          <Bed className="w-4 h-4 text-[#2f7b62]" />
-          <span>Facilities & Bed Capacity</span>
+          <Bed className="w-3.5 h-3.5 text-[#0B5C4C]" strokeWidth={1.35} />
+          <span>Facilities</span>
         </button>
       </div>
 
@@ -541,7 +541,7 @@ export function ProviderClient({
                 setShowAddDoctorModal(true);
                 setDocBioScanResult(null);
               }}
-              className="bg-[#2f7b62] hover:bg-[#266450] text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow"
+              className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow"
             >
               <Plus className="w-4 h-4" />
               <span>Add New Specialist</span>
@@ -552,11 +552,11 @@ export function ProviderClient({
             {doctors.map((doc) => (
               <div
                 key={doc.id}
-                className="bg-white rounded-3xl p-5 border border-gray-200 shadow-xs flex flex-col justify-between space-y-4 hover:shadow-md transition"
+                className="bg-white rounded-xl p-5 border border-slate-200/80 flex flex-col justify-between space-y-4 hover:shadow-md transition"
               >
                 <div className="space-y-3">
                   <div className="flex items-start gap-3">
-                    <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-[#2f7b62] overflow-hidden flex items-center justify-center font-bold flex-shrink-0">
+                    <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-[#0B5C4C] overflow-hidden flex items-center justify-center font-bold flex-shrink-0">
                       {doc.image_url ? (
                         <img src={doc.image_url} alt={doc.full_name} className="w-full h-full object-cover" />
                       ) : (
@@ -586,7 +586,7 @@ export function ProviderClient({
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-gray-400 text-[11px]">Teleconsult Fee:</span>
-                      <PriceDisplay amount={doc.teleconsult_fee_usd || 60} className="font-extrabold text-[#2f7b62]" />
+                      <PriceDisplay amount={doc.teleconsult_fee_usd || 60} className="font-extrabold text-[#0B5C4C]" />
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-gray-400 text-[11px]">Languages:</span>
@@ -607,7 +607,7 @@ export function ProviderClient({
                     onClick={() => openEditDoctor(doc)}
                     className="bg-gray-50 hover:bg-gray-100 text-gray-700 px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1 transition"
                   >
-                    <Edit className="w-3 h-3 text-[#2f7b62]" />
+                    <Edit className="w-3 h-3 text-[#0B5C4C]" />
                     <span>Edit Profile</span>
                   </button>
                 </div>
@@ -640,7 +640,7 @@ export function ProviderClient({
                 return (
                   <div
                     key={rfq.id}
-                    className="bg-white rounded-3xl p-6 border border-gray-200 shadow-xs space-y-4 hover:border-gray-300 transition"
+                    className="bg-white rounded-xl p-6 border border-slate-200/80 space-y-4 hover:border-gray-300 transition"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-gray-100">
                       <div>
@@ -669,7 +669,7 @@ export function ProviderClient({
                             setSelectedRfq(rfq);
                             setQuoteProcedure(`${c?.target_specialty || 'Cardiac'} Surgery Package`);
                           }}
-                          className="bg-[#2f7b62] hover:bg-[#266450] text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow"
+                          className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>Submit Itemized Quote</span>
@@ -683,8 +683,8 @@ export function ProviderClient({
                         <p className="text-gray-800 leading-relaxed">{c?.condition_summary || 'Diagnostic scans available.'}</p>
                       </div>
 
-                      <div className="bg-[#f0fdfa] p-3.5 rounded-2xl border border-[#2f7b62]/20 space-y-1">
-                        <span className="text-[#2f7b62] block font-semibold text-[11px]">Coordinator Notes for Hospital:</span>
+                      <div className="bg-[#FAFAF9] p-3.5 rounded-2xl border border-[#0B5C4C]/20 space-y-1">
+                        <span className="text-[#0B5C4C] block font-semibold text-[11px]">Coordinator Notes for Hospital:</span>
                         <p className="text-gray-800 leading-relaxed">{rfq.clinical_notes_for_hospital || 'Please evaluate surgical suitability.'}</p>
                       </div>
                     </div>
@@ -693,7 +693,7 @@ export function ProviderClient({
               })}
             </div>
           ) : (
-            <div className="bg-white p-12 text-center rounded-3xl border border-gray-200 text-gray-500 space-y-2">
+            <div className="bg-white p-12 text-center rounded-xl border border-slate-200/80 text-gray-500 space-y-2">
               <Send className="w-10 h-10 text-gray-300 mx-auto" />
               <h4 className="font-bold text-base text-gray-800">No Pending RFQs</h4>
               <p className="text-xs max-w-sm mx-auto">
@@ -728,7 +728,7 @@ export function ProviderClient({
                 return (
                   <div
                     key={tc.id}
-                    className="bg-white rounded-3xl p-6 border border-gray-200 shadow-xs space-y-4 hover:border-gray-300 transition"
+                    className="bg-white rounded-xl p-6 border border-slate-200/80 space-y-4 hover:border-gray-300 transition"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-gray-100">
                       <div>
@@ -759,7 +759,7 @@ export function ProviderClient({
                               setConfirmingConsult(tc);
                               setConfirmedSlot(tc.preferred_slot || new Date().toISOString().slice(0, 16));
                             }}
-                            className="bg-[#2f7b62] hover:bg-[#266450] text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow"
+                            className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow"
                           >
                             <Calendar className="w-3.5 h-3.5" />
                             <span>Confirm Slot & Link</span>
@@ -774,7 +774,7 @@ export function ProviderClient({
                           }}
                           className="bg-white hover:bg-gray-50 border border-gray-300 text-gray-700 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition"
                         >
-                          <FileText className="w-3.5 h-3.5 text-[#2f7b62]" />
+                          <FileText className="w-3.5 h-3.5 text-[#0B5C4C]" />
                           <span>{tc.doctor_summary_notes ? 'Update Notes' : 'Submit Clinical Opinion'}</span>
                         </button>
                       </div>
@@ -787,12 +787,12 @@ export function ProviderClient({
                       </div>
                       <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
                         <span className="text-gray-400 block text-[10px]">Consultation Fee:</span>
-                        <PriceDisplay amount={tc.fee_usd || 60} className="font-extrabold text-[#2f7b62]" />
+                        <PriceDisplay amount={tc.fee_usd || 60} className="font-extrabold text-[#0B5C4C]" />
                       </div>
                       <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
                         <span className="text-gray-400 block text-[10px]">Meeting URL:</span>
                         {tc.meeting_link ? (
-                          <a href={tc.meeting_link} target="_blank" rel="noreferrer" className="text-[#2f7b62] font-semibold underline truncate block">
+                          <a href={tc.meeting_link} target="_blank" rel="noreferrer" className="text-[#0B5C4C] font-semibold underline truncate block">
                             {tc.meeting_link}
                           </a>
                         ) : (
@@ -812,7 +812,7 @@ export function ProviderClient({
               })}
             </div>
           ) : (
-            <div className="bg-white p-12 text-center rounded-3xl border border-gray-200 text-gray-500 space-y-2">
+            <div className="bg-white p-12 text-center rounded-xl border border-slate-200/80 text-gray-500 space-y-2">
               <Video className="w-10 h-10 text-gray-300 mx-auto" />
               <h4 className="font-bold text-base text-gray-800">No Active Consultations</h4>
               <p className="text-xs max-w-sm mx-auto">
@@ -845,7 +845,7 @@ export function ProviderClient({
               return (
                 <div
                   key={vc.id}
-                  className="bg-white rounded-3xl p-6 border border-gray-200 shadow-xs space-y-4 hover:border-gray-300 transition"
+                  className="bg-white rounded-xl p-6 border border-slate-200/80 space-y-4 hover:border-gray-300 transition"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-gray-100">
                     <div>
@@ -884,7 +884,7 @@ export function ProviderClient({
                             setIssuingVisaCase(vc);
                             setVisaRefNo(`BLK-VISA-${new Date().getFullYear()}-${vc.case_number.slice(-4)}`);
                           }}
-                          className="bg-[#2f7b62] hover:bg-[#266450] text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow"
+                          className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>Issue Official Visa Letter</span>
@@ -934,14 +934,14 @@ export function ProviderClient({
             {hospitals.map((h) => (
               <div
                 key={h.id}
-                className="bg-white rounded-3xl p-6 border border-gray-200 shadow-xs space-y-4"
+                className="bg-white rounded-xl p-6 border border-slate-200/80 space-y-4"
               >
                 <div className="flex items-start justify-between">
                   <div>
                     <h4 className="font-extrabold text-base text-gray-900">{h.name}</h4>
                     <p className="text-xs text-gray-500">{h.city}, India</p>
                   </div>
-                  <span className="bg-[#f0fdfa] text-[#2f7b62] text-xs font-bold px-3 py-1 rounded-full border border-[#2f7b62]/20">
+                  <span className="bg-[#FAFAF9] text-[#0B5C4C] text-xs font-bold px-3 py-1 rounded-full border border-[#0B5C4C]/20">
                     {h.accreditation?.join(' + ') || 'JCI Accredited'}
                   </span>
                 </div>
@@ -957,9 +957,9 @@ export function ProviderClient({
                       setEditingHospital(h);
                       setNewBedCount(h.bed_count?.toString() || '650');
                     }}
-                    className="bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition"
+                    className="bg-white hover:bg-gray-50 border border-slate-200/80 text-gray-700 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition"
                   >
-                    <Edit className="w-3.5 h-3.5 text-[#2f7b62]" />
+                    <Edit className="w-3.5 h-3.5 text-[#0B5C4C]" />
                     <span>Update Capacity</span>
                   </button>
                 </div>
@@ -972,10 +972,10 @@ export function ProviderClient({
       {/* MODAL 1: Add New Specialist (with Groq Clause 6.1 Compliance Scanner) */}
       {showAddDoctorModal && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto text-xs">
+          <div className="bg-white rounded-xl max-w-xl w-full p-6 sm:p-8 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto text-xs">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
-                <Stethoscope className="w-5 h-5 text-[#2f7b62]" />
+                <Stethoscope className="w-5 h-5 text-[#0B5C4C]" />
                 <h3 className="font-extrabold text-base text-gray-900">
                   Onboard Specialist with Regulatory Scan (Clause 6.1)
                 </h3>
@@ -995,7 +995,7 @@ export function ProviderClient({
                     placeholder="e.g. Dr. Rajesh Sharma"
                     value={docName}
                     onChange={(e) => setDocName(e.target.value)}
-                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1006,7 +1006,7 @@ export function ProviderClient({
                     placeholder="e.g. MCI-18492"
                     value={docRegNumber}
                     onChange={(e) => setDocRegNumber(e.target.value)}
-                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
               </div>
@@ -1019,7 +1019,7 @@ export function ProviderClient({
                     required
                     value={docSpecialty}
                     onChange={(e) => setDocSpecialty(e.target.value)}
-                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1028,7 +1028,7 @@ export function ProviderClient({
                     type="text"
                     value={docSubSpecialty}
                     onChange={(e) => setDocSubSpecialty(e.target.value)}
-                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
               </div>
@@ -1041,7 +1041,7 @@ export function ProviderClient({
                     required
                     value={docQualifications}
                     onChange={(e) => setDocQualifications(e.target.value)}
-                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1051,7 +1051,7 @@ export function ProviderClient({
                     required
                     value={docExp}
                     onChange={(e) => setDocExp(e.target.value)}
-                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1061,7 +1061,7 @@ export function ProviderClient({
                     required
                     value={docFee}
                     onChange={(e) => setDocFee(e.target.value)}
-                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
               </div>
@@ -1072,7 +1072,7 @@ export function ProviderClient({
                   type="text"
                   value={docLanguages}
                   onChange={(e) => setDocLanguages(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -1084,7 +1084,7 @@ export function ProviderClient({
                     type="button"
                     onClick={handleScanDoctorBio}
                     disabled={scanningDocBio || !docBio.trim()}
-                    className="text-[#2f7b62] font-bold text-xs flex items-center gap-1 hover:underline"
+                    className="text-[#0B5C4C] font-bold text-xs flex items-center gap-1 hover:underline"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>{scanningDocBio ? 'Scanning...' : 'Check Clause 6.1 Compliance'}</span>
@@ -1095,7 +1095,7 @@ export function ProviderClient({
                   required
                   value={docBio}
                   onChange={(e) => setDocBio(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl p-3 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl p-3 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
 
                 {docBioScanResult && (
@@ -1144,7 +1144,7 @@ export function ProviderClient({
                 <button
                   type="submit"
                   disabled={addingDoctor}
-                  className="bg-[#2f7b62] hover:bg-[#266450] text-white px-5 py-2 rounded-xl font-bold shadow"
+                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-bold shadow"
                 >
                   {addingDoctor ? 'Onboarding...' : 'Confirm & Add Specialist'}
                 </button>
@@ -1157,7 +1157,7 @@ export function ProviderClient({
       {/* MODAL 2: Edit Doctor Profile */}
       {editingDoctor && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-extrabold text-base text-gray-900">
                 Edit Specialist: {editingDoctor.full_name}
@@ -1175,7 +1175,7 @@ export function ProviderClient({
                   required
                   value={editFee}
                   onChange={(e) => setEditFee(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -1186,7 +1186,7 @@ export function ProviderClient({
                   required
                   value={editExp}
                   onChange={(e) => setEditExp(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -1196,7 +1196,7 @@ export function ProviderClient({
                   type="text"
                   value={editQualifications}
                   onChange={(e) => setEditQualifications(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -1211,7 +1211,7 @@ export function ProviderClient({
                 <button
                   type="submit"
                   disabled={savingDoctorEdit}
-                  className="bg-[#2f7b62] hover:bg-[#266450] text-white px-5 py-2 rounded-xl font-bold shadow"
+                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-bold shadow"
                 >
                   {savingDoctorEdit ? 'Saving...' : 'Save Changes'}
                 </button>
@@ -1224,10 +1224,10 @@ export function ProviderClient({
       {/* MODAL 3: Submit Itemized Treatment Quote for RFQ */}
       {selectedRfq && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto text-xs">
+          <div className="bg-white rounded-xl max-w-xl w-full p-6 sm:p-8 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto text-xs">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
-                <Send className="w-5 h-5 text-[#2f7b62]" />
+                <Send className="w-5 h-5 text-[#0B5C4C]" />
                 <h3 className="font-extrabold text-base text-gray-900">
                   Submit Itemized Surgical Quote (RFQ: {selectedRfq.case?.case_number})
                 </h3>
@@ -1250,10 +1250,10 @@ export function ProviderClient({
               <p className="text-gray-600 text-[11px]">{selectedRfq.case?.condition_summary}</p>
             </div>
 
-            <div className="bg-[#f0fdfa] border border-[#2f7b62]/30 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="bg-[#FAFAF9] border border-[#0B5C4C]/30 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div>
-                <div className="font-bold text-[#0f1b2d] text-xs flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#2f7b62]" />
+                <div className="font-bold text-[#0B1F3A] text-xs flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#0B5C4C]" />
                   <span>AI Package Matcher</span>
                 </div>
                 <p className="text-[11px] text-gray-600">
@@ -1264,7 +1264,7 @@ export function ProviderClient({
                 type="button"
                 onClick={handleAutoDraftQuote}
                 disabled={autoDraftingQuote}
-                className="bg-[#0f1b2d] hover:bg-[#1a2f4d] disabled:opacity-60 text-white px-3.5 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1.5 transition shrink-0 shadow-xs cursor-pointer"
+                className="bg-[#0B1F3A] hover:bg-[#1a2f4d] disabled:opacity-60 text-white px-3.5 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1.5 transition shrink-0 cursor-pointer"
               >
                 <Sparkles className={`w-3.5 h-3.5 text-emerald-400 ${autoDraftingQuote ? 'animate-spin' : ''}`} />
                 <span>{autoDraftingQuote ? 'Auto-Drafting...' : '✨ Auto-Draft Quote from Hospital Packages'}</span>
@@ -1284,7 +1284,7 @@ export function ProviderClient({
                 <select
                   value={quoteDoctorId}
                   onChange={(e) => setQuoteDoctorId(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 >
                   {doctors.map((d) => (
                     <option key={d.id} value={d.id}>
@@ -1301,7 +1301,7 @@ export function ProviderClient({
                   required
                   value={quoteProcedure}
                   onChange={(e) => setQuoteProcedure(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -1313,7 +1313,7 @@ export function ProviderClient({
                     required
                     value={quoteAmount}
                     onChange={(e) => setQuoteAmount(e.target.value)}
-                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1323,7 +1323,7 @@ export function ProviderClient({
                     required
                     value={quoteStayDays}
                     onChange={(e) => setQuoteStayDays(e.target.value)}
-                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1333,7 +1333,7 @@ export function ProviderClient({
                     required
                     value={quoteIcuDays}
                     onChange={(e) => setQuoteIcuDays(e.target.value)}
-                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
               </div>
@@ -1345,7 +1345,7 @@ export function ProviderClient({
                   required
                   value={quoteInclusions}
                   onChange={(e) => setQuoteInclusions(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -1356,11 +1356,11 @@ export function ProviderClient({
                   required
                   value={quoteExclusions}
                   onChange={(e) => setQuoteExclusions(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
-              <div className="bg-[#f0fdfa] p-3 rounded-xl border border-[#2f7b62]/20 text-[11px] text-[#2f7b62]">
+              <div className="bg-[#FAFAF9] p-3 rounded-xl border border-[#0B5C4C]/20 text-[11px] text-[#0B5C4C]">
                 ℹ️ Once submitted, the quote enters <strong>draft</strong> status for MedBridge clinical coordinator verification before release to the patient.
               </div>
 
@@ -1375,7 +1375,7 @@ export function ProviderClient({
                 <button
                   type="submit"
                   disabled={submittingQuote}
-                  className="bg-[#2f7b62] hover:bg-[#266450] text-white px-5 py-2 rounded-xl font-bold shadow"
+                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-bold shadow"
                 >
                   {submittingQuote ? 'Submitting...' : 'Submit Quote to Coordinator'}
                 </button>
@@ -1388,7 +1388,7 @@ export function ProviderClient({
       {/* MODAL 4: Confirm Teleconsult Slot & Meeting Link */}
       {confirmingConsult && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-extrabold text-base text-gray-900">
                 Confirm Teleconsultation Slot
@@ -1406,7 +1406,7 @@ export function ProviderClient({
                   required
                   value={confirmedSlot}
                   onChange={(e) => setConfirmedSlot(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -1417,7 +1417,7 @@ export function ProviderClient({
                   required
                   value={meetingLink}
                   onChange={(e) => setMeetingLink(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -1432,7 +1432,7 @@ export function ProviderClient({
                 <button
                   type="submit"
                   disabled={confirmingSlot}
-                  className="bg-[#2f7b62] hover:bg-[#266450] text-white px-5 py-2 rounded-xl font-bold shadow"
+                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-bold shadow"
                 >
                   {confirmingSlot ? 'Confirming...' : 'Confirm & Notify Patient'}
                 </button>
@@ -1445,7 +1445,7 @@ export function ProviderClient({
       {/* MODAL 5: Submit Doctor Clinical Notes */}
       {notesConsult && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-extrabold text-base text-gray-900">
                 Submit Doctor Clinical Second Opinion Notes
@@ -1465,7 +1465,7 @@ export function ProviderClient({
                   required
                   value={doctorNotes}
                   onChange={(e) => setDoctorNotes(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl p-3 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none leading-relaxed"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl p-3 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none leading-relaxed"
                 />
               </div>
 
@@ -1480,7 +1480,7 @@ export function ProviderClient({
                 <button
                   type="submit"
                   disabled={submittingNotes}
-                  className="bg-[#2f7b62] hover:bg-[#266450] text-white px-5 py-2 rounded-xl font-bold shadow"
+                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-bold shadow"
                 >
                   {submittingNotes ? 'Submitting...' : 'Deliver Opinion to Patient'}
                 </button>
@@ -1493,10 +1493,10 @@ export function ProviderClient({
       {/* MODAL 6: Issue Official Visa Letter */}
       {issuingVisaCase && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
-                <FileCheck className="w-5 h-5 text-[#2f7b62]" />
+                <FileCheck className="w-5 h-5 text-[#0B5C4C]" />
                 <h3 className="font-extrabold text-base text-gray-900">
                   Issue Hospital Visa Letter: {issuingVisaCase.case_number}
                 </h3>
@@ -1514,7 +1514,7 @@ export function ProviderClient({
                   required
                   value={visaRefNo}
                   onChange={(e) => setVisaRefNo(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none font-mono"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none font-mono"
                 />
               </div>
 
@@ -1525,7 +1525,7 @@ export function ProviderClient({
                   required
                   value={visaSignatory}
                   onChange={(e) => setVisaSignatory(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -1536,7 +1536,7 @@ export function ProviderClient({
                   required
                   value={visaDocUrl}
                   onChange={(e) => setVisaDocUrl(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -1551,7 +1551,7 @@ export function ProviderClient({
                 <button
                   type="submit"
                   disabled={issuingVisa}
-                  className="bg-[#2f7b62] hover:bg-[#266450] text-white px-5 py-2 rounded-xl font-bold shadow"
+                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-bold shadow"
                 >
                   {issuingVisa ? 'Issuing...' : 'Issue & Send to Patient'}
                 </button>
@@ -1564,7 +1564,7 @@ export function ProviderClient({
       {/* MODAL 7: Bed Capacity Update */}
       {editingHospital && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-xs">
+          <div className="bg-white rounded-xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-xs">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-extrabold text-base text-gray-900">Update Bed Count</h3>
               <button onClick={() => setEditingHospital(null)} className="text-gray-400 p-1">
@@ -1580,7 +1580,7 @@ export function ProviderClient({
                   required
                   value={newBedCount}
                   onChange={(e) => setNewBedCount(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -1595,7 +1595,7 @@ export function ProviderClient({
                 <button
                   type="submit"
                   disabled={savingCapacity}
-                  className="bg-[#2f7b62] hover:bg-[#266450] text-white px-5 py-2 rounded-xl font-bold shadow"
+                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-bold shadow"
                 >
                   {savingCapacity ? 'Updating...' : 'Save'}
                 </button>

@@ -2,12 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Stethoscope, ShieldCheck, HeartHandshake, PhoneCall, Globe2 } from 'lucide-react';
+import { ShieldCheck, PhoneCall, Lock, ArrowUpRight } from 'lucide-react';
 
 export function Footer() {
   const pathname = usePathname();
 
-  // On portal routes (Patient, Ops, Provider, Compliance, Partner, Admin), hide public marketing footer
   const isPortalRoute =
     pathname.startsWith('/patient') ||
     pathname.startsWith('/ops') ||
@@ -22,174 +21,120 @@ export function Footer() {
   }
 
   return (
-    <footer className="w-full bg-[#0f1b2d] text-gray-300 pt-14 pb-12 border-t border-gray-800">
-      <div className="container-custom">
-        {/* 6-Column SEO & Navigation Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 mb-12">
-          {/* Column 1: Brand & Mission */}
-          <div className="space-y-3.5 sm:col-span-2 lg:col-span-1">
-            <div className="flex items-center gap-2.5">
+    <footer className="w-full bg-[#0B1F3A] text-slate-300 border-t border-slate-800/90 py-10">
+      <div className="container-custom space-y-8">
+        {/* Compact 4-Column Enterprise Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          {/* Col 1: Brand + NMC & DPDP Badges */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/medbridge-logo.webp"
                 alt="MedBridge India Logo"
-                className="w-9 h-9 object-contain shrink-0"
+                className="w-8 h-8 object-contain shrink-0"
               />
-              <div>
-                <span className="font-extrabold text-base text-white">MedBridge </span>
-                <span className="font-extrabold text-base text-emerald-400">India</span>
-              </div>
+              <span className="font-bold text-sm text-white tracking-tight">
+                MedBridge <span className="text-[#14826D]">India</span>
+              </span>
             </div>
-            <p className="text-xs text-gray-400 leading-relaxed">
-              Transparent JCI & NABH hospital discovery, non-binding surgical cost packages, and medical visa concierge across India.
+            <p className="text-xs text-slate-400 leading-relaxed max-w-xs">
+              Verified JCI &amp; NABH hospital discovery, itemized surgical packages, and visa-to-recovery coordination.
             </p>
-            <div className="text-[11px] text-emerald-400 font-semibold bg-emerald-950/40 p-2 rounded-lg border border-emerald-800/50 flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
-              <span>Verified Clinical Quality Benchmarks</span>
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              <span className="inline-flex items-center gap-1 rounded-md border border-[#14826D]/40 bg-[#0B5C4C]/25 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                <ShieldCheck strokeWidth={1.35} className="w-3 h-3" />
+                NMC Clause 6.1 Neutral
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800/70 px-2 py-0.5 text-[10px] font-semibold text-slate-200">
+                <Lock strokeWidth={1.35} className="w-3 h-3 text-[#D99B26]" />
+                DPDP Act 2023 Shield
+              </span>
             </div>
           </div>
 
-          {/* Column 2: Specialties & Treatments */}
-          <div className="space-y-3">
-            <h4 className="text-white text-xs font-bold uppercase tracking-wider">Top Treatments</h4>
-            <ul className="space-y-2 text-xs text-gray-400">
+          {/* Col 2: Quick Links */}
+          <div className="space-y-2.5">
+            <h4 className="text-[11px] font-bold uppercase tracking-wider text-white">Platform Directory</h4>
+            <ul className="space-y-1.5 text-xs text-slate-400">
               <li>
-                <Link href="/treatments?q=CABG" className="hover:text-emerald-400 transition">CABG Heart Bypass</Link>
+                <Link href="/treatments" className="hover:text-white transition">Surgical Packages</Link>
               </li>
               <li>
-                <Link href="/treatments?q=Knee" className="hover:text-emerald-400 transition">Robotic Knee Replacement</Link>
+                <Link href="/hospitals" className="hover:text-white transition">Accredited Hospitals (105+)</Link>
               </li>
               <li>
-                <Link href="/treatments?q=Liver" className="hover:text-emerald-400 transition">Liver Transplantation</Link>
+                <Link href="/doctors" className="hover:text-white transition">Vetted Specialists (104+)</Link>
               </li>
               <li>
-                <Link href="/treatments?q=Spine" className="hover:text-emerald-400 transition">Spine Fusion Surgery</Link>
+                <Link href="/cost-comparison" className="hover:text-white transition">Cost Comparison Engine</Link>
               </li>
               <li>
-                <Link href="/treatments?q=Brain" className="hover:text-emerald-400 transition">Brain Tumor Microsurgery</Link>
-              </li>
-              <li>
-                <Link href="/treatments?q=IVF" className="hover:text-emerald-400 transition">IVF with ICSI Packages</Link>
+                <Link href="/compare" className="hover:text-white transition">Side-by-Side Matrix</Link>
               </li>
             </ul>
           </div>
 
-          {/* Column 3: Medical Tourism Hubs */}
-          <div className="space-y-3">
-            <h4 className="text-white text-xs font-bold uppercase tracking-wider">Hospital Hubs</h4>
-            <ul className="space-y-2 text-xs text-gray-400">
+          {/* Col 3: Hubs, Visa & Portals */}
+          <div className="space-y-2.5">
+            <h4 className="text-[11px] font-bold uppercase tracking-wider text-white">Hubs &amp; Travel Concierge</h4>
+            <ul className="space-y-1.5 text-xs text-slate-400">
               <li>
-                <Link href="/city/delhi-ncr" className="hover:text-emerald-400 transition">Delhi NCR Hub</Link>
+                <Link href="/medical-visa" className="hover:text-white transition">Indian e-Medical Visa (M-1 / M-3)</Link>
               </li>
               <li>
-                <Link href="/city/mumbai" className="hover:text-emerald-400 transition">Mumbai Super-Speciality</Link>
+                <Link href="/book-flights" className="hover:text-white transition">Medical Flights &amp; Recovery Stays</Link>
               </li>
               <li>
-                <Link href="/city/chennai" className="hover:text-emerald-400 transition">Chennai Heart & Ortho</Link>
+                <Link href="/second-opinion" className="hover:text-white transition">48h Specialist Second Opinion</Link>
               </li>
               <li>
-                <Link href="/city/bangalore" className="hover:text-emerald-400 transition">Bangalore Tech & Oncology</Link>
+                <Link href="/patient/cases" className="hover:text-white transition">Patient &amp; Family Portal</Link>
               </li>
               <li>
-                <Link href="/city/hyderabad" className="hover:text-emerald-400 transition">Hyderabad Transplant Centers</Link>
-              </li>
-              <li>
-                <Link href="/city/gurgaon" className="hover:text-emerald-400 transition">Gurgaon Medical City</Link>
+                <Link href="/login" className="hover:text-white transition">Role Workspaces Login</Link>
               </li>
             </ul>
           </div>
 
-          {/* Column 4: Patient Tools & Comparison */}
-          <div className="space-y-3">
-            <h4 className="text-white text-xs font-bold uppercase tracking-wider">Patient Tools</h4>
-            <ul className="space-y-2 text-xs text-gray-400">
-              <li>
-                <Link href="/care-packages" className="hover:text-emerald-400 transition">Care Packages Matrix ($0 / $99 / $499)</Link>
-              </li>
-              <li>
-                <Link href="/cost-comparison" className="hover:text-emerald-400 transition">Cost Comparison Engine</Link>
-              </li>
-              <li>
-                <Link href="/compare" className="hover:text-emerald-400 transition">Compare Hospitals (105+)</Link>
-              </li>
-              <li>
-                <Link href="/book-flights" className="hover:text-emerald-400 transition">Book Flights & Hotel Stays</Link>
-              </li>
-              <li>
-                <Link href="/medical-visa" className="hover:text-emerald-400 transition">Medical Visa (e-Med) Guide</Link>
-              </li>
-              <li>
-                <Link href="/patient/cases" className="hover:text-emerald-400 transition">Patient & Family Portal</Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 5: Accreditation & Standards */}
-          <div className="space-y-3">
-            <h4 className="text-white text-xs font-bold uppercase tracking-wider">Quality & Standards</h4>
-            <ul className="space-y-2 text-xs text-gray-400">
-              <li>
-                <span className="text-gray-300 font-medium">JCI Accredited Hospitals</span>
-              </li>
-              <li>
-                <span className="text-gray-300 font-medium">NABH Certified Facilities</span>
-              </li>
-              <li>
-                <span className="text-gray-300 font-medium">IMC Ethics Regulations 2002</span>
-              </li>
-              <li>
-                <span className="text-gray-300 font-medium">Indian DPDP Act 2023 Shield</span>
-              </li>
-              <li>
-                <span className="text-gray-300 font-medium">NHA ABDM Aligned Data</span>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 6: 24/7 International Care Desk */}
-          <div className="space-y-3">
-            <h4 className="text-white text-xs font-bold uppercase tracking-wider">24/7 Care Desk</h4>
-            <div className="space-y-2 text-xs text-gray-400">
-              <div className="flex items-center gap-1.5 text-white font-medium">
-                <PhoneCall className="w-3.5 h-3.5 text-emerald-400" />
+          {/* Col 4: 24/7 International Desk Status Indicator */}
+          <div className="space-y-2.5">
+            <h4 className="text-[11px] font-bold uppercase tracking-wider text-white">24/7 International Desk</h4>
+            <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-400">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  Concierge Online
+                </span>
+                <span className="text-slate-400">Sub-15m Triage</span>
+              </div>
+              <div className="flex items-center gap-1.5 text-xs font-bold text-white">
+                <PhoneCall strokeWidth={1.35} className="w-3.5 h-3.5 text-[#14826D]" />
                 <span>+91 11 4084 4500</span>
               </div>
-              <p className="text-[11px] text-gray-400">
-                Toll-free international concierge for GCC, Africa, CIS & SAARC patients.
-              </p>
-              <div className="pt-2">
-                <a
-                  href="https://wa.me/911140844500"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition"
-                >
-                  <HeartHandshake className="w-3.5 h-3.5" />
-                  <span>WhatsApp Care Concierge</span>
-                </a>
-              </div>
+              <a
+                href="https://wa.me/911140844500"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg bg-[#0B5C4C] hover:bg-[#14826D] text-white text-[11px] font-semibold transition"
+              >
+                <span>Open WhatsApp Desk</span>
+                <ArrowUpRight strokeWidth={1.35} className="w-3.5 h-3.5" />
+              </a>
             </div>
           </div>
         </div>
 
-        {/* Subtle Regulatory Neutrality Notice & Copyright Bar */}
-        <div className="border-t border-gray-800 pt-6 pb-2 text-xs text-slate-400 space-y-4">
-          <p className="text-[11px] leading-relaxed text-slate-400 max-w-4xl mx-auto text-center">
-            <strong className="text-slate-300">Medical Facilitation & Neutrality Notice:</strong> MedBridge India is an independent healthcare facilitator operating in compliance with IMC Ethics Regulations 2002 (Clause 6.1). All medical evaluations, surgical treatment plans, and diagnostic assessments are formulated exclusively by board-certified attending specialists at accredited hospitals.
+        {/* Hairline Bottom Compliance & Copyright Strip */}
+        <div className="border-t border-slate-800 pt-5 flex flex-col md:flex-row md:items-center justify-between gap-3 text-[11px] text-slate-400">
+          <p className="max-w-2xl leading-relaxed">
+            <strong className="text-slate-300">NMC Clause 6.1 Compliance:</strong> MedBridge India provides neutral care coordination. Clinical opinions and quotes are issued exclusively by attending hospital specialists.
           </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-gray-800/80 gap-2">
-            <div>
-              &copy; {new Date().getFullYear()} MedBridge India. All rights reserved.
-            </div>
-            <div className="flex items-center gap-4">
-              <Link href="/privacy-policy" className="hover:text-emerald-400 transition">DPDP Privacy Policy</Link>
-              <span>&bull;</span>
-              <Link href="/terms-of-service" className="hover:text-emerald-400 transition">Terms of Service</Link>
-              <span>&bull;</span>
-              <Link href="/medical-disclaimer" className="hover:text-emerald-400 transition">Medical Disclaimer</Link>
-              <span>&bull;</span>
-              <Link href="/compliance" className="hover:text-emerald-400 transition">Ethics Workbench</Link>
-            </div>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <span>&copy; {new Date().getFullYear()} MedBridge India</span>
+            <Link href="/privacy-policy" className="hover:text-white transition">Privacy</Link>
+            <Link href="/terms-of-service" className="hover:text-white transition">Terms</Link>
+            <Link href="/medical-disclaimer" className="hover:text-white transition">Disclaimer</Link>
           </div>
         </div>
       </div>
