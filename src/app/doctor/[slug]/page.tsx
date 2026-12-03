@@ -22,7 +22,7 @@ import {
 import { SafeImage } from '@/components/safe-image';
 import { PriceDisplay } from '@/components/price-display';
 
-export const revalidate = 60;
+export const dynamic='force-dynamic';
 
 export async function generateMetadata({
   params,
@@ -33,7 +33,7 @@ export async function generateMetadata({
   const { data: doctor } = await supabaseAdmin
     .from('doctors')
     .select('full_name, specialty, qualifications, years_of_experience, hospital_affiliation_name, image_url')
-    .eq('slug', slug)
+    .eq('slug', slug).neq('compliance','BLOCKED').neq('verification','Disputed')
     .maybeSingle();
 
   if (!doctor) {

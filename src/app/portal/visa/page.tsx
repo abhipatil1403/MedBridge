@@ -137,7 +137,7 @@ export default function MedicalVisaPage() {
     <PortalShell
       role="patient"
       title="e-Medical Visa (M-1 / M-3) & Arrival Concierge"
-      subtitle="Interactive country-to-India checklist generator, official hospital invitation letter, and Delhi airport tarmac pickup."
+      subtitle="Visa checklist and documents"
     >
       <div className="space-y-5">
         {/* 1. Interactive Country-to-India e-Medical Visa Checklist Generator */}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Case, Quote, CaseMessage, CaseStage, QuoteRequest } from '@/types/database';
 import {
@@ -73,7 +73,7 @@ export function CaseWorkspaceClient({
   const [quotes, setQuotes] = useState<Quote[]>(initialQuotes);
 
   // Live Supabase Realtime synchronization across all case lifecycle events
-  useRealtimeSync(['cases', 'quotes', 'quote_requests', 'teleconsultations', 'case_messages', 'logistics_tasks']);
+  useRealtimeSync(['cases', 'quotes', 'quote_requests', 'teleconsultations', 'case_messages', 'case_documents', 'visa_letters', 'logistics_tasks']);
   const [quoteRequests, setQuoteRequests] = useState<QuoteRequest[]>(initialQuoteRequests);
   const [messages, setMessages] = useState<CaseMessage[]>(initialMessages);
   const [logisticsTasks, setLogisticsTasks] = useState<any[]>(initialLogisticsTasks);
@@ -156,22 +156,8 @@ export function CaseWorkspaceClient({
     ? doctors.filter((d) => !d.primary_hospital_id || d.primary_hospital_id === rfqHospitalId)
     : doctors;
 
-  const handleStageChange = async (newStage: CaseStage) => {
-    setCurrentCase((prev) => ({ ...prev, stage: newStage }));
-    try {
-      await fetch('/api/cases/stage', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ caseId: currentCase.id, stage: newStage }),
-      });
-    } catch {
-      // Stage change tracked locally
-    }
-  };
-
-  const handleVisaStatusChange = async (status: any) => {
-    setCurrentCase((prev) => ({ ...prev, visa_invitation_status: status }));
-  };
+  const handleStageChange=async(newStage:CaseStage)=>{try{const res=await fetch('/api/cases/stage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({caseId:currentCase.id,nextStage:newStage})});const data=await res.json();if(!res.ok)throw new Error(data.error);setCurrentCase(prev=>({...prev,...data.case}));}catch(e){alert(e instanceof Error?e.message:'Stage update failed');}};
+  const handleVisaStatusChange=async(status:string)=>{if(status!=='requested'){alert('The hospital issues the letter from its provider desk.');return;}try{const res=await fetch('/api/cases/request-visa-letter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({caseId:currentCase.id})});const data=await res.json();if(!res.ok)throw new Error(data.error);setCurrentCase(prev=>({...prev,...data.case}));}catch(e){alert(e instanceof Error?e.message:'Visa request failed');}};
 
   // Dispatch RFQ to Hospital IPD
   const handleSendRfq = async (e: React.FormEvent) => {
@@ -425,78 +411,9 @@ export function CaseWorkspaceClient({
     }
   };
 
-  const handleCreateDirectQuote = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (submittingQuote) return;
+  const handleCreateDirectQuote=async(e:React.FormEvent)=>{e.preventDefault();if(submittingQuote)return;setSubmittingQuote(true);try{const res=await fetch('/api/quotes/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({caseId:currentCase.id,hospitalId:selectedHospitalId,doctorId:selectedDoctorId||null,treatmentPlanSummary:treatmentPlan,amountUsd:Number(quoteAmount),stayDays:Number(stayDays)})});const data=await res.json();if(!res.ok)throw new Error(data.error);setQuotes(prev=>[data.quote,...prev]);setShowQuoteModal(false);}catch(e){alert(e instanceof Error?e.message:'Quote creation failed');}finally{setSubmittingQuote(false);}};
 
-    setSubmittingQuote(true);
-    const hosp = hospitals.find((h) => h.id === selectedHospitalId);
-    const doc = doctors.find((d) => d.id === selectedDoctorId);
-
-    const newQuote: Quote = {
-      id: `quote-${Date.now()}`,
-      case_id: currentCase.id,
-      hospital_id: selectedHospitalId,
-      doctor_id: selectedDoctorId,
-      treatment_plan_summary: treatmentPlan,
-      total_amount_usd: parseFloat(quoteAmount) || 5000,
-      estimated_stay_days: parseInt(stayDays, 10) || 5,
-      inclusions: ['Modular OT Charges', 'Surgeon & Anesthesia Fees', `${stayDays} Days Stay`, 'Routine Consumables'],
-      exclusions: ['Complications outside cardiac protocol', 'Specialty post-discharge drugs'],
-      valid_until: '2026-12-31',
-      verified_by_coordinator_id: currentCase.assigned_coordinator_id,
-      verified_at: new Date().toISOString(),
-      status: 'sent',
-      created_at: new Date().toISOString(),
-      hospital: hosp,
-      doctor: doc,
-    };
-
-    setQuotes((prev) => [newQuote, ...prev]);
-    setCurrentCase((prev) => ({ ...prev, stage: '5_quote_sent' }));
-    setShowQuoteModal(false);
-    setSubmittingQuote(false);
-
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `msg-${Date.now()}`,
-        case_id: currentCase.id,
-        sender_id: currentCase.assigned_coordinator_id,
-        sender_type: 'coordinator',
-        channel: 'web_chatbot',
-        message_text: `I have prepared and verified your formal hospital quote from ${hosp?.name || 'the hospital'}: $${newQuote.total_amount_usd.toLocaleString()} USD for ${treatmentPlan}. Please review and accept in your Patient Portal to initiate the Medical Visa invitation.`,
-        ai_model_version: null,
-        emergency_triggered: false,
-        clinical_refusal_triggered: false,
-        created_at: new Date().toISOString(),
-      },
-    ]);
-  };
-
-  const handleSendMessage = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newMessage.trim() || sendingMsg) return;
-
-    setSendingMsg(true);
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `coord-msg-${Date.now()}`,
-        case_id: currentCase.id,
-        sender_id: currentCase.assigned_coordinator_id,
-        sender_type: 'coordinator',
-        channel: 'web_chatbot',
-        message_text: newMessage,
-        ai_model_version: null,
-        emergency_triggered: false,
-        clinical_refusal_triggered: false,
-        created_at: new Date().toISOString(),
-      },
-    ]);
-    setNewMessage('');
-    setSendingMsg(false);
-  };
+  const handleSendMessage=async(e:React.FormEvent)=>{e.preventDefault();if(!newMessage.trim()||sendingMsg)return;setSendingMsg(true);try{const res=await fetch('/api/cases/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({caseId:currentCase.id,text:newMessage})});const data=await res.json();if(!res.ok)throw new Error(data.error);setMessages(prev=>[...prev,data.message]);setNewMessage('');}catch(e){alert(e instanceof Error?e.message:'Message failed');}finally{setSendingMsg(false);}};
 
   // Autonomous Case Orchestrator: Step 1 & 2 (Clinical Synthesis + 3 Tailored RFQs)
   const handleRunAutonomousOrchestrator = async () => {
@@ -641,6 +558,13 @@ export function CaseWorkspaceClient({
     }
   };
 
+  useEffect(() => setCurrentCase(initialCase), [initialCase]);
+  useEffect(() => setQuotes(initialQuotes), [initialQuotes]);
+  useEffect(() => setQuoteRequests(initialQuoteRequests), [initialQuoteRequests]);
+  useEffect(() => setMessages(initialMessages), [initialMessages]);
+  useEffect(() => setLogisticsTasks(initialLogisticsTasks), [initialLogisticsTasks]);
+  useEffect(() => setDocuments(initialDocuments), [initialDocuments]);
+
   return (
     <div className="space-y-6">
       {/* TOP COMMAND STRIP: Case Status & Quick Actions */}
@@ -723,9 +647,7 @@ export function CaseWorkspaceClient({
                 Groq Multi-Step Workflow
               </span>
             </div>
-            <p className="text-xs text-gray-300 mt-0.5">
-              Synthesizes vault documents & intake notes, matches top 3 JCI/NABH hospitals, and stages tailored clinical RFQs behind a Human-in-the-Loop approval gate.
-            </p>
+            <p className="text-xs text-gray-300 mt-0.5">Review matched hospitals and approve RFQs.</p>
           </div>
         </div>
 
@@ -1167,9 +1089,7 @@ export function CaseWorkspaceClient({
               </span>
             </div>
 
-            <p className="text-gray-300 text-[11px] leading-relaxed">
-              Generate stage-aware Next-Best-Questions to ask the patient during phone or WhatsApp calls to collect missing records without back-and-forth.
-            </p>
+            <p className="text-gray-300 text-[11px] leading-relaxed">Find missing intake details.</p>
 
             <button
               type="button"
@@ -1623,9 +1543,7 @@ export function CaseWorkspaceClient({
                 <div className="py-16 text-center space-y-3">
                   <RefreshCw className="w-10 h-10 text-[#0B5C4C] animate-spin mx-auto" />
                   <p className="font-bold text-sm text-[#0B1F3A]">{orchestratorStep}</p>
-                  <p className="text-gray-500 max-w-md mx-auto">
-                    Groq Reasoning Agent is synthesizing medical records, matching accredited JCI/NABH centers, and drafting personalized clinical RFQs...
-                  </p>
+                  <p className="text-gray-500 max-w-md mx-auto">Matching hospitals and drafting RFQs…</p>
                 </div>
               ) : orchestrationResult ? (
                 <div className="space-y-5">
@@ -1781,9 +1699,7 @@ export function CaseWorkspaceClient({
                     <h3 className="font-extrabold text-base text-[#0B1F3A]">
                       AI Quote Normalizer & Hidden-Cost Auditor
                     </h3>
-                    <p className="text-[11px] text-gray-500">
-                      Side-by-side quote normalization, hidden exclusion risk alerts & patient-ready comparison brief.
-                    </p>
+                    <p className="text-[11px] text-gray-500">Compare scope and exclusions.</p>
                   </div>
                 </div>
                 <button
@@ -1799,9 +1715,7 @@ export function CaseWorkspaceClient({
                 <div className="py-16 text-center space-y-3">
                   <RefreshCw className="w-10 h-10 text-[#0B5C4C] animate-spin mx-auto" />
                   <p className="font-bold text-sm text-[#0B1F3A]">Auditing Hospital Proposals...</p>
-                  <p className="text-gray-500 max-w-md mx-auto">
-                    Comparing package amounts against clinical benchmarks and scanning exclusions for hidden implant, ICU, or pharmacy costs...
-                  </p>
+                  <p className="text-gray-500 max-w-md mx-auto">Checking prices and exclusions…</p>
                 </div>
               ) : auditResult ? (
                 <div className="space-y-5">

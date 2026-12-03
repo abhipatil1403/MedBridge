@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { LogisticsTask } from '@/types/database';
 import { Truck, Languages, CheckCircle2, Lock } from 'lucide-react';
 import { PriceDisplay } from '@/components/price-display';
@@ -12,19 +12,24 @@ export function PartnerClient({ initialTasks }: { initialTasks: LogisticsTask[] 
   const [statusFilter, setStatusFilter] = useState<'all' | 'assigned' | 'in_progress' | 'completed'>('all');
 
   const updateStatus = async (taskId: string, newStatus: 'assigned' | 'in_progress' | 'completed') => {
-    setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, status: newStatus } : t)));
+
     try {
-      await fetch('/api/partner/task-status', {
+      const response=await fetch('/api/partner/task-status', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ taskId, status: newStatus }),
       });
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error || 'Task update failed');
+      setTasks(prev=>prev.map(t=>t.id===taskId?{...t,status:result.task.status}:t));
     } catch (err) {
-      console.error('Failed to update task status:', err);
+      alert(err instanceof Error?err.message:'Task update failed');
     }
   };
 
   const filteredTasks = tasks.filter((t) => (statusFilter === 'all' ? true : t.status === statusFilter));
+
+  useEffect(() => setTasks(initialTasks), [initialTasks]);
 
   return (
     <div className="space-y-5">
@@ -42,7 +47,7 @@ export function PartnerClient({ initialTasks }: { initialTasks: LogisticsTask[] 
               </span>
             </div>
             <p className="text-[11px] text-slate-300 mt-0.5">
-              Zero medical conditions, surgical procedures, or hospital charts are exposed. Strictly flight arrival, terminal, language, and hotel drop-off.
+              Flight, terminal, hotel and language only.
             </p>
           </div>
         </div>
@@ -66,7 +71,7 @@ export function PartnerClient({ initialTasks }: { initialTasks: LogisticsTask[] 
                     : 'bg-[#FAFAF9] text-slate-600 border-slate-200/80 hover:border-[#0B5C4C]'
                 }`}
               >
-                {filter.replace('_', ' ')}
+                {filter==='in_progress'?'En route':filter.replace('_', ' ')}
               </button>
             ))}
           </div>

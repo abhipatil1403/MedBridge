@@ -1,12 +1,13 @@
-import { cookies } from 'next/headers';
+import { accessibleCase } from "@/lib/workflow";
+import { cookies } from "next/headers";
 import {
   groq,
   GROQ_MODELS,
   patientAssistantTools,
   executeTool,
   AgentUICard,
-} from '@/lib/groq';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+} from "@/lib/groq";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 
 const EMERGENCY_REGEX =
   /\b(chest pain|heart attack|stroke|severe bleeding|difficulty breathing|shortness of breath|cannot breathe|unconscious|seizure|choking|severe trauma|anaphylaxis)\b/i;
@@ -19,29 +20,47 @@ export async function runPatientAgentChat(params: {
   caseId?: string;
 }) {
   const { messages, caseId } = params;
+  if (caseId) await accessibleCase(caseId);
   const latestMessage = messages[messages.length - 1];
-  const userText = latestMessage?.content || '';
+  const userText = latestMessage?.content || "";
 
   const cookieStore = await cookies();
-  const actorId = cookieStore.get('medbridge_user_id')?.value || null;
+  const actorId = cookieStore.get("medbridge_user_id")?.value || null;
+
+  if (caseId) {
+    const c = await accessibleCase(caseId);
+    const { error } = await supabaseAdmin
+      .from("case_messages")
+      .insert({
+        case_id: caseId,
+        sender_id: actorId || c.patient_id,
+        sender_type: "patient",
+        channel: "web_chatbot",
+        message_text: String(userText),
+      });
+    if (error) throw error;
+  }
 
   // 1. HARD SAFETY GUARDRAIL: Emergency Symptom Detection
   if (EMERGENCY_REGEX.test(userText)) {
     if (caseId) {
       await supabaseAdmin
-        .from('cases')
-        .update({ emergency_flagged: true, urgency_level: 'critical' })
-        .eq('id', caseId);
+        .from("cases")
+        .update({ emergency_flagged: true, urgency_level: "critical" })
+        .eq("id", caseId);
     }
 
     return {
       emergency_triggered: true,
       clinical_refusal_triggered: false,
       message: {
-        role: 'assistant',
+        role: "assistant",
         content: `⚠️ **CRITICAL MEDICAL EMERGENCY DETECTED**\n\nYour message mentions symptoms that may indicate an immediate life-threatening emergency. MedBridge India cannot provide emergency services.\n\n**Please take immediate action:**\n- If in India, call **112** (National Emergency) or **102 / 108** (Ambulance) immediately.\n- Go to the nearest Hospital Emergency Department.\n- Do not wait for online messages or international travel coordination.`,
         agentSteps: [
-          { label: 'Emergency Safety Guardrail Triggered', status: 'done' as const },
+          {
+            label: "Emergency Safety Guardrail Triggered",
+            status: "done" as const,
+          },
         ],
         uiCards: [],
       },
@@ -62,19 +81,20 @@ CRITICAL OPERATIONAL & TOOL-CALLING RULES:
    - When the user wants to book/schedule a video consultation or second opinion with a doctor -> call \`book_doctor_teleconsult(doctor_name, preferred_date, timezone)\`.
    - You can also use \`search_doctors\` or \`get_treatment_costs\` for specific lookup queries.
 4. GROUNDING & IMC COMPLIANCE: NEVER invent surgery prices, hospital accreditations, or promotional superlatives ("#1", "best"). Only quote numbers returned by your tools and state that all costs are indicative estimates requiring official IPD verification.
-5. Keep your final summary crisp, helpful, and structured, referencing the interactive action card rendered below your message.`;
+5. When a tool returns needs_intake, ask the patient to use the contact details button; do not claim a case was created.
+6. Keep your final summary crisp, helpful, and structured, referencing the interactive action card rendered below your message.`;
 
   const sanitizedHistory = messages.slice(-6).map((m: any) => ({
-    role: m.role === 'assistant' ? 'assistant' : 'user',
-    content: String(m.content || ''),
+    role: m.role === "assistant" ? "assistant" : "user",
+    content: String(m.content || ""),
   }));
 
   const groqMessages: any[] = [
-    { role: 'system', content: systemPrompt },
+    { role: "system", content: systemPrompt },
     ...sanitizedHistory,
   ];
 
-  const agentSteps: { label: string; status: 'done' }[] = [];
+  const agentSteps: { label: string; status: "done" }[] = [];
   const uiCards: AgentUICard[] = [];
 
   // First call to Groq with tool definitions
@@ -82,7 +102,7 @@ CRITICAL OPERATIONAL & TOOL-CALLING RULES:
     model: GROQ_MODELS.REASONING_AGENT,
     messages: groqMessages,
     tools: patientAssistantTools,
-    tool_choice: 'auto',
+    tool_choice: "auto",
     temperature: 0.2,
     max_tokens: 1024,
   });
@@ -96,7 +116,7 @@ CRITICAL OPERATIONAL & TOOL-CALLING RULES:
       const functionName = toolCall.function.name;
       let functionArgs = {};
       try {
-        functionArgs = JSON.parse(toolCall.function.arguments || '{}');
+        functionArgs = JSON.parse(toolCall.function.arguments || "{}");
       } catch {
         functionArgs = {};
       }
@@ -106,21 +126,21 @@ CRITICAL OPERATIONAL & TOOL-CALLING RULES:
         caseId,
       });
 
-      agentSteps.push({ label: execResult.stepLabel, status: 'done' });
+      agentSteps.push({ label: execResult.stepLabel, status: "done" });
       if (execResult.uiCard) {
         uiCards.push(execResult.uiCard);
       }
 
       groqMessages.push({
         tool_call_id: toolCall.id,
-        role: 'tool',
+        role: "tool",
         content: JSON.stringify(execResult.data),
       });
     }
 
     agentSteps.push({
-      label: 'Checked IMC Clause 6.1 Compliance',
-      status: 'done',
+      label: "Checked IMC Clause 6.1 Compliance",
+      status: "done",
     });
 
     const secondCompletion = await groq.chat.completions.create({
@@ -132,13 +152,13 @@ CRITICAL OPERATIONAL & TOOL-CALLING RULES:
 
     const finalContent =
       secondCompletion.choices[0]?.message?.content ||
-      'I have completed your request using live hospital and clinical records.';
+      "I have completed your request using live hospital and clinical records.";
 
     if (caseId) {
-      await supabaseAdmin.from('case_messages').insert({
+      await supabaseAdmin.from("case_messages").insert({
         case_id: caseId,
-        sender_type: 'ai_assistant',
-        channel: 'web_chat',
+        sender_type: "ai_assistant",
+        channel: "web_chatbot",
         message_text: finalContent,
         ai_model_version: GROQ_MODELS.REASONING_AGENT,
         emergency_triggered: false,
@@ -150,7 +170,7 @@ CRITICAL OPERATIONAL & TOOL-CALLING RULES:
       emergency_triggered: false,
       clinical_refusal_triggered: isClinicalAdvice,
       message: {
-        role: 'assistant',
+        role: "assistant",
         content: finalContent,
         agentSteps,
         uiCards,
@@ -160,18 +180,23 @@ CRITICAL OPERATIONAL & TOOL-CALLING RULES:
 
   const replyText =
     responseMessage?.content ||
-    'How can I assist your medical journey to India today?';
+    "How can I assist your medical journey to India today?";
 
   return {
     emergency_triggered: false,
     clinical_refusal_triggered: isClinicalAdvice,
     message: {
-      role: 'assistant',
+      role: "assistant",
       content: replyText,
       agentSteps:
         agentSteps.length > 0
           ? agentSteps
-          : [{ label: 'Checked IMC Clause 6.1 Compliance', status: 'done' as const }],
+          : [
+              {
+                label: "Checked IMC Clause 6.1 Compliance",
+                status: "done" as const,
+              },
+            ],
       uiCards,
     },
   };

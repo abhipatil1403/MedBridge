@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
       case_id: caseId,
       sender_id: actorId,
       sender_type: 'coordinator',
-      channel: 'web_chat',
+      channel: 'web_chatbot',
       message_text: `🎉 Care Plan Upgraded: Patient activated ${tier} Care ($${amountUsd} USD). Receipt generated: ${invoiceNumber}. Dedicated international coordinator and mobility services enabled.`,
       ai_model_version: null,
       emergency_triggered: false,

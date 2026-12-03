@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Globe2,
   ShieldCheck,
@@ -44,8 +44,8 @@ export function AdminClient({
 
   const [specialties, setSpecialties] = useState<any[]>(initialSpecialties);
   const [sources, setSources] = useState<any[]>(initialSources);
-  const [auditLogs] = useState<any[]>(initialAuditLogs);
-  const [partnerApps] = useState<any[]>(initialPartnerApps);
+  const [auditLogs, setAuditLogs] = useState<any[]>(initialAuditLogs);
+  const [partnerApps, setPartnerApps] = useState<any[]>(initialPartnerApps);
 
   const [showAddSpecialty, setShowAddSpecialty] = useState(false);
   const [specName, setSpecName] = useState('');
@@ -106,6 +106,11 @@ export function AdminClient({
     const term = auditSearch.toLowerCase();
     return log.action?.toLowerCase().includes(term) || log.entity_type?.toLowerCase().includes(term);
   });
+
+  useEffect(() => setSpecialties(initialSpecialties), [initialSpecialties]);
+  useEffect(() => setSources(initialSources), [initialSources]);
+  useEffect(() => setAuditLogs(initialAuditLogs), [initialAuditLogs]);
+  useEffect(() => setPartnerApps(initialPartnerApps), [initialPartnerApps]);
 
   return (
     <div className="space-y-5">

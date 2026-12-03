@@ -1,7 +1,7 @@
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { CostComparisonClient } from './cost-comparison-client';
 
-export const revalidate = 60;
+export const dynamic='force-dynamic';
 
 export default async function CostComparisonPage({
   searchParams,
@@ -16,14 +16,14 @@ export default async function CostComparisonPage({
   const { data: hospitals } = await supabaseAdmin
     .from('hospitals')
     .select('id, name, city, accreditations, image_url, public_rating')
-    .order('public_rating', { ascending: false })
+    .neq('compliance','BLOCKED').neq('verification','Disputed').order('public_rating', { ascending: false })
     .limit(12);
 
   return (
-    <CostComparisonClient
+    <div className="container-custom py-12"><CostComparisonClient
       hospitals={hospitals || []}
       initialProcedureKey={initialProcedure}
       initialDestinationKey={initialDestination}
-    />
+    /></div>
   );
 }

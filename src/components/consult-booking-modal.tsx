@@ -174,7 +174,7 @@ export function ConsultBookingModal({
           slotDate: isVideo ? slotDate : 'Guaranteed Within 48 Hours',
           slotTime: isVideo ? slotTime : 'Written Report Delivery',
           patientName: patientName || 'International Patient',
-          patientEmail: patientEmail || 'patient@medbridge-guest.com',
+          patientEmail,
           patientPhone: patientPhone || '',
           patientCountry,
           conditionNotes: medicalQuestion,
@@ -196,12 +196,13 @@ export function ConsultBookingModal({
           formData.append('file', selectedFile);
           formData.append('caseId', caseId);
           formData.append('category', 'discharge_summary');
-          await fetch('/api/vault/upload', {
+          const uploadRes = await fetch('/api/vault/upload', {
             method: 'POST',
             body: formData,
           });
+          if(!uploadRes.ok) throw new Error('Report upload failed');
         } catch (uploadErr) {
-          console.warn('Attached file upload error:', uploadErr);
+          setErrorMsg('Request created. Upload your report again from the case tracker.');
         }
       }
 
@@ -477,6 +478,7 @@ export function ConsultBookingModal({
                   <label className="block font-bold text-gray-700 mb-1">WhatsApp / Phone Number</label>
                   <input
                     type="tel"
+                    required
                     value={patientPhone}
                     onChange={(e) => setPatientPhone(e.target.value)}
                     placeholder="+971 50 123 4567"

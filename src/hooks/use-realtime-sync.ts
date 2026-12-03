@@ -1,54 +1,42 @@
-'use client';
-
-import { useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation';
-import { createClient } from '@/lib/supabase/client';
-
-/**
- * Reusable Supabase Realtime hook that listens to postgres_changes across specified tables.
- * Debounces incoming events (300ms) and calls router.refresh() + optional onUpdate callback.
- * Cleanly unmounts and removes the channel on teardown.
- */
+"use client";
+import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 export function useRealtimeSync(tables: string[], onUpdate?: () => void) {
   const router = useRouter();
-  const onUpdateRef = useRef(onUpdate);
-  onUpdateRef.current = onUpdate;
-
+  const callback = useRef(onUpdate);
+  callback.current = onUpdate;
+  const key = [...new Set(tables)].sort().join(",");
   useEffect(() => {
-    if (!tables || tables.length === 0) return;
-
-    const supabase = createClient();
-    const channelName = `medbridge-live-${tables.sort().join('-')}-${Math.random().toString(36).slice(2, 7)}`;
-    let debounceTimer: NodeJS.Timeout | null = null;
-
-    let channel = supabase.channel(channelName);
-
-    // Attach postgres_changes listener for each table
-    for (const table of tables) {
-      channel = channel.on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table,
-        },
-        () => {
-          if (debounceTimer) clearTimeout(debounceTimer);
-          debounceTimer = setTimeout(() => {
-            router.refresh();
-            if (onUpdateRef.current) {
-              onUpdateRef.current();
-            }
-          }, 300);
-        }
-      );
-    }
-
-    channel.subscribe();
-
-    return () => {
-      if (debounceTimer) clearTimeout(debounceTimer);
-      supabase.removeChannel(channel);
+    if (!key) return;
+    let upstreamReady = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const refresh = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        router.refresh();
+        callback.current?.();
+      }, 200);
     };
-  }, [tables.sort().join(','), router]);
+    const events = new EventSource(
+      "/api/realtime?tables=" + encodeURIComponent(key),
+    );
+    events.addEventListener("invalidate", refresh);
+    events.addEventListener("ready", () => {
+      upstreamReady = true;
+      refresh();
+    });
+    events.addEventListener("unavailable", () => {
+      upstreamReady = false;
+    });
+    window.addEventListener("focus", refresh);
+    const recovery = setInterval(() => {
+      if (!upstreamReady || events.readyState !== EventSource.OPEN) refresh();
+    }, 30000);
+    return () => {
+      events.close();
+      clearTimeout(timer);
+      clearInterval(recovery);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [key, router]);
 }

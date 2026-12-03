@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Case, Quote, CaseMessage, CaseStage, Teleconsultation, QuoteRequest } from '@/types/database';
 import {
@@ -81,7 +81,7 @@ export function CaseDetailClient({
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
 
   // Live Supabase Realtime synchronization across all case lifecycle events
-  useRealtimeSync(['cases', 'quotes', 'teleconsultations', 'case_messages', 'logistics_tasks']);
+  useRealtimeSync(['cases', 'quotes', 'teleconsultations', 'case_messages', 'case_documents', 'visa_letters', 'logistics_tasks']);
 
   // Travel Details Form State
   const [passportCountry, setPassportCountry] = useState(currentCase.passport_country || 'Kenya');
@@ -264,76 +264,7 @@ export function CaseDetailClient({
     }
   };
 
-  const handleSendMessage = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newMessage.trim() || sendingMessage) return;
-
-    setSendingMessage(true);
-    const msgText = newMessage;
-    setNewMessage('');
-
-    try {
-      const res = await fetch('/api/ai/patient-chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: [{ role: 'user', content: msgText }],
-          caseId: currentCase.id,
-        }),
-      });
-      const data = await res.json();
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `temp-${Date.now()}`,
-          case_id: currentCase.id,
-          sender_id: currentCase.patient_id,
-          sender_type: 'patient',
-          channel: 'web_chatbot',
-          message_text: msgText,
-          ai_model_version: null,
-          emergency_triggered: false,
-          clinical_refusal_triggered: false,
-          created_at: new Date().toISOString(),
-        },
-        ...(data.message
-          ? [
-            {
-              id: `ai-${Date.now()}`,
-              case_id: currentCase.id,
-              sender_id: null,
-              sender_type: 'ai_assistant' as const,
-              channel: 'web_chatbot',
-              message_text: data.message.content,
-              ai_model_version: 'openai/gpt-oss-120b',
-              emergency_triggered: !!data.emergency_triggered,
-              clinical_refusal_triggered: !!data.clinical_refusal_triggered,
-              created_at: new Date().toISOString(),
-            },
-          ]
-          : []),
-      ]);
-    } catch {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `temp-${Date.now()}`,
-          case_id: currentCase.id,
-          sender_id: currentCase.patient_id,
-          sender_type: 'patient',
-          channel: 'web_chatbot',
-          message_text: msgText,
-          ai_model_version: null,
-          emergency_triggered: false,
-          clinical_refusal_triggered: false,
-          created_at: new Date().toISOString(),
-        },
-      ]);
-    } finally {
-      setSendingMessage(false);
-    }
-  };
+  const handleSendMessage=async(e:React.FormEvent)=>{e.preventDefault();if(!newMessage.trim()||sendingMessage)return;setSendingMessage(true);try{const res=await fetch('/api/cases/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({caseId:currentCase.id,text:newMessage})});const data=await res.json();if(!res.ok)throw new Error(data.error);setMessages(prev=>[...prev,data.message]);setNewMessage('');}catch(e){alert(e instanceof Error?e.message:'Message failed');}finally{setSendingMessage(false);}};
 
   const handleAcceptQuote = async (quote: Quote) => {
     if (acceptingQuoteId) return;
@@ -351,31 +282,11 @@ export function CaseDetailClient({
         throw new Error(data.error || 'Failed to accept quote');
       }
 
-      setCurrentCase((prev) => ({
-        ...prev,
-        stage: '6_booking_confirmed',
-        visa_invitation_status: 'requested',
-      }));
+      setCurrentCase(prev=>({...prev,...data.case}));
 
       setQuotes((prev) =>
         prev.map((q) => (q.id === quote.id ? { ...q, status: 'accepted' } : q))
       );
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `coord-${Date.now()}`,
-          case_id: currentCase.id,
-          sender_id: currentCase.assigned_coordinator_id,
-          sender_type: 'coordinator',
-          channel: 'web_chatbot',
-          message_text: `🎉 Congratulations! Your quote for ${quote.treatment_plan_summary} has been confirmed. We have officially instructed ${quote.hospital?.name || 'the hospital'} to generate your Indian Medical Visa (e-Med) Invitation letter. Please submit your flight arrival details in the Travel & Visa tab.`,
-          ai_model_version: null,
-          emergency_triggered: false,
-          clinical_refusal_triggered: false,
-          created_at: new Date().toISOString(),
-        },
-      ]);
 
       alert('Quote Accepted! Booking confirmed and Medical Visa Invitation requested from the hospital.');
     } catch (e: any) {
@@ -531,6 +442,14 @@ export function CaseDetailClient({
       setSubmittingReview(false);
     }
   };
+
+  useEffect(() => setCurrentCase(initialCase), [initialCase]);
+  useEffect(() => setQuotes(initialQuotes), [initialQuotes]);
+  useEffect(() => setQuoteRequests(initialQuoteRequests), [initialQuoteRequests]);
+  useEffect(() => setTeleconsultations(initialTeleconsultations), [initialTeleconsultations]);
+  useEffect(() => setMessages(initialMessages), [initialMessages]);
+  useEffect(() => setTasks(initialTasks), [initialTasks]);
+  useEffect(() => setDocuments(initialDocuments), [initialDocuments]);
 
   return (
     <div className="space-y-5">
@@ -730,9 +649,7 @@ export function CaseDetailClient({
                 <ShieldCheck className="w-4 h-4 text-[#2f7b62]" />
                 <span>Commercial Firewall Active</span>
               </div>
-              <p className="text-emerald-800 text-[11px] leading-relaxed">
-                Hospital recommendations are strictly ordered by clinical suitability, doctor qualifications, and accreditations (JCI/NABH) with zero commission bias.
-              </p>
+              <p className="text-emerald-800 text-[11px] leading-relaxed">Review credentials and accreditations.</p>
             </div>
           </div>
         </div>
@@ -746,9 +663,7 @@ export function CaseDetailClient({
               <h3 className="font-bold text-base text-gray-900">
                 Verified Hospital Surgical Quotes ({quotes.length})
               </h3>
-              <p className="text-xs text-gray-500">
-                All pricing is dynamically converted to your chosen currency. Packages are all-inclusive with zero hidden costs.
-              </p>
+              <p className="text-xs text-gray-500">Check inclusions and exclusions before accepting.</p>
             </div>
           </div>
 
@@ -871,9 +786,7 @@ export function CaseDetailClient({
             <div className="bg-white p-12 text-center rounded-3xl border border-gray-200 text-gray-500 space-y-2">
               <Building2 className="w-10 h-10 text-gray-300 mx-auto" />
               <h4 className="font-bold text-base text-gray-800">Quotes In Preparation</h4>
-              <p className="text-xs max-w-sm mx-auto">
-                Senior surgeons are assessing your scans. An itemized quote with length of stay will be delivered within 24 hours.
-              </p>
+              <p className="text-xs max-w-sm mx-auto">Awaiting hospital quotes.</p>
             </div>
           )}
         </div>
@@ -998,9 +911,7 @@ export function CaseDetailClient({
                 <h3 className="font-extrabold text-base text-gray-900">
                   Medical Document Vault & AI Pre-Organizer (BOT-8)
                 </h3>
-                <p className="text-xs text-gray-500">
-                  Upload reports, discharge summaries, or MRI descriptions. AI structures clinical findings to speed up hospital review.
-                </p>
+                <p className="text-xs text-gray-500">Upload reports for hospital review.</p>
               </div>
 
               <button
@@ -1259,9 +1170,7 @@ export function CaseDetailClient({
                 <h3 className="text-base sm:text-lg font-black text-gray-900">
                   Hospital Medical Visa (e-Med) Invitation Letter
                 </h3>
-                <p className="text-xs text-gray-600 max-w-xl">
-                  Issued on hospital letterhead. Attach this document to your Indian e-Medical Visa portal (indianvisaonline.gov.in) application.
-                </p>
+                <p className="text-xs text-gray-600 max-w-xl">Download your hospital invitation letter.</p>
               </div>
 
               <a
@@ -1403,9 +1312,7 @@ export function CaseDetailClient({
               <HeartPulse className="w-5 h-5 text-rose-600" />
               <span>Post-Treatment Recovery & Complication Escalation Safety Check (TRIP-8)</span>
             </h3>
-            <p className="text-xs text-gray-500 mt-0.5">
-              Report your daily recovery symptoms during your hotel stay in India. Our Safety AI immediately flags surgical complications (infection, DVT, hemorrhage) for clinical escalation.
-            </p>
+            <p className="text-xs text-gray-500 mt-0.5">Log recovery updates for your care team.</p>
           </div>
 
           {recoveryResult && (
@@ -1497,9 +1404,7 @@ export function CaseDetailClient({
               <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
               <span>Submit Verified Post-Treatment Review (TRUST-3)</span>
             </h3>
-            <p className="text-xs text-gray-500 mt-0.5">
-              Share your clinical experience. Reviews are automatically moderated against Indian Medical Council Advertising Rules to prevent prohibited superlatives and deceptive cure guarantees.
-            </p>
+            <p className="text-xs text-gray-500 mt-0.5">Share your care experience.</p>
           </div>
 
           {reviewResult && (
@@ -1745,9 +1650,7 @@ export function CaseDetailClient({
                 }}
                 className="space-y-3 text-xs"
               >
-                <p className="text-gray-600">
-                  Grant a trusted companion, spouse, or adult child co-decision access to review quotes and chat with coordinators.
-                </p>
+                <p className="text-gray-600">Invite a trusted companion.</p>
                 <div>
                   <label className="block font-semibold text-gray-700 mb-1">Full Name</label>
                   <input

@@ -1,3 +1,4 @@
+import { accessibleCase } from '@/lib/workflow';
 import { notFound } from 'next/navigation';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { CaseDetailClient } from './case-detail-client';
@@ -12,6 +13,8 @@ export default async function PatientCaseDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+
+  try { await accessibleCase(id); } catch { notFound(); }
 
   // Query case
   const { data: currentCase } = await supabaseAdmin
@@ -28,6 +31,7 @@ export default async function PatientCaseDetailPage({
   const { data: quotes } = await supabaseAdmin
     .from('quotes')
     .select('*, hospital:hospitals(*), doctor:doctors(*)')
+    .eq('is_verified', true).in('status', ['sent','accepted','declined'])
     .eq('case_id', id)
     .order('created_at', { ascending: false });
 
@@ -70,7 +74,7 @@ export default async function PatientCaseDetailPage({
     <PortalShell
       role="patient"
       title={`${currentCase.case_number} · ${currentCase.target_specialty} Journey`}
-      subtitle={`Assigned Coordinator: Priya Sharma · Destination: ${currentCase.preferred_cities?.join(', ') || 'Delhi NCR'} · Visa Status: ${currentCase.visa_invitation_status?.replace('_', ' ').toUpperCase()}`}
+      subtitle={currentCase.preferred_cities?.join(', ') || 'Care journey'}
       caseNumber={currentCase.case_number}
       stage={`Stage: ${currentCase.stage?.replace('_', ' ')}`}
     >

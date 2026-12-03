@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ComplianceReview } from '@/types/database';
 import {
   AlertTriangle,
@@ -24,7 +24,7 @@ export function ComplianceClient({
 }) {
   const [activeTab, setActiveTab] = useState<'superlatives' | 'outcomes' | 'dedupe'>('superlatives');
   const [reviews, setReviews] = useState<ComplianceReview[]>(initialReviews);
-  useRealtimeSync(['compliance_reviews', 'doctors', 'hospitals', 'partner_applications']);
+  useRealtimeSync(['compliance_reviews', 'compliance_queue', 'doctors', 'hospitals', 'partner_applications']);
   const [, setAuditLogs] = useState<any[]>(initialAuditLogs);
   const [outcomeStats, setOutcomeStats] = useState<any[]>(initialOutcomeStats);
   const [processingId, setProcessingId] = useState<string | null>(null);
@@ -135,6 +135,10 @@ export function ComplianceClient({
 
   const pendingReviews = reviews.filter((r) => r.status === 'pending');
   const resolvedReviews = reviews.filter((r) => r.status !== 'pending');
+
+  useEffect(() => setReviews(initialReviews), [initialReviews]);
+  useEffect(() => setAuditLogs(initialAuditLogs), [initialAuditLogs]);
+  useEffect(() => setOutcomeStats(initialOutcomeStats), [initialOutcomeStats]);
 
   return (
     <div className="space-y-5">

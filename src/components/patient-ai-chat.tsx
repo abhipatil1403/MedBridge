@@ -1,4 +1,5 @@
 'use client';
+import { ConsultBookingModal } from '@/components/consult-booking-modal';
 
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -45,11 +46,12 @@ export function PatientAIChat({
   initialPrompt?: string;
 }) {
   const router = useRouter();
+  const [bookingDoctor,setBookingDoctor]=useState<any>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'assistant',
       content:
-        'Hello! I am your MedBridge India AI Care Agent. I can compare accredited JCI/NABH hospitals, create a live triage case with pre-staged hospital RFQs, or book a video teleconsultation with a senior specialist.\n\nWhat can I execute for you today?',
+        'Find hospitals, compare costs or request a specialist consultation.',
     },
   ]);
   const [input, setInput] = useState('');
@@ -129,19 +131,9 @@ export function PatientAIChat({
     const text = textToSend || input;
     if (!text.trim() || loading) return;
 
-    if (text.toLowerCase().includes('connect with a human') || text.toLowerCase().includes('human coordinator')) {
-      setMessages((prev) => [
-        ...prev,
-        { role: 'user', content: text },
-        {
-          role: 'assistant',
-          content:
-            'I have notified our senior Patient Care Coordinator, Priya Sharma. She has received your inquiry details and will reach out via WhatsApp/email within 15 minutes. You can also dial our 24/7 International Desk directly at +91 11 4084 4500.',
-          agentSteps: [{ label: 'Escalated to Care Coordinator Desk', status: 'done' }],
-        },
-      ]);
-      setShowCoordinatorCTA(true);
-      if (!textToSend) setInput('');
+    if (/connect with a human|human coordinator/i.test(text)) {
+      window.dispatchEvent(new CustomEvent('open_quote_modal',{detail:{procedure:'Coordinator callback'}}));
+      if(!textToSend)setInput('');
       return;
     }
 
@@ -206,6 +198,7 @@ export function PatientAIChat({
         isFloating ? 'h-full' : 'rounded-xl border border-slate-200/80 h-[540px]'
       }`}
     >
+      {bookingDoctor && <ConsultBookingModal isOpen onClose={()=>setBookingDoctor(null)} consultType="video" doctor={bookingDoctor}/>}
       {/* Chat Header (Only show if not inside floating wrapper) */}
       {!isFloating && (
         <div className="bg-[#0B1F3A] px-4 py-3 text-white flex items-center justify-between border-b border-slate-800">
@@ -321,6 +314,7 @@ export function PatientAIChat({
                     {!isUser && m.uiCards && m.uiCards.length > 0 && (
                       <div className="space-y-2">
                         {m.uiCards.map((card, cIdx) => {
+                          if(card.type==='intake_required') return <button key={cIdx} onClick={()=>{if(card.doctor)setBookingDoctor(card.doctor);else window.dispatchEvent(new CustomEvent('open_quote_modal',{detail:{procedure:card.procedure,specialty:card.specialty}}));}} className="rounded-full bg-[#0B5C4C] px-5 py-3 text-sm text-white">Add contact details &amp; create case</button>;
                           if (card.type === 'hospital_comparison' && Array.isArray(card.hospitals)) {
                             return (
                               <div

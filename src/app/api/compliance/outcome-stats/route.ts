@@ -1,29 +1,34 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
-import { logAuditEvent } from '@/lib/audit';
-import { cookies } from 'next/headers';
+import { requireRole } from "@/lib/workflow";
+import { NextRequest, NextResponse } from "next/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { logAuditEvent } from "@/lib/audit";
+import { cookies } from "next/headers";
 
 export async function POST(req: NextRequest) {
   try {
+    const actor = await requireRole(["compliance_reviewer", "admin"]);
     const body = await req.json();
     const { statId, isApproved } = body;
 
-    if (!statId || typeof isApproved !== 'boolean') {
-      return NextResponse.json({ error: 'statId and isApproved (boolean) are required' }, { status: 400 });
+    if (!statId || typeof isApproved !== "boolean") {
+      return NextResponse.json(
+        { error: "statId and isApproved (boolean) are required" },
+        { status: 400 },
+      );
     }
 
     const cookieStore = await cookies();
-    const actorId = cookieStore.get('medbridge_user_id')?.value || null;
+    const actorId = actor.id;
 
     const { data: updatedStat, error: statError } = await supabaseAdmin
-      .from('outcome_statistics')
+      .from("outcome_statistics")
       .update({
         is_approved: isApproved,
         approved_by: isApproved ? actorId : null,
         approved_at: isApproved ? new Date().toISOString() : null,
       })
-      .eq('id', statId)
-      .select('*, hospital:hospitals(name), doctor:doctors(full_name)')
+      .eq("id", statId)
+      .select("*, hospital:hospitals(name), doctor:doctors(full_name)")
       .single();
 
     if (statError) {
@@ -32,8 +37,8 @@ export async function POST(req: NextRequest) {
 
     await logAuditEvent({
       actorId,
-      action: isApproved ? 'OUTCOME_STAT_APPROVED' : 'OUTCOME_STAT_REVOKED',
-      entityType: 'outcome_statistics',
+      action: isApproved ? "OUTCOME_STAT_APPROVED" : "OUTCOME_STAT_REVOKED",
+      entityType: "outcome_statistics",
       entityId: statId,
       metadata: {
         metric_label: updatedStat.metric_label,

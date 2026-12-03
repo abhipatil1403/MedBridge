@@ -160,7 +160,7 @@ export interface QuoteRequest {
   requested_by_coordinator_id?: string | null;
   clinical_notes_for_hospital: string;
   preferred_doctor_id?: string | null;
-  status: 'pending_hospital' | 'quote_submitted' | 'declined';
+  status: 'pending_hospital' | 'submitted' | 'quote_submitted' | 'declined';
   created_at: string;
   updated_at: string;
   hospital?: Hospital;
@@ -205,6 +205,7 @@ export interface CaseMessage {
 }
 
 export interface Quote {
+  is_verified: boolean;
   id: string;
   case_id: string;
   hospital_id: string;

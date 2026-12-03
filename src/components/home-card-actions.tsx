@@ -1,56 +1,60 @@
-'use client';
-
-import { useState, useEffect } from 'react';
-import { Scale, Send } from 'lucide-react';
-import { CompareItem } from './compare-tray';
-
+"use client";
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { CompareItem } from "./compare-tray";
 export function HomeCardActions({
   id,
   type,
   name,
+  slug,
   city,
   specialty,
   accreditations,
   publicRating,
   imageUrl,
+  compact = false,
 }: {
   id: string;
-  type: 'hospital' | 'doctor';
+  type: "hospital" | "doctor";
   name: string;
+  slug?: string;
   city?: string;
   specialty?: string;
   accreditations?: string[];
   publicRating?: number | null;
   imageUrl?: string | null;
+  compact?: boolean;
 }) {
-  const [inCompare, setInCompare] = useState(false);
-
+  const [compared, setCompared] = useState(false);
   useEffect(() => {
     const sync = () => {
       try {
-        const stored = localStorage.getItem('medbridge_compare_items');
-        const arr: CompareItem[] = stored ? JSON.parse(stored) : [];
-        setInCompare(arr.some((item) => item.id === id));
+        setCompared(
+          JSON.parse(
+            localStorage.getItem("medbridge_compare_items") || "[]",
+          ).some((i: CompareItem) => i.id === id),
+        );
       } catch {
-        setInCompare(false);
+        setCompared(false);
       }
     };
     sync();
-    window.addEventListener('medbridge_compare_updated', sync);
-    return () => window.removeEventListener('medbridge_compare_updated', sync);
+    window.addEventListener("medbridge_compare_updated", sync);
+    return () => window.removeEventListener("medbridge_compare_updated", sync);
   }, [id]);
-
-  const handleToggleCompare = () => {
+  const toggle = () => {
     try {
-      const stored = localStorage.getItem('medbridge_compare_items');
-      let arr: CompareItem[] = stored ? JSON.parse(stored) : [];
-      if (arr.some((item) => item.id === id)) {
-        arr = arr.filter((item) => item.id !== id);
-      } else {
-        if (arr.length >= 4) {
-          arr = arr.slice(1);
+      let items: CompareItem[] = JSON.parse(
+        localStorage.getItem("medbridge_compare_items") || "[]",
+      );
+      if (items.some((i) => i.id === id))
+        items = items.filter((i) => i.id !== id);
+      else {
+        if (items.length >= 4) {
+          alert("Compare up to four providers");
+          return;
         }
-        arr.push({
+        items.push({
           id,
           type,
           name,
@@ -61,48 +65,54 @@ export function HomeCardActions({
           image_url: imageUrl || undefined,
         });
       }
-      localStorage.setItem('medbridge_compare_items', JSON.stringify(arr));
-      window.dispatchEvent(new Event('medbridge_compare_updated'));
+      localStorage.setItem("medbridge_compare_items", JSON.stringify(items));
+      window.dispatchEvent(new Event("medbridge_compare_updated"));
     } catch {
-      // Ignore storage error
+      alert("Comparison storage unavailable");
     }
   };
-
-  const handleRequestQuote = () => {
-    window.dispatchEvent(
-      new CustomEvent('open_quote_modal', {
-        detail: {
-          hospitalName: type === 'hospital' ? name : undefined,
-          doctorName: type === 'doctor' ? name : undefined,
-          specialty: specialty || undefined,
-        },
-      })
-    );
-  };
-
   return (
-    <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-100">
+    <div
+      className={
+        "flex flex-wrap items-center gap-4 text-sm font-medium " +
+        (compact ? "" : "mt-4")
+      }
+    >
       <button
-        type="button"
-        onClick={handleToggleCompare}
-        className={`py-1.5 px-2.5 rounded-lg text-[11px] font-semibold border flex items-center justify-center gap-1 transition cursor-pointer ${
-          inCompare
-            ? 'bg-[#0B5C4C]/10 border-[#0B5C4C]/40 text-[#0B5C4C]'
-            : 'bg-[#FAFAF9] border-slate-200/80 text-slate-700 hover:border-[#0B5C4C]'
-        }`}
+        onClick={toggle}
+        aria-pressed={compared}
+        className="text-slate-500 hover:text-[#0B5C4C]"
       >
-        <Scale strokeWidth={1.35} className="w-3.5 h-3.5" />
-        <span>{inCompare ? 'In Compare' : 'Compare'}</span>
+        {compared ? "Compared" : "Compare"}
       </button>
-
-      <button
-        type="button"
-        onClick={handleRequestQuote}
-        className="py-1.5 px-2.5 rounded-lg text-[11px] font-semibold bg-[#0B5C4C] hover:bg-[#14826D] text-white flex items-center justify-center gap-1 transition cursor-pointer"
-      >
-        <Send strokeWidth={1.35} className="w-3.5 h-3.5" />
-        <span>Request Quote</span>
-      </button>
+      {slug && (
+        <Link
+          href={"/" + type + "/" + slug}
+          className="text-slate-500 hover:text-[#0B5C4C]"
+        >
+          View
+        </Link>
+      )}
+      {!compact && (
+        <button
+          onClick={() =>
+            window.dispatchEvent(
+              new CustomEvent("open_quote_modal", {
+                detail: {
+                  hospitalId: type === "hospital" ? id : undefined,
+                  doctorId: type === "doctor" ? id : undefined,
+                  hospitalName: type === "hospital" ? name : undefined,
+                  doctorName: type === "doctor" ? name : undefined,
+                  specialty,
+                },
+              }),
+            )
+          }
+          className="ml-auto text-[#0B5C4C]"
+        >
+          Request quote
+        </button>
+      )}
     </div>
   );
 }

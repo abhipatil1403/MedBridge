@@ -1,20 +1,22 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
-import { logAuditEvent } from '@/lib/audit';
-import { cookies } from 'next/headers';
-import { groq, GROQ_MODELS } from '@/lib/groq';
+import { requireRole } from "@/lib/workflow";
+import { NextRequest, NextResponse } from "next/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { logAuditEvent } from "@/lib/audit";
+import { cookies } from "next/headers";
+import { groq, GROQ_MODELS } from "@/lib/groq";
 
 function slugify(text: string): string {
   return text
     .toLowerCase()
     .trim()
-    .replace(/[^\w\s-]/g, '')
-    .replace(/[\s_-]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+    .replace(/[^\w\s-]/g, "")
+    .replace(/[\s_-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
 export async function POST(req: NextRequest) {
   try {
+    const actor = await requireRole(["provider_owner", "admin"]);
     const body = await req.json();
     const {
       fullName,
@@ -30,50 +32,51 @@ export async function POST(req: NextRequest) {
 
     if (!fullName || !specialty || !hospitalId) {
       return NextResponse.json(
-        { error: 'fullName, specialty, and hospitalId are required' },
-        { status: 400 }
+        { error: "fullName, specialty, and hospitalId are required" },
+        { status: 400 },
       );
     }
 
     const cookieStore = await cookies();
-    const actorId = cookieStore.get('medbridge_user_id')?.value || null;
+    const actorId = actor.id;
 
     // 1. Fetch Hospital to get name and city
     const { data: hosp } = await supabaseAdmin
-      .from('hospitals')
-      .select('name, city, country')
-      .eq('id', hospitalId)
+      .from("hospitals")
+      .select("name, city, country")
+      .eq("id", hospitalId)
       .single();
 
-    const hospitalName = hosp?.name || 'Partner Hospital';
-    const city = hosp?.city || 'Delhi';
-    const country = hosp?.country || 'India';
+    const hospitalName = hosp?.name || "Partner Hospital";
+    const city = hosp?.city || "Delhi";
+    const country = hosp?.country || "India";
 
     // 2. Groq Compliance Pre-Scan on qualifications and areas of expertise (Clause 6.1)
-    let complianceFlag: 'CLEAN' | 'FLAGGED_SUPERLATIVE' = 'CLEAN';
-    let complianceViolationText = '';
+    let complianceFlag: "CLEAN" | "FLAGGED_SUPERLATIVE" = "CLEAN";
+    let complianceViolationText = "";
 
     try {
-      const textToScan = `${fullName} ${qualifications || ''} ${subSpecialty || ''} ${(areasOfExpertise || []).join(', ')}`;
+      const textToScan = `${fullName} ${qualifications || ""} ${subSpecialty || ""} ${(areasOfExpertise || []).join(", ")}`;
       const completion = await groq.chat.completions.create({
         model: GROQ_MODELS.FAST_COPILOT,
         messages: [
           {
-            role: 'system',
+            role: "system",
             content: `You are the MedBridge Compliance Inspector. Check if this text contains forbidden medical marketing superlatives ("best", "no. 1", "top doctor", "100% cure", "guaranteed"). Return JSON: {"has_superlative": boolean, "flagged_phrase": string}`,
           },
-          { role: 'user', content: textToScan },
+          { role: "user", content: textToScan },
         ],
-        response_format: { type: 'json_object' },
+        response_format: { type: "json_object" },
         temperature: 0.1,
       });
-      const res = JSON.parse(completion.choices[0]?.message?.content || '{}');
+      const res = JSON.parse(completion.choices[0]?.message?.content || "{}");
       if (res.has_superlative) {
-        complianceFlag = 'FLAGGED_SUPERLATIVE';
-        complianceViolationText = res.flagged_phrase || 'Commercial superlative detected';
+        complianceFlag = "FLAGGED_SUPERLATIVE";
+        complianceViolationText =
+          res.flagged_phrase || "Commercial superlative detected";
       }
     } catch (e: any) {
-      console.warn('Groq compliance pre-scan notice:', e.message);
+      console.warn("Groq compliance pre-scan notice:", e.message);
     }
 
     const baseSlug = slugify(fullName);
@@ -84,33 +87,34 @@ export async function POST(req: NextRequest) {
       slug,
       specialty,
       sub_specialty: subSpecialty || null,
-      qualifications: qualifications || 'MBBS, MS/MD, Specialized Fellowship',
+      qualifications: qualifications || "MBBS, MS/MD, Specialized Fellowship",
       years_of_experience: yearsOfExperience ? Number(yearsOfExperience) : 15,
       primary_hospital_id: hospitalId,
       hospital_affiliation_name: hospitalName,
       city,
       country,
-      languages_spoken: languagesSpoken || ['English', 'Hindi'],
+      languages_spoken: languagesSpoken || ["English", "Hindi"],
       areas_of_expertise: areasOfExpertise || [specialty],
       teleconsult_fee_usd: teleconsultFeeUsd ? Number(teleconsultFeeUsd) : 50,
-      image_url: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=800',
-      verification: 'Unverified (scraped)',
+      image_url:
+        "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=800",
+      verification: "Unverified (scraped)",
       is_claimed: true,
       is_sponsored: false,
       public_rating: 4.8,
       public_review_count: 12,
-      source_url: 'https://medigence.com',
-      source_tier: 'Tier 1',
+      source_url: "https://medigence.com",
+      source_tier: "Tier 1",
       retrieved_at: new Date().toISOString(),
-      compliance: complianceFlag === 'CLEAN' ? 'CLEAN' : 'FLAGGED_SUPERLATIVE',
+      compliance: complianceFlag === "CLEAN" ? "CLEAN" : "FLAGGED_SUPERLATIVE",
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
 
     const { data: newDoc, error: docError } = await supabaseAdmin
-      .from('doctors')
+      .from("doctors")
       .insert(doctorPayload)
-      .select('*')
+      .select("*")
       .single();
 
     if (docError) {
@@ -118,21 +122,21 @@ export async function POST(req: NextRequest) {
     }
 
     // 3. If flagged, automatically queue in compliance_reviews
-    if (complianceFlag !== 'CLEAN') {
-      await supabaseAdmin.from('compliance_reviews').insert({
-        entity_type: 'doctor',
+    if (complianceFlag !== "CLEAN") {
+      await supabaseAdmin.from("compliance_reviews").insert({
+        entity_type: "doctor",
         entity_id: newDoc.id,
-        review_reason: 'Superlative in newly added physician roster bio',
+        review_reason: "Superlative in newly added physician roster bio",
         flagged_text: complianceViolationText,
-        status: 'pending',
+        status: "pending",
       });
     }
 
     // 4. Audit log
     await logAuditEvent({
       actorId,
-      action: 'DOCTOR_ROSTER_ADDED',
-      entityType: 'doctors',
+      action: "DOCTOR_ROSTER_ADDED",
+      entityType: "doctors",
       entityId: newDoc.id,
       metadata: {
         doctor_name: fullName,
@@ -144,7 +148,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       doctor: newDoc,
-      complianceNotice: complianceFlag !== 'CLEAN' ? 'Flagged for compliance review (Clause 6.1)' : 'Approved & Verified',
+      complianceNotice:
+        complianceFlag !== "CLEAN"
+          ? "Flagged for compliance review (Clause 6.1)"
+          : "Approved & Verified",
     });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

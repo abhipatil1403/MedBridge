@@ -1,0 +1,148 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { Hospital, Doctor, CostEstimate } from "@/types/database";
+import { SmartMedicalImage } from "@/components/smart-image";
+import { PriceDisplay } from "@/components/price-display";
+import { HomeCardActions } from "@/components/home-card-actions";
+import { ConsultBookingModal } from "@/components/consult-booking-modal";
+export type ListedHospital = Hospital & { cost_estimates?: CostEstimate[] };
+export function HospitalCard({ hospital: h }: { hospital: ListedHospital }) {
+  const estimates = [...(h.cost_estimates || [])]
+    .filter((c) => c.min_cost_usd > 0)
+    .sort((a, b) => a.min_cost_usd - b.min_cost_usd);
+  const estimate =
+    estimates.find((c) => /cabg|bypass/i.test(c.treatment_name)) ||
+    estimates[0];
+  const specialties = [...new Set(estimates.map((c) => c.specialty_name))]
+    .filter(Boolean)
+    .slice(0, 3);
+  return (
+    <article className="group overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <Link href={"/hospital/" + h.slug} className="relative block">
+        <SmartMedicalImage
+          src={h.image_url}
+          alt={h.name}
+          entityType="hospital"
+          aspectRatio="16/10"
+          className="transition-transform duration-500 group-hover:scale-[1.03]"
+        />
+        {!!h.accreditations?.length && (
+          <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-sm font-medium text-[#0B1F3A]">
+            {h.accreditations.slice(0, 2).join(" · ")}
+          </span>
+        )}
+      </Link>
+      <div className="p-5">
+        <h3 className="text-lg font-semibold leading-snug text-[#0B1F3A]">
+          <Link href={"/hospital/" + h.slug}>{h.name}</Link>
+        </h3>
+        <p className="mt-1 text-sm text-slate-500">{h.city}</p>
+        <p className="mt-3 min-h-5 text-sm text-slate-500">
+          {[h.bed_count ? h.bed_count + " beds" : null, ...specialties]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+        <div className="mt-5 border-t border-slate-100 pt-4 text-sm text-[#0B5C4C]">
+          {estimate ? (
+            <>
+              <span>
+                {/cabg|bypass/i.test(estimate.treatment_name)
+                  ? "CABG"
+                  : estimate.treatment_name}{" "}
+                from{" "}
+              </span>
+              <PriceDisplay amountUsd={estimate.min_cost_usd} size="sm" />
+            </>
+          ) : (
+            "Request package pricing"
+          )}
+        </div>
+        <HomeCardActions
+          id={h.id}
+          type="hospital"
+          name={h.name}
+          slug={h.slug}
+          city={h.city}
+          accreditations={h.accreditations}
+          publicRating={h.public_rating}
+          imageUrl={h.image_url}
+        />
+      </div>
+    </article>
+  );
+}
+export function SpecialistRow({ doctor: d }: { doctor: Doctor }) {
+  const [booking, setBooking] = useState(false);
+  return (
+    <>
+      <article className="flex flex-wrap items-center gap-4 border-b border-slate-200 bg-white py-6 sm:flex-nowrap">
+        <Link href={"/doctor/" + d.slug}>
+          <SmartMedicalImage
+            src={d.image_url}
+            alt={d.full_name}
+            entityType="doctor"
+            aspectRatio="square"
+            wrapperClassName="h-16 w-16 shrink-0 rounded-full"
+          />
+        </Link>
+        <div className="min-w-0 flex-1 basis-[55%]">
+          <h3 className="text-lg font-semibold text-[#0B1F3A]">
+            <Link href={"/doctor/" + d.slug}>{d.full_name}</Link>
+          </h3>
+          <p className="mt-1 text-sm text-slate-600">
+            {[
+              d.qualifications,
+              d.years_of_experience != null
+                ? d.years_of_experience + " yrs"
+                : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+          <p className="mt-1 text-sm text-slate-500">
+            {[d.specialty, d.hospital_affiliation_name, d.city]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        </div>
+        <div className="ml-20 shrink-0 text-right sm:ml-0">
+          <p className="text-base font-semibold text-[#0B1F3A]">
+            {d.teleconsult_fee_usd != null ? (
+              <PriceDisplay amountUsd={d.teleconsult_fee_usd} size="sm" />
+            ) : (
+              "Fee on request"
+            )}
+          </p>
+          <p className="text-sm text-slate-500">Video consult</p>
+          <button
+            onClick={() => setBooking(true)}
+            className="mt-2 text-sm font-semibold text-[#0B5C4C] underline underline-offset-4"
+          >
+            Book
+          </button>
+        </div>
+        <div className="w-full sm:w-auto">
+          <HomeCardActions
+            id={d.id}
+            type="doctor"
+            name={d.full_name}
+            slug={d.slug}
+            city={d.city}
+            specialty={d.specialty}
+            imageUrl={d.image_url}
+            compact
+          />
+        </div>
+      </article>
+      {booking && (
+        <ConsultBookingModal
+          isOpen
+          onClose={() => setBooking(false)}
+          consultType="video"
+          doctor={d}
+        />
+      )}
+    </>
+  );
+}

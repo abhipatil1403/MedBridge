@@ -1,3 +1,4 @@
+import { requireRole, workflowRpc } from '@/lib/workflow';
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -9,6 +10,7 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
   try {
+    const actor=await requireRole(['coordinator','case_manager','admin']);
     const body = await req.json();
     const { caseId, action = 'synthesize', selectedRfqs } = body;
 
@@ -17,7 +19,7 @@ export async function POST(req: NextRequest) {
     }
 
     const cookieStore = await cookies();
-    const actorId = cookieStore.get('medbridge_user_id')?.value || null;
+    const actorId = actor.id;
 
     // Fetch case & patient
     const { data: currentCase, error: caseErr } = await supabaseAdmin
@@ -36,88 +38,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'selectedRfqs array is required for dispatch' }, { status: 400 });
       }
 
-      const dispatched: any[] = [];
-      const dispatchedHospitalIds: string[] = [];
-
-      for (const item of selectedRfqs) {
-        if (!item?.hospitalId) continue;
-
-        const { data: qr, error: qrErr } = await supabaseAdmin
-          .from('quote_requests')
-          .upsert(
-            {
-              case_id: caseId,
-              hospital_id: item.hospitalId,
-              requested_by_coordinator_id: actorId,
-              preferred_doctor_id: item.preferredDoctorId || null,
-              clinical_notes_for_hospital:
-                item.clinicalNotes?.trim() ||
-                `Please evaluate patient records for ${currentCase.target_specialty} and provide itemized surgical package quote.`,
-              status: 'pending_hospital',
-              updated_at: new Date().toISOString(),
-            },
-            { onConflict: 'case_id,hospital_id' }
-          )
-          .select('*, hospital:hospitals(*), preferred_doctor:doctors(*)')
-          .single();
-
-        if (!qrErr && qr) {
-          dispatched.push(qr);
-          dispatchedHospitalIds.push(item.hospitalId);
-
-          // Notify any hospital provider accounts linked to this hospital
-          const { data: providers } = await supabaseAdmin
-            .from('user_profiles')
-            .select('id')
-            .eq('affiliated_hospital_id', item.hospitalId);
-
-          for (const p of providers || []) {
-            await createNotification({
-              userId: p.id,
-              title: `New RFQ Dispatched: ${currentCase.case_number}`,
-              body: `Coordinator dispatched a clinical RFQ for ${currentCase.target_specialty}. Review clinical notes and submit an itemized quote.`,
-              linkUrl: '/provider',
-            });
-          }
-        }
-      }
-
-      const mergedShortlist = Array.from(
-        new Set([...(currentCase.shortlisted_hospital_ids || []), ...dispatchedHospitalIds])
-      );
-
-      await supabaseAdmin
-        .from('cases')
-        .update({
-          stage: '4_quote_requested',
-          shortlisted_hospital_ids: mergedShortlist,
-        })
-        .eq('id', caseId);
-
-      await supabaseAdmin.from('case_messages').insert({
-        case_id: caseId,
-        sender_id: actorId,
-        sender_type: 'coordinator',
-        channel: 'web_chat',
-        message_text: `Autonomous Case Orchestrator dispatched ${dispatched.length} clinical RFQs to accredited hospitals (${dispatched.map((d) => d.hospital?.name || 'Partner Hospital').join(', ')}). Awaiting itemized IPD quotes.`,
-        ai_model_version: GROQ_MODELS.REASONING_AGENT,
-        emergency_triggered: false,
-        clinical_refusal_triggered: false,
-      });
-
-      await logAuditEvent({
-        actorId,
-        action: 'AI_CASE_ORCHESTRATOR_DISPATCHED',
-        entityType: 'cases',
-        entityId: caseId,
-        metadata: {
-          case_number: currentCase.case_number,
-          dispatched_count: dispatched.length,
-          hospital_ids: dispatchedHospitalIds,
-          rfq_ids: dispatched.map((d) => d.id),
-        },
-      });
-
+      const dispatched=await workflowRpc('mb_workflow',{p_action:'dispatch_many',p_actor:actor.id,p_payload:{caseId,requests:selectedRfqs.map((r:any)=>({hospitalId:r.hospitalId,doctorId:r.preferredDoctorId,notes:r.clinicalNotes||currentCase.condition_summary}))}});
       return NextResponse.json({
         success: true,
         quoteRequests: dispatched,

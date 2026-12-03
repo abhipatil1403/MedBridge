@@ -1,13 +1,23 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { groq, GROQ_MODELS } from '@/lib/groq';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import {
+  requireRole,
+  resolveInquiryPatient,
+  workflowRpc,
+} from "@/lib/workflow";
+import { NextRequest, NextResponse } from "next/server";
+import { groq, GROQ_MODELS } from "@/lib/groq";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export async function POST(req: NextRequest) {
   try {
-    const { rawNotes, createCase } = await req.json();
+    const actor = await requireRole(["coordinator", "case_manager", "admin"]);
+    const { rawNotes, createCase, patientName, patientEmail, patientPhone } =
+      await req.json();
 
-    if (!rawNotes || typeof rawNotes !== 'string') {
-      return NextResponse.json({ error: 'rawNotes string is required' }, { status: 400 });
+    if (!rawNotes || typeof rawNotes !== "string") {
+      return NextResponse.json(
+        { error: "rawNotes string is required" },
+        { status: 400 },
+      );
     }
 
     const startTime = Date.now();
@@ -34,88 +44,86 @@ Do not include any markdown backticks or extra text outside the JSON object.`;
     const completion = await groq.chat.completions.create({
       model: GROQ_MODELS.FAST_COPILOT,
       messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: `Coordinator Raw Call Notes:\n"""\n${rawNotes}\n"""` },
+        { role: "system", content: systemPrompt },
+        {
+          role: "user",
+          content: `Coordinator Raw Call Notes:\n"""\n${rawNotes}\n"""`,
+        },
       ],
       temperature: 0.1,
-      response_format: { type: 'json_object' },
+      response_format: { type: "json_object" },
     });
 
     const durationMs = Date.now() - startTime;
-    const responseText = completion.choices[0]?.message?.content || '{}';
+    const responseText = completion.choices[0]?.message?.content || "{}";
     let brief: any = {};
     try {
       brief = JSON.parse(responseText);
     } catch (e) {
-      brief = { condition_summary: rawNotes, target_specialty: 'General Medicine' };
+      brief = {
+        condition_summary: rawNotes,
+        target_specialty: "General Medicine",
+      };
     }
 
     // Grounding: find matching hospitals and doctors in Supabase
     const { data: matchedHospitals } = await supabaseAdmin
-      .from('hospitals')
-      .select('id, name, city, accreditations, public_rating')
-      .ilike('city', `%${brief.preferred_city || 'Delhi'}%`)
+      .from("hospitals")
+      .select("id, name, city, accreditations, public_rating")
+      .ilike("city", `%${brief.preferred_city || "Delhi"}%`)
       .limit(3);
 
     const { data: matchedDoctors } = await supabaseAdmin
-      .from('doctors')
-      .select('id, full_name, specialty, hospital_affiliation_name, teleconsult_fee_usd')
-      .ilike('specialty', `%${brief.target_specialty || 'Cardiology'}%`)
+      .from("doctors")
+      .select(
+        "id, full_name, specialty, hospital_affiliation_name, teleconsult_fee_usd",
+      )
+      .ilike("specialty", `%${brief.target_specialty || "Cardiology"}%`)
       .limit(3);
 
     brief.matched_hospitals = matchedHospitals || [];
     brief.matched_doctors = matchedDoctors || [];
     brief.processing_time_ms = durationMs;
 
-    // Optional direct pipeline case creation
     if (createCase) {
-      const { data: coordinatorProfile } = await supabaseAdmin
-        .from('user_profiles')
-        .select('id')
-        .eq('role', 'coordinator')
-        .limit(1)
-        .single();
-
-      const { data: patientProfile } = await supabaseAdmin
-        .from('user_profiles')
-        .select('id')
-        .eq('role', 'patient')
-        .limit(1)
-        .single();
-
-      const caseNumber = `MB-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-      const { data: newCase, error: caseErr } = await supabaseAdmin
-        .from('cases')
-        .insert({
-          case_number: caseNumber,
-          patient_id: patientProfile?.id || '00000000-0000-0000-0000-000000000000',
-          assigned_coordinator_id: coordinatorProfile?.id || null,
-          stage: '1_new_inquiry',
-          tier: 'Concierge',
-          entry_channel: 'phone_copilot',
-          condition_summary: brief.condition_summary || rawNotes,
-          target_specialty: brief.target_specialty || 'General',
-          preferred_cities: [brief.preferred_city || 'Delhi'],
-          preferred_language: brief.language || 'English',
-          budget_min_usd: brief.budget_min_usd || 4000,
-          budget_max_usd: brief.budget_max_usd || 8000,
-          urgency_level: brief.urgency_level || 'routine',
-          shortlisted_hospital_ids: (matchedHospitals || []).map((h) => h.id),
-          shortlisted_doctor_ids: (matchedDoctors || []).map((d) => d.id),
-          visa_invitation_status: 'not_requested',
-          emergency_flagged: false,
-        })
-        .select('id, case_number')
-        .single();
-
-      if (!caseErr && newCase) {
-        brief.created_case = newCase;
-      }
+      const patient = await resolveInquiryPatient({
+        name: patientName || brief.patient_name,
+        email: patientEmail,
+        phone: patientPhone,
+        country: brief.country,
+      });
+      const c = await workflowRpc("mb_workflow", {
+        p_action: "inquiry",
+        p_actor: patient.id,
+        p_payload: {
+          patientProfile: patient.profile,
+          summary: brief.condition_summary || rawNotes,
+          specialty: brief.target_specialty || "General Medicine",
+          city: brief.preferred_city || "Delhi",
+          tier: "Assisted",
+        },
+      });
+      if (matchedHospitals?.length)
+        await workflowRpc("mb_workflow", {
+          p_action: "dispatch_many",
+          p_actor: actor.id,
+          p_payload: {
+            caseId: c.id,
+            requests: matchedHospitals.map((h) => ({
+              hospitalId: h.id,
+              notes: c.condition_summary,
+            })),
+          },
+        });
+      brief.created_case = c;
     }
 
     return NextResponse.json({ success: true, brief });
   } catch (error: any) {
-    console.error('Ops Copilot Error:', error);
-    return NextResponse.json({ error: error.message || 'Failed to synthesize notes' }, { status: 500 });
+    console.error("Ops Copilot Error:", error);
+    return NextResponse.json(
+      { error: error.message || "Failed to synthesize notes" },
+      { status: 500 },
+    );
   }
 }

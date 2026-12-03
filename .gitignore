@@ -18,3 +18,8 @@ venv/
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Local verification fixtures
+/.tmp/
+
+*.tsbuildinfo

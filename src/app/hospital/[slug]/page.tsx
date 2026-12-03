@@ -27,7 +27,7 @@ import {
 import { SafeImage } from '@/components/safe-image';
 import { slugifyTreatment } from '@/lib/treatment-benchmarks';
 
-export const revalidate = 60;
+export const dynamic='force-dynamic';
 
 export async function generateMetadata({
   params,
@@ -38,7 +38,7 @@ export async function generateMetadata({
   const { data: hospital } = await supabaseAdmin
     .from('hospitals')
     .select('name, city, accreditations, overview, image_url')
-    .eq('slug', slug)
+    .eq('slug', slug).neq('compliance','BLOCKED').neq('verification','Disputed')
     .maybeSingle();
 
   if (!hospital) {

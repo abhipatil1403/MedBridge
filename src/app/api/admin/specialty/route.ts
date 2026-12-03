@@ -1,51 +1,57 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
-import { logAuditEvent } from '@/lib/audit';
-import { cookies } from 'next/headers';
+import { requireRole } from "@/lib/workflow";
+import { NextRequest, NextResponse } from "next/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { logAuditEvent } from "@/lib/audit";
+import { cookies } from "next/headers";
 
 function slugify(text: string): string {
   return text
     .toLowerCase()
     .trim()
-    .replace(/[^\w\s-]/g, '')
-    .replace(/[\s_-]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+    .replace(/[^\w\s-]/g, "")
+    .replace(/[\s_-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
 export async function POST(req: NextRequest) {
   try {
+    const actor = await requireRole(["admin"]);
     const body = await req.json();
     const { id, name, category, description } = body;
 
     if (!name || !category) {
-      return NextResponse.json({ error: 'name and category are required' }, { status: 400 });
+      return NextResponse.json(
+        { error: "name and category are required" },
+        { status: 400 },
+      );
     }
 
     const cookieStore = await cookies();
-    const actorId = cookieStore.get('medbridge_user_id')?.value || null;
+    const actorId = actor.id;
 
     const slug = slugify(name);
 
     if (id) {
       // Update existing
       const { data: updated, error } = await supabaseAdmin
-        .from('specialties')
+        .from("specialties")
         .update({
           name,
           category,
           slug,
           description: description || null,
         })
-        .eq('id', id)
-        .select('*')
+        .eq("id", id)
+        .select("*")
         .single();
 
-      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      if (error)
+        return NextResponse.json({ error: error.message }, { status: 500 });
 
       await logAuditEvent({
         actorId,
-        action: 'SPECIALTY_UPDATED',
-        entityType: 'specialties',
+        action: "SPECIALTY_UPDATED",
+        entityType: "specialties",
         entityId: id,
         metadata: { name, category, slug },
       });
@@ -54,22 +60,23 @@ export async function POST(req: NextRequest) {
     } else {
       // Insert new
       const { data: inserted, error } = await supabaseAdmin
-        .from('specialties')
+        .from("specialties")
         .insert({
           name,
           category,
           slug,
           description: description || null,
         })
-        .select('*')
+        .select("*")
         .single();
 
-      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      if (error)
+        return NextResponse.json({ error: error.message }, { status: 500 });
 
       await logAuditEvent({
         actorId,
-        action: 'SPECIALTY_CREATED',
-        entityType: 'specialties',
+        action: "SPECIALTY_CREATED",
+        entityType: "specialties",
         entityId: inserted.id,
         metadata: { name, category, slug },
       });

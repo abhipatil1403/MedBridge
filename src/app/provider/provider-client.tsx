@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Building2,
@@ -48,7 +48,7 @@ export function ProviderClient({
   const [activeTab, setActiveTab] = useState<'rfps' | 'doctors' | 'consultations' | 'visa' | 'facilities'>('rfps');
 
   // Live Supabase Realtime synchronization across teleconsultations, quote requests, and doctors
-  useRealtimeSync(['teleconsultations', 'quote_requests', 'cases', 'doctors']);
+  useRealtimeSync(['teleconsultations', 'quote_requests', 'quotes', 'cases', 'visa_letters', 'doctors']);
 
   // 1. Doctors Roster State
   const [doctors, setDoctors] = useState<any[]>(initialDoctors);
@@ -93,7 +93,7 @@ export function ProviderClient({
   const [teleconsultations, setTeleconsultations] = useState<any[]>(initialTeleconsultations);
   const [confirmingConsult, setConfirmingConsult] = useState<any>(null);
   const [confirmedSlot, setConfirmedSlot] = useState(new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 16));
-  const [meetingLink, setMeetingLink] = useState('https://meet.google.com/mb-teleconsult-blk');
+  const [meetingLink, setMeetingLink] = useState('');
   const [confirmingSlot, setConfirmingSlot] = useState(false);
 
   // Written notes modal
@@ -106,7 +106,7 @@ export function ProviderClient({
   const [issuingVisaCase, setIssuingVisaCase] = useState<any>(null);
   const [visaRefNo, setVisaRefNo] = useState(`BLK-VISA-${new Date().getFullYear()}-001`);
   const [visaSignatory, setVisaSignatory] = useState('Dr. Rajesh Sharma, Director CTVS');
-  const [visaDocUrl, setVisaDocUrl] = useState('https://assets.medbridge.in/letters/sample_visa_invitation_letter.pdf');
+  const [visaDocUrl, setVisaDocUrl] = useState('');
   const [issuingVisa, setIssuingVisa] = useState(false);
 
   // 5. Facilities Bed Count State
@@ -284,7 +284,7 @@ export function ProviderClient({
 
       // Update local RFQ status
       setQuoteRequests((prev) =>
-        prev.map((r) => (r.id === selectedRfq.id ? { ...r, status: 'quote_submitted' } : r))
+        prev.map((r) => (r.id === selectedRfq.id ? { ...r, status: 'submitted' } : r))
       );
 
       setSelectedRfq(null);
@@ -419,6 +419,11 @@ export function ProviderClient({
     }
   };
 
+  useEffect(() => setDoctors(initialDoctors), [initialDoctors]);
+  useEffect(() => setQuoteRequests(initialQuoteRequests), [initialQuoteRequests]);
+  useEffect(() => setTeleconsultations(initialTeleconsultations), [initialTeleconsultations]);
+  useEffect(() => setVisaCases(initialVisaCases), [initialVisaCases]);
+
   return (
     <div className="space-y-5">
       {/* Hospital Identity Header Card */}
@@ -530,9 +535,7 @@ export function ProviderClient({
               <h3 className="font-extrabold text-base text-gray-900">
                 Department Specialists & Consultants
               </h3>
-              <p className="text-xs text-gray-500">
-                Manage doctor availability, teleconsultation fees, and verify regulatory compliance under DPDP & Clause 6.1.
-              </p>
+              <p className="text-xs text-gray-500">Availability, fees and credentials.</p>
             </div>
 
             <button
@@ -625,9 +628,7 @@ export function ProviderClient({
               <h3 className="font-extrabold text-base text-gray-900">
                 Hospital IPD Inquiries & RFQs ({quoteRequests.length})
               </h3>
-              <p className="text-xs text-gray-500">
-                Review clinical cases dispatched by international coordinators. Submit itemized package quotes directly to coordinator review.
-              </p>
+              <p className="text-xs text-gray-500">Review RFQs and submit quotes.</p>
             </div>
           </div>
 
@@ -712,9 +713,7 @@ export function ProviderClient({
               <h3 className="font-extrabold text-base text-gray-900">
                 Telemedicine & Second Opinions Center ({teleconsultations.length})
               </h3>
-              <p className="text-xs text-gray-500">
-                Confirm video consultation slots, supply encrypted Google Meet/Zoom room URLs, and submit clinical second opinions.
-              </p>
+              <p className="text-xs text-gray-500">Confirm slots and submit notes.</p>
             </div>
           </div>
 
@@ -815,9 +814,7 @@ export function ProviderClient({
             <div className="bg-white p-12 text-center rounded-xl border border-slate-200/80 text-gray-500 space-y-2">
               <Video className="w-10 h-10 text-gray-300 mx-auto" />
               <h4 className="font-bold text-base text-gray-800">No Active Consultations</h4>
-              <p className="text-xs max-w-sm mx-auto">
-                Video appointments and written second opinion requests booked by patients will appear here for confirmation.
-              </p>
+              <p className="text-xs max-w-sm mx-auto">No consultation requests yet.</p>
             </div>
           )}
         </div>
@@ -831,9 +828,7 @@ export function ProviderClient({
               <h3 className="font-extrabold text-base text-gray-900">
                 Indian Medical Visa (e-Med) Invitation Letters ({visaCases.length})
               </h3>
-              <p className="text-xs text-gray-500">
-                Generate and upload official hospital letterhead invitation letters required by the Indian Embassy/FRRO for patients with confirmed bookings.
-              </p>
+              <p className="text-xs text-gray-500">Upload hospital invitation letters.</p>
             </div>
           </div>
 

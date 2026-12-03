@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { Case, CaseStage, QuoteRequest } from '@/types/database';
 import {
@@ -60,7 +60,7 @@ export function OpsCasesClient({
   const [rescanningWatchdog, setRescanningWatchdog] = useState(false);
 
   // Live Supabase Realtime synchronization across all case lifecycle events
-  useRealtimeSync(['cases', 'quotes', 'quote_requests', 'teleconsultations', 'case_messages', 'logistics_tasks']);
+  useRealtimeSync(['cases', 'quotes', 'quote_requests', 'teleconsultations', 'case_messages', 'case_documents', 'visa_letters', 'logistics_tasks']);
   const [viewMode, setViewMode] = useState<'kanban' | 'table'>('kanban');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedUrgency, setSelectedUrgency] = useState('');
@@ -233,6 +233,10 @@ export function OpsCasesClient({
       setCheckingDedupe(false);
     }
   };
+
+  useEffect(() => setCases(initialCases), [initialCases]);
+  useEffect(() => setQuoteRequests(initialQuoteRequests), [initialQuoteRequests]);
+  useEffect(() => setLogisticsTasks(initialLogisticsTasks), [initialLogisticsTasks]);
 
   return (
     <div className="space-y-6">

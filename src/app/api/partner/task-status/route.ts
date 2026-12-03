@@ -1,3 +1,4 @@
+import { requireRole } from '@/lib/workflow';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { logAuditEvent } from '@/lib/audit';
@@ -6,6 +7,7 @@ import { cookies } from 'next/headers';
 
 export async function POST(req: NextRequest) {
   try {
+    const actor=await requireRole(['local_partner','admin']);
     const body = await req.json();
     const { taskId, status } = body;
 
@@ -20,6 +22,10 @@ export async function POST(req: NextRequest) {
     const cookieStore = await cookies();
     const actorId = cookieStore.get('medbridge_user_id')?.value || null;
 
+    const {data:existing}=await supabaseAdmin.from('logistics_tasks').select('partner_id,status').eq('id',taskId).single();
+    if(!existing || (actor.role!=='admin' && existing.partner_id!==actor.id)) throw new Error('Unauthorized task');
+    const next:Record<string,string[]>={assigned:['in_progress','cancelled'],in_progress:['completed','cancelled'],completed:[],cancelled:[]};
+    if(existing.status!==status && !next[existing.status]?.includes(status))throw new Error('Invalid status transition');
     const { data: updatedTask, error: taskError } = await supabaseAdmin
       .from('logistics_tasks')
       .update({ status })
@@ -33,7 +39,7 @@ export async function POST(req: NextRequest) {
 
     await logAuditEvent({
       actorId,
-      action: `LOGISTICS_TASK_${status.toUpperCase()}`,
+      action: 'logistics_updated',
       entityType: 'logistics_tasks',
       entityId: taskId,
       metadata: {

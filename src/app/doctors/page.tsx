@@ -2,7 +2,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { DoctorsDirectoryClient } from './doctors-client';
 import { ShieldCheck } from 'lucide-react';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 
 export default async function DoctorsPage({
   searchParams,
@@ -22,30 +22,13 @@ export default async function DoctorsPage({
   const { data: doctors } = await supabaseAdmin
     .from('doctors')
     .select('*')
+    .neq('compliance', 'BLOCKED').neq('verification', 'Disputed')
     .order('years_of_experience', { ascending: false });
 
   return (
-    <div className="bg-[#FAFAF9] min-h-screen py-6">
+    <div className="bg-white min-h-screen py-6">
       <div className="container-custom space-y-5">
-        {/* Compact Hairline Header */}
-        <div className="rounded-xl border border-slate-200/80 bg-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#0B5C4C]">
-              Board-Certified Specialist Roster
-            </span>
-            <h1 className="text-xl sm:text-2xl font-bold text-[#0B1F3A] tracking-tight">
-              Vetted Medical Specialists in India
-            </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
-              {doctors?.length || 104} senior surgeons, cardiologists, and oncologists across JCI &amp; NABH centers.
-            </p>
-          </div>
-
-          <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 px-3 py-1.5 text-xs text-[#0B5C4C] font-semibold shrink-0">
-            <ShieldCheck strokeWidth={1.35} className="w-4 h-4" />
-            <span>NMC Clause 6.1 Neutral · Factual Credentials</span>
-          </div>
-        </div>
+        <header className="py-8 sm:py-12"><p className="mb-3 text-sm text-[#0B5C4C]">Find your specialist</p><h1 className="text-4xl font-semibold tracking-tight text-[#0B1F3A]">A specialist you can speak to.</h1><p className="mt-4 text-base text-slate-500">Compare experience, credentials and consultation fees.</p></header>
 
         <DoctorsDirectoryClient
           initialDoctors={doctors || []}

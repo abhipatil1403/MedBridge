@@ -1,3 +1,4 @@
+import { requireRole } from '@/lib/workflow';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { logAuditEvent } from '@/lib/audit';
@@ -5,6 +6,7 @@ import { cookies } from 'next/headers';
 
 export async function POST(req: NextRequest) {
   try {
+    const actor=await requireRole(['provider_owner','admin']);
     const body = await req.json();
     const { teleconsultationId, doctorSummaryNotes } = body;
     const notes = doctorSummaryNotes || body.summaryNotes;
@@ -19,6 +21,8 @@ export async function POST(req: NextRequest) {
     const cookieStore = await cookies();
     const actorId = cookieStore.get('medbridge_user_id')?.value || null;
 
+    const {data:consult}=await supabaseAdmin.from('teleconsultations').select('hospital_id').eq('id',teleconsultationId).single();
+    if(!consult || (actor.role!=='admin' && consult.hospital_id!==actor.affiliated_hospital_id))throw new Error('Unauthorized consultation');
     const { data: updatedTc, error: tcError } = await supabaseAdmin
       .from('teleconsultations')
       .update({
@@ -39,7 +43,7 @@ export async function POST(req: NextRequest) {
         case_id: updatedTc.case_id,
         sender_id: actorId,
         sender_type: 'doctor',
-        channel: 'web_chat',
+        channel: 'web_chatbot',
         message_text: `Written Specialist Opinion Delivered by ${updatedTc.doctor?.full_name || 'Specialist'}: "${doctorSummaryNotes}". Full clinical opinion is stored in your consultation records.`,
         ai_model_version: null,
         emergency_triggered: false,

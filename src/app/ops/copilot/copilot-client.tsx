@@ -30,6 +30,9 @@ const SAMPLE_NOTES = [
 ];
 
 export function OpsCopilotClient() {
+  const [patientName,setPatientName]=useState('');
+  const [patientEmail,setPatientEmail]=useState('');
+  const [patientPhone,setPatientPhone]=useState('');
   const [rawNotes, setRawNotes] = useState(SAMPLE_NOTES[0].text);
   const [loading, setLoading] = useState(false);
   const [brief, setBrief] = useState<any>(null);
@@ -47,6 +50,7 @@ export function OpsCopilotClient() {
         body: JSON.stringify({ rawNotes, createCase: false }),
       });
       const data = await res.json();
+      if(!res.ok)throw new Error(data.error || 'Copilot failed');
       if (data.brief) setBrief(data.brief);
     } catch (e: any) {
       alert('Error running copilot: ' + e.message);
@@ -62,7 +66,7 @@ export function OpsCopilotClient() {
       const res = await fetch('/api/ai/ops-copilot', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ rawNotes, createCase: true }),
+        body: JSON.stringify({ rawNotes, createCase: true,patientName,patientEmail,patientPhone }),
       });
       const data = await res.json();
       if (data.brief?.created_case) {
@@ -215,6 +219,7 @@ export function OpsCopilotClient() {
               </div>
             </div>
 
+            <div className="grid gap-3 sm:grid-cols-3">{[{label:'Patient name',value:patientName,set:setPatientName,type:'text'},{label:'Email',value:patientEmail,set:setPatientEmail,type:'email'},{label:'Phone',value:patientPhone,set:setPatientPhone,type:'tel'}].map(f=><label key={f.label} className="text-sm text-slate-600">{f.label}<input type={f.type} required value={f.value} onChange={e=>f.set(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-base"/></label>)}</div>
             <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="text-[11px] text-slate-500">
                 Action: <strong className="text-[#0B1F3A]">{brief.suggested_action || 'Stage RFQs & request scans'}</strong>
@@ -237,7 +242,7 @@ export function OpsCopilotClient() {
                 <button
                   type="button"
                   onClick={handleCreateCase}
-                  disabled={creatingCase}
+                  disabled={creatingCase || !patientName.trim() || !patientEmail.trim() || !patientPhone.trim()}
                   className="bg-[#0B1F3A] hover:bg-[#0B5C4C] text-white px-4 py-2 rounded-lg font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <span>{creatingCase ? 'Staging...' : 'Create Case & Stage RFQs'}</span>

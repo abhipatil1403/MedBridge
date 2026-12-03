@@ -42,9 +42,13 @@ export async function middleware(req: NextRequest) {
     },
   });
 
+  // Guest tracker pages verify the opaque token against the requested case server-side.
+  if (pathname.startsWith('/patient') && /^[a-f0-9]{64}$/.test(req.cookies.get('medbridge_guest_session')?.value || '')) return res;
+
   // Check custom/demo auth cookies first
-  const demoRole = req.cookies.get('medbridge_demo_role')?.value;
-  const demoUserId = req.cookies.get('medbridge_user_id')?.value;
+  const allowDemo=process.env.NODE_ENV!=='production' || process.env.MEDBRIDGE_ENABLE_DEMO_AUTH==='true';
+  const demoRole = allowDemo?req.cookies.get('medbridge_demo_role')?.value:undefined;
+  const demoUserId = allowDemo?req.cookies.get('medbridge_user_id')?.value:undefined;
 
   // Initialize Supabase SSR client to refresh session cookies
   let supabaseUser: { id: string; email?: string; user_metadata?: Record<string, any> } | null = null;

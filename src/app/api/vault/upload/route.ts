@@ -1,3 +1,4 @@
+import { accessibleCase } from '@/lib/workflow';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { groq, GROQ_MODELS } from '@/lib/groq';
@@ -22,6 +23,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'caseId is required' }, { status: 400 });
     }
 
+    const accessible = await accessibleCase(caseId);
+    if(file.size > 20*1024*1024) return NextResponse.json({error:'Reports must be under 20 MB'},{status:400});
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
     const fileName = file.name || `record-${Date.now()}.pdf`;
@@ -146,7 +149,7 @@ Do not include any markdown backticks or commentary outside the JSON object.`;
       .from('case_documents')
       .insert({
         case_id: caseId,
-        uploaded_by: uploadedBy || null,
+        uploaded_by: accessible.patient_id,
         doc_category: docCategory,
         file_name: fileName,
         storage_path: storagePath,
@@ -156,7 +159,8 @@ Do not include any markdown backticks or commentary outside the JSON object.`;
       .single();
 
     if (docErr) {
-      console.error('Database insert error in case_documents:', docErr);
+      await supabaseAdmin.storage.from('case-vault').remove([storagePath]);
+      return NextResponse.json({error:docErr.message},{status:500});
     }
 
     // 7. Audit Log
@@ -180,14 +184,7 @@ Do not include any markdown backticks or commentary outside the JSON object.`;
 
     return NextResponse.json({
       success: true,
-      document: newDoc || {
-        id: `doc-${Date.now()}`,
-        case_id: caseId,
-        file_name: fileName,
-        storage_path: storagePath,
-        doc_category: docCategory,
-        created_at: new Date().toISOString(),
-      },
+      document: newDoc,
       signedUrl,
       extraction,
     });

@@ -1,3 +1,4 @@
+import { patientScope } from '@/lib/workflow';
 import Link from 'next/link';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import {
@@ -32,16 +33,19 @@ const STAGE_LABELS: Record<CaseStage, { name: string; step: number; color: strin
 };
 
 export default async function PatientCasesPage() {
-  const { data: cases } = await supabaseAdmin
+  const scope = await patientScope();
+  let query = supabaseAdmin
     .from('cases')
     .select('*, patient:user_profiles!cases_patient_id_fkey(*), coordinator:user_profiles!cases_assigned_coordinator_id_fkey(*)')
     .order('created_at', { ascending: false });
+  query = scope.patientId ? query.eq('patient_id',scope.patientId) : query.eq('guest_session_token',scope.guestToken!);
+  const { data: cases } = await query;
 
   return (
     <PortalShell
       role="patient"
       title="My Medical Travel Cases"
-      subtitle="Track your clinical opinions, verified hospital quotes, Indian e-Med visa invitation letters, and dedicated coordinator messages across all 10 journey stages."
+      subtitle="Quotes, appointments and travel"
       actions={
         <Link
           href="/#ai-assistant"

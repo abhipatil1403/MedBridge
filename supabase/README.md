@@ -1,0 +1,26 @@
+# Realtime workflow activation
+
+Apply `migrations/202612030001_realtime_workflow.sql` to the existing Supabase project before deploying this source revision. The migration runs in one transaction. The REST service key cannot execute schema migrations; use the project's SQL Editor or an authorized database connection.
+
+The migration adds quote verification and RFQ linkage, visa letters, transport fields, sequence-based case numbers, audit triggers, and server-only workflow functions. `compliance_reviews` remains the canonical queue; `compliance_queue` is its compatibility view. It preserves the database's numbered case stages and publishes the underlying tables to Supabase Realtime.
+
+Private records are server mediated. Realtime events go through `/api/realtime`, which sends table invalidations without row contents. Guest access uses an HTTP-only opaque case session. Production ignores unsigned demo identity cookies unless `MEDBRIDGE_ENABLE_DEMO_AUTH=true` is deliberately configured. Signed-in accounts use Supabase Auth and database profile roles.
+
+## Verification status
+
+TypeScript and production builds passed during implementation. The migration has **not** been applied or executed in this session. Starting an isolated PostgreSQL test server and accessing the browser preview were declined. Live multi-tab behavior and visual layouts therefore remain unverified.
+
+## Live acceptance checks
+
+Use test accounts and synthetic records in the project's test environment.
+
+1. Submit a public quote with a new name, email, phone and report. Open its tracker. Check `cases`, its initial `case_messages` row, the Storage object, and `case_documents`. A second guest must not open this case. A failed upload must retain the real case and offer a retry.
+2. Keep the coordinator Kanban open. Create another inquiry and confirm it appears without a manual refresh. From Phone Copilot or the case agent, dispatch RFQs. Check their case/hospital links and stage `4_quote_requested`.
+3. Keep the provider desk open for the linked hospital. Auto-draft a quote: a `provider_draft` quote should persist. Submit it: the same linked quote becomes `draft` and its RFQ becomes `submitted`. Refreshing must not create sample cases, accounts or consultations.
+4. Verify and release the quote. Check `is_verified=true`, status `sent`, and case stage `5_quote_sent`. The patient must not receive unreleased quotes. Accept the verified quote and check `accepted`, stage `6_booking_confirmed`, and one airport pickup plus one interpreter task. Retry acceptance and dispatch: neither should duplicate tasks. Visa status must remain requested until the hospital issues its letter.
+5. Confirm a consultation with an actual slot and HTTPS meeting link. Issue a visa letter with an actual document URL. Check the patient portal updates and the persisted `teleconsultations`/`visa_letters` records.
+6. Update flight and hotel details. The assigned partner should receive only transport fields, a traveler reference and language. Change Assigned → En route → Completed and confirm the patient itinerary updates. A different partner must not update the task.
+7. Approve or reject doctor and hospital compliance reviews. Confirm both directories update; blocked/disputed profiles must disappear. Check canonical audit events: `case_created`, `rfq_dispatched`, `quote_submitted`, `quote_verified`, `booking_confirmed`, `logistics_updated`, `compliance_reviewed`.
+8. Interrupt and restore the realtime connection, then switch back to an inactive tab. Confirm state refreshes after reconnect/focus and no medical row payload appears in the event stream.
+
+`node scripts/inspect-runtime-schema.mjs` reads schema metadata without printing credentials or patient records. Its optional `--fixture` writes an ignored schema-only fixture for local diagnostics; it does not reproduce all database constraints or substitute for these acceptance checks.

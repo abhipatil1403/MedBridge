@@ -1,103 +1,140 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
-import { supabaseAdmin } from '@/lib/supabase/admin';
-import { groq, GROQ_MODELS } from '@/lib/groq';
-import { logAuditEvent } from '@/lib/audit';
+import { requireRole, workflowRpc } from "@/lib/workflow";
+import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { groq, GROQ_MODELS } from "@/lib/groq";
+import { logAuditEvent } from "@/lib/audit";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
+    const actor = await requireRole(["provider_owner", "admin"]);
     const body = await req.json();
     const { rfqId, caseId, hospitalId } = body;
 
     if (!caseId && !rfqId) {
-      return NextResponse.json({ error: 'caseId or rfqId is required' }, { status: 400 });
+      return NextResponse.json(
+        { error: "caseId or rfqId is required" },
+        { status: 400 },
+      );
     }
 
     const cookieStore = await cookies();
-    const actorId = cookieStore.get('medbridge_user_id')?.value || null;
+    const actorId = cookieStore.get("medbridge_user_id")?.value || null;
 
     let targetCaseId = caseId;
     let targetHospitalId = hospitalId;
     let preferredDoctorId: string | null = null;
-    let coordinatorNotes = '';
+    let coordinatorNotes = "";
 
     if (rfqId) {
       const { data: rfq } = await supabaseAdmin
-        .from('quote_requests')
-        .select('*')
-        .eq('id', rfqId)
+        .from("quote_requests")
+        .select("*")
+        .eq("id", rfqId)
         .maybeSingle();
       if (rfq) {
         targetCaseId = targetCaseId || rfq.case_id;
         targetHospitalId = targetHospitalId || rfq.hospital_id;
         preferredDoctorId = rfq.preferred_doctor_id || null;
-        coordinatorNotes = rfq.clinical_notes_for_hospital || '';
+        coordinatorNotes = rfq.clinical_notes_for_hospital || "";
       }
     }
 
+    if (
+      actor.role !== "admin" &&
+      actor.affiliated_hospital_id !== targetHospitalId
+    )
+      throw new Error("Unauthorized hospital");
     const [{ data: currentCase }, { data: hospital }] = await Promise.all([
       supabaseAdmin
-        .from('cases')
-        .select('*, patient:user_profiles!cases_patient_id_fkey(*)')
-        .eq('id', targetCaseId)
+        .from("cases")
+        .select("*, patient:user_profiles!cases_patient_id_fkey(*)")
+        .eq("id", targetCaseId)
         .maybeSingle(),
       targetHospitalId
-        ? supabaseAdmin.from('hospitals').select('*').eq('id', targetHospitalId).maybeSingle()
+        ? supabaseAdmin
+            .from("hospitals")
+            .select("*")
+            .eq("id", targetHospitalId)
+            .maybeSingle()
         : Promise.resolve({ data: null }),
     ]);
 
     if (!currentCase) {
-      return NextResponse.json({ error: 'Case not found' }, { status: 404 });
+      return NextResponse.json({ error: "Case not found" }, { status: 404 });
     }
 
     // Fetch hospital's surgical cost_estimates packages (excluding low-cost video consults) + fallback specialty packages
     let { data: hospitalPackages } = await supabaseAdmin
-      .from('cost_estimates')
-      .select('*')
-      .eq('hospital_id', targetHospitalId)
-      .not('treatment_name', 'ilike', '%Video Consultation%')
-      .gte('min_cost_usd', 300)
+      .from("cost_estimates")
+      .select("*")
+      .eq("hospital_id", targetHospitalId)
+      .not("treatment_name", "ilike", "%Video Consultation%")
+      .gte("min_cost_usd", 300)
       .limit(20);
 
-    const specWord = (currentCase.target_specialty || '').split(/[\s&]+/)[0] || '';
+    const specWord =
+      (currentCase.target_specialty || "").split(/[\s&]+/)[0] || "";
     const hasExactSpecMatch = (hospitalPackages || []).some(
-      (p) => specWord && (p.specialty_name?.toLowerCase().includes(specWord.toLowerCase()) || p.treatment_name?.toLowerCase().includes(specWord.toLowerCase()))
+      (p) =>
+        specWord &&
+        (p.specialty_name?.toLowerCase().includes(specWord.toLowerCase()) ||
+          p.treatment_name?.toLowerCase().includes(specWord.toLowerCase())),
     );
 
-    if (!hospitalPackages || hospitalPackages.length === 0 || !hasExactSpecMatch) {
+    if (
+      !hospitalPackages ||
+      hospitalPackages.length === 0 ||
+      !hasExactSpecMatch
+    ) {
       const { data: specialtyPackages } = await supabaseAdmin
-        .from('cost_estimates')
-        .select('*')
-        .not('treatment_name', 'ilike', '%Video Consultation%')
-        .gte('min_cost_usd', 300)
-        .or(`specialty_name.ilike.%${specWord}%,treatment_name.ilike.%${specWord}%`)
+        .from("cost_estimates")
+        .select("*")
+        .not("treatment_name", "ilike", "%Video Consultation%")
+        .gte("min_cost_usd", 300)
+        .or(
+          `specialty_name.ilike.%${specWord}%,treatment_name.ilike.%${specWord}%`,
+        )
         .limit(10);
-      hospitalPackages = [...(specialtyPackages || []), ...(hospitalPackages || [])];
+      hospitalPackages = [
+        ...(specialtyPackages || []),
+        ...(hospitalPackages || []),
+      ];
     }
 
     // Fetch hospital's doctors roster
-    const hospFirstWord = hospital?.name ? hospital.name.split(' ')[0] : '';
+    const hospFirstWord = hospital?.name ? hospital.name.split(" ")[0] : "";
     const { data: rosterDoctors } = await supabaseAdmin
-      .from('doctors')
-      .select('id, full_name, specialty, sub_specialty, qualifications, years_of_experience, primary_hospital_id, hospital_affiliation_name')
+      .from("doctors")
+      .select(
+        "id, full_name, specialty, sub_specialty, qualifications, years_of_experience, primary_hospital_id, hospital_affiliation_name",
+      )
       .or(
         hospFirstWord
           ? `primary_hospital_id.eq.${targetHospitalId},hospital_affiliation_name.ilike.%${hospFirstWord}%`
-          : `primary_hospital_id.eq.${targetHospitalId}`
+          : `primary_hospital_id.eq.${targetHospitalId}`,
       )
       .limit(25);
 
     const doctorsList = rosterDoctors || [];
     const matchedDocFallback =
       doctorsList.find((d) => d.id === preferredDoctorId) ||
-      doctorsList.find((d) => specWord && d.specialty?.toLowerCase().includes(specWord.toLowerCase())) ||
+      doctorsList.find(
+        (d) =>
+          specWord &&
+          d.specialty?.toLowerCase().includes(specWord.toLowerCase()),
+      ) ||
       doctorsList[0] ||
       null;
 
     const matchedPkgFallback =
-      hospitalPackages.find((p) => specWord && p.specialty_name?.toLowerCase().includes(specWord.toLowerCase())) ||
+      hospitalPackages.find(
+        (p) =>
+          specWord &&
+          p.specialty_name?.toLowerCase().includes(specWord.toLowerCase()),
+      ) ||
       hospitalPackages[0] ||
       null;
 
@@ -116,7 +153,7 @@ Return ONLY valid JSON matching:
   "match_rationale": "1-2 sentence explanation of which hospital cost package and specialist were matched"
 }`;
 
-    const userPrompt = `Hospital: ${hospital?.name || 'Partner Hospital'} (${hospital?.city || 'India'})
+    const userPrompt = `Hospital: ${hospital?.name || "Partner Hospital"} (${hospital?.city || "India"})
 Patient Condition: ${currentCase.condition_summary}
 Target Specialty: ${currentCase.target_specialty}
 Coordinator Notes: ${coordinatorNotes}
@@ -134,7 +171,7 @@ ${JSON.stringify(
     exclusions: p.exclusions,
   })),
   null,
-  2
+  2,
 )}
 
 Hospital Specialists Roster:
@@ -147,7 +184,7 @@ ${JSON.stringify(
     years_of_experience: d.years_of_experience,
   })),
   null,
-  2
+  2,
 )}`;
 
     let aiDraft: any = null;
@@ -155,62 +192,86 @@ ${JSON.stringify(
       const completion = await groq.chat.completions.create({
         model: GROQ_MODELS.REASONING_AGENT,
         messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt },
         ],
         temperature: 0.15,
-        response_format: { type: 'json_object' },
+        response_format: { type: "json_object" },
       });
-      aiDraft = JSON.parse(completion.choices[0]?.message?.content || '{}');
+      aiDraft = JSON.parse(completion.choices[0]?.message?.content || "{}");
     } catch {
       aiDraft = null;
     }
 
     const baseAmount = matchedPkgFallback
-      ? Math.round(((matchedPkgFallback.min_cost_usd || 5000) + (matchedPkgFallback.max_cost_usd || 6800)) / 2)
+      ? Math.round(
+          ((matchedPkgFallback.min_cost_usd || 5000) +
+            (matchedPkgFallback.max_cost_usd || 6800)) /
+            2,
+        )
       : currentCase.budget_max_usd || 5800;
 
     const draft = {
       doctor_id:
-        aiDraft?.doctor_id && doctorsList.some((d) => d.id === aiDraft.doctor_id)
+        aiDraft?.doctor_id &&
+        doctorsList.some((d) => d.id === aiDraft.doctor_id)
           ? aiDraft.doctor_id
-          : matchedDocFallback?.id || '',
+          : matchedDocFallback?.id || "",
       treatment_plan_summary:
         aiDraft?.treatment_plan_summary ||
         matchedPkgFallback?.treatment_name ||
         `${currentCase.target_specialty} Comprehensive Surgical Package`,
       total_amount_usd: Number(aiDraft?.total_amount_usd) || baseAmount,
       estimated_stay_days:
-        Number(aiDraft?.estimated_stay_days) || matchedPkgFallback?.hospital_stay_days || 7,
+        Number(aiDraft?.estimated_stay_days) ||
+        matchedPkgFallback?.hospital_stay_days ||
+        7,
       icu_days: Number(aiDraft?.icu_days) || 2,
       inclusions:
         Array.isArray(aiDraft?.inclusions) && aiDraft.inclusions.length > 0
           ? aiDraft.inclusions
           : matchedPkgFallback?.inclusions || [
-              'Modular OT Charges',
-              'Lead Surgeon & Anesthetist Fee',
-              'Private Suite Inpatient Room',
-              'Routine Pre-op Lab & Radiology Workup',
-              'Standard Surgical Consumables',
-              'Complimentary Airport Transfers',
+              "Modular OT Charges",
+              "Lead Surgeon & Anesthetist Fee",
+              "Private Suite Inpatient Room",
+              "Routine Pre-op Lab & Radiology Workup",
+              "Standard Surgical Consumables",
+              "Complimentary Airport Transfers",
             ],
       exclusions:
         Array.isArray(aiDraft?.exclusions) && aiDraft.exclusions.length > 0
           ? aiDraft.exclusions
           : matchedPkgFallback?.exclusions || [
-              'Additional ICU stay beyond package protocol',
-              'Specialized blood products or custom imported implants',
-              'Take-home outpatient pharmaceuticals',
+              "Additional ICU stay beyond package protocol",
+              "Specialized blood products or custom imported implants",
+              "Take-home outpatient pharmaceuticals",
             ],
       match_rationale:
         aiDraft?.match_rationale ||
-        `Matched "${matchedPkgFallback?.treatment_name || currentCase.target_specialty}" benchmark with ${matchedDocFallback?.full_name || 'department specialist'} from ${hospital?.name || 'hospital'} roster.`,
+        `Matched "${matchedPkgFallback?.treatment_name || currentCase.target_specialty}" benchmark with ${matchedDocFallback?.full_name || "department specialist"} from ${hospital?.name || "hospital"} roster.`,
     };
 
+    if (!rfqId) throw new Error("An RFQ is required to save a quote draft");
+    const savedQuote = await workflowRpc("mb_workflow", {
+      p_action: "save_quote_draft",
+      p_actor: actor.id,
+      p_payload: {
+        requestId: rfqId,
+        doctorId: draft.doctor_id || null,
+        summary: draft.treatment_plan_summary,
+        amount: draft.total_amount_usd,
+        stay: draft.estimated_stay_days,
+        inclusions: draft.inclusions,
+        exclusions: draft.exclusions,
+        validUntil: new Date(Date.now() + 30 * 86400000)
+          .toISOString()
+          .slice(0, 10),
+      },
+    });
     await logAuditEvent({
       actorId,
-      action: 'AI_PROVIDER_QUOTE_DRAFTED',
-      entityType: 'quote_requests',
+      action: "AI_PROVIDER_QUOTE_DRAFTED",
+      entityType: "quote_requests",
       entityId: rfqId || targetCaseId,
       metadata: {
         case_id: targetCaseId,
@@ -220,9 +281,12 @@ ${JSON.stringify(
       },
     });
 
-    return NextResponse.json({ success: true, draft });
+    return NextResponse.json({ success: true, draft, quoteId: savedQuote.id });
   } catch (err: any) {
-    console.error('Draft Hospital Quote Error:', err);
-    return NextResponse.json({ error: err.message || 'Auto-draft failed' }, { status: 500 });
+    console.error("Draft Hospital Quote Error:", err);
+    return NextResponse.json(
+      { error: err.message || "Auto-draft failed" },
+      { status: 500 },
+    );
   }
 }

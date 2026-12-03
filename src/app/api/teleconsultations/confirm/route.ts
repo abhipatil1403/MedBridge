@@ -1,3 +1,4 @@
+import { requireRole } from '@/lib/workflow';
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { logAuditEvent } from '@/lib/audit';
@@ -5,6 +6,7 @@ import { cookies } from 'next/headers';
 
 export async function POST(req: NextRequest) {
   try {
+    const actor=await requireRole(['provider_owner','admin']);
     const body = await req.json();
     const { teleconsultationId, confirmedSlot, meetingLink } = body;
 
@@ -15,6 +17,9 @@ export async function POST(req: NextRequest) {
     const cookieStore = await cookies();
     const actorId = cookieStore.get('medbridge_user_id')?.value || null;
 
+    const {data:consult}=await supabaseAdmin.from('teleconsultations').select('hospital_id').eq('id',teleconsultationId).single();
+    if(!consult || (actor.role!=='admin' && consult.hospital_id!==actor.affiliated_hospital_id)) throw new Error('Unauthorized consultation');
+    if(!confirmedSlot || !meetingLink || new URL(meetingLink).protocol!=='https:') throw new Error('Confirm a slot and an HTTPS meeting link');
     const link = meetingLink || `https://meet.medbridge.in/room/mb-teleconsult-${teleconsultationId.slice(0, 8)}`;
     const slot = confirmedSlot || new Date(Date.now() + 86400000 * 2).toISOString();
 
@@ -39,7 +44,7 @@ export async function POST(req: NextRequest) {
         case_id: updatedTc.case_id,
         sender_id: actorId,
         sender_type: 'doctor',
-        channel: 'web_chat',
+        channel: 'web_chatbot',
         message_text: `Teleconsultation slot confirmed with ${updatedTc.doctor?.full_name || 'Specialist'} for ${new Date(slot).toUTCString()}. Secure Video Room link: ${link}`,
         ai_model_version: null,
         emergency_triggered: false,
