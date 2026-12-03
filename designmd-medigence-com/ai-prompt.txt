@@ -1,0 +1,24 @@
+Rebuild the medigence.com landing page using this extracted design spec. Follow it exactly.
+
+COLOR TOKENS: Canvas #ffffff · Primary Text #212529 · Secondary Text #6c757d · Muted Text #7b859c · Brand Accent #2f7b62 · Surface #f0fdfa · Border #dee2e6 · Border Strong #0000002d · Gray Near-black #000000 · Gray Light #f8f9fa · Gray Dark #363e49 · Blue Dark #0d6efd · Gray Dark 2 #374151
+TYPE: DM Sans for displayDM Sans for body. Scale: display 56px/1.2 w900, heading-xl 45px/1.19 w700, heading-lg 39px/1.2 w700, heading 32px/1.2 w700, heading-sm 28px/1.21 w700, subheading 24px/1.49 w700, subheading-2 20px/1.2 w700, subheading-3 16px/1.5 w400, body 14px/1.5 w400, small 12px/1.5 w400
+LAYOUT: max-width 1140px, section gap 48px, card padding 16px, base unit 4px.
+SECTION ORDER: 1) content "Country Comparison Treatments Packages H" → 2) content "MediGence CCP - Enterprise Infrastructur" → 3) content "Plan. Treat. Recover." → 4) content "Most platforms help you fly to the hospi" → 5) testimonials "Real patients · Real recoveries "MediGen" → 6) content "Get a written second opinion from India " → 7) logos "Popular Destination" → 8) content "Talk to a specialist before you decide." → 9) content "Real hospital. Real price. Real inclusio" → 10) content "600+ Hospitals. 20+ Countries. Zero Comp" → 11) content "Most Searched Procedures" → 12) content "Compare procedure costs across 20+ count" → 13) content "The Promises every patient deserves." → 14) content "You'll never see it. You'll feel it as a" → 15) cta-band "Still thinking? Send your reports. We'll" → 16) content "Patient Stories"
+NAV: logo, 7 links, CTA "Get the Best Quote".
+PRIMARY BUTTON: #2f7b62 bg, #f8f9fa text, radius 8px, padding 6px 12px, DM Sans 400 16px.
+CARD: #ffffff bg, radius 16px, padding 16px 16px, shadow rgba(0, 0, 0, 0.15) 0px 8px 16px 0px.
+MOTION: instant 100ms, fast 200ms, base 300ms, moderate 420ms, slow 2800ms with ease-in-out
+ANIMATIONS: blinker (on load, 1000ms) · transform (state change, 2800ms) · mg-glow-spin (on load, 2800ms) · hospital-marquee-scroll (on load, 30000ms)
+PAGE BANDS: header 118px #ffffff 3-col | pricing 855px #ffffff 2-col | content 985px #ffffff 3-col | content 586px #0f1b2d 2-col | content 665px #f4f8f7 | content 345px #ffffff 2-col | content 970px #ffffff 2-col | features 1048px #ffffff | content 1406px #f4f8f7 2-col | content 519px #ffffff 2-col
+CONTAINER: 940px / 960px / 380px content widths.
+RESPONSIVE: mobile-first — <xs: flex → column; margin-bottom 1em | <sm: display block; padding-top 60px; font-size 1.6rem | sm: max-width 540px; margin-left 0px | <sm: flex → column; margin-bottom 0px
+STATES: primaryButton hover no hover change | secondaryButton hover no hover change | ghostButton hover no hover change | link hover no hover change
+OVERLAYS: dialog — #ffffff bg, radius 0px, shadow none, 32px 32px padding.
+SCROLL REVEALS: fade x1, slideUp x2. Wire with IntersectionObserver, animate on first intersection only.
+ICONS: lucide-style icons, 16px box, 2px stroke, round caps.
+FONT STACKS: body `"DM Sans", sans-serif` (cdn).
+NAV COPY: "Country Comparison" "Treatments" "Packages" "Hospitals" "Doctors" "Home" "Neuro Rehab" "Video Consult"
+SECTION HEADLINES: hero: "Plan. Treat. Recover." | features: "Most platforms help you fly to the hospital. We bring you ho" | content: "Get a written second opinion from India and US-fellowship-tr" | logos: "Popular Destination" | content: "Talk to a specialist before you decide." | pricing: "Real hospital. Real price. Real inclusion list." | gallery: "600+ Hospitals. 20+ Countries. Zero Compromise on Accreditat" | content: "Most Searched Procedures"
+VOICE: sentence-case headings, ~5.5 words each, "you" voice, 2% are questions, CTA verbs see/get/view/explore.
+
+Rules: use only these colors; respect the section order and band heights; copy the CTA labels and headlines verbatim; keep radii consistent with the extracted tiers; reproduce the hover/focus deltas exactly; do not invent breakpoints beyond the ones listed.

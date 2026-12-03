@@ -1,0 +1,90 @@
+/* Tailwind v4 theme measured by DesignMD from https://medigence.com/ on 2026-11-18. */
+@import "tailwindcss";
+
+@theme {
+  /* Colors → bg-*, text-*, border-* */
+  --color-bg-canvas: #ffffff;
+  --color-text-primary: #212529;
+  --color-text-secondary: #6c757d;
+  --color-text-muted: #7b859c;
+  --color-accent: #2f7b62;
+  --color-bg-surface: #f0fdfa;
+  --color-border: #dee2e6;
+  --color-border-strong: #0000002d;
+  --color-gray-deep: #000000;
+  --color-gray-light: #f8f9fa;
+  --color-gray-dark: #363e49;
+  --color-blue-dark: #0d6efd;
+  --color-gray-dark-2: #374151;
+
+  /* Fonts → font-display, font-body, font-mono */
+  --font-display: "DM Sans", sans-serif;
+  --font-body: "DM Sans", sans-serif;
+
+  /* Type scale → text-display, text-body, … */
+  --text-display: 56px;
+  --text-display--line-height: 1.2;
+  --text-display--font-weight: 900;
+  --text-heading-xl: 45px;
+  --text-heading-xl--line-height: 1.19;
+  --text-heading-xl--font-weight: 700;
+  --text-heading-lg: 39px;
+  --text-heading-lg--line-height: 1.2;
+  --text-heading-lg--font-weight: 700;
+  --text-heading: 32px;
+  --text-heading--line-height: 1.2;
+  --text-heading--font-weight: 700;
+  --text-heading-sm: 28px;
+  --text-heading-sm--line-height: 1.21;
+  --text-heading-sm--font-weight: 700;
+  --text-subheading: 24px;
+  --text-subheading--line-height: 1.49;
+  --text-subheading--font-weight: 700;
+  --text-subheading-2: 20px;
+  --text-subheading-2--line-height: 1.2;
+  --text-subheading-2--font-weight: 700;
+  --text-subheading-3: 16px;
+  --text-subheading-3--line-height: 1.5;
+  --text-body: 14px;
+  --text-body--line-height: 1.5;
+  --text-small: 12px;
+  --text-small--line-height: 1.5;
+
+  /* Radius → rounded-* */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 16px;
+  --radius-2xl: 32px;
+  --radius-full: 9999px;
+
+  /* Shadows → shadow-* */
+  --shadow-sm: rgba(0, 0, 0, 0.075) 0px 2px 4px 0px;
+  --shadow-md: rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.075) 0px 1px 1px 0px;
+  --shadow-lg: rgba(0, 0, 0, 0.15) 0px 8px 16px 0px;
+  --shadow-xl: rgba(0, 0, 0, 0.075) 0px 1px 2px 0px inset;
+  --shadow-2xl: rgba(0, 0, 0, 0.08) 0px 8px 32px 0px, rgba(0, 0, 0, 0.04) 0px 2px 8px 0px, rgba(255, 255, 255, 0.6) 0px 1px 1p;
+
+  /* Easing → ease-* */
+  --ease-custom-1: ease-in-out;
+  --ease-custom-2: ease;
+  --ease-custom-3: linear;
+  --ease-in-out-standard: cubic-bezier(0.40, 0.00, 0.20, 1.00);
+
+  /* Breakpoints → sm:, md:, lg:, … (measured from the source) */
+  --breakpoint-sm: 414px;
+  --breakpoint-md: 540px;
+  --breakpoint-lg: 576px;
+  --breakpoint-xl: 640px;
+  --breakpoint-2xl: 736px;
+}
+
+/* Durations have no Tailwind namespace — use as duration-(--duration-base) */
+:root {
+  --duration-instant: 100ms;
+  --duration-fast: 200ms;
+  --duration-base: 300ms;
+  --duration-moderate: 420ms;
+  --duration-slow: 2800ms;
+}

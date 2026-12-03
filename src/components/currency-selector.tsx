@@ -1,0 +1,87 @@
+'use client';
+
+import { useState, useRef, useEffect } from 'react';
+import { useCurrency, CURRENCIES, SupportedCurrency } from '@/context/currency-context';
+import { ChevronDown, Check } from 'lucide-react';
+
+export function CurrencySelector({ className = '' }: { className?: string }) {
+  const { selectedCurrency, setCurrency, currentMeta, rates } = useCurrency();
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  return (
+    <div ref={containerRef} className={`relative ${className}`}>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="flex items-center gap-1 sm:gap-1.5 px-2 py-1.5 sm:px-2.5 sm:py-1.5 rounded-full border border-[#dee2e6] hover:border-[#2f7b62] bg-white text-xs sm:text-sm font-semibold text-[#212529] whitespace-nowrap transition shadow-2xs focus:outline-none cursor-pointer shrink-0"
+        title="Select Display Currency"
+        aria-label="Currency Selector"
+      >
+        <span className="text-xs sm:text-sm leading-none">{currentMeta.flag}</span>
+        <span className="font-bold text-xs sm:text-sm">{currentMeta.code}</span>
+        <span className="text-gray-400 font-normal hidden md:inline">({currentMeta.symbol})</span>
+        <ChevronDown className="w-3 h-3 text-gray-500" />
+      </button>
+
+      {open && (
+        <div className="absolute top-full right-0 mt-2 w-48 sm:w-52 max-w-[calc(100vw-24px)] bg-white rounded-2xl shadow-xl border border-[#e5e7eb] p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+          <div className="max-h-64 overflow-y-auto py-1 space-y-0.5">
+            {CURRENCIES.map((curr) => {
+              const isSelected = curr.code === selectedCurrency;
+              const rate = rates[curr.code] || 1.0;
+              return (
+                <button
+                  key={curr.code}
+                  type="button"
+                  onClick={() => {
+                    setCurrency(curr.code as SupportedCurrency);
+                    setOpen(false);
+                  }}
+                  className={`w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between transition ${
+                    isSelected
+                      ? 'bg-[#f0fdfa] text-[#2f7b62] font-bold border border-[#2f7b62]/20'
+                      : 'hover:bg-gray-50 text-gray-700'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-base">{curr.flag}</span>
+                    <div className="truncate">
+                      <div className="font-bold flex items-center gap-1">
+                        <span>{curr.code}</span>
+                        <span className="text-gray-400 font-normal">({curr.symbol})</span>
+                      </div>
+                      <div className="text-[10px] text-gray-400 truncate">{curr.country}</div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 flex-shrink-0">
+                    {curr.code !== 'USD' && (
+                      <span className="text-[9px] text-gray-400 font-mono">
+                        1$={rate.toFixed(1)}
+                      </span>
+                    )}
+                    {isSelected && <Check className="w-3.5 h-3.5 text-[#2f7b62]" />}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+          <div className="pt-1.5 mt-1 border-t border-gray-100 text-[10px] text-gray-400 text-center">
+            Daily open FX rates with 12h caching
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

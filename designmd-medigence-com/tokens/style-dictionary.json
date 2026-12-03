@@ -1,0 +1,267 @@
+{
+  "color": {
+    "bg-canvas": {
+      "value": "#ffffff",
+      "comment": "Page background — the base layer every other surface floats on"
+    },
+    "text-primary": {
+      "value": "#212529",
+      "comment": "Primary copy, headings, high-emphasis UI labels — 15.4:1 against canvas"
+    },
+    "text-secondary": {
+      "value": "#6c757d",
+      "comment": "Supporting copy and descriptions — 4.7:1 against canvas"
+    },
+    "text-muted": {
+      "value": "#7b859c",
+      "comment": "Captions, placeholders, low-emphasis meta — 3.7:1 against canvas"
+    },
+    "accent": {
+      "value": "#2f7b62",
+      "comment": "Primary interactive color — buttons, links, key fills carry the brand energy"
+    },
+    "bg-surface": {
+      "value": "#f0fdfa",
+      "comment": "Elevated container fill — cards, nav bars, panels sitting on the canvas"
+    },
+    "border": {
+      "value": "#dee2e6",
+      "comment": "Hairline separators and card outlines"
+    },
+    "border-strong": {
+      "value": "#0000002d",
+      "comment": "Higher-emphasis outlines"
+    },
+    "gray-deep": {
+      "value": "#000000",
+      "comment": "Supporting text or icon color"
+    },
+    "gray-light": {
+      "value": "#f8f9fa",
+      "comment": "Supporting text or icon color"
+    },
+    "gray-dark": {
+      "value": "#363e49",
+      "comment": "Supporting text or icon color"
+    },
+    "blue-dark": {
+      "value": "#0d6efd",
+      "comment": "Supporting text or icon color"
+    },
+    "gray-dark-2": {
+      "value": "#374151",
+      "comment": "Supporting text or icon color"
+    }
+  },
+  "font": {
+    "family": {
+      "display": {
+        "value": "\"DM Sans\", sans-serif"
+      },
+      "body": {
+        "value": "\"DM Sans\", sans-serif"
+      }
+    },
+    "size": {
+      "display": {
+        "value": "56px"
+      },
+      "heading-xl": {
+        "value": "45px"
+      },
+      "heading-lg": {
+        "value": "39px"
+      },
+      "heading": {
+        "value": "32px"
+      },
+      "heading-sm": {
+        "value": "28px"
+      },
+      "subheading": {
+        "value": "24px"
+      },
+      "subheading-2": {
+        "value": "20px"
+      },
+      "subheading-3": {
+        "value": "16px"
+      },
+      "body": {
+        "value": "14px"
+      },
+      "small": {
+        "value": "12px"
+      }
+    },
+    "weight": {
+      "display": {
+        "value": 900
+      },
+      "heading-xl": {
+        "value": 700
+      },
+      "heading-lg": {
+        "value": 700
+      },
+      "heading": {
+        "value": 700
+      },
+      "heading-sm": {
+        "value": 700
+      },
+      "subheading": {
+        "value": 700
+      },
+      "subheading-2": {
+        "value": 700
+      },
+      "subheading-3": {
+        "value": 400
+      },
+      "body": {
+        "value": 400
+      },
+      "small": {
+        "value": 400
+      }
+    },
+    "lineHeight": {
+      "display": {
+        "value": 1.2
+      },
+      "heading-xl": {
+        "value": 1.19
+      },
+      "heading-lg": {
+        "value": 1.2
+      },
+      "heading": {
+        "value": 1.2
+      },
+      "heading-sm": {
+        "value": 1.21
+      },
+      "subheading": {
+        "value": 1.49
+      },
+      "subheading-2": {
+        "value": 1.2
+      },
+      "subheading-3": {
+        "value": 1.5
+      },
+      "body": {
+        "value": 1.5
+      },
+      "small": {
+        "value": 1.5
+      }
+    }
+  },
+  "radius": {
+    "xs": {
+      "value": "4px"
+    },
+    "sm": {
+      "value": "6px"
+    },
+    "md": {
+      "value": "8px"
+    },
+    "lg": {
+      "value": "10px"
+    },
+    "xl": {
+      "value": "16px"
+    },
+    "2xl": {
+      "value": "32px"
+    },
+    "full": {
+      "value": "9999px"
+    }
+  },
+  "spacing": {
+    "unit": {
+      "value": "4px"
+    },
+    "card": {
+      "value": "16px"
+    },
+    "section": {
+      "value": "48px"
+    },
+    "container": {
+      "value": "1140px"
+    }
+  },
+  "shadow": {
+    "sm": {
+      "value": "rgba(0, 0, 0, 0.075) 0px 2px 4px 0px"
+    },
+    "md": {
+      "value": "rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.075) 0px 1px 1px 0px"
+    },
+    "lg": {
+      "value": "rgba(0, 0, 0, 0.15) 0px 8px 16px 0px"
+    },
+    "xl": {
+      "value": "rgba(0, 0, 0, 0.075) 0px 1px 2px 0px inset"
+    },
+    "2xl": {
+      "value": "rgba(0, 0, 0, 0.08) 0px 8px 32px 0px, rgba(0, 0, 0, 0.04) 0px 2px 8px 0px, rgba(255, 255, 255, 0.6) 0px 1px 1p"
+    }
+  },
+  "duration": {
+    "instant": {
+      "value": "100ms"
+    },
+    "fast": {
+      "value": "200ms"
+    },
+    "base": {
+      "value": "300ms"
+    },
+    "moderate": {
+      "value": "420ms"
+    },
+    "slow": {
+      "value": "2800ms"
+    }
+  },
+  "easing": {
+    "custom-1": {
+      "value": "ease-in-out"
+    },
+    "custom-2": {
+      "value": "ease"
+    },
+    "custom-3": {
+      "value": "linear"
+    },
+    "in-out-standard": {
+      "value": "cubic-bezier(0.40, 0.00, 0.20, 1.00)"
+    }
+  },
+  "breakpoint": {
+    "sm": {
+      "value": "414px"
+    },
+    "md": {
+      "value": "540px"
+    },
+    "lg": {
+      "value": "576px"
+    },
+    "xl": {
+      "value": "640px"
+    },
+    "2xl": {
+      "value": "736px"
+    },
+    "3xl": {
+      "value": "768px"
+    }
+  }
+}

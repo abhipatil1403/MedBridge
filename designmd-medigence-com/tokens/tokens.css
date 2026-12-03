@@ -1,0 +1,81 @@
+/* Design tokens measured by DesignMD from https://medigence.com/ on 2026-11-18. */
+:root {
+  /* Colors */
+  --color-bg-canvas: #ffffff;
+  --color-text-primary: #212529;
+  --color-text-secondary: #6c757d;
+  --color-text-muted: #7b859c;
+  --color-accent: #2f7b62;
+  --color-bg-surface: #f0fdfa;
+  --color-border: #dee2e6;
+  --color-border-strong: #0000002d;
+  --color-gray-deep: #000000;
+  --color-gray-light: #f8f9fa;
+  --color-gray-dark: #363e49;
+  --color-blue-dark: #0d6efd;
+  --color-gray-dark-2: #374151;
+
+  /* Typography — Font Families (by role) */
+  --font-display: "DM Sans", sans-serif;
+  --font-body: "DM Sans", sans-serif;
+
+  /* Typography — Scale */
+  --text-display: 56px;
+  --leading-display: 1.2;
+  --text-heading-xl: 45px;
+  --leading-heading-xl: 1.19;
+  --text-heading-lg: 39px;
+  --leading-heading-lg: 1.2;
+  --text-heading: 32px;
+  --leading-heading: 1.2;
+  --text-heading-sm: 28px;
+  --leading-heading-sm: 1.21;
+  --text-subheading: 24px;
+  --leading-subheading: 1.49;
+  --text-subheading-2: 20px;
+  --leading-subheading-2: 1.2;
+  --text-subheading-3: 16px;
+  --leading-subheading-3: 1.5;
+  --text-body: 14px;
+  --leading-body: 1.5;
+  --text-small: 12px;
+  --leading-small: 1.5;
+
+  /* Layout */
+  --page-max-width: 1140px;
+  --section-gap: 48px;
+  --card-padding: 16px;
+  --element-gap: 8px;
+  --spacing-unit: 4px;
+
+  /* Border Radius */
+  --radius-xs: 4px; /* input */
+  --radius-sm: 6px; /* button, input */
+  --radius-md: 8px; /* button, tag */
+  --radius-lg: 10px; /* button */
+  --radius-xl: 16px; /* card, image */
+  --radius-2xl: 32px; /* card */
+  --radius-full: 9999px; /* pills */
+
+  /* Shadows */
+  --shadow-sm: rgba(0, 0, 0, 0.075) 0px 2px 4px 0px;
+  --shadow-md: rgba(255, 255, 255, 0.15) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.075) 0px 1px 1px 0px;
+  --shadow-lg: rgba(0, 0, 0, 0.15) 0px 8px 16px 0px;
+  --shadow-xl: rgba(0, 0, 0, 0.075) 0px 1px 2px 0px inset;
+  --shadow-2xl: rgba(0, 0, 0, 0.08) 0px 8px 32px 0px, rgba(0, 0, 0, 0.04) 0px 2px 8px 0px, rgba(255, 255, 255, 0.6) 0px 1px 1p;
+
+  /* Motion */
+  --duration-instant: 100ms;
+  --duration-fast: 200ms;
+  --duration-base: 300ms;
+  --duration-moderate: 420ms;
+  --duration-slow: 2800ms;
+  --ease-custom-1: ease-in-out;
+  --ease-custom-2: ease;
+  --ease-custom-3: linear;
+  --ease-in-out-standard: cubic-bezier(0.40, 0.00, 0.20, 1.00);
+
+  /* Iconography */
+  --icon-stroke: 2;
+  --icon-size: 18px;
+}

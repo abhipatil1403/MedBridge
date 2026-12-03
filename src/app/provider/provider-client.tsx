@@ -1,0 +1,1538 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import {
+  Building2,
+  CheckCircle2,
+  ShieldCheck,
+  ArrowRight,
+  Sparkles,
+  AlertTriangle,
+  Plus,
+  Send,
+  Bed,
+  Scale,
+  Award,
+  Users,
+  Video,
+  FileCheck,
+  Calendar,
+  Clock,
+  ExternalLink,
+  Edit,
+  X,
+  Stethoscope,
+  DollarSign,
+  FileText,
+  UserCheck,
+} from 'lucide-react';
+import { PriceDisplay } from '@/components/price-display';
+import { useRealtimeSync } from '@/hooks/use-realtime-sync';
+
+export function ProviderClient({
+  hospital,
+  initialDoctors = [],
+  initialQuoteRequests = [],
+  initialTeleconsultations = [],
+  initialVisaCases = [],
+  claimedHospitals = [],
+}: {
+  hospital: any;
+  initialDoctors: any[];
+  initialQuoteRequests: any[];
+  initialTeleconsultations: any[];
+  initialVisaCases: any[];
+  claimedHospitals?: any[];
+}) {
+  const [activeTab, setActiveTab] = useState<'doctors' | 'rfps' | 'consultations' | 'visa' | 'facilities'>('doctors');
+
+  // Live Supabase Realtime synchronization across teleconsultations, quote requests, and doctors
+  useRealtimeSync(['teleconsultations', 'quote_requests', 'cases', 'doctors']);
+
+  // 1. Doctors Roster State
+  const [doctors, setDoctors] = useState<any[]>(initialDoctors);
+  const [showAddDoctorModal, setShowAddDoctorModal] = useState(false);
+  const [docName, setDocName] = useState('');
+  const [docSpecialty, setDocSpecialty] = useState(hospital.name?.includes('BLK') ? 'Cardiac Sciences' : 'Oncology');
+  const [docSubSpecialty, setDocSubSpecialty] = useState('Cardiothoracic Surgery');
+  const [docQualifications, setDocQualifications] = useState('MBBS, MS, MCh (CTVS)');
+  const [docRegNumber, setDocRegNumber] = useState('DMC-58291');
+  const [docExp, setDocExp] = useState('18');
+  const [docFee, setDocFee] = useState('60');
+  const [docLanguages, setDocLanguages] = useState('English, Hindi');
+  const [docBio, setDocBio] = useState('Senior cardiovascular surgeon specializing in minimally invasive CABG and aortic valve repair.');
+  const [scanningDocBio, setScanningDocBio] = useState(false);
+  const [docBioScanResult, setDocBioScanResult] = useState<any>(null);
+  const [addingDoctor, setAddingDoctor] = useState(false);
+
+  // Edit Doctor Modal State
+  const [editingDoctor, setEditingDoctor] = useState<any>(null);
+  const [editFee, setEditFee] = useState('60');
+  const [editExp, setEditExp] = useState('18');
+  const [editQualifications, setEditQualifications] = useState('');
+  const [editIsActive, setEditIsActive] = useState(true);
+  const [savingDoctorEdit, setSavingDoctorEdit] = useState(false);
+
+  // 2. Quote Requests (RFQs) State
+  const [quoteRequests, setQuoteRequests] = useState<any[]>(initialQuoteRequests);
+  const [selectedRfq, setSelectedRfq] = useState<any>(null);
+  const [quoteDoctorId, setQuoteDoctorId] = useState(initialDoctors[0]?.id || '');
+  const [quoteProcedure, setQuoteProcedure] = useState('Coronary Artery Bypass Graft (CABG) - Off-Pump');
+  const [quoteAmount, setQuoteAmount] = useState('5800');
+  const [quoteStayDays, setQuoteStayDays] = useState('7');
+  const [quoteIcuDays, setQuoteIcuDays] = useState('2');
+  const [quoteInclusions, setQuoteInclusions] = useState('Modular OT Charges, Lead Surgeon & Anesthetist Fee, 7 Days Inpatient Room, Standard Cardiac Consumables, Pre-op Lab Workup, Companion Stay');
+  const [quoteExclusions, setQuoteExclusions] = useState('Blood products beyond standard protocol, Post-discharge take-home pharmaceuticals, Treatment for pre-existing unrelated conditions');
+  const [quoteValidity, setQuoteValidity] = useState('2026-12-31');
+  const [submittingQuote, setSubmittingQuote] = useState(false);
+
+  // 3. Teleconsultations State
+  const [teleconsultations, setTeleconsultations] = useState<any[]>(initialTeleconsultations);
+  const [confirmingConsult, setConfirmingConsult] = useState<any>(null);
+  const [confirmedSlot, setConfirmedSlot] = useState(new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 16));
+  const [meetingLink, setMeetingLink] = useState('https://meet.google.com/mb-teleconsult-blk');
+  const [confirmingSlot, setConfirmingSlot] = useState(false);
+
+  // Written notes modal
+  const [notesConsult, setNotesConsult] = useState<any>(null);
+  const [doctorNotes, setDoctorNotes] = useState('Patient clinical scans reviewed. Candidate is suitable for off-pump CABG. Estimated surgical risk is low-to-moderate. Travel to India safe with companion.');
+  const [submittingNotes, setSubmittingNotes] = useState(false);
+
+  // 4. Visa Letters State
+  const [visaCases, setVisaCases] = useState<any[]>(initialVisaCases);
+  const [issuingVisaCase, setIssuingVisaCase] = useState<any>(null);
+  const [visaRefNo, setVisaRefNo] = useState(`BLK-VISA-${new Date().getFullYear()}-001`);
+  const [visaSignatory, setVisaSignatory] = useState('Dr. Rajesh Sharma, Director CTVS');
+  const [visaDocUrl, setVisaDocUrl] = useState('https://assets.medbridge.in/letters/sample_visa_invitation_letter.pdf');
+  const [issuingVisa, setIssuingVisa] = useState(false);
+
+  // 5. Facilities Bed Count State
+  const [hospitals, setHospitals] = useState<any[]>(claimedHospitals.length ? claimedHospitals : [hospital]);
+  const [editingHospital, setEditingHospital] = useState<any>(null);
+  const [newBedCount, setNewBedCount] = useState<string>('');
+  const [savingCapacity, setSavingCapacity] = useState(false);
+
+  // Real-Time Compliance Scan for Doctor Bio
+  const handleScanDoctorBio = async () => {
+    if (!docBio.trim() || scanningDocBio) return;
+    setScanningDocBio(true);
+    try {
+      const res = await fetch('/api/ai/compliance-scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: docBio }),
+      });
+      const data = await res.json();
+      setDocBioScanResult(data.analysis);
+    } catch (e: any) {
+      alert('Error scanning doctor bio: ' + e.message);
+    } finally {
+      setScanningDocBio(false);
+    }
+  };
+
+  // Add New Doctor Submit
+  const handleAddDoctor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (addingDoctor) return;
+    setAddingDoctor(true);
+
+    try {
+      const res = await fetch('/api/doctors/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          hospitalId: hospital.id,
+          fullName: docName,
+          specialty: docSpecialty,
+          subSpecialty: docSubSpecialty,
+          qualifications: docQualifications,
+          registrationNumber: docRegNumber,
+          yearsOfExperience: parseInt(docExp, 10) || 10,
+          teleconsultFeeUsd: parseFloat(docFee) || 50,
+          languagesSpoken: docLanguages.split(',').map((s) => s.trim()).filter(Boolean),
+          bio: docBio,
+          city: hospital.city || 'Delhi',
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to add doctor');
+      }
+
+      setDoctors((prev) => [data.doctor, ...prev]);
+      setShowAddDoctorModal(false);
+      setDocName('');
+      setDocBioScanResult(null);
+      alert('Specialist successfully onboarded to hospital directory and validated for regulatory compliance!');
+    } catch (err: any) {
+      alert('Error: ' + err.message);
+    } finally {
+      setAddingDoctor(false);
+    }
+  };
+
+  // Open Edit Doctor Modal
+  const openEditDoctor = (doc: any) => {
+    setEditingDoctor(doc);
+    setEditFee(doc.teleconsult_fee_usd?.toString() || '60');
+    setEditExp(doc.years_of_experience?.toString() || '15');
+    setEditQualifications(doc.qualifications || '');
+    setEditIsActive(doc.is_claimed !== false);
+  };
+
+  // Save Doctor Edit
+  const handleSaveDoctorEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingDoctor || savingDoctorEdit) return;
+    setSavingDoctorEdit(true);
+
+    try {
+      const res = await fetch('/api/doctors/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          doctorId: editingDoctor.id,
+          teleconsultFeeUsd: parseFloat(editFee) || 60,
+          yearsOfExperience: parseInt(editExp, 10) || 15,
+          qualifications: editQualifications,
+          isClaimed: editIsActive,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to update doctor');
+
+      setDoctors((prev) =>
+        prev.map((d) => (d.id === editingDoctor.id ? { ...d, ...data.doctor } : d))
+      );
+      setEditingDoctor(null);
+      alert('Specialist credentials updated!');
+    } catch (err: any) {
+      alert('Error: ' + err.message);
+    } finally {
+      setSavingDoctorEdit(false);
+    }
+  };
+
+  // Submit Itemized Treatment Quote from Hospital IPD
+  const handleSubmitItemizedQuote = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedRfq || submittingQuote) return;
+    setSubmittingQuote(true);
+
+    try {
+      const incList = quoteInclusions.split(',').map((s) => s.trim()).filter(Boolean);
+      const excList = quoteExclusions.split(',').map((s) => s.trim()).filter(Boolean);
+
+      const res = await fetch('/api/quote-requests/submit-quote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          quoteRequestId: selectedRfq.id,
+          doctorId: quoteDoctorId || undefined,
+          treatmentPlanSummary: quoteProcedure,
+          amountUsd: parseFloat(quoteAmount),
+          stayDays: parseInt(quoteStayDays, 10),
+          icuDays: parseInt(quoteIcuDays, 10),
+          inclusions: incList,
+          exclusions: excList,
+          validUntil: quoteValidity,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to submit quote');
+
+      // Update local RFQ status
+      setQuoteRequests((prev) =>
+        prev.map((r) => (r.id === selectedRfq.id ? { ...r, status: 'quote_submitted' } : r))
+      );
+
+      setSelectedRfq(null);
+      alert('Official itemized hospital quote submitted! It is now pending MedBridge coordinator verification before delivery to patient.');
+    } catch (err: any) {
+      alert('Error submitting quote: ' + err.message);
+    } finally {
+      setSubmittingQuote(false);
+    }
+  };
+
+  // Confirm Teleconsultation Slot & Link
+  const handleConfirmConsult = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!confirmingConsult || confirmingSlot) return;
+    setConfirmingSlot(true);
+
+    try {
+      const res = await fetch('/api/teleconsultations/confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          teleconsultationId: confirmingConsult.id,
+          confirmedSlot,
+          meetingLink,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to confirm teleconsultation');
+
+      setTeleconsultations((prev) =>
+        prev.map((c) => (c.id === confirmingConsult.id ? { ...c, status: 'confirmed', confirmed_slot: confirmedSlot, meeting_link: meetingLink } : c))
+      );
+      setConfirmingConsult(null);
+      alert('Teleconsultation confirmed! Video meeting link sent to patient.');
+    } catch (err: any) {
+      alert('Error: ' + err.message);
+    } finally {
+      setConfirmingSlot(false);
+    }
+  };
+
+  // Submit Doctor Clinical Notes
+  const handleSubmitClinicalNotes = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!notesConsult || submittingNotes) return;
+    setSubmittingNotes(true);
+
+    try {
+      const res = await fetch('/api/teleconsultations/submit-notes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          teleconsultationId: notesConsult.id,
+          summaryNotes: doctorNotes,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to submit clinical notes');
+
+      setTeleconsultations((prev) =>
+        prev.map((c) => (c.id === notesConsult.id ? { ...c, status: 'completed', doctor_summary_notes: doctorNotes } : c))
+      );
+      setNotesConsult(null);
+      alert('Clinical summary and second opinion notes delivered to patient portal!');
+    } catch (err: any) {
+      alert('Error: ' + err.message);
+    } finally {
+      setSubmittingNotes(false);
+    }
+  };
+
+  // Issue Official Visa Letter
+  const handleIssueVisaLetter = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!issuingVisaCase || issuingVisa) return;
+    setIssuingVisa(true);
+
+    try {
+      const res = await fetch('/api/cases/issue-visa-letter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          caseId: issuingVisaCase.id,
+          visaLetterUrl: visaDocUrl,
+          refNumber: visaRefNo,
+          signatory: visaSignatory,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to issue visa letter');
+
+      setVisaCases((prev) =>
+        prev.map((c) => (c.id === issuingVisaCase.id ? { ...c, visa_invitation_status: 'issued', visa_letter_url: visaDocUrl } : c))
+      );
+      setIssuingVisaCase(null);
+      alert('Official Indian Medical Visa Invitation Letter issued and delivered to patient vault!');
+    } catch (err: any) {
+      alert('Error: ' + err.message);
+    } finally {
+      setIssuingVisa(false);
+    }
+  };
+
+  // Update Bed Capacity
+  const handleUpdateBedCapacity = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingHospital || savingCapacity) return;
+    setSavingCapacity(true);
+    try {
+      const res = await fetch('/api/provider/update-profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          hospitalId: editingHospital.id,
+          bedCount: Number(newBedCount),
+        }),
+      });
+      if (!res.ok) throw new Error('Failed to update bed capacity');
+      setHospitals((prev) =>
+        prev.map((h) => (h.id === editingHospital.id ? { ...h, bed_count: Number(newBedCount) } : h))
+      );
+      setEditingHospital(null);
+      alert('Bed capacity updated in verified hospital registry.');
+    } catch (err: any) {
+      alert('Error: ' + err.message);
+    } finally {
+      setSavingCapacity(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Hospital Identity Header Card */}
+      <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className="w-14 h-14 rounded-2xl bg-[#f0fdfa] text-[#2f7b62] border border-[#2f7b62]/20 flex items-center justify-center font-bold">
+            <Building2 className="w-8 h-8" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg font-extrabold text-gray-900">{hospital.name}</h2>
+              <span className="bg-emerald-50 text-emerald-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-200">
+                {hospital.accreditation?.join(' + ') || 'JCI + NABH'}
+              </span>
+            </div>
+            <p className="text-xs text-gray-500 mt-0.5">
+              City: <strong className="text-gray-800">{hospital.city}, India</strong> · Operational Beds: <strong className="text-gray-800">{hospital.bed_count || 650} Beds</strong> · IPD Care Hub
+            </p>
+          </div>
+        </div>
+
+        {/* Quick Summary Badges */}
+        <div className="flex items-center gap-3 text-xs">
+          <div className="bg-gray-50 px-3.5 py-2 rounded-2xl border border-gray-100 text-center">
+            <span className="text-[10px] text-gray-400 block font-medium">Specialists</span>
+            <span className="font-extrabold text-[#2f7b62] text-sm">{doctors.length}</span>
+          </div>
+          <div className="bg-gray-50 px-3.5 py-2 rounded-2xl border border-gray-100 text-center">
+            <span className="text-[10px] text-gray-400 block font-medium">Pending RFQs</span>
+            <span className="font-extrabold text-amber-600 text-sm">
+              {quoteRequests.filter((r) => r.status === 'pending_hospital').length}
+            </span>
+          </div>
+          <div className="bg-gray-50 px-3.5 py-2 rounded-2xl border border-gray-100 text-center">
+            <span className="text-[10px] text-gray-400 block font-medium">Teleconsults</span>
+            <span className="font-extrabold text-blue-600 text-sm">{teleconsultations.length}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* 4 Dedicated Tabs Navigation */}
+      <div className="flex items-center gap-2 border-b border-gray-200 overflow-x-auto text-xs font-semibold">
+        <button
+          onClick={() => setActiveTab('doctors')}
+          className={`py-3 px-4 rounded-t-2xl transition border-b-2 flex-shrink-0 flex items-center gap-2 ${
+            activeTab === 'doctors'
+              ? 'border-[#2f7b62] text-[#2f7b62] bg-white font-bold shadow-2xs'
+              : 'border-transparent text-gray-500 hover:text-gray-900'
+          }`}
+        >
+          <Stethoscope className="w-4 h-4 text-[#2f7b62]" />
+          <span>Specialist Roster ({doctors.length})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('rfps')}
+          className={`py-3 px-4 rounded-t-2xl transition border-b-2 flex-shrink-0 flex items-center gap-2 ${
+            activeTab === 'rfps'
+              ? 'border-[#2f7b62] text-[#2f7b62] bg-white font-bold shadow-2xs'
+              : 'border-transparent text-gray-500 hover:text-gray-900'
+          }`}
+        >
+          <Send className="w-4 h-4 text-[#2f7b62]" />
+          <span>Incoming Quote Requests ({quoteRequests.length})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('consultations')}
+          className={`py-3 px-4 rounded-t-2xl transition border-b-2 flex-shrink-0 flex items-center gap-2 ${
+            activeTab === 'consultations'
+              ? 'border-[#2f7b62] text-[#2f7b62] bg-white font-bold shadow-2xs'
+              : 'border-transparent text-gray-500 hover:text-gray-900'
+          }`}
+        >
+          <Video className="w-4 h-4 text-[#2f7b62]" />
+          <span>Teleconsultations ({teleconsultations.length})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('visa')}
+          className={`py-3 px-4 rounded-t-2xl transition border-b-2 flex-shrink-0 flex items-center gap-2 ${
+            activeTab === 'visa'
+              ? 'border-[#2f7b62] text-[#2f7b62] bg-white font-bold shadow-2xs'
+              : 'border-transparent text-gray-500 hover:text-gray-900'
+          }`}
+        >
+          <FileCheck className="w-4 h-4 text-[#2f7b62]" />
+          <span>e-Med Visa Letters ({visaCases.length})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('facilities')}
+          className={`py-3 px-4 rounded-t-2xl transition border-b-2 flex-shrink-0 flex items-center gap-2 ${
+            activeTab === 'facilities'
+              ? 'border-[#2f7b62] text-[#2f7b62] bg-white font-bold shadow-2xs'
+              : 'border-transparent text-gray-500 hover:text-gray-900'
+          }`}
+        >
+          <Bed className="w-4 h-4 text-[#2f7b62]" />
+          <span>Facilities & Bed Capacity</span>
+        </button>
+      </div>
+
+      {/* TAB 1: DOCTORS ROSTER */}
+      {activeTab === 'doctors' && (
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="font-extrabold text-base text-gray-900">
+                Department Specialists & Consultants
+              </h3>
+              <p className="text-xs text-gray-500">
+                Manage doctor availability, teleconsultation fees, and verify regulatory compliance under DPDP & Clause 6.1.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowAddDoctorModal(true);
+                setDocBioScanResult(null);
+              }}
+              className="bg-[#2f7b62] hover:bg-[#266450] text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add New Specialist</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {doctors.map((doc) => (
+              <div
+                key={doc.id}
+                className="bg-white rounded-3xl p-5 border border-gray-200 shadow-xs flex flex-col justify-between space-y-4 hover:shadow-md transition"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-start gap-3">
+                    <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-[#2f7b62] overflow-hidden flex items-center justify-center font-bold flex-shrink-0">
+                      {doc.image_url ? (
+                        <img src={doc.image_url} alt={doc.full_name} className="w-full h-full object-cover" />
+                      ) : (
+                        <UserCheck className="w-6 h-6" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <h4 className="font-extrabold text-sm text-gray-900 truncate" title={doc.full_name}>
+                          {doc.full_name}
+                        </h4>
+                        <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded uppercase ${
+                          doc.compliance === 'CLEAN' ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'
+                        }`}>
+                          {doc.compliance || 'CLEAN'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-gray-500 font-medium truncate">{doc.specialty}</p>
+                      <p className="text-[11px] text-gray-400 truncate">{doc.qualifications || 'MBBS, MD'}</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-gray-50 p-3 rounded-2xl border border-gray-100 space-y-1.5 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-400 text-[11px]">Experience:</span>
+                      <strong className="text-gray-800">{doc.years_of_experience || 15}+ Years</strong>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-400 text-[11px]">Teleconsult Fee:</span>
+                      <PriceDisplay amount={doc.teleconsult_fee_usd || 60} className="font-extrabold text-[#2f7b62]" />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-400 text-[11px]">Languages:</span>
+                      <span className="text-gray-700 font-medium text-[11px] truncate max-w-[140px]">
+                        {Array.isArray(doc.languages_spoken) ? doc.languages_spoken.join(', ') : 'English, Hindi'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-gray-100 flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-emerald-700 flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse" />
+                    <span>Active on Portal</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => openEditDoctor(doc)}
+                    className="bg-gray-50 hover:bg-gray-100 text-gray-700 px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1 transition"
+                  >
+                    <Edit className="w-3 h-3 text-[#2f7b62]" />
+                    <span>Edit Profile</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: INCOMING RFQs & QUOTE SUBMISSION */}
+      {activeTab === 'rfps' && (
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="font-extrabold text-base text-gray-900">
+                Hospital IPD Inquiries & RFQs ({quoteRequests.length})
+              </h3>
+              <p className="text-xs text-gray-500">
+                Review clinical cases dispatched by international coordinators. Submit itemized package quotes directly to coordinator review.
+              </p>
+            </div>
+          </div>
+
+          {quoteRequests.length > 0 ? (
+            <div className="space-y-3">
+              {quoteRequests.map((rfq) => {
+                const c = rfq.case;
+                const isPending = rfq.status === 'pending_hospital';
+
+                return (
+                  <div
+                    key={rfq.id}
+                    className="bg-white rounded-3xl p-6 border border-gray-200 shadow-xs space-y-4 hover:border-gray-300 transition"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-gray-100">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-extrabold text-sm text-gray-900">
+                            {c?.case_number || 'Case Inquiry'}
+                          </span>
+                          <span className="bg-blue-50 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-200">
+                            {c?.target_specialty || 'Cardiac'}
+                          </span>
+                          <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                            isPending ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
+                          }`}>
+                            {isPending ? 'Action Required: Submit Quote' : '✓ Quote Submitted'}
+                          </span>
+                        </div>
+                        <p className="text-xs text-gray-600 mt-0.5">
+                          Patient: <strong>{(c?.patient as any)?.full_name || 'International Patient'}</strong> · Passport Country: <strong>{c?.passport_country || 'Kenya'}</strong> · Dispatched: {new Date(rfq.created_at).toLocaleDateString()}
+                        </p>
+                      </div>
+
+                      {isPending && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedRfq(rfq);
+                            setQuoteProcedure(`${c?.target_specialty || 'Cardiac'} Surgery Package`);
+                          }}
+                          className="bg-[#2f7b62] hover:bg-[#266450] text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Submit Itemized Quote</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                      <div className="bg-gray-50 p-3.5 rounded-2xl border border-gray-100 space-y-1">
+                        <span className="text-gray-400 block font-semibold text-[11px]">Patient Clinical Summary:</span>
+                        <p className="text-gray-800 leading-relaxed">{c?.condition_summary || 'Diagnostic scans available.'}</p>
+                      </div>
+
+                      <div className="bg-[#f0fdfa] p-3.5 rounded-2xl border border-[#2f7b62]/20 space-y-1">
+                        <span className="text-[#2f7b62] block font-semibold text-[11px]">Coordinator Notes for Hospital:</span>
+                        <p className="text-gray-800 leading-relaxed">{rfq.clinical_notes_for_hospital || 'Please evaluate surgical suitability.'}</p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="bg-white p-12 text-center rounded-3xl border border-gray-200 text-gray-500 space-y-2">
+              <Send className="w-10 h-10 text-gray-300 mx-auto" />
+              <h4 className="font-bold text-base text-gray-800">No Pending RFQs</h4>
+              <p className="text-xs max-w-sm mx-auto">
+                All patient inquiries for {hospital.name} have been responded to. New coordinator dispatches will appear here instantly.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 3: TELECONSULTATIONS & SECOND OPINIONS */}
+      {activeTab === 'consultations' && (
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="font-extrabold text-base text-gray-900">
+                Telemedicine & Second Opinions Center ({teleconsultations.length})
+              </h3>
+              <p className="text-xs text-gray-500">
+                Confirm video consultation slots, supply encrypted Google Meet/Zoom room URLs, and submit clinical second opinions.
+              </p>
+            </div>
+          </div>
+
+          {teleconsultations.length > 0 ? (
+            <div className="space-y-3">
+              {teleconsultations.map((tc) => {
+                const isRequested = tc.status === 'requested';
+                const isConfirmed = tc.status === 'confirmed';
+                const isCompleted = tc.status === 'completed';
+
+                return (
+                  <div
+                    key={tc.id}
+                    className="bg-white rounded-3xl p-6 border border-gray-200 shadow-xs space-y-4 hover:border-gray-300 transition"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-gray-100">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-extrabold text-sm text-gray-900 capitalize">
+                            {tc.consult_type?.replace('_', ' ') || 'Video Consultation'}
+                          </span>
+                          <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                            isCompleted
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : isConfirmed
+                              ? 'bg-blue-100 text-blue-800'
+                              : 'bg-amber-100 text-amber-800'
+                          }`}>
+                            {tc.status?.toUpperCase()}
+                          </span>
+                        </div>
+                        <p className="text-xs text-gray-600 mt-0.5">
+                          Patient: <strong>{(tc.patient as any)?.full_name || 'International Patient'}</strong> · Assigned Doctor: <strong>{tc.doctor?.full_name || 'Senior Specialist'}</strong>
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        {isRequested && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setConfirmingConsult(tc);
+                              setConfirmedSlot(tc.preferred_slot || new Date().toISOString().slice(0, 16));
+                            }}
+                            className="bg-[#2f7b62] hover:bg-[#266450] text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow"
+                          >
+                            <Calendar className="w-3.5 h-3.5" />
+                            <span>Confirm Slot & Link</span>
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setNotesConsult(tc);
+                            if (tc.doctor_summary_notes) setDoctorNotes(tc.doctor_summary_notes);
+                          }}
+                          className="bg-white hover:bg-gray-50 border border-gray-300 text-gray-700 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition"
+                        >
+                          <FileText className="w-3.5 h-3.5 text-[#2f7b62]" />
+                          <span>{tc.doctor_summary_notes ? 'Update Notes' : 'Submit Clinical Opinion'}</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                      <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
+                        <span className="text-gray-400 block text-[10px]">Preferred Timing:</span>
+                        <strong className="text-gray-800">{new Date(tc.preferred_slot || tc.created_at).toLocaleString()}</strong>
+                      </div>
+                      <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
+                        <span className="text-gray-400 block text-[10px]">Consultation Fee:</span>
+                        <PriceDisplay amount={tc.fee_usd || 60} className="font-extrabold text-[#2f7b62]" />
+                      </div>
+                      <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
+                        <span className="text-gray-400 block text-[10px]">Meeting URL:</span>
+                        {tc.meeting_link ? (
+                          <a href={tc.meeting_link} target="_blank" rel="noreferrer" className="text-[#2f7b62] font-semibold underline truncate block">
+                            {tc.meeting_link}
+                          </a>
+                        ) : (
+                          <span className="text-gray-400 italic">Pending Confirmation</span>
+                        )}
+                      </div>
+                    </div>
+
+                    {tc.doctor_summary_notes && (
+                      <div className="bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-100 text-xs space-y-1">
+                        <span className="font-bold text-emerald-900 block text-[11px]">Submitted Clinical Second Opinion Notes:</span>
+                        <p className="text-gray-700 leading-relaxed">{tc.doctor_summary_notes}</p>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="bg-white p-12 text-center rounded-3xl border border-gray-200 text-gray-500 space-y-2">
+              <Video className="w-10 h-10 text-gray-300 mx-auto" />
+              <h4 className="font-bold text-base text-gray-800">No Active Consultations</h4>
+              <p className="text-xs max-w-sm mx-auto">
+                Video appointments and written second opinion requests booked by patients will appear here for confirmation.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 4: VISA INVITATION LETTERS */}
+      {activeTab === 'visa' && (
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="font-extrabold text-base text-gray-900">
+                Indian Medical Visa (e-Med) Invitation Letters ({visaCases.length})
+              </h3>
+              <p className="text-xs text-gray-500">
+                Generate and upload official hospital letterhead invitation letters required by the Indian Embassy/FRRO for patients with confirmed bookings.
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            {visaCases.map((vc) => {
+              const hasLetter = vc.visa_invitation_status === 'issued' && vc.visa_letter_url;
+              const isRequested = vc.visa_invitation_status === 'requested';
+
+              return (
+                <div
+                  key={vc.id}
+                  className="bg-white rounded-3xl p-6 border border-gray-200 shadow-xs space-y-4 hover:border-gray-300 transition"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-gray-100">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-extrabold text-sm text-gray-900">{vc.case_number}</span>
+                        <span className="bg-purple-50 text-purple-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-purple-200">
+                          {vc.target_specialty}
+                        </span>
+                        <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                          hasLetter ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                        }`}>
+                          {hasLetter ? '✓ Letter Issued & Uploaded' : 'Awaiting Hospital Letter'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-gray-600 mt-0.5">
+                        Patient: <strong>{(vc.patient as any)?.full_name || 'International Patient'}</strong> · Passport Country: <strong>{vc.passport_country || 'Kenya'}</strong> · Companions: <strong>{vc.companion_count ?? 1}</strong>
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {hasLetter ? (
+                        <a
+                          href={vc.visa_letter_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"
+                        >
+                          <FileCheck className="w-3.5 h-3.5 text-emerald-600" />
+                          <span>View Official Letter</span>
+                          <ExternalLink className="w-3 h-3 ml-0.5" />
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIssuingVisaCase(vc);
+                            setVisaRefNo(`BLK-VISA-${new Date().getFullYear()}-${vc.case_number.slice(-4)}`);
+                          }}
+                          className="bg-[#2f7b62] hover:bg-[#266450] text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Issue Official Visa Letter</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
+                      <span className="text-gray-400 block text-[10px]">Proposed Arrival:</span>
+                      <strong className="text-gray-800">
+                        {vc.arrival_datetime ? new Date(vc.arrival_datetime).toLocaleDateString() : 'Nov 28, 2026'}
+                      </strong>
+                    </div>
+                    <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
+                      <span className="text-gray-400 block text-[10px]">Flight No:</span>
+                      <strong className="text-gray-800">{vc.arrival_flight_number || 'AI-992 (DXB -> DEL)'}</strong>
+                    </div>
+                    <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
+                      <span className="text-gray-400 block text-[10px]">Hospital Desk Status:</span>
+                      <strong className="text-emerald-700">Admission Slot Pre-Reserved</strong>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 5: FACILITIES & BED CAPACITY */}
+      {activeTab === 'facilities' && (
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="font-extrabold text-base text-gray-900">
+                Hospital Infrastructure & Bed Capacities
+              </h3>
+              <p className="text-xs text-gray-500">
+                Update verified bed inventory and facility credentials on the national registry.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {hospitals.map((h) => (
+              <div
+                key={h.id}
+                className="bg-white rounded-3xl p-6 border border-gray-200 shadow-xs space-y-4"
+              >
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h4 className="font-extrabold text-base text-gray-900">{h.name}</h4>
+                    <p className="text-xs text-gray-500">{h.city}, India</p>
+                  </div>
+                  <span className="bg-[#f0fdfa] text-[#2f7b62] text-xs font-bold px-3 py-1 rounded-full border border-[#2f7b62]/20">
+                    {h.accreditation?.join(' + ') || 'JCI Accredited'}
+                  </span>
+                </div>
+
+                <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100 flex items-center justify-between">
+                  <div>
+                    <span className="text-xs text-gray-400 block">Total Certified Beds</span>
+                    <strong className="text-2xl font-black text-gray-900">{h.bed_count || 650} Beds</strong>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingHospital(h);
+                      setNewBedCount(h.bed_count?.toString() || '650');
+                    }}
+                    className="bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition"
+                  >
+                    <Edit className="w-3.5 h-3.5 text-[#2f7b62]" />
+                    <span>Update Capacity</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 1: Add New Specialist (with Groq Clause 6.1 Compliance Scanner) */}
+      {showAddDoctorModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
+          <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto text-xs">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div className="flex items-center gap-2">
+                <Stethoscope className="w-5 h-5 text-[#2f7b62]" />
+                <h3 className="font-extrabold text-base text-gray-900">
+                  Onboard Specialist with Regulatory Scan (Clause 6.1)
+                </h3>
+              </div>
+              <button onClick={() => setShowAddDoctorModal(false)} className="text-gray-400 p-1">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddDoctor} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Doctor Full Name</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Dr. Rajesh Sharma"
+                    value={docName}
+                    onChange={(e) => setDocName(e.target.value)}
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Registration / License No.</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. MCI-18492"
+                    value={docRegNumber}
+                    onChange={(e) => setDocRegNumber(e.target.value)}
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Target Specialty</label>
+                  <input
+                    type="text"
+                    required
+                    value={docSpecialty}
+                    onChange={(e) => setDocSpecialty(e.target.value)}
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Sub-Specialty</label>
+                  <input
+                    type="text"
+                    value={docSubSpecialty}
+                    onChange={(e) => setDocSubSpecialty(e.target.value)}
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Qualifications</label>
+                  <input
+                    type="text"
+                    required
+                    value={docQualifications}
+                    onChange={(e) => setDocQualifications(e.target.value)}
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Experience (Yrs)</label>
+                  <input
+                    type="number"
+                    required
+                    value={docExp}
+                    onChange={(e) => setDocExp(e.target.value)}
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Teleconsult (USD)</label>
+                  <input
+                    type="number"
+                    required
+                    value={docFee}
+                    onChange={(e) => setDocFee(e.target.value)}
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Spoken Languages (Comma separated)</label>
+                <input
+                  type="text"
+                  value={docLanguages}
+                  onChange={(e) => setDocLanguages(e.target.value)}
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                />
+              </div>
+
+              {/* Bio & Real-time AI Compliance Scan */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="block font-semibold text-gray-700">Doctor Bio & Professional Profile</label>
+                  <button
+                    type="button"
+                    onClick={handleScanDoctorBio}
+                    disabled={scanningDocBio || !docBio.trim()}
+                    className="text-[#2f7b62] font-bold text-xs flex items-center gap-1 hover:underline"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>{scanningDocBio ? 'Scanning...' : 'Check Clause 6.1 Compliance'}</span>
+                  </button>
+                </div>
+                <textarea
+                  rows={3}
+                  required
+                  value={docBio}
+                  onChange={(e) => setDocBio(e.target.value)}
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl p-3 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                />
+
+                {docBioScanResult && (
+                  <div
+                    className={`p-3.5 rounded-2xl border text-xs space-y-1.5 ${
+                      docBioScanResult.has_prohibited_superlatives
+                        ? 'bg-rose-50 border-rose-200 text-rose-900'
+                        : 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                    }`}
+                  >
+                    <div className="font-bold flex items-center gap-1.5">
+                      {docBioScanResult.has_prohibited_superlatives ? (
+                        <>
+                          <AlertTriangle className="w-4 h-4 text-rose-600" />
+                          <span>Clause 6.1 Flagged: Prohibited Superlatives Found</span>
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                          <span>Clause 6.1 Compliant (Zero Prohibited Claims)</span>
+                        </>
+                      )}
+                    </div>
+                    {docBioScanResult.flagged_terms && docBioScanResult.flagged_terms.length > 0 && (
+                      <div className="text-[11px]">
+                        <strong>Prohibited Words:</strong> {docBioScanResult.flagged_terms.join(', ')}
+                      </div>
+                    )}
+                    {docBioScanResult.suggested_rewrite && (
+                      <div className="bg-white p-2.5 rounded-xl border border-gray-100 text-[11px] text-gray-800">
+                        <strong>Suggested Rewrite:</strong> {docBioScanResult.suggested_rewrite}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="pt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddDoctorModal(false)}
+                  className="px-4 py-2 border rounded-xl text-gray-600 font-semibold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={addingDoctor}
+                  className="bg-[#2f7b62] hover:bg-[#266450] text-white px-5 py-2 rounded-xl font-bold shadow"
+                >
+                  {addingDoctor ? 'Onboarding...' : 'Confirm & Add Specialist'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 2: Edit Doctor Profile */}
+      {editingDoctor && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="font-extrabold text-base text-gray-900">
+                Edit Specialist: {editingDoctor.full_name}
+              </h3>
+              <button onClick={() => setEditingDoctor(null)} className="text-gray-400 p-1">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveDoctorEdit} className="space-y-3">
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Teleconsult Fee (USD)</label>
+                <input
+                  type="number"
+                  required
+                  value={editFee}
+                  onChange={(e) => setEditFee(e.target.value)}
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Years of Experience</label>
+                <input
+                  type="number"
+                  required
+                  value={editExp}
+                  onChange={(e) => setEditExp(e.target.value)}
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Degrees & Qualifications</label>
+                <input
+                  type="text"
+                  value={editQualifications}
+                  onChange={(e) => setEditQualifications(e.target.value)}
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                />
+              </div>
+
+              <div className="pt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingDoctor(null)}
+                  className="px-4 py-2 border rounded-xl text-gray-600 font-semibold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingDoctorEdit}
+                  className="bg-[#2f7b62] hover:bg-[#266450] text-white px-5 py-2 rounded-xl font-bold shadow"
+                >
+                  {savingDoctorEdit ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 3: Submit Itemized Treatment Quote for RFQ */}
+      {selectedRfq && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
+          <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto text-xs">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div className="flex items-center gap-2">
+                <Send className="w-5 h-5 text-[#2f7b62]" />
+                <h3 className="font-extrabold text-base text-gray-900">
+                  Submit Itemized Surgical Quote (RFQ: {selectedRfq.case?.case_number})
+                </h3>
+              </div>
+              <button onClick={() => setSelectedRfq(null)} className="text-gray-400 p-1">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="bg-gray-50 p-3 rounded-xl border space-y-1">
+              <span className="text-gray-400 block text-[10px]">Patient:</span>
+              <strong className="text-gray-900">{(selectedRfq.case?.patient as any)?.full_name || 'International Patient'}</strong>
+              <p className="text-gray-600 text-[11px]">{selectedRfq.case?.condition_summary}</p>
+            </div>
+
+            <form onSubmit={handleSubmitItemizedQuote} className="space-y-3.5">
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Attending Specialist</label>
+                <select
+                  value={quoteDoctorId}
+                  onChange={(e) => setQuoteDoctorId(e.target.value)}
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                >
+                  {doctors.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.full_name} ({d.specialty})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Procedure / Treatment Plan Title</label>
+                <input
+                  type="text"
+                  required
+                  value={quoteProcedure}
+                  onChange={(e) => setQuoteProcedure(e.target.value)}
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Total USD Package</label>
+                  <input
+                    type="number"
+                    required
+                    value={quoteAmount}
+                    onChange={(e) => setQuoteAmount(e.target.value)}
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">Inpatient Stay (Days)</label>
+                  <input
+                    type="number"
+                    required
+                    value={quoteStayDays}
+                    onChange={(e) => setQuoteStayDays(e.target.value)}
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-gray-700 mb-1">ICU Stay (Days)</label>
+                  <input
+                    type="number"
+                    required
+                    value={quoteIcuDays}
+                    onChange={(e) => setQuoteIcuDays(e.target.value)}
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Inclusions (Comma separated)</label>
+                <textarea
+                  rows={2}
+                  required
+                  value={quoteInclusions}
+                  onChange={(e) => setQuoteInclusions(e.target.value)}
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Exclusions (Comma separated)</label>
+                <textarea
+                  rows={2}
+                  required
+                  value={quoteExclusions}
+                  onChange={(e) => setQuoteExclusions(e.target.value)}
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                />
+              </div>
+
+              <div className="bg-[#f0fdfa] p-3 rounded-xl border border-[#2f7b62]/20 text-[11px] text-[#2f7b62]">
+                ℹ️ Once submitted, the quote enters <strong>draft</strong> status for MedBridge clinical coordinator verification before release to the patient.
+              </div>
+
+              <div className="pt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedRfq(null)}
+                  className="px-4 py-2 border rounded-xl text-gray-600 font-semibold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submittingQuote}
+                  className="bg-[#2f7b62] hover:bg-[#266450] text-white px-5 py-2 rounded-xl font-bold shadow"
+                >
+                  {submittingQuote ? 'Submitting...' : 'Submit Quote to Coordinator'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 4: Confirm Teleconsult Slot & Meeting Link */}
+      {confirmingConsult && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="font-extrabold text-base text-gray-900">
+                Confirm Teleconsultation Slot
+              </h3>
+              <button onClick={() => setConfirmingConsult(null)} className="text-gray-400 p-1">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleConfirmConsult} className="space-y-3">
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Confirmed Date & Time</label>
+                <input
+                  type="datetime-local"
+                  required
+                  value={confirmedSlot}
+                  onChange={(e) => setConfirmedSlot(e.target.value)}
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Encrypted Video Meeting URL (Google Meet / Zoom)</label>
+                <input
+                  type="url"
+                  required
+                  value={meetingLink}
+                  onChange={(e) => setMeetingLink(e.target.value)}
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                />
+              </div>
+
+              <div className="pt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmingConsult(null)}
+                  className="px-4 py-2 border rounded-xl text-gray-600 font-semibold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={confirmingSlot}
+                  className="bg-[#2f7b62] hover:bg-[#266450] text-white px-5 py-2 rounded-xl font-bold shadow"
+                >
+                  {confirmingSlot ? 'Confirming...' : 'Confirm & Notify Patient'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 5: Submit Doctor Clinical Notes */}
+      {notesConsult && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="font-extrabold text-base text-gray-900">
+                Submit Doctor Clinical Second Opinion Notes
+              </h3>
+              <button onClick={() => setNotesConsult(null)} className="text-gray-400 p-1">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmitClinicalNotes} className="space-y-3">
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">
+                  Clinical Findings, Treatment Recommendation & Travel Suitability
+                </label>
+                <textarea
+                  rows={6}
+                  required
+                  value={doctorNotes}
+                  onChange={(e) => setDoctorNotes(e.target.value)}
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl p-3 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none leading-relaxed"
+                />
+              </div>
+
+              <div className="pt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setNotesConsult(null)}
+                  className="px-4 py-2 border rounded-xl text-gray-600 font-semibold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submittingNotes}
+                  className="bg-[#2f7b62] hover:bg-[#266450] text-white px-5 py-2 rounded-xl font-bold shadow"
+                >
+                  {submittingNotes ? 'Submitting...' : 'Deliver Opinion to Patient'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 6: Issue Official Visa Letter */}
+      {issuingVisaCase && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div className="flex items-center gap-2">
+                <FileCheck className="w-5 h-5 text-[#2f7b62]" />
+                <h3 className="font-extrabold text-base text-gray-900">
+                  Issue Hospital Visa Letter: {issuingVisaCase.case_number}
+                </h3>
+              </div>
+              <button onClick={() => setIssuingVisaCase(null)} className="text-gray-400 p-1">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleIssueVisaLetter} className="space-y-3">
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Visa Reference Number</label>
+                <input
+                  type="text"
+                  required
+                  value={visaRefNo}
+                  onChange={(e) => setVisaRefNo(e.target.value)}
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Authorized Hospital Signatory</label>
+                <input
+                  type="text"
+                  required
+                  value={visaSignatory}
+                  onChange={(e) => setVisaSignatory(e.target.value)}
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Official Visa Letterhead PDF URL</label>
+                <input
+                  type="url"
+                  required
+                  value={visaDocUrl}
+                  onChange={(e) => setVisaDocUrl(e.target.value)}
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                />
+              </div>
+
+              <div className="pt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIssuingVisaCase(null)}
+                  className="px-4 py-2 border rounded-xl text-gray-600 font-semibold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={issuingVisa}
+                  className="bg-[#2f7b62] hover:bg-[#266450] text-white px-5 py-2 rounded-xl font-bold shadow"
+                >
+                  {issuingVisa ? 'Issuing...' : 'Issue & Send to Patient'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 7: Bed Capacity Update */}
+      {editingHospital && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
+          <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-xs">
+            <div className="flex items-center justify-between border-b pb-3">
+              <h3 className="font-extrabold text-base text-gray-900">Update Bed Count</h3>
+              <button onClick={() => setEditingHospital(null)} className="text-gray-400 p-1">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdateBedCapacity} className="space-y-3">
+              <div>
+                <label className="block font-semibold text-gray-700 mb-1">Certified Inpatient Beds</label>
+                <input
+                  type="number"
+                  required
+                  value={newBedCount}
+                  onChange={(e) => setNewBedCount(e.target.value)}
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                />
+              </div>
+
+              <div className="pt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingHospital(null)}
+                  className="px-4 py-2 border rounded-xl text-gray-600 font-semibold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingCapacity}
+                  className="bg-[#2f7b62] hover:bg-[#266450] text-white px-5 py-2 rounded-xl font-bold shadow"
+                >
+                  {savingCapacity ? 'Updating...' : 'Save'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
