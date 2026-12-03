@@ -1,19 +1,20 @@
 import { cookies } from "next/headers";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { cache } from "react";
 
 export const GUEST_COOKIE = "medbridge_guest_session";
-export async function getActor() {
+// Deduplicate identity/profile reads within one server render, never across users.
+export const getActor = cache(async function getActor() {
   const store = await cookies();
   const client = await createClient();
-  const {
-    data: { user },
-  } = await client.auth.getUser();
+  const { data: claimsData } = await client.auth.getClaims();
   const allowDemo =
     process.env.NODE_ENV !== "production" ||
     process.env.MEDBRIDGE_ENABLE_DEMO_AUTH === "true";
   const id =
-    user?.id || (allowDemo ? store.get("medbridge_user_id")?.value : undefined);
+    claimsData?.claims?.sub ||
+    (allowDemo ? store.get("medbridge_user_id")?.value : undefined);
   if (!id) return null;
   const { data, error } = await supabaseAdmin
     .from("user_profiles")
@@ -22,7 +23,7 @@ export async function getActor() {
     .maybeSingle();
   if (error) throw error;
   return data;
-}
+});
 export async function requireRole(roles: string[]) {
   const actor = await getActor();
   if (!actor || !roles.includes(actor.role)) throw new Error("Unauthorized");

@@ -38,3 +38,11 @@ Care-plan requests save a message to the authorized case. They do not process a 
 `migrations/202612040002_auth_profile_trigger.sql` fixes PostgreSQL `42804` in the existing `on_auth_user_created` trigger: its metadata role expression returned `text`, while `user_profiles.role` requires `public.user_role`. The repaired function explicitly creates patients, ignores untrusted metadata roles, and preserves existing assigned roles on conflict.
 
 This repair was applied to the hosted MedBridge project through the authenticated SQL Editor on December 4, 2026. A disposable registration against the deployed `/api/auth/signup` returned HTTP 200, created a patient profile, and successfully signed in. Both the test profile and Auth account were removed afterward. The workflow/partner tables from the earlier migrations were also observed in the hosted table editor; this does not verify the full cross-role workflow.
+
+## Sign-in navigation
+
+Password sign-in uses `/api/auth/login` to commit the Supabase session cookies and resolve the destination from the database profile in one request. The browser then performs a fresh document navigation, with a persistent success state and a continuation link while the workspace loads. Both `next` and the earlier `redirect` login parameter are supported; destinations outside the account's workspaces are rejected.
+
+Protected routes verify JWT claims and read database roles, rather than trusting editable Auth metadata. Refreshed cookies are preserved on middleware redirects, and identity/profile reads are deduplicated only within a server render. Loading boundaries cover all six workspaces.
+
+A disposable production-mode HTTP check verified the cookie handoff, authenticated profile, patient workspace rendering, anonymous redirect, and rejection of an external return URL. The fixture was removed after the check.

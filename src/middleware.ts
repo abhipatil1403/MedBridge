@@ -1,119 +1,92 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { createServerClient } from '@supabase/ssr';
-
+import { NextRequest, NextResponse } from "next/server";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { ROLE_HOMES } from "@/lib/auth-navigation";
 const ROLE_PERMISSIONS: Record<string, string[]> = {
-  '/patient': ['patient', 'family_co_decider', 'admin'],
-  '/ops': ['coordinator', 'case_manager', 'admin'],
-  '/provider': ['provider_owner', 'doctor', 'admin'],
-  '/compliance': ['compliance_reviewer', 'admin'],
-  '/partner': ['local_partner', 'admin'],
-  '/admin': ['admin'],
-  '/profile': ['patient', 'family_co_decider', 'coordinator', 'case_manager', 'provider_owner', 'doctor', 'compliance_reviewer', 'local_partner', 'admin'],
+  "/patient": ["patient", "family_co_decider", "admin"],
+  "/ops": ["coordinator", "case_manager", "admin"],
+  "/provider": ["provider_owner", "doctor", "admin"],
+  "/compliance": ["compliance_reviewer", "admin"],
+  "/partner": ["local_partner", "admin"],
+  "/admin": ["admin"],
+  "/profile": Object.keys(ROLE_HOMES),
 };
-
-const ROLE_HOMES: Record<string, string> = {
-  patient: '/patient/cases',
-  family_co_decider: '/patient/cases',
-  coordinator: '/ops/copilot',
-  case_manager: '/ops/cases',
-  provider_owner: '/provider',
-  doctor: '/provider',
-  compliance_reviewer: '/compliance',
-  local_partner: '/partner',
-  admin: '/admin',
-};
-
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-
-  // Find matching protected prefix
-  const matchedPrefix = Object.keys(ROLE_PERMISSIONS).find((prefix) =>
-    pathname.startsWith(prefix)
+  const prefix = Object.keys(ROLE_PERMISSIONS).find(
+    (p) => pathname === p || pathname.startsWith(p + "/"),
   );
-
-  // If not a protected route, let it pass directly
-  if (!matchedPrefix) {
-    return NextResponse.next();
-  }
-
-  let res = NextResponse.next({
-    request: {
-      headers: req.headers,
-    },
-  });
-
-  // Guest tracker pages verify the opaque token against the requested case server-side.
-  if (pathname.startsWith('/patient') && /^[a-f0-9]{64}$/.test(req.cookies.get('medbridge_guest_session')?.value || '')) return res;
-
-  // Check custom/demo auth cookies first
-  const allowDemo=process.env.NODE_ENV!=='production' || process.env.MEDBRIDGE_ENABLE_DEMO_AUTH==='true';
-  const demoRole = allowDemo?req.cookies.get('medbridge_demo_role')?.value:undefined;
-  const demoUserId = allowDemo?req.cookies.get('medbridge_user_id')?.value:undefined;
-
-  // Initialize Supabase SSR client to refresh session cookies
-  let supabaseUser: { id: string; email?: string; user_metadata?: Record<string, any> } | null = null;
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-  if (supabaseUrl && supabaseAnonKey) {
-    try {
-      const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+  if (!prefix) return NextResponse.next();
+  let res = NextResponse.next({ request: req });
+  const redirect = (path: string) => {
+    const destination = NextResponse.redirect(new URL(path, req.url));
+    for (const cookie of res.cookies.getAll()) destination.cookies.set(cookie);
+    destination.headers.set("Cache-Control", "private, no-store");
+    return destination;
+  };
+  if (
+    prefix === "/patient" &&
+    /^[a-f0-9]{64}$/.test(
+      req.cookies.get("medbridge_guest_session")?.value || "",
+    )
+  )
+    return res;
+  const allowDemo =
+    process.env.NODE_ENV !== "production" ||
+    process.env.MEDBRIDGE_ENABLE_DEMO_AUTH === "true";
+  const demoId = allowDemo
+    ? req.cookies.get("medbridge_user_id")?.value
+    : undefined;
+  let id: string | undefined;
+  try {
+    const client = createServerClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      {
         cookies: {
-          getAll() {
-            return req.cookies.getAll();
-          },
-          setAll(cookiesToSet: { name: string; value: string; options?: any }[]) {
-            cookiesToSet.forEach(({ name, value }) => req.cookies.set(name, value));
-            res = NextResponse.next({
-              request: req,
-            });
-            cookiesToSet.forEach(({ name, value, options }) =>
-              res.cookies.set(name, value, options)
+          getAll: () => req.cookies.getAll(),
+          setAll: (
+            values: { name: string; value: string; options: CookieOptions }[],
+          ) => {
+            values.forEach(({ name, value }) => req.cookies.set(name, value));
+            res = NextResponse.next({ request: req });
+            values.forEach(({ name, value, options }) =>
+              res.cookies.set(name, value, options),
             );
           },
         },
-      });
-
-      const { data: { user } } = await supabase.auth.getUser();
-      supabaseUser = user;
-    } catch {
-      // In SSR edge environments, catch and gracefully fall through to demo cookies
-    }
+      },
+    );
+    const { data } = await client.auth.getClaims();
+    id = data?.claims?.sub || demoId;
+  } catch {
+    id = demoId;
   }
-
-  const isAuthenticated = Boolean(demoRole || demoUserId || supabaseUser);
-
-  // If completely unauthenticated, redirect to login with return path
-  if (!isAuthenticated) {
-    const loginUrl = new URL('/login', req.url);
-    loginUrl.searchParams.set('redirect', pathname);
-    return NextResponse.redirect(loginUrl);
+  if (!id) {
+    const next = encodeURIComponent(pathname + req.nextUrl.search);
+    return redirect("/login?next=" + next);
   }
-
-  // Determine effective user role
-  const effectiveRole = demoRole || (supabaseUser?.user_metadata?.role as string) || 'patient';
-
-  // Verify role permissions against matrix
-  const allowedRoles = ROLE_PERMISSIONS[matchedPrefix];
-  if (allowedRoles && !allowedRoles.includes(effectiveRole)) {
-    // Role not authorized for this specific area -> redirect to authorized home
-    const authorizedHome = ROLE_HOMES[effectiveRole] || '/patient/cases';
-    const redirectUrl = new URL(authorizedHome, req.url);
-    redirectUrl.searchParams.set('unauthorized', '1');
-    return NextResponse.redirect(redirectUrl);
-  }
-
+  // Match the same authoritative role used by server pages. Editable Auth metadata
+  // must neither grant a workspace nor bounce a legitimate staff login to Patient.
+  const { data: profile, error } = await supabaseAdmin
+    .from("user_profiles")
+    .select("role,is_active")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) return redirect("/login?error=connection");
+  if (!profile || !profile.is_active) return redirect("/login?error=profile");
+  if (!ROLE_PERMISSIONS[prefix].includes(profile.role))
+    return redirect(ROLE_HOMES[profile.role] || "/profile");
   return res;
 }
-
 export const config = {
   matcher: [
-    '/patient/:path*',
-    '/ops/:path*',
-    '/compliance/:path*',
-    '/provider/:path*',
-    '/partner/:path*',
-    '/admin/:path*',
-    '/profile/:path*',
+    "/patient/:path*",
+    "/ops/:path*",
+    "/compliance/:path*",
+    "/provider/:path*",
+    "/partner/:path*",
+    "/admin/:path*",
+    "/profile/:path*",
   ],
 };
