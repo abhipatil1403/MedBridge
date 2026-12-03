@@ -241,10 +241,12 @@ export function Navbar() {
         <div className="w-full max-w-[1440px] mx-auto px-2.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-4">
           
           {/* Left Brand Block (Flush Left, Responsive Subtitle) */}
-          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0 group">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#2f7b62] text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition">
-              <Stethoscope className="w-4 h-4 sm:w-5 sm:h-5" />
-            </div>
+          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <img
+              src="/medbridge-logo.webp"
+              alt="MedBridge India Logo"
+              className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0"
+            />
             <div className="min-w-0">
               <div className="text-sm sm:text-base lg:text-lg font-bold text-[#212529] whitespace-nowrap leading-tight">
                 <span>MedBridge</span> <span className="text-[#2f7b62]">India</span>

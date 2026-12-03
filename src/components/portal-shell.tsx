@@ -237,10 +237,12 @@ export function PortalShell({
             </button>
 
             {/* MedBridge Logo Mark */}
-            <Link href="/" className="flex items-center gap-2 shrink-0 group">
-              <div className="w-8 h-8 rounded-xl bg-[#2f7b62] text-white flex items-center justify-center font-black text-xs shadow-xs group-hover:scale-105 transition">
-                MB
-              </div>
+            <Link href="/" className="flex items-center gap-2 shrink-0">
+              <img
+                src="/medbridge-logo.webp"
+                alt="MedBridge India Logo"
+                className="w-8 h-8 object-contain shrink-0"
+              />
               <div className="hidden sm:flex flex-col">
                 <span className="font-extrabold text-sm text-[#0f1b2d] leading-none">
                   MedBridge <span className="text-[#2f7b62]">India</span>

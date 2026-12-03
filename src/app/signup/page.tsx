@@ -101,9 +101,11 @@ export default function SignUpPage() {
         {/* Brand Header */}
         <div className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-[#2f7b62] flex items-center justify-center text-white shadow-sm">
-              <Stethoscope className="w-5 h-5" />
-            </div>
+            <img
+              src="/medbridge-logo.webp"
+              alt="MedBridge India Logo"
+              className="w-10 h-10 object-contain shrink-0"
+            />
             <div className="text-left leading-none">
               <span className="font-extrabold text-2xl text-[#0f1b2d] tracking-tight">MedBridge</span>
               <span className="font-extrabold text-2xl text-[#2f7b62]">India</span>

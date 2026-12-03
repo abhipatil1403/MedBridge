@@ -30,6 +30,9 @@ import {
   MapPin,
   ExternalLink,
   MessageCircle,
+  Bot,
+  Scale,
+  RefreshCw,
 } from 'lucide-react';
 import { PriceDisplay } from '@/components/price-display';
 import { useRealtimeSync } from '@/hooks/use-realtime-sync';
@@ -131,6 +134,22 @@ export function CaseWorkspaceClient({
     'Hi Priya, we just received our Indian e-Medical Visa approval! Flight KQ-204 is confirmed for Nov 28.'
   );
   const [simulatingWa, setSimulatingWa] = useState(false);
+
+  // Autonomous Case Orchestrator state (Step 1 -> 2 -> 3 Human-in-the-Loop Gate)
+  const [orchestrating, setOrchestrating] = useState(false);
+  const [orchestratorStep, setOrchestratorStep] = useState<string>('');
+  const [showOrchestratorDrawer, setShowOrchestratorDrawer] = useState(false);
+  const [orchestrationResult, setOrchestrationResult] = useState<any>(null);
+  const [selectedRfqIndices, setSelectedRfqIndices] = useState<number[]>([0, 1, 2]);
+  const [editableRfqNotes, setEditableRfqNotes] = useState<Record<number, string>>({});
+  const [dispatchingAllRfqs, setDispatchingAllRfqs] = useState(false);
+
+  // AI Quote Normalizer & Hidden-Cost Auditor state
+  const [auditingQuotes, setAuditingQuotes] = useState(false);
+  const [showAuditDrawer, setShowAuditDrawer] = useState(false);
+  const [auditResult, setAuditResult] = useState<any>(null);
+  const [editablePatientBrief, setEditablePatientBrief] = useState('');
+  const [releasingBrief, setReleasingBrief] = useState(false);
 
   // Filter doctors by selected hospital if available
   const availableDoctorsForRfq = rfqHospitalId
@@ -479,6 +498,149 @@ export function CaseWorkspaceClient({
     setSendingMsg(false);
   };
 
+  // Autonomous Case Orchestrator: Step 1 & 2 (Clinical Synthesis + 3 Tailored RFQs)
+  const handleRunAutonomousOrchestrator = async () => {
+    if (orchestrating) return;
+    setOrchestrating(true);
+    setShowOrchestratorDrawer(true);
+    setOrchestratorStep('Step 1: Reading uploaded clinical reports & intake notes...');
+
+    const stepTimer = setTimeout(() => {
+      setOrchestratorStep('Step 2: Matching top 3 JCI/NABH hospitals & drafting tailored RFQs...');
+    }, 900);
+
+    try {
+      const res = await fetch('/api/ai/orchestrate-case', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ caseId: currentCase.id, action: 'synthesize' }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to orchestrate case');
+
+      setOrchestrationResult(data);
+      const rfqs = data.staged_rfqs || [];
+      setSelectedRfqIndices(rfqs.map((_: any, i: number) => i));
+      const notesMap: Record<number, string> = {};
+      rfqs.forEach((r: any, i: number) => {
+        notesMap[i] = r.clinicalNotes || '';
+      });
+      setEditableRfqNotes(notesMap);
+      setOrchestratorStep('Step 3: Human-in-the-Loop Gate Ready for Approval');
+    } catch (err: any) {
+      alert('Autonomous Orchestrator Error: ' + err.message);
+      setShowOrchestratorDrawer(false);
+    } finally {
+      clearTimeout(stepTimer);
+      setOrchestrating(false);
+    }
+  };
+
+  // Autonomous Case Orchestrator: Step 3 (Approve & Dispatch All Selected RFQs)
+  const handleApproveAndDispatchAllRfqs = async () => {
+    if (!orchestrationResult?.staged_rfqs || dispatchingAllRfqs) return;
+    const selected = orchestrationResult.staged_rfqs
+      .map((rfq: any, idx: number) =>
+        selectedRfqIndices.includes(idx)
+          ? {
+              hospitalId: rfq.hospitalId,
+              preferredDoctorId: rfq.preferredDoctorId || null,
+              clinicalNotes: editableRfqNotes[idx] || rfq.clinicalNotes,
+            }
+          : null
+      )
+      .filter(Boolean);
+
+    if (selected.length === 0) {
+      alert('Please select at least 1 hospital RFQ to dispatch.');
+      return;
+    }
+
+    setDispatchingAllRfqs(true);
+    try {
+      const res = await fetch('/api/ai/orchestrate-case', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          caseId: currentCase.id,
+          action: 'dispatch',
+          selectedRfqs: selected,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Dispatch failed');
+
+      if (data.quoteRequests) {
+        setQuoteRequests((prev) => {
+          const existingIds = new Set(data.quoteRequests.map((d: any) => d.id));
+          return [...data.quoteRequests, ...prev.filter((p) => !existingIds.has(p.id))];
+        });
+      }
+      setCurrentCase((prev) => ({ ...prev, stage: '4_quote_requested' }));
+      setShowOrchestratorDrawer(false);
+    } catch (err: any) {
+      alert('Error dispatching RFQs: ' + err.message);
+    } finally {
+      setDispatchingAllRfqs(false);
+    }
+  };
+
+  // AI Quote Normalizer & Hidden-Cost Auditor
+  const handleRunQuoteAudit = async () => {
+    if (auditingQuotes || quotes.length === 0) return;
+    setAuditingQuotes(true);
+    setShowAuditDrawer(true);
+    try {
+      const res = await fetch('/api/ai/audit-quotes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ caseId: currentCase.id, action: 'audit' }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Audit failed');
+      setAuditResult(data);
+      setEditablePatientBrief(data.patient_comparison_brief || '');
+    } catch (err: any) {
+      alert('Quote Audit Error: ' + err.message);
+      setShowAuditDrawer(false);
+    } finally {
+      setAuditingQuotes(false);
+    }
+  };
+
+  const handleReleaseComparisonBrief = async () => {
+    if (releasingBrief) return;
+    setReleasingBrief(true);
+    try {
+      const res = await fetch('/api/ai/audit-quotes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          caseId: currentCase.id,
+          action: 'release_brief',
+          patientBrief: editablePatientBrief,
+          quoteIds: quotes.map((q) => q.id),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Release failed');
+
+      setQuotes((prev) =>
+        prev.map((q) =>
+          q.status === 'draft' || q.status === 'pending_verification'
+            ? { ...q, status: 'sent', verified_at: new Date().toISOString() }
+            : q
+        )
+      );
+      setCurrentCase((prev) => ({ ...prev, stage: '5_quote_sent' }));
+      setShowAuditDrawer(false);
+    } catch (err: any) {
+      alert('Error releasing comparison brief: ' + err.message);
+    } finally {
+      setReleasingBrief(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* TOP COMMAND STRIP: Case Status & Quick Actions */}
@@ -544,6 +706,42 @@ export function CaseWorkspaceClient({
             <span>Simulate WhatsApp Inbound</span>
           </button>
         </div>
+      </div>
+
+      {/* AUTONOMOUS CASE ORCHESTRATOR ACTION BAR */}
+      <div className="bg-gradient-to-r from-[#0f1b2d] via-[#13253e] to-[#163344] rounded-3xl p-4 sm:p-5 border border-[#2f7b62]/40 text-white shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex items-start sm:items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-[#2f7b62] flex items-center justify-center shrink-0 shadow">
+            <Bot className="w-6 h-6 text-white" />
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-sm sm:text-base font-extrabold tracking-tight">
+                Autonomous Case Orchestrator Agent
+              </h3>
+              <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                Groq Multi-Step Workflow
+              </span>
+            </div>
+            <p className="text-xs text-gray-300 mt-0.5">
+              Synthesizes vault documents & intake notes, matches top 3 JCI/NABH hospitals, and stages tailored clinical RFQs behind a Human-in-the-Loop approval gate.
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleRunAutonomousOrchestrator}
+          disabled={orchestrating}
+          className="bg-[#2f7b62] hover:bg-[#266450] disabled:opacity-60 text-white px-5 py-2.5 rounded-2xl text-xs font-extrabold flex items-center justify-center gap-2 transition shadow-lg shrink-0 cursor-pointer"
+        >
+          {orchestrating ? (
+            <RefreshCw className="w-4 h-4 animate-spin" />
+          ) : (
+            <Sparkles className="w-4 h-4" />
+          )}
+          <span>{orchestrating ? 'Orchestrating Case...' : 'Run Autonomous Case Agent'}</span>
+        </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -781,19 +979,36 @@ export function CaseWorkspaceClient({
 
           {/* Section 2: Hospital Quotes & Human Verification Flow */}
           <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-xs space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-gray-100">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-100">
               <div className="flex items-center gap-2">
                 <FileCheck className="w-4 h-4 text-[#2f7b62]" />
                 <h4 className="font-extrabold text-sm text-gray-900">Hospital Quotes ({quotes.length})</h4>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowQuoteModal(true)}
-                className="bg-[#2f7b62] hover:bg-[#266450] text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-2xs"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Create Quote</span>
-              </button>
+              <div className="flex items-center gap-2">
+                {quotes.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleRunQuoteAudit}
+                    disabled={auditingQuotes}
+                    className="bg-[#0f1b2d] hover:bg-[#1c2f4d] text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
+                  >
+                    {auditingQuotes ? (
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Scale className="w-3.5 h-3.5 text-emerald-400" />
+                    )}
+                    <span>Audit & Compare Quotes with AI</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowQuoteModal(true)}
+                  className="bg-[#2f7b62] hover:bg-[#266450] text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-2xs cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Create Quote</span>
+                </button>
+              </div>
             </div>
 
             <div className="space-y-3">
@@ -1374,6 +1589,340 @@ export function CaseWorkspaceClient({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* DRAWER / MODAL 5: Autonomous Case Orchestrator Human-in-the-Loop Gate */}
+      {showOrchestratorDrawer && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex justify-end backdrop-blur-xs">
+          <div className="bg-white w-full max-w-2xl h-full overflow-y-auto p-6 shadow-2xl flex flex-col justify-between space-y-5 text-xs">
+            <div className="space-y-5">
+              <div className="flex items-center justify-between border-b border-gray-200 pb-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#2f7b62] text-white flex items-center justify-center">
+                    <Bot className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-extrabold text-base text-[#0f1b2d]">
+                      Autonomous Case Orchestrator · {currentCase.case_number}
+                    </h3>
+                    <p className="text-[11px] text-[#2f7b62] font-semibold">{orchestratorStep}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowOrchestratorDrawer(false)}
+                  className="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {orchestrating ? (
+                <div className="py-16 text-center space-y-3">
+                  <RefreshCw className="w-10 h-10 text-[#2f7b62] animate-spin mx-auto" />
+                  <p className="font-bold text-sm text-[#0f1b2d]">{orchestratorStep}</p>
+                  <p className="text-gray-500 max-w-md mx-auto">
+                    Groq Reasoning Agent is synthesizing medical records, matching accredited JCI/NABH centers, and drafting personalized clinical RFQs...
+                  </p>
+                </div>
+              ) : orchestrationResult ? (
+                <div className="space-y-5">
+                  {/* Step 1: Clinical & Document Synthesis */}
+                  <div className="bg-[#f0fdfa] border border-[#2f7b62]/30 rounded-2xl p-4 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="font-extrabold text-xs text-[#2f7b62] uppercase tracking-wider">
+                        Step 1 · Clinical & Document Synthesis ({orchestrationResult.documents_count || 0} Vault Files)
+                      </span>
+                      <span className="bg-white border border-[#2f7b62]/20 text-[#0f1b2d] px-2.5 py-0.5 rounded-full font-bold text-[10px]">
+                        {orchestrationResult.recommended_procedure}
+                      </span>
+                    </div>
+                    <p className="text-gray-800 leading-relaxed">{orchestrationResult.clinical_synthesis}</p>
+
+                    {orchestrationResult.missing_records?.length > 0 && (
+                      <div className="pt-2 border-t border-[#2f7b62]/15">
+                        <span className="text-[10px] font-bold uppercase text-amber-800 block mb-1">
+                          Suggested Follow-up Checklist:
+                        </span>
+                        <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-gray-700">
+                          {orchestrationResult.missing_records.map((rec: string, rIdx: number) => (
+                            <li key={rIdx}>{rec}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Step 2 & 3: Staged RFQs (Editable Human Review Gate) */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="font-extrabold text-xs text-[#0f1b2d] uppercase tracking-wider">
+                        Step 2 & 3 · Review & Approve Top 3 Staged RFQs
+                      </span>
+                      <span className="text-[11px] text-gray-500">
+                        {selectedRfqIndices.length} of {orchestrationResult.staged_rfqs?.length || 0} selected
+                      </span>
+                    </div>
+
+                    {(orchestrationResult.staged_rfqs || []).map((rfq: any, idx: number) => {
+                      const isSelected = selectedRfqIndices.includes(idx);
+                      return (
+                        <div
+                          key={rfq.hospitalId || idx}
+                          className={`rounded-2xl border p-4 space-y-2.5 transition ${
+                            isSelected
+                              ? 'border-[#2f7b62] bg-white shadow-xs'
+                              : 'border-gray-200 bg-gray-50 opacity-65'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <label className="flex items-start gap-2.5 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={isSelected}
+                                onChange={(e) => {
+                                  if (e.target.checked) {
+                                    setSelectedRfqIndices((prev) => [...prev, idx]);
+                                  } else {
+                                    setSelectedRfqIndices((prev) => prev.filter((i) => i !== idx));
+                                  }
+                                }}
+                                className="mt-0.5 rounded text-[#2f7b62] focus:ring-[#2f7b62]"
+                              />
+                              <div>
+                                <div className="font-extrabold text-sm text-[#0f1b2d]">
+                                  {rfq.hospitalName}
+                                </div>
+                                <div className="text-[11px] text-gray-500">
+                                  {rfq.city} · {rfq.accreditations?.join('/')} ·{' '}
+                                  {rfq.preferredDoctorName ? `Specialist: ${rfq.preferredDoctorName}` : 'Department Chief'}
+                                </div>
+                              </div>
+                            </label>
+
+                            <div className="text-right shrink-0">
+                              <PriceDisplay
+                                amountUsd={rfq.minCostUsd}
+                                maxAmountUsd={rfq.maxCostUsd}
+                                size="xs"
+                                className="text-[#2f7b62]"
+                              />
+                              <div className="text-[10px] text-gray-400">{rfq.matchedPackage}</div>
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">
+                              Tailored Clinical RFQ Brief (Editable before dispatch):
+                            </label>
+                            <textarea
+                              rows={3}
+                              value={editableRfqNotes[idx] ?? rfq.clinicalNotes}
+                              onChange={(e) =>
+                                setEditableRfqNotes((prev) => ({ ...prev, [idx]: e.target.value }))
+                              }
+                              className="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-[11px] text-gray-800 focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+
+            {orchestrationResult && !orchestrating && (
+              <div className="pt-4 border-t border-gray-200 flex items-center justify-between gap-3 sticky bottom-0 bg-white">
+                <span className="text-[11px] text-gray-500">
+                  Human-in-the-Loop Gate: Dispatch updates <code className="font-mono">quote_requests</code> & notifies Hospital IPD live.
+                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setShowOrchestratorDrawer(false)}
+                    className="px-4 py-2 border border-gray-300 rounded-xl font-semibold text-gray-700"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleApproveAndDispatchAllRfqs}
+                    disabled={dispatchingAllRfqs || selectedRfqIndices.length === 0}
+                    className="bg-[#2f7b62] hover:bg-[#266450] disabled:opacity-50 text-white px-5 py-2.5 rounded-xl font-extrabold flex items-center gap-1.5 shadow cursor-pointer"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    <span>
+                      {dispatchingAllRfqs
+                        ? 'Dispatching...'
+                        : `Approve & Dispatch All ${selectedRfqIndices.length} RFQs`}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* DRAWER / MODAL 6: AI Quote Normalizer & Hidden-Cost Auditor */}
+      {showAuditDrawer && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex justify-end backdrop-blur-xs">
+          <div className="bg-white w-full max-w-3xl h-full overflow-y-auto p-6 shadow-2xl flex flex-col justify-between space-y-5 text-xs">
+            <div className="space-y-5">
+              <div className="flex items-center justify-between border-b border-gray-200 pb-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#0f1b2d] text-emerald-400 flex items-center justify-center">
+                    <Scale className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-extrabold text-base text-[#0f1b2d]">
+                      AI Quote Normalizer & Hidden-Cost Auditor
+                    </h3>
+                    <p className="text-[11px] text-gray-500">
+                      Side-by-side quote normalization, hidden exclusion risk alerts & patient-ready comparison brief.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAuditDrawer(false)}
+                  className="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {auditingQuotes ? (
+                <div className="py-16 text-center space-y-3">
+                  <RefreshCw className="w-10 h-10 text-[#2f7b62] animate-spin mx-auto" />
+                  <p className="font-bold text-sm text-[#0f1b2d]">Auditing Hospital Proposals...</p>
+                  <p className="text-gray-500 max-w-md mx-auto">
+                    Comparing package amounts against clinical benchmarks and scanning exclusions for hidden implant, ICU, or pharmacy costs...
+                  </p>
+                </div>
+              ) : auditResult ? (
+                <div className="space-y-5">
+                  <div className="bg-[#f0fdfa] border border-[#2f7b62]/30 rounded-2xl p-4 space-y-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#2f7b62]">
+                      Executive Audit Findings
+                    </span>
+                    <p className="text-gray-800 leading-relaxed font-medium">
+                      {auditResult.overall_findings}
+                    </p>
+                  </div>
+
+                  {/* Normalized Quote Comparison Cards */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    {(auditResult.normalized_quotes || []).map((nq: any, idx: number) => (
+                      <div
+                        key={nq.quote_id || idx}
+                        className="rounded-2xl border border-gray-200 bg-white p-4 shadow-2xs space-y-3"
+                      >
+                        <div className="flex items-start justify-between gap-2 pb-2 border-b border-gray-100">
+                          <div>
+                            <h4 className="font-extrabold text-sm text-[#0f1b2d]">{nq.hospital_name}</h4>
+                            <p className="text-[11px] text-gray-500">
+                              {nq.doctor_name} · {nq.stay_days}d Stay
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <PriceDisplay amountUsd={nq.total_amount_usd} size="sm" className="text-[#2f7b62]" />
+                            <div className="text-[10px] font-bold text-emerald-700">
+                              Transparency: {nq.transparency_score || 85}/100
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between text-[10px]">
+                          <span className="bg-blue-50 text-blue-800 border border-blue-200 px-2 py-0.5 rounded-full font-bold">
+                            {nq.benchmark_status || 'Within Benchmark'}
+                          </span>
+                        </div>
+
+                        {/* Hidden Exclusions Warnings */}
+                        <div className="space-y-1.5">
+                          <span className="text-[10px] font-bold uppercase text-amber-800 flex items-center gap-1">
+                            <AlertTriangle className="w-3 h-3 text-amber-600" />
+                            <span>Hidden Exclusion Risks ({nq.hidden_exclusions_warnings?.length || 0})</span>
+                          </span>
+                          {nq.hidden_exclusions_warnings?.length > 0 ? (
+                            <div className="space-y-1.5">
+                              {nq.hidden_exclusions_warnings.map((w: any, wIdx: number) => (
+                                <div
+                                  key={wIdx}
+                                  className={`p-2 rounded-xl border text-[11px] ${
+                                    w.severity === 'high'
+                                      ? 'bg-rose-50 border-rose-200 text-rose-900'
+                                      : 'bg-amber-50 border-amber-200 text-amber-900'
+                                  }`}
+                                >
+                                  <div className="flex items-center justify-between gap-2 font-bold">
+                                    <span>{w.item}</span>
+                                    <span className="uppercase text-[9px] px-1.5 py-0.2 rounded bg-white/80">
+                                      {w.severity} risk
+                                    </span>
+                                  </div>
+                                  <p className="text-[10px] opacity-85 mt-0.5">{w.note}</p>
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <p className="text-[11px] text-emerald-700 font-medium">
+                              No major hidden exclusions flagged.
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Unbiased Patient-Ready Comparison Brief */}
+                  <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="font-extrabold text-xs text-[#0f1b2d]">
+                        Patient-Ready Comparison Brief (IMC Neutrality Checked)
+                      </span>
+                      <span className="text-[10px] text-gray-400">Editable before release</span>
+                    </div>
+                    <textarea
+                      rows={4}
+                      value={editablePatientBrief}
+                      onChange={(e) => setEditablePatientBrief(e.target.value)}
+                      className="w-full bg-white border border-gray-300 rounded-xl p-3 text-xs text-gray-800 focus:ring-2 focus:ring-[#2f7b62] focus:outline-none leading-relaxed"
+                    />
+                  </div>
+                </div>
+              ) : null}
+            </div>
+
+            {auditResult && !auditingQuotes && (
+              <div className="pt-4 border-t border-gray-200 flex items-center justify-between gap-3 sticky bottom-0 bg-white">
+                <span className="text-[11px] text-gray-500">
+                  Verifies all draft quotes, advances case to Quote Sent, and delivers brief to Patient Portal.
+                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setShowAuditDrawer(false)}
+                    className="px-4 py-2 border border-gray-300 rounded-xl font-semibold text-gray-700"
+                  >
+                    Close
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleReleaseComparisonBrief}
+                    disabled={releasingBrief}
+                    className="bg-[#2f7b62] hover:bg-[#266450] disabled:opacity-50 text-white px-5 py-2.5 rounded-xl font-extrabold flex items-center gap-1.5 shadow cursor-pointer"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>{releasingBrief ? 'Releasing...' : 'Verify & Release Brief to Patient'}</span>
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

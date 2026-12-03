@@ -28,10 +28,12 @@ export function Footer() {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 mb-12">
           {/* Column 1: Brand & Mission */}
           <div className="space-y-3.5 sm:col-span-2 lg:col-span-1">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-[#2f7b62] flex items-center justify-center text-white font-bold">
-                <Stethoscope className="w-4 h-4" />
-              </div>
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/medbridge-logo.webp"
+                alt="MedBridge India Logo"
+                className="w-9 h-9 object-contain shrink-0"
+              />
               <div>
                 <span className="font-extrabold text-base text-white">MedBridge </span>
                 <span className="font-extrabold text-base text-emerald-400">India</span>

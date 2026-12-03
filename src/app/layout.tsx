@@ -25,6 +25,11 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: 'MedBridge India | Trusted Medical Tourism, Accredited Hospitals & Care Concierge',
   description: 'Search 105+ JCI & NABH accredited hospitals, vetted Indian surgeons, non-binding transparent surgical cost packages, and AI-assisted medical visa logistics.',
+  icons: {
+    icon: '/medbridge-logo.webp',
+    shortcut: '/medbridge-logo.webp',
+    apple: '/medbridge-logo.webp',
+  },
 };
 
 export default function RootLayout({

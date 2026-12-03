@@ -86,6 +86,8 @@ export function ProviderClient({
   const [quoteExclusions, setQuoteExclusions] = useState('Blood products beyond standard protocol, Post-discharge take-home pharmaceuticals, Treatment for pre-existing unrelated conditions');
   const [quoteValidity, setQuoteValidity] = useState('2026-12-31');
   const [submittingQuote, setSubmittingQuote] = useState(false);
+  const [autoDraftingQuote, setAutoDraftingQuote] = useState(false);
+  const [autoDraftRationale, setAutoDraftRationale] = useState<string | null>(null);
 
   // 3. Teleconsultations State
   const [teleconsultations, setTeleconsultations] = useState<any[]>(initialTeleconsultations);
@@ -218,6 +220,40 @@ export function ProviderClient({
   };
 
   // Submit Itemized Treatment Quote from Hospital IPD
+  const handleAutoDraftQuote = async () => {
+    if (!selectedRfq || autoDraftingQuote) return;
+    setAutoDraftingQuote(true);
+    setAutoDraftRationale(null);
+    try {
+      const res = await fetch('/api/ai/draft-hospital-quote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          rfqId: selectedRfq.id,
+          caseId: selectedRfq.case_id,
+          hospitalId: hospital.id,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.draft) {
+        throw new Error(data.error || 'Failed to auto-draft quote');
+      }
+      const d = data.draft;
+      if (d.doctor_id) setQuoteDoctorId(d.doctor_id);
+      if (d.treatment_plan_summary) setQuoteProcedure(d.treatment_plan_summary);
+      if (d.total_amount_usd) setQuoteAmount(String(d.total_amount_usd));
+      if (d.estimated_stay_days) setQuoteStayDays(String(d.estimated_stay_days));
+      if (d.icu_days !== undefined) setQuoteIcuDays(String(d.icu_days));
+      if (Array.isArray(d.inclusions)) setQuoteInclusions(d.inclusions.join(', '));
+      if (Array.isArray(d.exclusions)) setQuoteExclusions(d.exclusions.join(', '));
+      if (d.match_rationale) setAutoDraftRationale(d.match_rationale);
+    } catch (err: any) {
+      alert('Auto-Draft Error: ' + err.message);
+    } finally {
+      setAutoDraftingQuote(false);
+    }
+  };
+
   const handleSubmitItemizedQuote = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedRfq || submittingQuote) return;
@@ -1196,7 +1232,14 @@ export function ProviderClient({
                   Submit Itemized Surgical Quote (RFQ: {selectedRfq.case?.case_number})
                 </h3>
               </div>
-              <button onClick={() => setSelectedRfq(null)} className="text-gray-400 p-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedRfq(null);
+                  setAutoDraftRationale(null);
+                }}
+                className="text-gray-400 p-1"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -1206,6 +1249,34 @@ export function ProviderClient({
               <strong className="text-gray-900">{(selectedRfq.case?.patient as any)?.full_name || 'International Patient'}</strong>
               <p className="text-gray-600 text-[11px]">{selectedRfq.case?.condition_summary}</p>
             </div>
+
+            <div className="bg-[#f0fdfa] border border-[#2f7b62]/30 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div>
+                <div className="font-bold text-[#0f1b2d] text-xs flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#2f7b62]" />
+                  <span>AI Package Matcher</span>
+                </div>
+                <p className="text-[11px] text-gray-600">
+                  Pre-fill specialist, USD cost, stay days & exclusions from {hospital.name} catalog.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleAutoDraftQuote}
+                disabled={autoDraftingQuote}
+                className="bg-[#0f1b2d] hover:bg-[#1a2f4d] disabled:opacity-60 text-white px-3.5 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1.5 transition shrink-0 shadow-xs cursor-pointer"
+              >
+                <Sparkles className={`w-3.5 h-3.5 text-emerald-400 ${autoDraftingQuote ? 'animate-spin' : ''}`} />
+                <span>{autoDraftingQuote ? 'Auto-Drafting...' : '✨ Auto-Draft Quote from Hospital Packages'}</span>
+              </button>
+            </div>
+
+            {autoDraftRationale && (
+              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-[11px] text-emerald-900 flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <span>{autoDraftRationale}</span>
+              </div>
+            )}
 
             <form onSubmit={handleSubmitItemizedQuote} className="space-y-3.5">
               <div>

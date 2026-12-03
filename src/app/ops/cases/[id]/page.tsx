@@ -55,7 +55,7 @@ export default async function OpsCaseDetailPage({
   // Query hospitals list for quote generator / RFQ dispatcher
   const { data: topHospitals } = await supabaseAdmin
     .from('hospitals')
-    .select('id, name, city, state, country, accreditation')
+    .select('id, name, city, state, country, accreditations')
     .order('name', { ascending: true })
     .limit(100);
 
