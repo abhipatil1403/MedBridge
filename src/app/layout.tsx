@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { DM_Sans, Inter } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import { CurrencyProvider } from '@/context/currency-context';
 import { Navbar } from '@/components/navbar';
@@ -8,16 +8,18 @@ import { CompareTray } from '@/components/compare-tray';
 import { FloatingAILauncher } from '@/components/floating-ai-launcher';
 import { QuoteModal } from '@/components/quote-modal';
 
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '900'],
+const dmSans = localFont({
+  src: './fonts/dm-sans-latin-variable.woff2',
+  weight: '100 1000',
+  style: 'normal',
   variable: '--font-dm-sans',
   display: 'swap',
 });
 
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const inter = localFont({
+  src: './fonts/inter-latin-variable.woff2',
+  weight: '100 900',
+  style: 'normal',
   variable: '--font-inter',
   display: 'swap',
 });
