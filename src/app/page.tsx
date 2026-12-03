@@ -66,11 +66,12 @@ export default async function HomePage() {
           </div>
           <figure className="overflow-hidden rounded-2xl">
             <SmartMedicalImage
-              src="/images/hero-care-hub.jpg"
+              src="/images/hero-care-hub.webp"
               alt="International patient consultation lounge"
               entityType="scene"
               aspectRatio="16/10"
               priority
+              loading="eager"
             />
             <figcaption className="border-t border-slate-100 bg-slate-50 px-5 py-4 text-sm leading-6 text-slate-600">
               International patient desk · New Delhi, Gurgaon, Mumbai, Chennai
@@ -128,7 +129,7 @@ export default async function HomePage() {
       <section className="py-14 lg:py-20">
         <div className="container-custom grid items-center gap-10 md:grid-cols-2">
           <SmartMedicalImage
-            src="/images/concierge-arrival.jpg"
+            src="/images/concierge-arrival.webp"
             alt="Arrival and travel coordination"
             entityType="scene"
             aspectRatio="16/10"

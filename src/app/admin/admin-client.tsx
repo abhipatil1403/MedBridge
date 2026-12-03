@@ -1,6 +1,7 @@
-'use client';
+"use client";
+import { EditorialDialog } from "@/components/editorial-dialog";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 import {
   Globe2,
   ShieldCheck,
@@ -13,8 +14,8 @@ import {
   Building2,
   Users,
   X,
-} from 'lucide-react';
-import { useRealtimeSync } from '@/hooks/use-realtime-sync';
+} from "lucide-react";
+import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 
 export function AdminClient({
   hospitalCount,
@@ -37,10 +38,17 @@ export function AdminClient({
   auditLogs: any[];
   partnerApplications?: any[];
 }) {
-  const [activeTab, setActiveTab] = useState<'sources' | 'taxonomy' | 'partners' | 'audit'>('sources');
-  const [auditSearch, setAuditSearch] = useState('');
+  const [activeTab, setActiveTab] = useState<
+    "sources" | "taxonomy" | "partners" | "audit"
+  >("sources");
+  const [auditSearch, setAuditSearch] = useState("");
 
-  useRealtimeSync(['notifications', 'audit_logs', 'partner_applications', 'cases']);
+  useRealtimeSync([
+    "notifications",
+    "audit_logs",
+    "partner_applications",
+    "cases",
+  ]);
 
   const [specialties, setSpecialties] = useState<any[]>(initialSpecialties);
   const [sources, setSources] = useState<any[]>(initialSources);
@@ -48,9 +56,9 @@ export function AdminClient({
   const [partnerApps, setPartnerApps] = useState<any[]>(initialPartnerApps);
 
   const [showAddSpecialty, setShowAddSpecialty] = useState(false);
-  const [specName, setSpecName] = useState('');
-  const [specCategory, setSpecCategory] = useState('Cardiology');
-  const [specDescription, setSpecDescription] = useState('');
+  const [specName, setSpecName] = useState("");
+  const [specCategory, setSpecCategory] = useState("Cardiology");
+  const [specDescription, setSpecDescription] = useState("");
   const [savingSpecialty, setSavingSpecialty] = useState(false);
   const [togglingSourceId, setTogglingSourceId] = useState<string | null>(null);
 
@@ -59,9 +67,9 @@ export function AdminClient({
     if (!specName.trim() || savingSpecialty) return;
     setSavingSpecialty(true);
     try {
-      const res = await fetch('/api/admin/specialty', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/admin/specialty", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: specName.trim(),
           category: specCategory.trim(),
@@ -69,13 +77,13 @@ export function AdminClient({
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to create specialty');
+      if (!res.ok) throw new Error(data.error || "Failed to create specialty");
       setSpecialties((prev) => [...prev, data.specialty]);
       setShowAddSpecialty(false);
-      setSpecName('');
-      setSpecDescription('');
+      setSpecName("");
+      setSpecDescription("");
     } catch (err: any) {
-      alert('Error creating specialty: ' + err.message);
+      alert("Error creating specialty: " + err.message);
     } finally {
       setSavingSpecialty(false);
     }
@@ -85,17 +93,25 @@ export function AdminClient({
     if (togglingSourceId) return;
     setTogglingSourceId(source.id);
     const nextActive = !source.is_active;
-    setSources((prev) => prev.map((s) => (s.id === source.id ? { ...s, is_active: nextActive } : s)));
+    setSources((prev) =>
+      prev.map((s) =>
+        s.id === source.id ? { ...s, is_active: nextActive } : s,
+      ),
+    );
     try {
-      const res = await fetch('/api/admin/source-toggle', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/admin/source-toggle", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sourceId: source.id, isActive: nextActive }),
       });
-      if (!res.ok) throw new Error('Failed to update source status');
+      if (!res.ok) throw new Error("Failed to update source status");
     } catch (err: any) {
-      alert('Toggle error: ' + err.message);
-      setSources((prev) => prev.map((s) => (s.id === source.id ? { ...s, is_active: source.is_active } : s)));
+      alert("Toggle error: " + err.message);
+      setSources((prev) =>
+        prev.map((s) =>
+          s.id === source.id ? { ...s, is_active: source.is_active } : s,
+        ),
+      );
     } finally {
       setTogglingSourceId(null);
     }
@@ -104,7 +120,10 @@ export function AdminClient({
   const filteredLogs = auditLogs.filter((log) => {
     if (!auditSearch) return true;
     const term = auditSearch.toLowerCase();
-    return log.action?.toLowerCase().includes(term) || log.entity_type?.toLowerCase().includes(term);
+    return (
+      log.action?.toLowerCase().includes(term) ||
+      log.entity_type?.toLowerCase().includes(term)
+    );
   });
 
   useEffect(() => setSpecialties(initialSpecialties), [initialSpecialties]);
@@ -117,39 +136,81 @@ export function AdminClient({
       {/* Dense KPI Telemetry Strip */}
       <div className="rounded-xl border border-slate-200/80 bg-white grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80">
         <div className="p-4 space-y-0.5">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Hospitals</span>
-          <div className="text-2xl font-bold text-[#0B1F3A] tabular-nums">{hospitalCount}</div>
-          <span className="text-[11px] font-semibold text-[#0B5C4C]">JCI &amp; NABH Registry</span>
+          <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
+            Hospitals
+          </span>
+          <div className="text-2xl font-medium text-[#0B1F3A] tabular-nums">
+            {hospitalCount}
+          </div>
+          <span className="text-xs font-semibold text-[#0B5C4C]">
+            JCI &amp; NABH Registry
+          </span>
         </div>
         <div className="p-4 space-y-0.5">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Specialists</span>
-          <div className="text-2xl font-bold text-[#0B1F3A] tabular-nums">{doctorCount}</div>
-          <span className="text-[11px] font-semibold text-[#0B5C4C]">Credentialed Roster</span>
+          <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
+            Specialists
+          </span>
+          <div className="text-2xl font-medium text-[#0B1F3A] tabular-nums">
+            {doctorCount}
+          </div>
+          <span className="text-xs font-semibold text-[#0B5C4C]">
+            Credentialed Roster
+          </span>
         </div>
         <div className="p-4 space-y-0.5">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Packages</span>
-          <div className="text-2xl font-bold text-[#0B5C4C] tabular-nums">{costCount}</div>
-          <span className="text-[11px] text-slate-500">Fixed-Scope Estimates</span>
+          <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
+            Packages
+          </span>
+          <div className="text-2xl font-medium text-[#0B5C4C] tabular-nums">
+            {costCount}
+          </div>
+          <span className="text-xs text-slate-500">Fixed-Scope Estimates</span>
         </div>
         <div className="p-4 space-y-0.5">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Clause 6.1 Queue</span>
-          <div className="text-2xl font-bold text-[#D99B26] tabular-nums">{complianceCount}</div>
-          <span className="text-[11px] text-[#9A6B11] font-medium">Superlative Audits</span>
+          <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
+            Clause 6.1 Queue
+          </span>
+          <div className="text-2xl font-medium text-[#D99B26] tabular-nums">
+            {complianceCount}
+          </div>
+          <span className="text-xs text-[#9A6B11] font-medium">
+            Superlative Audits
+          </span>
         </div>
         <div className="p-4 space-y-0.5">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Active Cases</span>
-          <div className="text-2xl font-bold text-[#0B1F3A] tabular-nums">{caseCount}</div>
-          <span className="text-[11px] text-slate-500">10-Stage Live Funnel</span>
+          <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
+            Active Cases
+          </span>
+          <div className="text-2xl font-medium text-[#0B1F3A] tabular-nums">
+            {caseCount}
+          </div>
+          <span className="text-xs text-slate-500">10-Stage Live Funnel</span>
         </div>
       </div>
 
       {/* Tabbed Governance Navigation */}
       <div className="flex items-center gap-1.5 border-b border-slate-200/80 overflow-x-auto text-xs font-semibold">
         {[
-          { key: 'sources', label: `Data Source Registry (${sources.length})`, icon: Globe2 },
-          { key: 'taxonomy', label: `Specialties Taxonomy (${specialties.length})`, icon: Layers },
-          { key: 'partners', label: `CCP Partner Applications (${partnerApps.length})`, icon: Users },
-          { key: 'audit', label: `Immutable Audit Log (${auditLogs.length})`, icon: History },
+          {
+            key: "sources",
+            label: `Data Source Registry (${sources.length})`,
+            icon: Globe2,
+          },
+          {
+            key: "taxonomy",
+            label: `Specialties Taxonomy (${specialties.length})`,
+            icon: Layers,
+          },
+          {
+            key: "partners",
+            label: `CCP Partner Applications (${partnerApps.length})`,
+            icon: Users,
+          },
+          {
+            key: "audit",
+            label: `Immutable Audit Log (${auditLogs.length})`,
+            icon: History,
+          },
         ].map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.key;
@@ -160,8 +221,8 @@ export function AdminClient({
               onClick={() => setActiveTab(tab.key as any)}
               className={`px-3.5 py-2.5 border-b-2 inline-flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer ${
                 active
-                  ? 'border-[#0B5C4C] text-[#0B5C4C] bg-white rounded-t-lg font-bold'
-                  : 'border-transparent text-slate-500 hover:text-[#0B1F3A]'
+                  ? "border-[#0B5C4C] text-[#0B5C4C] bg-white rounded-t-lg font-medium"
+                  : "border-transparent text-slate-500 hover:text-[#0B1F3A]"
               }`}
             >
               <Icon strokeWidth={1.35} className="w-4 h-4" />
@@ -172,15 +233,17 @@ export function AdminClient({
       </div>
 
       {/* Tab 1: Data Source Registry */}
-      {activeTab === 'sources' && (
+      {activeTab === "sources" && (
         <div className="rounded-xl border border-slate-200/80 bg-white overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between text-xs">
-            <span className="font-bold text-[#0B1F3A]">Authoritative Data Sources (robots.txt Enforced)</span>
+            <span className="font-medium text-[#0B1F3A]">
+              Authoritative Data Sources (robots.txt Enforced)
+            </span>
             <span className="text-slate-400">Tier 1 &amp; Tier 2</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#FAFAF9] border-b border-slate-200/80 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              <thead className="bg-[#FAFAF9] border-b border-slate-200/80 text-xs font-medium uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="p-3.5">Source</th>
                   <th className="p-3.5">Tier</th>
@@ -192,23 +255,29 @@ export function AdminClient({
               <tbody className="divide-y divide-slate-100">
                 {sources.map((src) => (
                   <tr key={src.id} className="hover:bg-[#FAFAF9]">
-                    <td className="p-3.5 font-semibold text-[#0B1F3A]">{src.source_name}</td>
+                    <td className="p-3.5 font-semibold text-[#0B1F3A]">
+                      {src.source_name}
+                    </td>
                     <td className="p-3.5">
-                      <span className="rounded-md border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 text-[#0B5C4C] px-2 py-0.5 text-[10px] font-bold">
+                      <span className="rounded-md border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 text-[#0B5C4C] px-2 py-0.5 text-xs font-medium">
                         {src.tier}
                       </span>
                     </td>
-                    <td className="p-3.5 text-[#0B5C4C] font-mono text-[11px]">{src.base_url}</td>
-                    <td className="p-3.5 text-slate-500">Every {src.scrape_frequency_hours}h</td>
+                    <td className="p-3.5 text-[#0B5C4C] font-mono text-xs">
+                      {src.base_url}
+                    </td>
+                    <td className="p-3.5 text-slate-500">
+                      Every {src.scrape_frequency_hours}h
+                    </td>
                     <td className="p-3.5">
                       <button
                         type="button"
                         disabled={togglingSourceId === src.id}
                         onClick={() => handleToggleSourceActive(src)}
-                        className={`px-2.5 py-1 rounded-lg font-semibold text-[11px] inline-flex items-center gap-1 border cursor-pointer ${
+                        className={`px-2.5 py-1 rounded-lg font-semibold text-xs inline-flex items-center gap-1 border cursor-pointer ${
                           src.is_active
-                            ? 'bg-[#0B5C4C]/8 text-[#0B5C4C] border-[#0B5C4C]/25'
-                            : 'bg-slate-100 text-slate-500 border-slate-200'
+                            ? "bg-[#0B5C4C]/8 text-[#0B5C4C] border-[#0B5C4C]/25"
+                            : "bg-slate-100 text-slate-500 border-slate-200"
                         }`}
                       >
                         {src.is_active ? (
@@ -216,7 +285,7 @@ export function AdminClient({
                         ) : (
                           <ToggleLeft strokeWidth={1.35} className="w-4 h-4" />
                         )}
-                        <span>{src.is_active ? 'Active' : 'Paused'}</span>
+                        <span>{src.is_active ? "Active" : "Paused"}</span>
                       </button>
                     </td>
                   </tr>
@@ -228,14 +297,16 @@ export function AdminClient({
       )}
 
       {/* Tab 2: Specialties Taxonomy */}
-      {activeTab === 'taxonomy' && (
+      {activeTab === "taxonomy" && (
         <div className="rounded-xl border border-slate-200/80 bg-white overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between text-xs">
-            <span className="font-bold text-[#0B1F3A]">Medical Specialties Taxonomy</span>
+            <span className="font-medium text-[#0B1F3A]">
+              Medical Specialties Taxonomy
+            </span>
             <button
               type="button"
               onClick={() => setShowAddSpecialty(true)}
-              className="bg-[#0B5C4C] hover:bg-[#14826D] text-white px-3 py-1.5 rounded-lg font-semibold text-xs inline-flex items-center gap-1 cursor-pointer"
+              className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-3 py-1.5 rounded-lg font-semibold text-xs inline-flex items-center gap-1 cursor-pointer"
             >
               <Plus strokeWidth={1.35} className="w-3.5 h-3.5" />
               <span>Add Specialty</span>
@@ -243,7 +314,7 @@ export function AdminClient({
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#FAFAF9] border-b border-slate-200/80 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              <thead className="bg-[#FAFAF9] border-b border-slate-200/80 text-xs font-medium uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="p-3.5">Specialty</th>
                   <th className="p-3.5">Category</th>
@@ -254,14 +325,20 @@ export function AdminClient({
               <tbody className="divide-y divide-slate-100">
                 {specialties.map((s) => (
                   <tr key={s.id} className="hover:bg-[#FAFAF9]">
-                    <td className="p-3.5 font-semibold text-[#0B1F3A]">{s.name}</td>
+                    <td className="p-3.5 font-semibold text-[#0B1F3A]">
+                      {s.name}
+                    </td>
                     <td className="p-3.5">
-                      <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                      <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
                         {s.category}
                       </span>
                     </td>
-                    <td className="p-3.5 font-mono text-[11px] text-slate-400">/{s.slug}</td>
-                    <td className="p-3.5 text-slate-500 max-w-md truncate">{s.description}</td>
+                    <td className="p-3.5 font-mono text-xs text-slate-400">
+                      /{s.slug}
+                    </td>
+                    <td className="p-3.5 text-slate-500 max-w-md truncate">
+                      {s.description}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -271,11 +348,13 @@ export function AdminClient({
       )}
 
       {/* Tab 3: CCP Partner Applications */}
-      {activeTab === 'partners' && (
+      {activeTab === "partners" && (
         <div className="rounded-xl border border-slate-200/80 bg-white overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between text-xs">
-            <span className="font-bold text-[#0B1F3A]">CCP &amp; Hospital Onboarding Applications</span>
-            <span className="text-[11px] text-[#0B5C4C] font-semibold inline-flex items-center gap-1">
+            <span className="font-medium text-[#0B1F3A]">
+              CCP &amp; Hospital Onboarding Applications
+            </span>
+            <span className="text-xs text-[#0B5C4C] font-semibold inline-flex items-center gap-1">
               <Building2 strokeWidth={1.35} className="w-3.5 h-3.5" />
               Live Registry Queue
             </span>
@@ -283,7 +362,7 @@ export function AdminClient({
           {partnerApps.length > 0 ? (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#FAFAF9] border-b border-slate-200/80 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <thead className="bg-[#FAFAF9] border-b border-slate-200/80 text-xs font-medium uppercase tracking-wider text-slate-500">
                   <tr>
                     <th className="p-3.5">Organization</th>
                     <th className="p-3.5">Partner Type</th>
@@ -295,15 +374,23 @@ export function AdminClient({
                 <tbody className="divide-y divide-slate-100">
                   {partnerApps.map((app) => (
                     <tr key={app.id} className="hover:bg-[#FAFAF9]">
-                      <td className="p-3.5 font-semibold text-[#0B1F3A]">{app.organization_name || app.applicant_name || 'Partner Organization'}</td>
-                      <td className="p-3.5 text-slate-600">{app.partner_type || 'Hospital / Mobility'}</td>
-                      <td className="p-3.5 text-slate-500">{app.city || 'Delhi NCR'}</td>
+                      <td className="p-3.5 font-semibold text-[#0B1F3A]">
+                        {app.organization_name ||
+                          app.applicant_name ||
+                          "Partner Organization"}
+                      </td>
+                      <td className="p-3.5 text-slate-600">
+                        {app.partner_type || "Hospital / Mobility"}
+                      </td>
+                      <td className="p-3.5 text-slate-500">
+                        {app.city || "Delhi NCR"}
+                      </td>
                       <td className="p-3.5">
-                        <span className="rounded-md border border-[#D99B26]/35 bg-[#D99B26]/10 text-[#9A6B11] px-2 py-0.5 text-[10px] font-semibold uppercase">
-                          {app.status || 'pending'}
+                        <span className="rounded-md border border-[#D99B26]/35 bg-[#D99B26]/10 text-[#9A6B11] px-2 py-0.5 text-xs font-semibold uppercase">
+                          {app.status || "pending"}
                         </span>
                       </td>
-                      <td className="p-3.5 font-mono text-[11px] text-slate-400">
+                      <td className="p-3.5 font-mono text-xs text-slate-400">
                         {new Date(app.created_at).toLocaleDateString()}
                       </td>
                     </tr>
@@ -313,19 +400,24 @@ export function AdminClient({
             </div>
           ) : (
             <div className="p-10 text-center text-xs text-slate-500">
-              No pending CCP partner applications in queue. All active hospital and ground partners are verified.
+              No partner applications to display.
             </div>
           )}
         </div>
       )}
 
       {/* Tab 4: Immutable Audit Log */}
-      {activeTab === 'audit' && (
+      {activeTab === "audit" && (
         <div className="rounded-xl border border-slate-200/80 bg-white overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-            <span className="font-bold text-[#0B1F3A]">Immutable Audit &amp; AI Action Log</span>
+            <span className="font-medium text-[#0B1F3A]">
+              Immutable Audit &amp; AI Action Log
+            </span>
             <div className="relative w-full sm:w-64">
-              <Search strokeWidth={1.35} className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2" />
+              <Search
+                strokeWidth={1.35}
+                className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2"
+              />
               <input
                 type="text"
                 value={auditSearch}
@@ -338,7 +430,7 @@ export function AdminClient({
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#FAFAF9] border-b border-slate-200/80 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              <thead className="bg-[#FAFAF9] border-b border-slate-200/80 text-xs font-medium uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="p-3.5">Action</th>
                   <th className="p-3.5">Entity</th>
@@ -349,16 +441,20 @@ export function AdminClient({
               <tbody className="divide-y divide-slate-100">
                 {filteredLogs.map((log) => (
                   <tr key={log.id} className="hover:bg-[#FAFAF9]">
-                    <td className="p-3.5 font-mono font-bold text-[#0B1F3A] text-[11px]">{log.action}</td>
+                    <td className="p-3.5 font-mono font-medium text-[#0B1F3A] text-xs">
+                      {log.action}
+                    </td>
                     <td className="p-3.5">
-                      <span className="rounded-md bg-slate-100 text-slate-700 px-2 py-0.5 text-[10px] font-semibold">
+                      <span className="rounded-md bg-slate-100 text-slate-700 px-2 py-0.5 text-xs font-semibold">
                         {log.entity_type}
                       </span>
                     </td>
-                    <td className="p-3.5 font-mono text-[10px] text-slate-500 max-w-md truncate">
-                      {log.metadata ? JSON.stringify(log.metadata) : log.entity_id}
+                    <td className="p-3.5 font-mono text-xs text-slate-500 max-w-md truncate">
+                      {log.metadata
+                        ? JSON.stringify(log.metadata)
+                        : log.entity_id}
                     </td>
-                    <td className="p-3.5 font-mono text-[11px] text-slate-400 whitespace-nowrap">
+                    <td className="p-3.5 font-mono text-xs text-slate-400 whitespace-nowrap">
                       {new Date(log.created_at).toLocaleString()}
                     </td>
                   </tr>
@@ -371,17 +467,30 @@ export function AdminClient({
 
       {/* Add Specialty Modal */}
       {showAddSpecialty && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl border border-slate-200/80 max-w-md w-full p-5 shadow-lg space-y-4 text-xs">
+        <EditorialDialog
+          open={true}
+          hideHeader
+          title="Add Clinical Specialty"
+          onClose={() => setShowAddSpecialty(false)}
+          widthClass="max-w-md"
+        >
+          <div className="bg-white rounded-xl border border-slate-200/80 max-w-md w-full p-5 shadow-sm space-y-4 text-xs">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-              <h3 className="font-bold text-sm text-[#0B1F3A]">Add Clinical Specialty</h3>
-              <button onClick={() => setShowAddSpecialty(false)} className="text-slate-400 p-1">
+              <h3 className="font-medium text-sm text-[#0B1F3A]">
+                Add Clinical Specialty
+              </h3>
+              <button
+                onClick={() => setShowAddSpecialty(false)}
+                className="text-slate-400 p-1"
+              >
                 <X strokeWidth={1.35} className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleCreateSpecialty} className="space-y-3">
               <div>
-                <label className="block font-semibold text-[#0B1F3A] mb-1">Specialty Name</label>
+                <label className="block font-semibold text-[#0B1F3A] mb-1">
+                  Specialty Name
+                </label>
                 <input
                   type="text"
                   required
@@ -391,7 +500,9 @@ export function AdminClient({
                 />
               </div>
               <div>
-                <label className="block font-semibold text-[#0B1F3A] mb-1">Category</label>
+                <label className="block font-semibold text-[#0B1F3A] mb-1">
+                  Category
+                </label>
                 <input
                   type="text"
                   required
@@ -401,7 +512,9 @@ export function AdminClient({
                 />
               </div>
               <div>
-                <label className="block font-semibold text-[#0B1F3A] mb-1">Clinical Scope</label>
+                <label className="block font-semibold text-[#0B1F3A] mb-1">
+                  Clinical Scope
+                </label>
                 <textarea
                   rows={3}
                   value={specDescription}
@@ -420,14 +533,14 @@ export function AdminClient({
                 <button
                   type="submit"
                   disabled={savingSpecialty}
-                  className="bg-[#0B5C4C] hover:bg-[#14826D] text-white px-4 py-1.5 rounded-lg font-semibold"
+                  className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-4 py-1.5 rounded-lg font-semibold"
                 >
-                  {savingSpecialty ? 'Saving...' : 'Save Specialty'}
+                  {savingSpecialty ? "Saving..." : "Save Specialty"}
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </EditorialDialog>
       )}
     </div>
   );

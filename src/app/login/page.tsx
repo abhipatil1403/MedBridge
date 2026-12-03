@@ -1,357 +1,156 @@
-'use client';
-
-import { useState, Suspense } from 'react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import {
-  Stethoscope,
-  Lock,
-  Mail,
-  User,
-  Users,
-  Building2,
-  FileCheck2,
-  Truck,
-  ArrowRight,
-  ShieldCheck,
-  ChevronDown,
-  ChevronUp,
-  Sparkles,
-  AlertCircle,
-} from 'lucide-react';
-import { UserRole } from '@/types/database';
-import { createClient } from '@/lib/supabase/client';
-
-interface DemoPersona {
-  role: UserRole;
-  label: string;
-  name: string;
-  email: string;
-  details: string;
-  portalLink: string;
-  icon: any;
-  color: string;
-}
-
-const DEMO_PERSONAS: DemoPersona[] = [
-  {
-    role: 'patient',
-    label: 'International Patient / Family',
-    name: 'Amara Al-Mansoor',
-    email: 'amara@demo.medbridge.in',
-    details: 'Patient from UAE seeking cardiac & orthopedic options',
-    portalLink: '/patient/cases',
-    icon: User,
-    color: 'bg-emerald-600',
-  },
-  {
-    role: 'coordinator',
-    label: 'Care Coordinator',
-    name: 'Priya Sharma',
-    email: 'priya.ops@medbridge.in',
-    details: 'Delhi Hub coordinator managing quotes & medical visa',
-    portalLink: '/ops/copilot',
-    icon: Users,
-    color: 'bg-blue-600',
-  },
-  {
-    role: 'provider_owner',
-    label: 'Hospital Desk / Doctor',
-    name: 'Dr. Rajesh (BLK-Max Hospital)',
-    email: 'rajesh.blk@medbridge.in',
-    details: 'International patient department administrator',
-    portalLink: '/provider',
-    icon: Building2,
-    color: 'bg-teal-600',
-  },
-  {
-    role: 'compliance_reviewer',
-    label: 'Regulatory Compliance Officer',
-    name: 'Ananya Sengupta',
-    email: 'ananya.compliance@medbridge.in',
-    details: 'Enforces Indian Medical Council Ethics Code 2002',
-    portalLink: '/compliance',
-    icon: FileCheck2,
-    color: 'bg-amber-600',
-  },
-  {
-    role: 'local_partner',
-    label: 'Ground Mobility & Interpreter',
-    name: 'Delhi Mobility Logistics',
-    email: 'delhi.mobility@medbridge.in',
-    details: 'Airport tarmac transit, wheelchair & translation partner',
-    portalLink: '/partner',
-    icon: Truck,
-    color: 'bg-purple-600',
-  },
-  {
-    role: 'admin',
-    label: 'Platform Administrator',
-    name: 'Siddharth Nambiar',
-    email: 'siddharth.admin@medbridge.in',
-    details: 'Executive governance, taxonomy & source crawler registry',
-    portalLink: '/admin',
-    icon: Lock,
-    color: 'bg-rose-600',
-  },
+"use client";
+import { useState, Suspense } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+const roles = [
+  { role: "patient", label: "Patient", href: "/patient/cases" },
+  { role: "coordinator", label: "Operations", href: "/ops/cases" },
+  { role: "provider_owner", label: "Provider", href: "/provider" },
+  { role: "compliance_reviewer", label: "Compliance", href: "/compliance" },
+  { role: "local_partner", label: "Ground partner", href: "/partner" },
+  { role: "admin", label: "Admin", href: "/admin" },
 ];
-
-function LoginForm() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
-  const [showDemoSection, setShowDemoSection] = useState(true);
-  const [switchingRole, setSwitchingRole] = useState<string | null>(null);
-
+function Login() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const redirectTarget = searchParams.get('redirect');
-
-  const supabase = createClient();
-
-  const handleStandardLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim() || !password.trim()) return;
-
-    setLoading(true);
-    setErrorMsg('');
-
-    try {
-      // 1. Authenticate with Supabase Auth
-      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password: password.trim(),
-      });
-
-      // 2. Synchronize role & user cookies via demo-login route
-      const res = await fetch('/api/auth/demo-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim() }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || authError?.message || 'Invalid email or password credentials.');
-      }
-
-      // Notify other components (Navbar, etc.)
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new Event('medbridge_auth_changed'));
-      }
-
-      const destination = redirectTarget || data.redirectUrl || '/patient/cases';
-      router.push(destination);
-      router.refresh();
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Login failed. Please verify credentials.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleDemoLogin = async (persona: DemoPersona) => {
-    setSwitchingRole(persona.role);
-    setErrorMsg('');
-
-    try {
-      // 1. Sign in to Supabase Auth with known password
-      await supabase.auth.signInWithPassword({
-        email: persona.email,
-        password: 'MedBridge@2026',
-      }).catch((e) => {
-        console.warn('Client Supabase auth notice:', e.message);
-      });
-
-      // 2. Set server cookies & audit log
-      const res = await fetch('/api/auth/demo-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role: persona.role, email: persona.email }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to initialize demo role session.');
-      }
-
-      // Notify Navbar
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new Event('medbridge_auth_changed'));
-      }
-
-      const destination = redirectTarget || data.redirectUrl || persona.portalLink;
-      router.push(destination);
-      router.refresh();
-    } catch (e: any) {
-      setErrorMsg('Role switch failed: ' + e.message);
-    } finally {
-      setSwitchingRole(null);
-    }
-  };
-
+  const params = useSearchParams();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(
+    params.get("error")
+      ? "Email confirmation could not be completed. Try signing in or reopen your confirmation link."
+      : "",
+  );
+  const [demo, setDemo] = useState(false);
   return (
-    <div className="min-h-screen bg-[#f8faf9] py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
-      <div className="max-w-md w-full mx-auto space-y-6">
-        {/* Brand Header */}
-        <div className="text-center space-y-2">
-          <Link href="/" className="inline-flex items-center gap-2.5">
-            <img
-              src="/medbridge-logo.webp"
-              alt="MedBridge India Logo"
-              className="w-10 h-10 object-contain shrink-0"
-            />
-            <div className="text-left leading-none">
-              <span className="font-extrabold text-2xl text-[#0f1b2d] tracking-tight">MedBridge</span>
-              <span className="font-extrabold text-2xl text-[#2f7b62]">India</span>
-            </div>
-          </Link>
-          <h2 className="text-xl sm:text-2xl font-black text-[#0f1b2d] tracking-tight">
-            Sign In to Your Account
-          </h2>
-          <p className="text-xs text-gray-500">
-            Access your patient care cases, hospital quote inbox, or operations console.
+    <div className="editorial-page max-w-lg">
+      <header className="mb-10">
+        <p className="editorial-eyebrow">Welcome back</p>
+        <h1 className="editorial-title">Continue your care journey.</h1>
+      </header>
+      <form
+        className="space-y-5"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (busy) return;
+          const form = new FormData(e.currentTarget);
+          setBusy(true);
+          setError("");
+          try {
+            const { error } = await createClient().auth.signInWithPassword({
+              email: String(form.get("email")),
+              password: String(form.get("password")),
+            });
+            if (error) throw error;
+            window.dispatchEvent(new Event("medbridge_auth_changed"));
+            const response = await fetch("/api/auth/current-user");
+            const data = await response.json();
+            if (!data.profile)
+              throw new Error(
+                "Your account has no care profile. Contact the care team.",
+              );
+            const next = params.get("next");
+            router.push(
+              next?.startsWith("/") && !next.startsWith("//")
+                ? next
+                : roles.find((r) => r.role === data.profile.role)?.href ||
+                    "/profile",
+            );
+            router.refresh();
+          } catch (e) {
+            setError(e instanceof Error ? e.message : "Sign in failed");
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <label className="block text-sm">
+          Email
+          <input
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            className="editorial-field mt-2"
+          />
+        </label>
+        <label className="block text-sm">
+          Password
+          <input
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            className="editorial-field mt-2"
+          />
+        </label>
+        {error && (
+          <p role="alert" className="text-sm text-red-700">
+            {error}
           </p>
-        </div>
-
-        {/* Redirect Notice */}
-        {redirectTarget && (
-          <div className="bg-blue-50 border border-blue-200 text-blue-800 p-3 rounded-2xl text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-blue-600 flex-shrink-0" />
-            <span>Please sign in with authorized credentials to access this protected portal.</span>
+        )}
+        <button disabled={busy} className="editorial-button w-full">
+          {busy ? "Signing in…" : "Sign in →"}
+        </button>
+      </form>
+      <p className="mt-6 text-sm text-slate-500">
+        New to MedBridge?{" "}
+        <Link href="/signup" className="text-[#0B5C4C]">
+          Create an account
+        </Link>
+      </p>
+      <div className="mt-10 border-t border-slate-200/80 pt-5">
+        <button
+          aria-expanded={demo}
+          onClick={() => setDemo(!demo)}
+          className="text-sm text-slate-500"
+        >
+          Explore demo workspaces {demo ? "−" : "+"}
+        </button>
+        {demo && (
+          <div className="mt-4 divide-y divide-slate-200/70">
+            {roles.map((r) => (
+              <button
+                key={r.role}
+                disabled={busy}
+                className="flex w-full justify-between py-4 text-sm"
+                onClick={async () => {
+                  setBusy(true);
+                  setError("");
+                  try {
+                    const response = await fetch("/api/auth/demo-login", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ role: r.role }),
+                    });
+                    const data = await response.json();
+                    if (!response.ok)
+                      throw new Error(data.error || "Demo unavailable");
+                    window.dispatchEvent(new Event("medbridge_auth_changed"));
+                    router.push(data.redirectUrl);
+                    router.refresh();
+                  } catch (e) {
+                    setError(
+                      e instanceof Error ? e.message : "Demo unavailable",
+                    );
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                {r.label}
+                <span className="text-[#0B5C4C]">Open →</span>
+              </button>
+            ))}
           </div>
         )}
-
-        {/* Standard Email / Password Form */}
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-gray-200 shadow-sm space-y-4 text-xs">
-          {errorMsg && (
-            <div className="bg-rose-50 border border-rose-200 text-rose-700 p-3 rounded-xl text-xs font-medium">
-              {errorMsg}
-            </div>
-          )}
-
-          <form onSubmit={handleStandardLogin} className="space-y-3.5">
-            <div>
-              <label className="block font-semibold text-gray-700 mb-1">Email Address</label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="patient@example.com or staff@hospital.com"
-                  className="w-full pl-9 pr-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block font-semibold text-gray-700 mb-1">Password</label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  className="w-full pl-9 pr-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-[#2f7b62] hover:bg-[#266450] disabled:opacity-50 text-white py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition shadow"
-            >
-              {loading ? 'Signing in...' : 'Sign In'}
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </form>
-
-          <div className="pt-2 text-center text-xs text-gray-500">
-            Don&apos;t have an account?{' '}
-            <Link href="/signup" className="text-[#2f7b62] font-bold hover:underline">
-              Create an Account
-            </Link>
-          </div>
-        </div>
-
-        {/* Collapsible Quick Demo Role Cards (Dedicated for Evaluation on /login) */}
-        <div className="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden text-xs">
-          <button
-            type="button"
-            onClick={() => setShowDemoSection(!showDemoSection)}
-            className="w-full p-4 flex items-center justify-between bg-gray-50/70 hover:bg-gray-100/60 transition"
-          >
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#2f7b62]" />
-              <span className="font-extrabold text-xs text-gray-900">
-                Quick 1-Click Demo Persona Sign-In
-              </span>
-            </div>
-            {showDemoSection ? (
-              <ChevronUp className="w-4 h-4 text-gray-500" />
-            ) : (
-              <ChevronDown className="w-4 h-4 text-gray-500" />
-            )}
-          </button>
-
-          {showDemoSection && (
-            <div className="p-4 space-y-2.5 bg-white divide-y divide-gray-100">
-              <p className="text-[11px] text-gray-500 pb-1">
-                Select any seeded demo role to test full end-to-end functionality without typing credentials:
-              </p>
-              {DEMO_PERSONAS.map((persona) => {
-                const Icon = persona.icon;
-                const isCurrent = switchingRole === persona.role;
-                return (
-                  <div
-                    key={persona.role}
-                    className="pt-2.5 flex items-center justify-between gap-3"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className={`w-8 h-8 rounded-xl ${persona.color} text-white flex items-center justify-center flex-shrink-0`}>
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="font-bold text-gray-900 truncate">{persona.name}</div>
-                        <div className="text-[10px] text-gray-500 truncate">{persona.label} ({persona.email})</div>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      disabled={isCurrent}
-                      onClick={() => handleDemoLogin(persona)}
-                      className="bg-[#f0fdfa] hover:bg-[#2f7b62] text-[#2f7b62] hover:text-white border border-[#2f7b62]/30 px-3 py-1.5 rounded-xl font-bold text-[11px] transition flex items-center gap-1 flex-shrink-0"
-                    >
-                      <span>{isCurrent ? 'Loading...' : 'Sign In'}</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
       </div>
     </div>
   );
 }
-
-export default function LoginPage() {
+export default function Page() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-[#f8faf9] flex items-center justify-center text-xs text-gray-500 font-semibold">
-        Loading MedBridge Portal Auth...
-      </div>
-    }>
-      <LoginForm />
+    <Suspense fallback={<p className="editorial-page">Loading sign in…</p>}>
+      <Login />
     </Suspense>
   );
 }

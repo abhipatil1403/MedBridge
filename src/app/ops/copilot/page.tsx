@@ -14,9 +14,9 @@ export default async function OpsCopilotPage() {
       actions={
         <Link
           href="/ops/cases"
-          className="bg-gray-100 hover:bg-gray-200 text-gray-800 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"
+          className="bg-gray-100 hover:bg-gray-200 text-slate-800 px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 transition"
         >
-          <FileText className="w-4 h-4" />
+          <FileText strokeWidth={1.35} className="w-4 h-4" />
           <span>View Pipeline Board</span>
         </Link>
       }

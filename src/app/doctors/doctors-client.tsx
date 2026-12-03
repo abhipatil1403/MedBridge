@@ -41,15 +41,15 @@ export function DoctorsDirectoryClient({
     [initialDoctors, search, city, specialty, language],
   );
   return (
-    <div className="grid items-start gap-10 lg:grid-cols-[14rem_1fr]">
-      <aside className="space-y-5 lg:sticky lg:top-24">
+    <div className="space-y-7">
+      <aside className="grid items-end gap-4 border-y border-slate-200/80 py-5 sm:grid-cols-2 lg:grid-cols-5">
         <label className="block text-sm font-medium text-[#0B1F3A]">
           Search
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Name or hospital"
-            className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-3 text-base"
+            className="mt-2 w-full rounded-lg border border-slate-200/80 px-3 py-3 text-base"
           />
         </label>
         {[
@@ -86,7 +86,7 @@ export function DoctorsDirectoryClient({
             <select
               value={f.value}
               onChange={(e) => f.set(e.target.value)}
-              className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-base"
+              className="mt-2 w-full rounded-lg border border-slate-200/80 bg-white px-3 py-3 text-base"
             >
               <option value="">All</option>
               {f.options.map((o) => (

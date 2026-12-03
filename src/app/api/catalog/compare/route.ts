@@ -10,7 +10,7 @@ export async function GET(req: NextRequest) {
     supabaseAdmin
       .from("hospitals")
       .select(
-        "id,name,slug,city,accreditations,bed_count,image_url,cost_estimates(treatment_name,specialty_name,min_cost_usd,max_cost_usd)",
+        "id,name,slug,city,accreditations,bed_count,image_url,cost_estimates(treatment_name,specialty_name,min_cost_usd,max_cost_usd,hospital_stay_days,inclusions,exclusions,is_estimate)",
       )
       .in("id", ids)
       .neq("compliance", "BLOCKED")

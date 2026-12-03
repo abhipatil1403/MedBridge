@@ -66,8 +66,8 @@ export default async function ProviderPortalPage() {
       title={`${primaryHospital.name} · Provider Command Portal`}
       subtitle="Quotes, consultations and visa letters"
       actions={
-        <div className="flex items-center gap-2 bg-[#f0fdfa] border border-[#2f7b62]/30 px-3 py-1.5 rounded-xl text-xs text-[#2f7b62] font-bold">
-          <ShieldCheck className="w-4 h-4" />
+        <div className="flex items-center gap-2 bg-[#f0fdfa] border border-[#0B5C4C]/30 px-3 py-1.5 rounded-xl text-xs text-[#0B5C4C] font-medium">
+          <ShieldCheck strokeWidth={1.35} className="w-4 h-4" />
           <span>Accredited Hospital IPD Desk</span>
         </div>
       }

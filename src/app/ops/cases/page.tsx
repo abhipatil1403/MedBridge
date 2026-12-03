@@ -38,9 +38,9 @@ export default async function OpsCasesPage() {
         <div className="flex items-center gap-2">
           <Link
             href="/ops/copilot"
-            className="bg-[#2f7b62] hover:bg-[#266450] text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow"
+            className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 transition shadow"
           >
-            <PhoneCall className="w-4 h-4" />
+            <PhoneCall strokeWidth={1.35} className="w-4 h-4" />
             <span>Launch Phone Copilot</span>
           </Link>
         </div>

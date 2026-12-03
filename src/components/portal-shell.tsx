@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import React, { useState, useEffect, useRef } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import {
   FileText,
   PhoneCall,
@@ -22,17 +22,17 @@ import {
   HeartHandshake,
   PanelLeftClose,
   PanelLeftOpen,
-} from 'lucide-react';
-import { CurrencySelector } from './currency-selector';
-import { NotificationBell } from './notification-bell';
+} from "lucide-react";
+import { CurrencySelector } from "./currency-selector";
+import { NotificationBell } from "./notification-bell";
 
 export type PortalRole =
-  | 'patient'
-  | 'coordinator'
-  | 'compliance_reviewer'
-  | 'provider_owner'
-  | 'local_partner'
-  | 'admin';
+  | "patient"
+  | "coordinator"
+  | "compliance_reviewer"
+  | "provider_owner"
+  | "local_partner"
+  | "admin";
 
 interface NavItem {
   label: string;
@@ -43,89 +43,138 @@ interface NavItem {
 
 const ROLE_NAV: Record<
   PortalRole,
-  { title: string; color: string; badge: string; homeLink: string; items: NavItem[] }
+  {
+    title: string;
+    color: string;
+    badge: string;
+    homeLink: string;
+    items: NavItem[];
+  }
 > = {
   patient: {
-    title: 'Patient & Family Portal',
-    color: 'bg-[#0B5C4C]/10 text-[#0B5C4C] border-[#0B5C4C]/25',
-    badge: 'Patient / Family',
-    homeLink: '/patient/cases',
+    title: "Patient & Family Portal",
+    color: "bg-[#0B5C4C]/10 text-[#0B5C4C] border-[#0B5C4C]/25",
+    badge: "Patient / Family",
+    homeLink: "/patient/cases",
     items: [
-      { label: 'My Care Cases', href: '/patient/cases', icon: FileText, badge: 'Active' },
-      { label: 'Medical Visa & Trip', href: '/portal/visa', icon: Plane, badge: 'e-Med' },
-      { label: 'Cost Comparison', href: '/cost-comparison', icon: Scale },
-      { label: 'Compare Hospitals', href: '/compare', icon: ShieldCheck },
-      { label: 'Book Flights & Stays', href: '/book-flights', icon: Plane },
-      { label: 'Hospital Directory', href: '/hospitals', icon: Building2 },
+      {
+        label: "My Care Cases",
+        href: "/patient/cases",
+        icon: FileText,
+        badge: "Active",
+      },
+      {
+        label: "Medical Visa & Trip",
+        href: "/portal/visa",
+        icon: Plane,
+        badge: "e-Med",
+      },
+      { label: "Cost Comparison", href: "/cost-comparison", icon: Scale },
+      { label: "Compare Hospitals", href: "/compare", icon: ShieldCheck },
+      { label: "Book Flights & Stays", href: "/book-flights", icon: Plane },
+      { label: "Hospital Directory", href: "/hospitals", icon: Building2 },
     ],
   },
   coordinator: {
-    title: 'Operations & Care Management',
-    color: 'bg-[#14826D]/10 text-[#0B5C4C] border-[#14826D]/25',
-    badge: 'Care Coordinator',
-    homeLink: '/ops/cases',
+    title: "Operations & Care Management",
+    color: "bg-[#14826D]/10 text-[#0B5C4C] border-[#14826D]/25",
+    badge: "Care Coordinator",
+    homeLink: "/ops/cases",
     items: [
-      { label: 'Cases & Kanban', href: '/ops/cases', icon: FileText, badge: 'Live' },
-      { label: 'AI Phone Copilot', href: '/ops/copilot', icon: PhoneCall, badge: 'Groq' },
-      { label: 'Hospital Registry', href: '/hospitals', icon: Building2 },
-      { label: 'Specialist Directory', href: '/doctors', icon: Users },
-      { label: 'Surgical Packages', href: '/treatments', icon: Scale },
+      {
+        label: "Cases & Kanban",
+        href: "/ops/cases",
+        icon: FileText,
+        badge: "Live",
+      },
+      {
+        label: "AI Phone Copilot",
+        href: "/ops/copilot",
+        icon: PhoneCall,
+        badge: "Groq",
+      },
+      { label: "Hospital Registry", href: "/hospitals", icon: Building2 },
+      { label: "Specialist Directory", href: "/doctors", icon: Users },
+      { label: "Surgical Packages", href: "/treatments", icon: Scale },
     ],
   },
   provider_owner: {
-    title: 'Provider & Hospital Desk',
-    color: 'bg-[#0B1F3A]/10 text-[#0B1F3A] border-[#0B1F3A]/20',
-    badge: 'Hospital Desk',
-    homeLink: '/provider',
+    title: "Provider & Hospital Desk",
+    color: "bg-[#0B1F3A]/10 text-[#0B1F3A] border-[#0B1F3A]/20",
+    badge: "Hospital Desk",
+    homeLink: "/provider",
     items: [
-      { label: 'Provider Command Desk', href: '/provider', icon: Building2, badge: 'IPD' },
-      { label: 'Operations Pipeline', href: '/ops/cases', icon: FileText },
-      { label: 'Hospital Catalog', href: '/hospitals', icon: Building2 },
-      { label: 'Surgical Packages', href: '/treatments', icon: Scale },
+      {
+        label: "Provider Command Desk",
+        href: "/provider",
+        icon: Building2,
+        badge: "IPD",
+      },
+      { label: "Operations Pipeline", href: "/ops/cases", icon: FileText },
+      { label: "Hospital Catalog", href: "/hospitals", icon: Building2 },
+      { label: "Surgical Packages", href: "/treatments", icon: Scale },
     ],
   },
   compliance_reviewer: {
-    title: 'Regulatory & Ethics Workbench',
-    color: 'bg-[#D99B26]/10 text-[#9A6B11] border-[#D99B26]/30',
-    badge: 'NMC Clause 6.1',
-    homeLink: '/compliance',
+    title: "Regulatory & Ethics Workbench",
+    color: "bg-[#D99B26]/10 text-[#9A6B11] border-[#D99B26]/30",
+    badge: "NMC Clause 6.1",
+    homeLink: "/compliance",
     items: [
-      { label: 'Ethics & Redline Review', href: '/compliance', icon: ShieldCheck, badge: '6.1' },
-      { label: 'System Governance', href: '/admin', icon: Settings },
-      { label: 'Directory Audit', href: '/hospitals', icon: Building2 },
+      {
+        label: "Ethics & Redline Review",
+        href: "/compliance",
+        icon: ShieldCheck,
+        badge: "6.1",
+      },
+      { label: "System Governance", href: "/admin", icon: Settings },
+      { label: "Directory Audit", href: "/hospitals", icon: Building2 },
     ],
   },
   local_partner: {
-    title: 'Ground Logistics & Dispatch',
-    color: 'bg-slate-100 text-[#0B1F3A] border-slate-300',
-    badge: 'Ground Partner',
-    homeLink: '/partner',
+    title: "Ground Logistics & Dispatch",
+    color: "bg-slate-100 text-[#0B1F3A] border-slate-300",
+    badge: "Ground Partner",
+    homeLink: "/partner",
     items: [
-      { label: 'Assigned Dispatches', href: '/partner', icon: Truck, badge: 'DPDP' },
-      { label: 'Hospital Hubs', href: '/hospitals', icon: Building2 },
+      {
+        label: "Assigned Dispatches",
+        href: "/partner",
+        icon: Truck,
+        badge: "DPDP",
+      },
+      { label: "Hospital Hubs", href: "/hospitals", icon: Building2 },
     ],
   },
   admin: {
-    title: 'System Administration',
-    color: 'bg-rose-50 text-rose-700 border-rose-200',
-    badge: 'System Admin',
-    homeLink: '/admin',
+    title: "System Administration",
+    color: "bg-rose-50 text-rose-700 border-rose-200",
+    badge: "System Admin",
+    homeLink: "/admin",
     items: [
-      { label: 'Governance Console', href: '/admin', icon: Settings, badge: 'Root' },
-      { label: 'Operations Pipeline', href: '/ops/cases', icon: FileText },
-      { label: 'Compliance Workbench', href: '/compliance', icon: ShieldCheck },
-      { label: 'Ground Logistics', href: '/partner', icon: Truck },
+      {
+        label: "Governance Console",
+        href: "/admin",
+        icon: Settings,
+        badge: "Root",
+      },
+      { label: "Operations Pipeline", href: "/ops/cases", icon: FileText },
+      { label: "Compliance Workbench", href: "/compliance", icon: ShieldCheck },
+      { label: "Ground Logistics", href: "/partner", icon: Truck },
     ],
   },
 };
 
-const DEFAULT_PROFILES: Record<PortalRole, { name: string; email: string; initials: string }> = {
-  patient: { name: 'Amara Al-Mansoor', email: 'amara@demo.medbridge.in', initials: 'AA' },
-  coordinator: { name: 'Priya Sharma', email: 'priya.ops@medbridge.in', initials: 'PS' },
-  provider_owner: { name: 'Dr. Rajesh Sharma', email: 'rajesh.blk@medbridge.in', initials: 'RS' },
-  compliance_reviewer: { name: 'Ananya Sengupta', email: 'ananya.compliance@medbridge.in', initials: 'AS' },
-  local_partner: { name: 'Delhi Mobility Logistics', email: 'delhi.mobility@medbridge.in', initials: 'DM' },
-  admin: { name: 'Siddharth Nambiar', email: 'siddharth.admin@medbridge.in', initials: 'SN' },
+const DEFAULT_PROFILES: Record<
+  PortalRole,
+  { name: string; email: string; initials: string }
+> = {
+  patient: { name: "Patient", email: "", initials: "P" },
+  coordinator: { name: "Care team", email: "", initials: "CT" },
+  provider_owner: { name: "Provider", email: "", initials: "PR" },
+  compliance_reviewer: { name: "Compliance", email: "", initials: "CO" },
+  local_partner: { name: "Ground partner", email: "", initials: "GP" },
+  admin: { name: "Administrator", email: "", initials: "AD" },
 };
 
 export function PortalShell({
@@ -162,7 +211,7 @@ export function PortalShell({
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const res = await fetch('/api/auth/current-user');
+        const res = await fetch("/api/auth/current-user");
         const data = await res.json();
         if (data?.isAuthenticated && data?.profile) {
           setUserProfile(data.profile);
@@ -174,32 +223,36 @@ export function PortalShell({
     fetchUser();
 
     const handleAuthChange = () => fetchUser();
-    window.addEventListener('medbridge_auth_changed', handleAuthChange);
-    return () => window.removeEventListener('medbridge_auth_changed', handleAuthChange);
+    window.addEventListener("medbridge_auth_changed", handleAuthChange);
+    return () =>
+      window.removeEventListener("medbridge_auth_changed", handleAuthChange);
   }, []);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(e.target as Node)
+      ) {
         setProfileDropdownOpen(false);
       }
     };
     if (profileDropdownOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener("mousedown", handleClickOutside);
     }
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [profileDropdownOpen]);
 
   const handleLogout = async () => {
     try {
-      await fetch('/api/auth/logout', { method: 'POST' });
+      await fetch("/api/auth/logout", { method: "POST" });
       setUserProfile(null);
       setProfileDropdownOpen(false);
-      window.dispatchEvent(new Event('medbridge_auth_changed'));
-      router.push('/login');
+      window.dispatchEvent(new Event("medbridge_auth_changed"));
+      router.push("/login");
       router.refresh();
     } catch (err) {
-      console.error('Logout error:', err);
+      console.error("Logout error:", err);
     }
   };
 
@@ -207,10 +260,10 @@ export function PortalShell({
   const displayEmail = userProfile?.email || defaultProfile.email;
   const displayInitials =
     displayName
-      .split(' ')
+      .split(" ")
       .map((n) => n[0])
       .slice(0, 2)
-      .join('')
+      .join("")
       .toUpperCase() || defaultProfile.initials;
 
   return (
@@ -225,14 +278,18 @@ export function PortalShell({
               className="lg:hidden text-slate-600 hover:text-[#0B1F3A] p-1 rounded-lg border border-slate-200/80 cursor-pointer"
               aria-label="Toggle Menu"
             >
-              {mobileMenuOpen ? <X strokeWidth={1.35} className="w-4 h-4" /> : <Menu strokeWidth={1.35} className="w-4 h-4" />}
+              {mobileMenuOpen ? (
+                <X strokeWidth={1.35} className="w-4 h-4" />
+              ) : (
+                <Menu strokeWidth={1.35} className="w-4 h-4" />
+              )}
             </button>
 
             <button
               type="button"
               onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
               className="hidden lg:inline-flex text-slate-500 hover:text-[#0B1F3A] p-1 rounded-lg border border-slate-200/80 bg-[#FAFAF9] cursor-pointer"
-              title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
               {sidebarCollapsed ? (
                 <PanelLeftOpen strokeWidth={1.35} className="w-4 h-4" />
@@ -248,28 +305,41 @@ export function PortalShell({
                 alt="MedBridge India Logo"
                 className="w-6 h-6 object-contain shrink-0"
               />
-              <span className="hidden sm:inline font-bold text-xs text-[#0B1F3A] tracking-tight">
+              <span className="hidden sm:inline font-medium text-xs text-[#0B1F3A] tracking-tight">
                 MedBridge <span className="text-[#0B5C4C]">India</span>
               </span>
             </Link>
 
             <div className="h-4 w-px bg-slate-200 hidden sm:block shrink-0" />
 
-            <nav className="flex items-center gap-1 text-xs text-slate-500 overflow-hidden" aria-label="Breadcrumb">
-              <Link href={roleConfig.homeLink} className="hover:text-[#0B5C4C] font-semibold text-[#0B1F3A] truncate">
+            <nav
+              className="flex items-center gap-1 text-xs text-slate-500 overflow-hidden"
+              aria-label="Breadcrumb"
+            >
+              <Link
+                href={roleConfig.homeLink}
+                className="hover:text-[#0B5C4C] font-semibold text-[#0B1F3A] truncate"
+              >
                 {roleConfig.title}
               </Link>
               {caseNumber && (
                 <>
-                  <ChevronRight strokeWidth={1.35} className="w-3.5 h-3.5 text-slate-300 shrink-0" />
-                  <span className="font-mono text-[#0B5C4C] font-bold shrink-0">{caseNumber}</span>
+                  <ChevronRight
+                    strokeWidth={1.35}
+                    className="w-3.5 h-3.5 text-slate-300 shrink-0"
+                  />
+                  <span className="font-mono text-[#0B5C4C] font-medium shrink-0">
+                    {caseNumber}
+                  </span>
                 </>
               )}
             </nav>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span className={`hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold border ${roleConfig.color}`}>
+            <span
+              className={`hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold border ${roleConfig.color}`}
+            >
               {roleConfig.badge}
             </span>
 
@@ -280,18 +350,24 @@ export function PortalShell({
               <button
                 type="button"
                 onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                className="w-7 h-7 rounded-lg bg-[#0B1F3A] text-white font-bold text-[11px] hover:bg-[#0B5C4C] flex items-center justify-center transition cursor-pointer"
+                className="w-7 h-7 rounded-lg bg-[#0B1F3A] text-white font-medium text-xs hover:bg-[#0B5C4C] flex items-center justify-center transition cursor-pointer"
                 title={`${displayName} (${displayEmail})`}
               >
                 {displayInitials}
               </button>
 
               {profileDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-lg border border-slate-200/80 py-2 z-50">
+                <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-sm border border-slate-200/80 py-2 z-50">
                   <div className="px-3.5 py-2 border-b border-slate-100">
-                    <div className="font-bold text-xs text-[#0B1F3A] truncate">{displayName}</div>
-                    <div className="text-[10px] text-slate-500 truncate">{displayEmail}</div>
-                    <span className={`inline-block mt-1.5 text-[9px] px-1.5 py-0.5 rounded-md border font-semibold ${roleConfig.color}`}>
+                    <div className="font-medium text-xs text-[#0B1F3A] truncate">
+                      {displayName}
+                    </div>
+                    <div className="text-xs text-slate-500 truncate">
+                      {displayEmail}
+                    </div>
+                    <span
+                      className={`inline-block mt-1.5 text-xs px-1.5 py-0.5 rounded-md border font-semibold ${roleConfig.color}`}
+                    >
                       {roleConfig.badge}
                     </span>
                   </div>
@@ -301,7 +377,10 @@ export function PortalShell({
                       onClick={() => setProfileDropdownOpen(false)}
                       className="flex items-center gap-2 px-3.5 py-1.5 font-medium text-slate-700 hover:bg-[#FAFAF9]"
                     >
-                      <UserCircle strokeWidth={1.35} className="w-4 h-4 text-slate-400" />
+                      <UserCircle
+                        strokeWidth={1.35}
+                        className="w-4 h-4 text-slate-400"
+                      />
                       <span>Workspace Home</span>
                     </Link>
                     <Link
@@ -309,7 +388,10 @@ export function PortalShell({
                       onClick={() => setProfileDropdownOpen(false)}
                       className="flex items-center gap-2 px-3.5 py-1.5 font-medium text-slate-700 hover:bg-[#FAFAF9]"
                     >
-                      <ExternalLink strokeWidth={1.35} className="w-4 h-4 text-slate-400" />
+                      <ExternalLink
+                        strokeWidth={1.35}
+                        className="w-4 h-4 text-slate-400"
+                      />
                       <span>Public Marketplace</span>
                     </Link>
                     <Link
@@ -317,7 +399,10 @@ export function PortalShell({
                       onClick={() => setProfileDropdownOpen(false)}
                       className="flex items-center gap-2 px-3.5 py-1.5 font-medium text-[#0B5C4C] hover:bg-[#FAFAF9]"
                     >
-                      <Users strokeWidth={1.35} className="w-4 h-4 text-[#0B5C4C]" />
+                      <Users
+                        strokeWidth={1.35}
+                        className="w-4 h-4 text-[#0B5C4C]"
+                      />
                       <span>Switch Role Account</span>
                     </Link>
                   </div>
@@ -342,20 +427,21 @@ export function PortalShell({
       <div className="flex-1 flex w-full">
         <aside
           className={`hidden lg:flex flex-col shrink-0 bg-white border-r border-slate-200/80 transition-all duration-200 ${
-            sidebarCollapsed ? 'w-14' : 'w-60'
+            sidebarCollapsed ? "w-14" : "w-60"
           }`}
         >
           <div className="p-2.5 flex-1 flex flex-col justify-between gap-4">
             <nav className="space-y-0.5">
               {!sidebarCollapsed && (
-                <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <div className="px-2.5 py-1.5 text-xs font-medium uppercase tracking-wider text-slate-400">
                   Workspace
                 </div>
               )}
               {roleConfig.items.map((item) => {
                 const Icon = item.icon;
                 const isActive =
-                  pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
+                  pathname === item.href ||
+                  (item.href !== "/" && pathname.startsWith(item.href));
                 return (
                   <Link
                     key={item.href}
@@ -363,21 +449,25 @@ export function PortalShell({
                     title={item.label}
                     className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs transition ${
                       isActive
-                        ? 'bg-[#0B5C4C]/10 text-[#0B5C4C] font-semibold border border-[#0B5C4C]/20'
-                        : 'text-slate-600 hover:bg-[#FAFAF9] hover:text-[#0B1F3A] border border-transparent font-medium'
+                        ? "bg-[#0B5C4C]/10 text-[#0B5C4C] font-semibold border border-[#0B5C4C]/20"
+                        : "text-slate-600 hover:bg-[#FAFAF9] hover:text-[#0B1F3A] border border-transparent font-medium"
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Icon
                         strokeWidth={1.35}
-                        className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#0B5C4C]' : 'text-slate-400'}`}
+                        className={`w-4 h-4 shrink-0 ${isActive ? "text-[#0B5C4C]" : "text-slate-400"}`}
                       />
-                      {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                      {!sidebarCollapsed && (
+                        <span className="truncate">{item.label}</span>
+                      )}
                     </div>
                     {!sidebarCollapsed && item.badge && (
                       <span
-                        className={`text-[9px] px-1.5 py-0.5 rounded-md font-bold shrink-0 ${
-                          isActive ? 'bg-[#0B5C4C] text-white' : 'bg-slate-100 text-slate-600'
+                        className={`text-xs px-1.5 py-0.5 rounded-md font-medium shrink-0 ${
+                          isActive
+                            ? "bg-[#0B5C4C] text-white"
+                            : "bg-slate-100 text-slate-600"
                         }`}
                       >
                         {item.badge}
@@ -389,19 +479,20 @@ export function PortalShell({
             </nav>
 
             {!sidebarCollapsed && (
-              <div className="rounded-xl border border-slate-200/80 bg-[#FAFAF9] p-3 space-y-2">
-                <div className="flex items-center gap-1.5 text-[#0B5C4C] text-[11px] font-bold">
+              <div className="p-3 space-y-2 border-t border-slate-200/80">
+                <div className="flex items-center gap-1.5 text-[#0B5C4C] text-xs font-medium">
                   <HeartHandshake strokeWidth={1.35} className="w-4 h-4" />
                   <span>24/7 Care Desk</span>
                 </div>
-                <p className="text-[10px] text-slate-500 leading-snug">
-                  Hospital admissions, tarmac ambulances &amp; e-Med visa support.
+                <p className="text-xs text-slate-500 leading-snug">
+                  Hospital admissions, tarmac ambulances &amp; e-Med visa
+                  support.
                 </p>
                 <a
                   href="https://wa.me/911140844500"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg bg-[#0B1F3A] hover:bg-[#0B5C4C] text-white text-[11px] font-semibold transition"
+                  className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg bg-[#0B1F3A] hover:bg-[#0B5C4C] text-white text-xs font-semibold transition"
                 >
                   <PhoneCall strokeWidth={1.35} className="w-3.5 h-3.5" />
                   <span>+91 11 4084 4500</span>
@@ -417,8 +508,13 @@ export function PortalShell({
             <div className="w-64 bg-white h-full p-4 border-r border-slate-200 flex flex-col justify-between">
               <div className="space-y-3">
                 <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
-                  <span className="font-bold text-xs text-[#0B1F3A]">{roleConfig.title}</span>
-                  <button onClick={() => setMobileMenuOpen(false)} className="text-slate-400 p-1">
+                  <span className="font-medium text-xs text-[#0B1F3A]">
+                    {roleConfig.title}
+                  </span>
+                  <button
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="text-slate-400 p-1"
+                  >
                     <X strokeWidth={1.35} className="w-4 h-4" />
                   </button>
                 </div>
@@ -426,14 +522,17 @@ export function PortalShell({
                   {roleConfig.items.map((item) => {
                     const Icon = item.icon;
                     const isActive =
-                      pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
+                      pathname === item.href ||
+                      (item.href !== "/" && pathname.startsWith(item.href));
                     return (
                       <Link
                         key={item.href}
                         href={item.href}
                         onClick={() => setMobileMenuOpen(false)}
                         className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium ${
-                          isActive ? 'bg-[#0B5C4C]/10 text-[#0B5C4C] font-semibold' : 'text-slate-600'
+                          isActive
+                            ? "bg-[#0B5C4C]/10 text-[#0B5C4C] font-semibold"
+                            : "text-slate-600"
                         }`}
                       >
                         <span className="flex items-center gap-2">
@@ -464,23 +563,22 @@ export function PortalShell({
           <div className="rounded-xl border border-slate-200/80 bg-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1 min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#0B5C4C]">
+                <span className="text-xs font-medium uppercase tracking-wider text-[#0B5C4C]">
                   {roleConfig.title}
                 </span>
                 {stage && (
-                  <span className="rounded-md border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 text-[#0B5C4C] text-[10px] font-semibold px-2 py-0.5">
+                  <span className="rounded-md border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 text-[#0B5C4C] text-xs font-semibold px-2 py-0.5">
                     {stage}
                   </span>
                 )}
               </div>
-              <h1 className="text-lg sm:text-xl font-bold text-[#0B1F3A] tracking-tight truncate">
+              <h1 className="text-lg sm:text-xl font-medium text-[#0B1F3A] tracking-tight truncate">
                 {title}
               </h1>
-              {subtitle && (
-                <p className="text-xs text-slate-500 max-w-2xl line-clamp-2">{subtitle}</p>
-              )}
             </div>
-            {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
+            {actions && (
+              <div className="flex items-center gap-2 shrink-0">{actions}</div>
+            )}
           </div>
 
           <div>{children}</div>

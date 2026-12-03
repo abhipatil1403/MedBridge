@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { HospitalCard, ListedHospital } from "@/components/public-cards";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
+import { PriceDisplay } from "@/components/price-display";
 export function HospitalsDirectoryClient({
   initialHospitals,
   initialCity = "",
@@ -14,91 +15,143 @@ export function HospitalsDirectoryClient({
   const [search, setSearch] = useState(initialSearch);
   const [city, setCity] = useState(initialCity);
   const [accreditation, setAccreditation] = useState("");
+  const [specialty, setSpecialty] = useState("");
+  const [budget, setBudget] = useState("");
   useRealtimeSync(["hospitals", "doctors", "cost_estimates"]);
-  const cities = [...new Set(initialHospitals.map((h) => h.city))].sort();
+  const cities = [...new Set(initialHospitals.map((h) => h.city))]
+    .filter(Boolean)
+    .sort();
+  const specialties = [
+    ...new Set(
+      initialHospitals.flatMap(
+        (h) => h.cost_estimates?.map((c) => c.specialty_name) || [],
+      ),
+    ),
+  ]
+    .filter(Boolean)
+    .sort();
   const filtered = useMemo(
     () =>
       initialHospitals.filter((h) => {
+        const costs = h.cost_estimates || [];
         const text = [
           h.name,
           h.city,
           h.summary,
-          ...(h.cost_estimates || []).flatMap((c) => [
-            c.treatment_name,
-            c.specialty_name,
-          ]),
+          ...costs.flatMap((c) => [c.treatment_name, c.specialty_name]),
         ]
           .join(" ")
           .toLowerCase();
         return (
           (!city || h.city.toLowerCase().includes(city.toLowerCase())) &&
           (!accreditation || h.accreditations?.includes(accreditation)) &&
-          (!search || text.includes(search.toLowerCase()))
+          (!search || text.includes(search.toLowerCase())) &&
+          (!specialty || costs.some((c) => c.specialty_name === specialty)) &&
+          (!budget ||
+            costs.some(
+              (c) =>
+                c.min_cost_usd > 0 &&
+                c.min_cost_usd <= Number(budget) &&
+                (!specialty || c.specialty_name === specialty),
+            ))
         );
       }),
-    [initialHospitals, search, city, accreditation],
+    [initialHospitals, search, city, accreditation, specialty, budget],
   );
   return (
-    <div>
+    <div className="grid items-start gap-10 lg:grid-cols-[220px_minmax(0,1fr)]">
       <form
         onSubmit={(e) => e.preventDefault()}
-        className="mb-8 flex flex-wrap items-center gap-3 border-y border-slate-200 py-5"
+        className="divide-y divide-slate-200/80 border-t border-slate-200/80 lg:sticky lg:top-24"
       >
-        <input
-          aria-label="Hospital or specialty"
-          placeholder="Hospital, procedure or specialty"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="min-w-48 flex-1 rounded-full border border-slate-300 px-5 py-3 text-base"
-        />
-        <select
-          aria-label="City"
-          value={city}
-          onChange={(e) => setCity(e.target.value)}
-          className="rounded-full border border-slate-300 bg-white px-5 py-3 text-base"
-        >
-          <option value="">All cities</option>
-          {cities.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
-        <select
-          aria-label="Accreditation"
-          value={accreditation}
-          onChange={(e) => setAccreditation(e.target.value)}
-          className="rounded-full border border-slate-300 bg-white px-5 py-3 text-base"
-        >
-          <option value="">Accreditation</option>
-          <option>JCI</option>
-          <option>NABH</option>
-        </select>
-        {(search || city || accreditation) && (
-          <button
-            type="button"
-            onClick={() => {
-              setSearch("");
-              setCity("");
-              setAccreditation("");
-            }}
-            className="px-3 text-sm text-slate-500"
-          >
-            Reset
-          </button>
-        )}
-      </form>
-      <p className="mb-5 text-sm text-slate-500" aria-live="polite">
-        {filtered.length} hospitals
-      </p>
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((h) => (
-          <HospitalCard key={h.id} hospital={h} />
+        <label className="block py-5 text-sm">
+          Find a hospital
+          <input
+            className="editorial-field mt-3"
+            placeholder="Name or procedure"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </label>
+        {[
+          { label: "City", value: city, set: setCity, options: cities },
+          {
+            label: "Accreditation",
+            value: accreditation,
+            set: setAccreditation,
+            options: ["JCI", "NABH"],
+          },
+          {
+            label: "Specialty",
+            value: specialty,
+            set: setSpecialty,
+            options: specialties,
+          },
+        ].map((f) => (
+          <label key={f.label} className="block py-5 text-sm">
+            {f.label}
+            <select
+              className="editorial-field mt-3"
+              value={f.value}
+              onChange={(e) => f.set(e.target.value)}
+            >
+              <option value="">All {f.label.toLowerCase()}</option>
+              {f.options.map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+          </label>
         ))}
-      </div>
-      {!filtered.length && (
-        <p className="py-16 text-center text-base text-slate-500">
-          No matching hospitals. Try another city or specialty.
+        <label className="block py-5 text-sm">
+          Max package budget
+          <select
+            className="editorial-field mt-3"
+            value={budget}
+            onChange={(e) => setBudget(e.target.value)}
+          >
+            <option value="">Any budget</option>
+            {[5000, 10000, 20000, 50000].map((n) => (
+              <option key={n} value={n}>
+                USD {n.toLocaleString()}
+              </option>
+            ))}
+          </select>
+          {budget && (
+            <span className="mt-2 block text-xs text-slate-500">
+              Equivalent to{" "}
+              <PriceDisplay amountUsd={Number(budget)} size="sm" />
+            </span>
+          )}
+        </label>
+        <button
+          type="button"
+          className="py-5 text-sm text-slate-500 underline"
+          onClick={() => {
+            setSearch("");
+            setCity("");
+            setAccreditation("");
+            setSpecialty("");
+            setBudget("");
+          }}
+        >
+          Reset filters
+        </button>
+      </form>
+      <section>
+        <p className="mb-5 text-sm text-slate-500" aria-live="polite">
+          {filtered.length} hospitals
         </p>
-      )}
+        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          {filtered.map((h) => (
+            <HospitalCard key={h.id} hospital={h} />
+          ))}
+        </div>
+        {!filtered.length && (
+          <p className="border-t border-slate-200 py-16 text-slate-500">
+            No matching hospitals. Adjust your filters.
+          </p>
+        )}
+      </section>
     </div>
   );
 }

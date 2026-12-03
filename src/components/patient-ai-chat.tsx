@@ -1,9 +1,9 @@
-'use client';
-import { ConsultBookingModal } from '@/components/consult-booking-modal';
+"use client";
+import { ConsultBookingModal } from "@/components/consult-booking-modal";
 
-import { useState, useRef, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import { useState, useRef, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   Send,
   Bot,
@@ -21,16 +21,16 @@ import {
   Calendar,
   MapPin,
   Star,
-} from 'lucide-react';
-import { PriceDisplay } from '@/components/price-display';
+} from "lucide-react";
+import { PriceDisplay } from "@/components/price-display";
 
 interface AgentStep {
   label: string;
-  status: 'done' | 'running';
+  status: "done" | "running";
 }
 
 interface ChatMessage {
-  role: 'user' | 'assistant';
+  role: "user" | "assistant";
   content: string;
   agentSteps?: AgentStep[];
   uiCards?: any[];
@@ -46,15 +46,15 @@ export function PatientAIChat({
   initialPrompt?: string;
 }) {
   const router = useRouter();
-  const [bookingDoctor,setBookingDoctor]=useState<any>(null);
+  const [bookingDoctor, setBookingDoctor] = useState<any>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
-      role: 'assistant',
+      role: "assistant",
       content:
-        'Find hospitals, compare costs or request a specialist consultation.',
+        "Find hospitals, compare costs or request a specialist consultation.",
     },
   ]);
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [liveSteps, setLiveSteps] = useState<string[]>([]);
   const [emergencyAlert, setEmergencyAlert] = useState<string | null>(null);
@@ -63,15 +63,15 @@ export function PatientAIChat({
   const sentInitialPromptRef = useRef<string | null>(null);
 
   const quickPrompts = [
-    'Compare Cardiac hospitals in Delhi under $8,000',
-    'Create triage case for Knee Replacement in Delhi ($6,500)',
-    'Book video consult with Dr. Rajesh Sharma tomorrow',
-    'How does Indian Medical Visa work?',
-    'Connect with a Human Coordinator',
+    "Compare Cardiac hospitals in Delhi under $8,000",
+    "Create triage case for Knee Replacement in Delhi ($6,500)",
+    "Book video consult with Dr. Rajesh Sharma tomorrow",
+    "How does Indian Medical Visa work?",
+    "Connect with a Human Coordinator",
   ];
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
   useEffect(() => {
@@ -79,7 +79,11 @@ export function PatientAIChat({
   }, [messages, loading, liveSteps, emergencyAlert, showCoordinatorCTA]);
 
   useEffect(() => {
-    if (initialPrompt && initialPrompt.trim() && sentInitialPromptRef.current !== initialPrompt) {
+    if (
+      initialPrompt &&
+      initialPrompt.trim() &&
+      sentInitialPromptRef.current !== initialPrompt
+    ) {
       sentInitialPromptRef.current = initialPrompt;
       handleSend(initialPrompt);
     }
@@ -87,24 +91,33 @@ export function PatientAIChat({
 
   const deriveLiveStepLabels = (text: string): string[] => {
     const lower = text.toLowerCase();
-    if (lower.includes('book') || lower.includes('consult') || lower.includes('dr.')) {
+    if (
+      lower.includes("book") ||
+      lower.includes("consult") ||
+      lower.includes("dr.")
+    ) {
       return [
-        'Resolving Specialist Profile in Directory...',
-        'Checking IMC Clause 6.1 Compliance...',
-        'Booking Video Teleconsultation in Supabase...',
+        "Resolving Specialist Profile in Directory...",
+        "Checking IMC Clause 6.1 Compliance...",
+        "Booking Video Teleconsultation in Supabase...",
       ];
     }
-    if (lower.includes('case') || lower.includes('quote') || lower.includes('rfq') || lower.includes('triage')) {
+    if (
+      lower.includes("case") ||
+      lower.includes("quote") ||
+      lower.includes("rfq") ||
+      lower.includes("triage")
+    ) {
       return [
-        'Searching 105 JCI/NABH Hospitals...',
-        'Checking IMC Clause 6.1 Compliance...',
-        'Staging Case MB-2026-XXXX & 3 Hospital RFQs...',
+        "Searching 105 JCI/NABH Hospitals...",
+        "Checking IMC Clause 6.1 Compliance...",
+        "Staging Case MB-2026-XXXX & 3 Hospital RFQs...",
       ];
     }
     return [
-      'Searching 105 JCI/NABH Hospitals...',
-      'Checking Live Package Estimates...',
-      'Checking IMC Clause 6.1 Compliance...',
+      "Searching 105 JCI/NABH Hospitals...",
+      "Checking Live Package Estimates...",
+      "Checking IMC Clause 6.1 Compliance...",
     ];
   };
 
@@ -112,18 +125,23 @@ export function PatientAIChat({
     try {
       const compareItems = hospitals.slice(0, 4).map((h) => ({
         id: h.id,
-        type: 'hospital' as const,
+        type: "hospital" as const,
         name: h.name,
         image_url: h.image_url || undefined,
         city: h.city,
-        accreditations: Array.isArray(h.accreditations) ? h.accreditations : ['NABH'],
+        accreditations: Array.isArray(h.accreditations)
+          ? h.accreditations
+          : ["NABH"],
         public_rating: h.public_rating || 4.8,
       }));
-      localStorage.setItem('medbridge_compare_items', JSON.stringify(compareItems));
-      window.dispatchEvent(new Event('medbridge_compare_updated'));
-      router.push('/compare');
+      localStorage.setItem(
+        "medbridge_compare_items",
+        JSON.stringify(compareItems),
+      );
+      window.dispatchEvent(new Event("medbridge_compare_updated"));
+      router.push("/compare");
     } catch {
-      router.push('/compare');
+      router.push("/compare");
     }
   };
 
@@ -132,14 +150,21 @@ export function PatientAIChat({
     if (!text.trim() || loading) return;
 
     if (/connect with a human|human coordinator/i.test(text)) {
-      window.dispatchEvent(new CustomEvent('open_quote_modal',{detail:{procedure:'Coordinator callback'}}));
-      if(!textToSend)setInput('');
+      window.dispatchEvent(
+        new CustomEvent("open_quote_modal", {
+          detail: { procedure: "Coordinator callback" },
+        }),
+      );
+      if (!textToSend) setInput("");
       return;
     }
 
-    const newMessages: ChatMessage[] = [...messages, { role: 'user', content: text }];
+    const newMessages: ChatMessage[] = [
+      ...messages,
+      { role: "user", content: text },
+    ];
     setMessages(newMessages);
-    if (!textToSend) setInput('');
+    if (!textToSend) setInput("");
     setLoading(true);
 
     const plannedSteps = deriveLiveStepLabels(text);
@@ -152,11 +177,14 @@ export function PatientAIChat({
     }, 1600);
 
     try {
-      const res = await fetch('/api/ai/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/ai/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          messages: newMessages.map((m) => ({ role: m.role, content: m.content })),
+          messages: newMessages.map((m) => ({
+            role: m.role,
+            content: m.content,
+          })),
           caseId,
         }),
       });
@@ -179,9 +207,9 @@ export function PatientAIChat({
       setMessages((prev) => [
         ...prev,
         {
-          role: 'assistant',
+          role: "assistant",
           content:
-            'I apologize, but I encountered a network glitch while executing that workflow. Please try again or connect directly with our coordination team.',
+            "I apologize, but I encountered a network glitch while executing that workflow. Please try again or connect directly with our coordination team.",
         },
       ]);
     } finally {
@@ -195,10 +223,19 @@ export function PatientAIChat({
   return (
     <div
       className={`bg-white overflow-hidden flex flex-col ${
-        isFloating ? 'h-full' : 'rounded-xl border border-slate-200/80 h-[540px]'
+        isFloating
+          ? "h-full"
+          : "rounded-xl border border-slate-200/80 h-[540px]"
       }`}
     >
-      {bookingDoctor && <ConsultBookingModal isOpen onClose={()=>setBookingDoctor(null)} consultType="video" doctor={bookingDoctor}/>}
+      {bookingDoctor && (
+        <ConsultBookingModal
+          isOpen
+          onClose={() => setBookingDoctor(null)}
+          consultType="video"
+          doctor={bookingDoctor}
+        />
+      )}
       {/* Chat Header (Only show if not inside floating wrapper) */}
       {!isFloating && (
         <div className="bg-[#0B1F3A] px-4 py-3 text-white flex items-center justify-between border-b border-slate-800">
@@ -208,12 +245,16 @@ export function PatientAIChat({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-xs">MedBridge Action AI Agent</h3>
-                <span className="bg-[#14826D]/30 text-emerald-300 text-[10px] px-2 py-0.5 rounded-md font-semibold">
+                <h3 className="font-medium text-xs">
+                  MedBridge Action AI Agent
+                </h3>
+                <span className="bg-[#0B5C4C]/30 text-emerald-300 text-xs px-2 py-0.5 rounded-md font-semibold">
                   Live Tool-Calling
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400">Hospital Compare · Triage Case · Video Consult</p>
+              <p className="text-xs text-slate-400">
+                Hospital Compare · Triage Case · Video Consult
+              </p>
             </div>
           </div>
 
@@ -223,8 +264,9 @@ export function PatientAIChat({
               setShowCoordinatorCTA(false);
               setMessages([
                 {
-                  role: 'assistant',
-                  content: 'Agent session reset. How can I assist your medical travel plan today?',
+                  role: "assistant",
+                  content:
+                    "Agent session reset. How can I assist your medical travel plan today?",
                 },
               ]);
             }}
@@ -241,22 +283,29 @@ export function PatientAIChat({
       {emergencyAlert && (
         <div className="bg-[#fcdede] text-[#dc3545] border-b-2 border-[#dc3545] p-3 transition-all">
           <div className="flex items-start gap-2.5">
-            <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+            <AlertTriangle
+              strokeWidth={1.35}
+              className="w-5 h-5 flex-shrink-0 mt-0.5"
+            />
             <div className="space-y-1.5 text-xs font-medium">
-              <div className="font-bold uppercase tracking-wider text-xs">Emergency Alert</div>
-              <div className="whitespace-pre-line leading-relaxed text-[11px]">{emergencyAlert}</div>
+              <div className="font-medium uppercase tracking-wider text-xs">
+                Emergency Alert
+              </div>
+              <div className="whitespace-pre-line leading-relaxed text-xs">
+                {emergencyAlert}
+              </div>
               <div className="pt-1 flex flex-wrap gap-2">
                 <a
                   href="tel:112"
-                  className="bg-[#dc3545] text-white px-2.5 py-1 rounded-md font-bold text-[11px] flex items-center gap-1 hover:bg-red-700 transition"
+                  className="bg-[#dc3545] text-white px-2.5 py-1 rounded-md font-medium text-xs flex items-center gap-1 hover:bg-red-700 transition"
                 >
-                  <PhoneCall className="w-3 h-3" />
+                  <PhoneCall strokeWidth={1.35} className="w-3 h-3" />
                   <span>Call Emergency 112 (India)</span>
                 </a>
                 <button
                   type="button"
                   onClick={() => setEmergencyAlert(null)}
-                  className="bg-white text-gray-700 border border-gray-300 px-2 py-1 rounded-md text-[11px] font-medium"
+                  className="bg-white text-slate-700 border border-slate-200/80 px-2 py-1 rounded-md text-xs font-medium"
                 >
                   Dismiss
                 </button>
@@ -271,16 +320,24 @@ export function PatientAIChat({
         {messages
           .filter((m): m is ChatMessage => Boolean(m && m.role && m.content))
           .map((m, idx) => {
-            const isUser = m.role === 'user';
+            const isUser = m.role === "user";
             return (
               <div key={idx} className="space-y-2">
-                <div className={`flex items-start gap-2 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
+                <div
+                  className={`flex items-start gap-2 ${isUser ? "flex-row-reverse" : "flex-row"}`}
+                >
                   <div
                     className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-semibold ${
-                      isUser ? 'bg-gray-800 text-white' : 'bg-[#0B5C4C] text-white'
+                      isUser
+                        ? "bg-gray-800 text-white"
+                        : "bg-[#0B5C4C] text-white"
                     }`}
                   >
-                    {isUser ? <User className="w-3.5 h-3.5" /> : <Bot className="w-3.5 h-3.5" />}
+                    {isUser ? (
+                      <User strokeWidth={1.35} className="w-3.5 h-3.5" />
+                    ) : (
+                      <Bot strokeWidth={1.35} className="w-3.5 h-3.5" />
+                    )}
                   </div>
 
                   <div className={`max-w-[88%] space-y-2`}>
@@ -290,9 +347,12 @@ export function PatientAIChat({
                         {m.agentSteps.map((step, sIdx) => (
                           <span
                             key={sIdx}
-                            className="inline-flex items-center gap-1 bg-[#FAFAF9] border border-[#0B5C4C]/30 text-[#0B5C4C] text-[10px] font-bold px-2 py-0.5 rounded-full"
+                            className="inline-flex items-center gap-1 bg-[#FAFAF9] border border-[#0B5C4C]/30 text-[#0B5C4C] text-xs font-medium px-2 py-0.5 rounded-full"
                           >
-                            <CheckCircle2 className="w-2.5 h-2.5" />
+                            <CheckCircle2
+                              strokeWidth={1.35}
+                              className="w-2.5 h-2.5"
+                            />
                             <span>{step.label}</span>
                           </span>
                         ))}
@@ -303,8 +363,8 @@ export function PatientAIChat({
                     <div
                       className={`p-3 rounded-2xl text-xs leading-relaxed ${
                         isUser
-                          ? 'bg-[#0B5C4C] text-white rounded-tr-none'
-                          : 'bg-white text-gray-800 border border-slate-200/80/80 rounded-tl-none'
+                          ? "bg-[#0B5C4C] text-white rounded-tr-none"
+                          : "bg-white text-slate-800 border border-slate-200/80/80 rounded-tl-none"
                       }`}
                     >
                       <div className="whitespace-pre-line">{m.content}</div>
@@ -314,21 +374,49 @@ export function PatientAIChat({
                     {!isUser && m.uiCards && m.uiCards.length > 0 && (
                       <div className="space-y-2">
                         {m.uiCards.map((card, cIdx) => {
-                          if(card.type==='intake_required') return <button key={cIdx} onClick={()=>{if(card.doctor)setBookingDoctor(card.doctor);else window.dispatchEvent(new CustomEvent('open_quote_modal',{detail:{procedure:card.procedure,specialty:card.specialty}}));}} className="rounded-full bg-[#0B5C4C] px-5 py-3 text-sm text-white">Add contact details &amp; create case</button>;
-                          if (card.type === 'hospital_comparison' && Array.isArray(card.hospitals)) {
+                          if (card.type === "intake_required")
+                            return (
+                              <button
+                                key={cIdx}
+                                onClick={() => {
+                                  if (card.doctor)
+                                    setBookingDoctor(card.doctor);
+                                  else
+                                    window.dispatchEvent(
+                                      new CustomEvent("open_quote_modal", {
+                                        detail: {
+                                          procedure: card.procedure,
+                                          specialty: card.specialty,
+                                        },
+                                      }),
+                                    );
+                                }}
+                                className="rounded-full bg-[#0B5C4C] px-5 py-3 text-sm text-white"
+                              >
+                                Add contact details &amp; create case
+                              </button>
+                            );
+                          if (
+                            card.type === "hospital_comparison" &&
+                            Array.isArray(card.hospitals)
+                          ) {
                             return (
                               <div
                                 key={cIdx}
                                 className="bg-white border border-[#0B5C4C]/30 rounded-2xl p-3 space-y-2.5"
                               >
-                                <div className="flex items-center justify-between border-b border-gray-100 pb-2">
+                                <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
                                   <div className="flex items-center gap-1.5">
-                                    <Building2 className="w-3.5 h-3.5 text-[#0B5C4C]" />
-                                    <span className="font-extrabold text-[11px] text-[#0B1F3A]">
-                                      Accredited Hospital Matches ({card.hospitals.length})
+                                    <Building2
+                                      strokeWidth={1.35}
+                                      className="w-3.5 h-3.5 text-[#0B5C4C]"
+                                    />
+                                    <span className="font-medium text-xs text-[#0B1F3A]">
+                                      Accredited Hospital Matches (
+                                      {card.hospitals.length})
                                     </span>
                                   </div>
-                                  <span className="text-[9px] font-bold uppercase text-[#0B5C4C] bg-[#FAFAF9] px-2 py-0.5 rounded-full">
+                                  <span className="text-xs font-medium uppercase text-[#0B5C4C] bg-[#FAFAF9] px-2 py-0.5 rounded-full">
                                     IMC Compliant
                                   </span>
                                 </div>
@@ -337,26 +425,34 @@ export function PatientAIChat({
                                   {card.hospitals.map((h: any) => (
                                     <div
                                       key={h.id}
-                                      className="bg-gray-50 rounded-xl p-2.5 border border-gray-100 flex items-center justify-between gap-2"
+                                      className="p-2.5 flex items-center justify-between gap-2 border-t border-slate-200/80"
                                     >
                                       <div className="min-w-0">
-                                        <div className="font-bold text-[11px] text-gray-900 truncate">
+                                        <div className="font-medium text-xs text-slate-900 truncate">
                                           {h.name}
                                         </div>
-                                        <div className="text-[10px] text-gray-500 flex items-center gap-1.5 mt-0.5">
+                                        <div className="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5">
                                           <span className="flex items-center gap-0.5">
-                                            <MapPin className="w-2.5 h-2.5" />
+                                            <MapPin
+                                              strokeWidth={1.35}
+                                              className="w-2.5 h-2.5"
+                                            />
                                             {h.city}
                                           </span>
                                           <span>•</span>
                                           <span className="text-emerald-700 font-semibold">
-                                            {h.accreditations?.slice(0, 2).join('/')}
+                                            {h.accreditations
+                                              ?.slice(0, 2)
+                                              .join("/")}
                                           </span>
                                           {h.public_rating && (
                                             <>
                                               <span>•</span>
-                                              <span className="flex items-center gap-0.5 text-amber-600 font-bold">
-                                                <Star className="w-2.5 h-2.5 fill-amber-500" />
+                                              <span className="flex items-center gap-0.5 text-amber-600 font-medium">
+                                                <Star
+                                                  strokeWidth={1.35}
+                                                  className="w-2.5 h-2.5 fill-amber-500"
+                                                />
                                                 {h.public_rating}
                                               </span>
                                             </>
@@ -371,7 +467,7 @@ export function PatientAIChat({
                                           size="xs"
                                           className="text-[#0B5C4C]"
                                         />
-                                        <div className="text-[9px] text-gray-400">
+                                        <div className="text-xs text-slate-400">
                                           ~{h.stay_days || 6}d stay
                                         </div>
                                       </div>
@@ -381,97 +477,135 @@ export function PatientAIChat({
 
                                 <button
                                   type="button"
-                                  onClick={() => handleOpenSideBySideCompare(card.hospitals)}
-                                  className="w-full bg-[#0B5C4C] hover:bg-[#094A3D] text-white py-2 px-3 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                                  onClick={() =>
+                                    handleOpenSideBySideCompare(card.hospitals)
+                                  }
+                                  className="w-full bg-[#0B5C4C] hover:bg-[#094A3D] text-white py-2 px-3 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer"
                                 >
-                                  <Scale className="w-3.5 h-3.5" />
+                                  <Scale
+                                    strokeWidth={1.35}
+                                    className="w-3.5 h-3.5"
+                                  />
                                   <span>Open Side-by-Side Compare</span>
-                                  <ArrowRight className="w-3.5 h-3.5" />
+                                  <ArrowRight
+                                    strokeWidth={1.35}
+                                    className="w-3.5 h-3.5"
+                                  />
                                 </button>
                               </div>
                             );
                           }
 
-                          if (card.type === 'triage_case_created') {
+                          if (card.type === "triage_case_created") {
                             return (
                               <div
                                 key={cIdx}
-                                className="bg-white border-2 border-[#0B5C4C]/40 rounded-2xl p-3 space-y-2.5"
+                                className="bg-white border border-slate-200/80 rounded-2xl p-3 space-y-2.5"
                               >
-                                <div className="flex items-center justify-between border-b border-gray-100 pb-2">
+                                <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
                                   <div className="flex items-center gap-1.5">
-                                    <FileCheck2 className="w-4 h-4 text-[#0B5C4C]" />
-                                    <span className="font-extrabold text-xs text-[#0B1F3A]">
+                                    <FileCheck2
+                                      strokeWidth={1.35}
+                                      className="w-4 h-4 text-[#0B5C4C]"
+                                    />
+                                    <span className="font-medium text-xs text-[#0B1F3A]">
                                       Case {card.case_number} Created
                                     </span>
                                   </div>
-                                  <span className="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-2 py-0.5 rounded-full">
+                                  <span className="bg-emerald-100 text-emerald-800 text-xs font-medium px-2 py-0.5 rounded-full">
                                     3 RFQs Pre-Staged
                                   </span>
                                 </div>
 
-                                <div className="text-[11px] text-gray-600 space-y-1">
+                                <div className="text-xs text-slate-600 space-y-1">
                                   <div>
-                                    <span className="text-gray-400">Specialty:</span>{' '}
-                                    <strong className="text-gray-900">{card.specialty}</strong> · {card.city}
+                                    <span className="text-slate-400">
+                                      Specialty:
+                                    </span>{" "}
+                                    <strong className="text-slate-900">
+                                      {card.specialty}
+                                    </strong>{" "}
+                                    · {card.city}
                                   </div>
                                   <div>
-                                    <span className="text-gray-400">Staged Hospitals:</span>{' '}
-                                    <span className="font-medium text-gray-800">
-                                      {card.staged_hospitals?.map((h: any) => h.name).join(', ')}
+                                    <span className="text-slate-400">
+                                      Staged Hospitals:
+                                    </span>{" "}
+                                    <span className="font-medium text-slate-800">
+                                      {card.staged_hospitals
+                                        ?.map((h: any) => h.name)
+                                        .join(", ")}
                                     </span>
                                   </div>
                                 </div>
 
                                 <Link
                                   href={`/patient/cases/${card.case_id}`}
-                                  className="w-full bg-[#0B1F3A] hover:bg-[#1b2e4b] text-white py-2 px-3 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition"
+                                  className="w-full bg-[#0B1F3A] hover:bg-[#1b2e4b] text-white py-2 px-3 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5 transition"
                                 >
                                   <span>Open My Case Portal</span>
-                                  <ArrowRight className="w-3.5 h-3.5" />
+                                  <ArrowRight
+                                    strokeWidth={1.35}
+                                    className="w-3.5 h-3.5"
+                                  />
                                 </Link>
                               </div>
                             );
                           }
 
-                          if (card.type === 'teleconsult_booked') {
+                          if (card.type === "teleconsult_booked") {
                             return (
                               <div
                                 key={cIdx}
-                                className="bg-white border-2 border-emerald-300 rounded-2xl p-3 space-y-2.5"
+                                className="bg-white border border-slate-200/80 rounded-2xl p-3 space-y-2.5"
                               >
-                                <div className="flex items-center justify-between border-b border-gray-100 pb-2">
+                                <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
                                   <div className="flex items-center gap-1.5">
-                                    <Video className="w-4 h-4 text-[#0B5C4C]" />
-                                    <span className="font-extrabold text-xs text-[#0B1F3A]">
+                                    <Video
+                                      strokeWidth={1.35}
+                                      className="w-4 h-4 text-[#0B5C4C]"
+                                    />
+                                    <span className="font-medium text-xs text-[#0B1F3A]">
                                       Video Teleconsult Requested
                                     </span>
                                   </div>
-                                  <span className="bg-blue-100 text-blue-800 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">
+                                  <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2 py-0.5 rounded-full uppercase">
                                     {card.case_number}
                                   </span>
                                 </div>
 
-                                <div className="bg-[#FAFAF9] p-2.5 rounded-xl border border-[#0B5C4C]/20 space-y-1 text-[11px]">
-                                  <div className="font-bold text-gray-900">{card.doctor_name}</div>
-                                  <div className="text-gray-600">
+                                <div className="p-2.5 space-y-1 text-xs border-t border-slate-200/80">
+                                  <div className="font-medium text-slate-900">
+                                    {card.doctor_name}
+                                  </div>
+                                  <div className="text-slate-600">
                                     {card.specialty} · {card.hospital_name}
                                   </div>
-                                  <div className="flex items-center justify-between pt-1 text-[10px]">
-                                    <span className="flex items-center gap-1 text-gray-700 font-medium">
-                                      <Calendar className="w-3 h-3 text-[#0B5C4C]" />
+                                  <div className="flex items-center justify-between pt-1 text-xs">
+                                    <span className="flex items-center gap-1 text-slate-700 font-medium">
+                                      <Calendar
+                                        strokeWidth={1.35}
+                                        className="w-3 h-3 text-[#0B5C4C]"
+                                      />
                                       {card.preferred_date} ({card.timezone})
                                     </span>
-                                    <PriceDisplay amountUsd={card.fee_usd} size="xs" className="text-[#0B5C4C]" />
+                                    <PriceDisplay
+                                      amountUsd={card.fee_usd}
+                                      size="xs"
+                                      className="text-[#0B5C4C]"
+                                    />
                                   </div>
                                 </div>
 
                                 <Link
                                   href={`/patient/cases/${card.case_id}`}
-                                  className="w-full bg-[#0B5C4C] hover:bg-[#094A3D] text-white py-2 px-3 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition"
+                                  className="w-full bg-[#0B5C4C] hover:bg-[#094A3D] text-white py-2 px-3 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5 transition"
                                 >
                                   <span>Open Case & Video Portal</span>
-                                  <ArrowRight className="w-3.5 h-3.5" />
+                                  <ArrowRight
+                                    strokeWidth={1.35}
+                                    className="w-3.5 h-3.5"
+                                  />
                                 </Link>
                               </div>
                             );
@@ -490,17 +624,20 @@ export function PatientAIChat({
         {/* Real-Time Agent Step Badges while tools execute */}
         {loading && (
           <div className="bg-white p-3 rounded-2xl border border-[#0B5C4C]/30 space-y-1.5 max-w-[90%]">
-            <div className="flex items-center gap-2 text-[11px] font-bold text-[#0B1F3A]">
-              <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#0B5C4C]" />
+            <div className="flex items-center gap-2 text-xs font-medium text-[#0B1F3A]">
+              <RefreshCw
+                strokeWidth={1.35}
+                className="w-3.5 h-3.5 animate-spin text-[#0B5C4C]"
+              />
               <span>AI Agent Executing Workflows...</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {liveSteps.map((step, i) => (
                 <span
                   key={i}
-                  className="inline-flex items-center gap-1 bg-[#FAFAF9] border border-[#0B5C4C]/30 text-[#0B5C4C] text-[10px] font-semibold px-2 py-0.5 rounded-full animate-pulse"
+                  className="inline-flex items-center gap-1 bg-[#FAFAF9] border border-[#0B5C4C]/30 text-[#0B5C4C] text-xs font-semibold px-2 py-0.5 rounded-full animate-pulse"
                 >
-                  <Sparkles className="w-2.5 h-2.5" />
+                  <Sparkles strokeWidth={1.35} className="w-2.5 h-2.5" />
                   <span>{step}</span>
                 </span>
               ))}
@@ -510,19 +647,26 @@ export function PatientAIChat({
 
         {/* Human Coordinator Referral CTA */}
         {showCoordinatorCTA && (
-          <div className="bg-[#FAFAF9] border border-[#0B5C4C]/40 rounded-xl p-3 flex flex-col gap-2">
+          <div className="p-3 flex flex-col gap-2 border-t border-slate-200/80">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#0B5C4C]" />
-              <h5 className="font-bold text-xs text-gray-900">Connect with Care Coordinator</h5>
+              <CheckCircle2
+                strokeWidth={1.35}
+                className="w-4 h-4 text-[#0B5C4C]"
+              />
+              <h5 className="font-medium text-xs text-slate-900">
+                Connect with Care Coordinator
+              </h5>
             </div>
-            <p className="text-[11px] text-gray-600">Priya Sharma is on standby to evaluate your scans.</p>
+            <p className="text-xs text-slate-600">
+              Priya Sharma is on standby to evaluate your scans.
+            </p>
             <a
               href="https://wa.me/919811122222?text=Hello%20MedBridge%20Team%2C%20I%20would%20like%20a%20clinical%20evaluation%20for%20my%20case."
               target="_blank"
               rel="noreferrer"
               className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition"
             >
-              <PhoneCall className="w-3 h-3" />
+              <PhoneCall strokeWidth={1.35} className="w-3 h-3" />
               <span>WhatsApp Coordinator</span>
             </a>
           </div>
@@ -532,14 +676,17 @@ export function PatientAIChat({
       </div>
 
       {/* Quick Prompts Bar */}
-      <div className="px-3 py-1.5 bg-gray-50 border-t border-slate-200/80 flex gap-1.5 overflow-x-auto no-scrollbar">
+      <div className="px-3 py-1.5 bg-slate-50 border-t border-slate-200/80 flex gap-1.5 overflow-x-auto no-scrollbar">
         {quickPrompts.map((prompt, i) => (
           <button
             key={i}
             onClick={() => handleSend(prompt)}
-            className="flex-shrink-0 text-[10px] bg-white border border-gray-300 hover:border-[#0B5C4C] hover:text-[#0B5C4C] text-gray-700 px-2 py-0.5 rounded-full transition flex items-center gap-1 font-medium cursor-pointer"
+            className="flex-shrink-0 text-xs bg-white border border-slate-200/80 hover:border-[#0B5C4C] hover:text-[#0B5C4C] text-slate-700 px-2 py-0.5 rounded-full transition flex items-center gap-1 font-medium cursor-pointer"
           >
-            <Sparkles className="w-2.5 h-2.5 text-[#0B5C4C]" />
+            <Sparkles
+              strokeWidth={1.35}
+              className="w-2.5 h-2.5 text-[#0B5C4C]"
+            />
             <span>{prompt}</span>
           </button>
         ))}
@@ -558,7 +705,7 @@ export function PatientAIChat({
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask to compare hospitals, start a case, or book a consult..."
-          className="flex-1 bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#0B5C4C] transition"
+          className="flex-1 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0B5C4C] transition"
           disabled={loading}
         />
         <button
@@ -567,7 +714,7 @@ export function PatientAIChat({
           className="bg-[#0B5C4C] hover:bg-[#094A3D] disabled:opacity-50 text-white p-2 rounded-xl transition flex items-center justify-center shadow cursor-pointer"
           aria-label="Send message"
         >
-          <Send className="w-3.5 h-3.5" />
+          <Send strokeWidth={1.35} className="w-3.5 h-3.5" />
         </button>
       </form>
     </div>

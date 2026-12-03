@@ -24,3 +24,11 @@ Use test accounts and synthetic records in the project's test environment.
 8. Interrupt and restore the realtime connection, then switch back to an inactive tab. Confirm state refreshes after reconnect/focus and no medical row payload appears in the event stream.
 
 `node scripts/inspect-runtime-schema.mjs` reads schema metadata without printing credentials or patient records. Its optional `--fixture` writes an ignored schema-only fixture for local diagnostics; it does not reproduce all database constraints or substitute for these acceptance checks.
+
+## Partner applications
+
+Apply `migrations/202612040001_partner_applications.sql` after the workflow migration. The public `/ccp` form writes through `/api/partner-applications`; applicant details are server-only and the admin queue refreshes through the existing realtime invalidation stream. A failed insert returns HTTP 503 and never shows a confirmation. This migration has not been applied to the hosted project in this session.
+
+Patient registration now uses Supabase Auth. Set the production Site URL and allow `https://<your-domain>/auth/callback` in Supabase Auth redirect URLs (and preview domains you explicitly use). Public sign-up always creates a patient profile; staff/provider roles must be provisioned by an administrator.
+
+Care-plan requests save a message to the authorized case. They do not process a payment, issue a receipt, or mark a case paid. A payment gateway must confirm payments separately before activation.

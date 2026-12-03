@@ -33,8 +33,8 @@ export default async function CompliancePage() {
       title="Regulatory Ethics & Compliance Workbench"
       subtitle="Catalog reviews and approvals"
       actions={
-        <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl text-xs text-amber-900 font-bold">
-          <ShieldCheck className="w-4 h-4 text-amber-700" />
+        <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl text-xs text-amber-900 font-medium">
+          <ShieldCheck strokeWidth={1.35} className="w-4 h-4 text-amber-700" />
           <span>Clause 6.1 Active</span>
         </div>
       }

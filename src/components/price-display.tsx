@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import { useCurrency } from '@/context/currency-context';
+import React, { useState, useEffect } from "react";
+import { useCurrency } from "@/context/currency-context";
 
 export interface PriceDisplayProps {
   amountUsd?: number | null | undefined;
@@ -12,7 +12,7 @@ export interface PriceDisplayProps {
   showEstimateNotice?: boolean;
   className?: string;
   subTextClassName?: string;
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  size?: "xs" | "sm" | "md" | "lg" | "xl";
 }
 
 export function PriceDisplay({
@@ -22,9 +22,9 @@ export function PriceDisplay({
   maxAmount,
   showBaseUsdHint = false,
   showEstimateNotice = false,
-  className = '',
-  subTextClassName = '',
-  size = 'md',
+  className = "",
+  subTextClassName = "",
+  size = "md",
 }: PriceDisplayProps) {
   const { selectedCurrency, formatRange, currentMeta } = useCurrency();
   const [mounted, setMounted] = useState(false);
@@ -37,7 +37,9 @@ export function PriceDisplay({
   }, []);
 
   if (finalAmount == null || isNaN(finalAmount)) {
-    return <span className={`text-gray-400 font-normal ${className}`}>Inquire</span>;
+    return (
+      <span className={`text-slate-400 font-normal ${className}`}>Inquire</span>
+    );
   }
 
   // Safe SSR fallback to avoid hydration mismatch
@@ -53,14 +55,14 @@ export function PriceDisplay({
 
   // Size typography classes
   const sizeClasses = {
-    xs: 'text-xs font-bold',
-    sm: 'text-sm font-bold',
-    md: 'text-base font-extrabold',
-    lg: 'text-lg sm:text-xl font-black',
-    xl: 'text-2xl sm:text-3xl font-black',
+    xs: "text-xs font-medium",
+    sm: "text-sm font-medium",
+    md: "text-base font-medium",
+    lg: "text-lg sm:text-xl font-medium",
+    xl: "text-2xl sm:text-3xl font-medium",
   }[size];
 
-  const isNonUsd = selectedCurrency !== 'USD';
+  const isNonUsd = selectedCurrency !== "USD";
   const usdReference =
     finalMax && finalMax > finalAmount
       ? `$${finalAmount.toLocaleString()} – $${finalMax.toLocaleString()} USD`
@@ -69,20 +71,22 @@ export function PriceDisplay({
   return (
     <span className="inline-flex flex-col leading-tight">
       <span className={`${sizeClasses} ${className}`}>
-        {formattedPrice}{' '}
-        <span className="text-[0.75em] font-bold text-gray-500 uppercase tracking-wider">
+        {formattedPrice}{" "}
+        <span className="text-[0.75em] font-medium text-slate-500 uppercase tracking-wider">
           {currentMeta.code}
         </span>
       </span>
 
       {isNonUsd && showBaseUsdHint && (
-        <span className={`text-[10px] text-gray-400 font-medium ${subTextClassName}`}>
+        <span
+          className={`text-xs text-slate-400 font-medium ${subTextClassName}`}
+        >
           ≈ {usdReference}
         </span>
       )}
 
       {showEstimateNotice && (
-        <span className="text-[10px] text-amber-700/80 font-medium block">
+        <span className="text-xs text-amber-700/80 font-medium block">
           *Non-binding indicative estimate
         </span>
       )}

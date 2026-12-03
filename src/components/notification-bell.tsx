@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { Bell, CheckCheck, Clock, ExternalLink } from 'lucide-react';
-import { InAppNotification } from '@/types/database';
-import { useRealtimeSync } from '@/hooks/use-realtime-sync';
+import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Bell, CheckCheck, Clock, ExternalLink } from "lucide-react";
+import { InAppNotification } from "@/types/database";
+import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 
 export function NotificationBell() {
   const [open, setOpen] = useState(false);
@@ -17,14 +17,14 @@ export function NotificationBell() {
   const router = useRouter();
 
   // Instant live update on Supabase notifications & cases events
-  useRealtimeSync(['notifications', 'cases'], () => {
+  useRealtimeSync(["notifications", "cases"], () => {
     fetchNotifications();
   });
 
   const fetchNotifications = async () => {
     try {
       setLoading(true);
-      const res = await fetch('/api/notifications');
+      const res = await fetch("/api/notifications");
       const data = await res.json();
       if (data.notifications) {
         setNotifications(data.notifications);
@@ -48,15 +48,18 @@ export function NotificationBell() {
   // Close dropdown on click outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node)
+      ) {
         setOpen(false);
       }
     };
     if (open) {
-      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener("mousedown", handleClickOutside);
     }
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [open]);
 
@@ -64,9 +67,9 @@ export function NotificationBell() {
     if (markingAll || unreadCount === 0) return;
     setMarkingAll(true);
     try {
-      await fetch('/api/notifications', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+      await fetch("/api/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ markAll: true }),
       });
       setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
@@ -82,14 +85,14 @@ export function NotificationBell() {
     if (!notif.is_read) {
       // Optimistic update
       setNotifications((prev) =>
-        prev.map((n) => (n.id === notif.id ? { ...n, is_read: true } : n))
+        prev.map((n) => (n.id === notif.id ? { ...n, is_read: true } : n)),
       );
       setUnreadCount((prev) => Math.max(0, prev - 1));
 
       // Update on server
-      fetch('/api/notifications', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+      fetch("/api/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ notificationId: notif.id }),
       }).catch(() => {});
     }
@@ -110,13 +113,13 @@ export function NotificationBell() {
       const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
       const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-      if (diffMins < 1) return 'Just now';
+      if (diffMins < 1) return "Just now";
       if (diffMins < 60) return `${diffMins}m ago`;
       if (diffHours < 24) return `${diffHours}h ago`;
-      if (diffDays === 1) return 'Yesterday';
+      if (diffDays === 1) return "Yesterday";
       return `${diffDays}d ago`;
     } catch {
-      return 'Recently';
+      return "Recently";
     }
   };
 
@@ -128,27 +131,29 @@ export function NotificationBell() {
           setOpen(!open);
           if (!open) fetchNotifications();
         }}
-        className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gray-50 border border-gray-200 text-gray-700 hover:text-[#2f7b62] hover:bg-[#f0fdfa] flex items-center justify-center transition shadow-2xs shrink-0 cursor-pointer"
+        className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-slate-50 border border-slate-200/80 text-slate-700 hover:text-[#0B5C4C] hover:bg-[#f0fdfa] flex items-center justify-center transition shadow-2xs shrink-0 cursor-pointer"
         title="Notifications"
         aria-label="View notifications"
       >
-        <Bell className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
+        <Bell strokeWidth={1.35} className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white font-bold text-[10px] flex items-center justify-center border-2 border-white animate-pulse">
-            {unreadCount > 9 ? '9+' : unreadCount}
+          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white font-medium text-xs flex items-center justify-center border-2 border-white animate-pulse">
+            {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
       </button>
 
       {/* Popover Dropdown */}
       {open && (
-        <div className="absolute top-full right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-24px)] rounded-2xl bg-white shadow-xl border border-gray-200 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute top-full right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-24px)] rounded-2xl bg-white shadow-sm border border-slate-200/80 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
           {/* Header */}
-          <div className="p-3.5 bg-gray-50/80 border-b border-gray-100 flex items-center justify-between">
+          <div className="p-3.5 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <h4 className="font-extrabold text-sm text-[#0f1b2d]">Notifications</h4>
+              <h4 className="font-medium text-sm text-[#0B1F3A]">
+                Notifications
+              </h4>
               {unreadCount > 0 && (
-                <span className="bg-[#2f7b62] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                <span className="bg-[#0B5C4C] text-white text-xs font-medium px-2 py-0.5 rounded-full">
                   {unreadCount} new
                 </span>
               )}
@@ -159,16 +164,16 @@ export function NotificationBell() {
                 type="button"
                 onClick={handleMarkAllRead}
                 disabled={markingAll}
-                className="text-xs text-[#2f7b62] hover:text-[#266450] font-semibold flex items-center gap-1 transition cursor-pointer"
+                className="text-xs text-[#0B5C4C] hover:text-[#0B5C4C] font-semibold flex items-center gap-1 transition cursor-pointer"
               >
-                <CheckCheck className="w-3.5 h-3.5" />
+                <CheckCheck strokeWidth={1.35} className="w-3.5 h-3.5" />
                 <span>Mark all read</span>
               </button>
             )}
           </div>
 
           {/* Notifications List */}
-          <div className="max-h-80 overflow-y-auto divide-y divide-gray-100">
+          <div className="max-h-80 overflow-y-auto divide-y divide-slate-200/70">
             {notifications.length > 0 ? (
               notifications.map((notif) => {
                 const isUnread = !notif.is_read;
@@ -178,13 +183,13 @@ export function NotificationBell() {
                     onClick={() => handleNotificationClick(notif)}
                     className={`p-3.5 text-xs transition cursor-pointer flex items-start gap-3 ${
                       isUnread
-                        ? 'bg-[#f0fdfa]/60 hover:bg-[#f0fdfa]'
-                        : 'bg-white hover:bg-gray-50'
+                        ? "bg-[#f0fdfa]/60 hover:bg-[#f0fdfa]"
+                        : "bg-white hover:bg-slate-50"
                     }`}
                   >
                     <div className="mt-0.5 shrink-0">
                       {isUnread ? (
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#2f7b62] inline-block shadow-2xs" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#0B5C4C] inline-block shadow-2xs" />
                       ) : (
                         <span className="w-2.5 h-2.5 rounded-full bg-gray-200 inline-block" />
                       )}
@@ -192,22 +197,27 @@ export function NotificationBell() {
 
                     <div className="flex-1 min-w-0 space-y-1">
                       <div className="flex items-start justify-between gap-1">
-                        <h5 className={`font-bold truncate text-xs ${isUnread ? 'text-[#0f1b2d]' : 'text-gray-700'}`}>
+                        <h5
+                          className={`font-medium truncate text-xs ${isUnread ? "text-[#0B1F3A]" : "text-slate-700"}`}
+                        >
                           {notif.title}
                         </h5>
-                        <span className="text-[10px] text-gray-400 shrink-0 font-medium">
+                        <span className="text-xs text-slate-400 shrink-0 font-medium">
                           {formatRelativeTime(notif.created_at)}
                         </span>
                       </div>
 
-                      <p className="text-[11px] text-gray-600 line-clamp-2 leading-relaxed">
+                      <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
                         {notif.body}
                       </p>
 
                       {notif.link_url && (
-                        <span className="text-[10px] text-[#2f7b62] font-semibold flex items-center gap-0.5 pt-0.5">
+                        <span className="text-xs text-[#0B5C4C] font-semibold flex items-center gap-0.5 pt-0.5">
                           <span>View Details</span>
-                          <ExternalLink className="w-2.5 h-2.5" />
+                          <ExternalLink
+                            strokeWidth={1.35}
+                            className="w-2.5 h-2.5"
+                          />
                         </span>
                       )}
                     </div>
@@ -215,11 +225,17 @@ export function NotificationBell() {
                 );
               })
             ) : (
-              <div className="p-8 text-center text-gray-400 space-y-2">
-                <Bell className="w-8 h-8 text-gray-300 mx-auto" />
-                <p className="text-xs font-semibold text-gray-700">All caught up!</p>
-                <p className="text-[11px] text-gray-400">
-                  New quotes, visa letters, and message updates will appear here.
+              <div className="p-8 text-center text-slate-400 space-y-2">
+                <Bell
+                  strokeWidth={1.35}
+                  className="w-8 h-8 text-gray-300 mx-auto"
+                />
+                <p className="text-xs font-semibold text-slate-700">
+                  All caught up!
+                </p>
+                <p className="text-xs text-slate-400">
+                  New quotes, visa letters, and message updates will appear
+                  here.
                 </p>
               </div>
             )}

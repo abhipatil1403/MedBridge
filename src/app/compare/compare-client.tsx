@@ -1,79 +1,127 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { CompareItem } from "@/components/compare-tray";
+import { X } from "lucide-react";
+import { useCompareItems, saveCompareItems } from "@/lib/compare-store";
 import { SmartMedicalImage } from "@/components/smart-image";
 import { PriceDisplay } from "@/components/price-display";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
-export function CompareClient() {
-  const [items, setItems] = useState<CompareItem[]>([]);
-  const [records, setRecords] = useState<any[]>([]);
+import type { Hospital, Doctor, CostEstimate } from "@/types/database";
+type RecordItem = Partial<Hospital & Doctor> & {
+  id: string;
+  type: "hospital" | "doctor";
+  name: string;
+  cost_estimates?: CostEstimate[];
+};
+export function CompareClient({
+  compact = false,
+  onQuote,
+}: {
+  compact?: boolean;
+  onQuote?: () => void;
+}) {
+  const items = useCompareItems();
+  const [records, setRecords] = useState<RecordItem[]>([]);
+  const [procedure, setProcedure] = useState("");
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    const sync = () => {
-      try {
-        setItems(
-          JSON.parse(localStorage.getItem("medbridge_compare_items") || "[]"),
-        );
-      } catch {
-        setItems([]);
+  const [loading, setLoading] = useState(false);
+  const ids = items.map((i) => i.id).join(",");
+  const load = useCallback(
+    async (signal?: AbortSignal) => {
+      if (!ids) {
+        setRecords([]);
+        return;
       }
-    };
-    sync();
-    window.addEventListener("medbridge_compare_updated", sync);
-    window.addEventListener("storage", sync);
-    return () => {
-      window.removeEventListener("medbridge_compare_updated", sync);
-      window.removeEventListener("storage", sync);
-    };
-  }, []);
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch(
-        "/api/catalog/compare?ids=" + items.map((i) => i.id).join(","),
-      );
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      setRecords([
-        ...data.hospitals.map((h: any) => ({ ...h, type: "hospital" })),
-        ...data.doctors.map((d: any) => ({
-          ...d,
-          type: "doctor",
-          name: d.full_name,
-        })),
-      ]);
-      setError("");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Comparison unavailable");
-    } finally {
-      setLoading(false);
-    }
-  }, [items]);
+      setLoading(true);
+      try {
+        const response = await fetch("/api/catalog/compare?ids=" + ids, {
+          signal,
+        });
+        const data = await response.json();
+        if (!response.ok)
+          throw new Error(data.error || "Comparison unavailable");
+        setRecords([
+          ...data.hospitals.map((h: Hospital) => ({ ...h, type: "hospital" })),
+          ...data.doctors.map((d: Doctor) => ({
+            ...d,
+            type: "doctor",
+            name: d.full_name,
+          })),
+        ]);
+        setError("");
+      } catch (e) {
+        if (signal?.aborted) return;
+        setError(e instanceof Error ? e.message : "Comparison unavailable");
+      } finally {
+        if (!signal?.aborted) setLoading(false);
+      }
+    },
+    [ids],
+  );
   useEffect(() => {
-    void load();
+    const controller = new AbortController();
+    void load(controller.signal);
+    return () => controller.abort();
   }, [load]);
   useRealtimeSync(["hospitals", "doctors", "cost_estimates"], () => {
     void load();
   });
-  const remove = (id: string) => {
-    const next = items.filter((i) => i.id !== id);
-    localStorage.setItem("medbridge_compare_items", JSON.stringify(next));
-    window.dispatchEvent(new Event("medbridge_compare_updated"));
+  const procedures = [
+    ...new Set(
+      records.flatMap(
+        (r) => r.cost_estimates?.map((c) => c.treatment_name) || [],
+      ),
+    ),
+  ].sort();
+  const selected = procedures.includes(procedure)
+    ? procedure
+    : procedures[0] || "";
+  const estimates = records
+    .filter((r) => r.type === "hospital")
+    .map((r) => r.cost_estimates?.find((c) => c.treatment_name === selected))
+    .filter((c): c is CostEstimate => !!c && c.min_cost_usd > 0);
+  const lowest =
+    estimates.length > 1
+      ? Math.min(...estimates.map((c) => c.min_cost_usd))
+      : null;
+  const quote = (r: RecordItem) => {
+    onQuote?.();
+    window.dispatchEvent(
+      new CustomEvent("open_quote_modal", {
+        detail: {
+          hospitalId: r.type === "hospital" ? r.id : undefined,
+          hospitalName: r.type === "hospital" ? r.name : undefined,
+          doctorId: r.type === "doctor" ? r.id : undefined,
+          doctorName: r.type === "doctor" ? r.name : undefined,
+          procedure: r.type === "hospital" ? selected : undefined,
+          specialty: r.specialty,
+        },
+      }),
+    );
   };
+  const rows = [
+    "Accreditation",
+    "City",
+    "Fixed package cost",
+    "Inpatient stay",
+    "ICU / implant inclusions",
+    "Specialist experience",
+    "Video consult fee",
+    "Next video slot",
+  ];
   return (
-    <div className="space-y-8">
-      <header>
-        <h1 className="text-4xl font-semibold tracking-tight text-[#0B1F3A]">
-          Make the choice clearer.
-        </h1>
-        <p className="mt-4 text-base text-slate-500">
-          Compare up to four hospitals or specialists.
-        </p>
-      </header>
+    <div className="space-y-7">
+      {!compact && (
+        <header>
+          <p className="editorial-eyebrow">Your shortlist</p>
+          <h1 className="editorial-title">Make the choice clearer.</h1>
+          <p className="mt-3 text-slate-500">
+            Compare up to four hospitals or specialists.
+          </p>
+        </header>
+      )}
       {error && (
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="text-sm text-red-700">
           {error}{" "}
           <button onClick={() => void load()} className="underline">
             Retry
@@ -81,8 +129,10 @@ export function CompareClient() {
         </p>
       )}
       {!items.length ? (
-        <div className="border-y border-slate-200 py-16 text-center">
-          <p className="mb-6 text-slate-500">Select providers to compare.</p>
+        <div className="border-y border-slate-200/80 py-14 text-center">
+          <p className="mb-5 text-slate-500">
+            Add providers to your shortlist.
+          </p>
           <Link href="/hospitals" className="mr-6 text-[#0B5C4C] underline">
             Browse hospitals
           </Link>
@@ -90,132 +140,206 @@ export function CompareClient() {
             Browse specialists
           </Link>
         </div>
-      ) : loading ? (
-        <p role="status">Loading comparison…</p>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-          {items.map((item) => {
-            const r = records.find((r) => r.id === item.id);
-            if (!r)
-              return (
-                <div key={item.id} className="border-t border-slate-200 py-6">
-                  <p>{item.name} is unavailable.</p>
-                  <button
-                    onClick={() => remove(item.id)}
-                    className="mt-3 text-sm underline"
-                  >
-                    Remove
-                  </button>
-                </div>
-              );
-            const estimate = r.cost_estimates
-              ?.filter((c: any) => c.min_cost_usd > 0)
-              .sort((a: any, b: any) => a.min_cost_usd - b.min_cost_usd)[0];
-            return (
-              <article
-                key={r.id}
-                className="min-w-0 border-t border-slate-200 pt-4"
+        <>
+          {procedures.length > 0 && (
+            <label className="flex flex-wrap items-center gap-3 text-sm text-slate-600">
+              Compare the same procedure
+              <select
+                value={selected}
+                onChange={(e) => setProcedure(e.target.value)}
+                className="editorial-field max-w-md"
               >
-                <div className="mb-4 flex justify-between text-sm text-slate-500">
-                  <span>
-                    {r.type === "hospital" ? "Hospital" : "Specialist"}
-                  </span>
-                  <button
-                    aria-label={"Remove " + r.name}
-                    onClick={() => remove(r.id)}
-                  >
-                    Remove
-                  </button>
-                </div>
-                <SmartMedicalImage
-                  src={r.image_url}
-                  alt={r.name}
-                  entityType={r.type}
-                  aspectRatio="16/10"
-                  wrapperClassName="rounded-xl"
-                />
-                <h2 className="mt-5 text-lg font-semibold text-[#0B1F3A]">
-                  {r.name}
-                </h2>
-                <p className="mt-2 text-sm text-slate-500">{r.city}</p>
-                <dl className="mt-6 divide-y divide-slate-100 text-sm">
-                  {(r.type === "hospital"
-                    ? [
-                        [
-                          "Accreditation",
-                          r.accreditations?.join(" · ") || "Not listed",
-                        ],
-                        ["Beds", r.bed_count ?? "Not listed"],
-                        ["Procedure", estimate?.treatment_name || "On request"],
-                      ]
-                    : [
-                        ["Credentials", r.qualifications || "Not listed"],
-                        [
-                          "Experience",
-                          r.years_of_experience != null
-                            ? r.years_of_experience + " yrs"
-                            : "Not listed",
-                        ],
-                        [
-                          "Affiliation",
-                          r.hospital_affiliation_name || "Not listed",
-                        ],
-                      ]
-                  ).map(([k, v]) => (
-                    <div key={k} className="py-4">
-                      <dt className="text-slate-500">{k}</dt>
-                      <dd className="mt-1 text-[#0B1F3A]">{v}</dd>
-                    </div>
-                  ))}
-                  <div className="py-4">
-                    <dt className="text-slate-500">
-                      {r.type === "hospital" ? "Package from" : "Video consult"}
-                    </dt>
-                    <dd className="mt-2">
-                      {(r.type === "hospital"
-                        ? estimate?.min_cost_usd
-                        : r.teleconsult_fee_usd) != null ? (
-                        <PriceDisplay
-                          amountUsd={
-                            r.type === "hospital"
-                              ? estimate.min_cost_usd
-                              : r.teleconsult_fee_usd
+                {procedures.map((p) => (
+                  <option key={p}>{p}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          {loading && (
+            <p role="status" className="text-sm text-slate-500">
+              Refreshing catalog…
+            </p>
+          )}
+          <div className="max-h-[65vh] overflow-auto rounded-xl border border-slate-200/80">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead className="sticky top-0 z-10 bg-white">
+                <tr className="border-b border-slate-200/80">
+                  <th className="sticky left-0 z-20 min-w-40 bg-white p-5 font-medium text-slate-500">
+                    Clinical details
+                  </th>
+                  {items.map((item) => {
+                    const r = records.find((r) => r.id === item.id);
+                    return (
+                      <th
+                        key={item.id}
+                        className="min-w-56 p-5 align-top font-normal"
+                      >
+                        <div className="mb-3 flex justify-between">
+                          <span className="text-xs uppercase tracking-wider text-slate-500">
+                            {item.type === "doctor" ? "Specialist" : "Hospital"}
+                          </span>
+                          <button
+                            onClick={() =>
+                              saveCompareItems(
+                                items.filter((i) => i.id !== item.id),
+                              )
+                            }
+                            aria-label={"Remove " + item.name}
+                          >
+                            <X size={16} strokeWidth={1.35} />
+                          </button>
+                        </div>
+                        <SmartMedicalImage
+                          src={r?.image_url}
+                          alt={item.name}
+                          entityType={item.type}
+                          aspectRatio="16/10"
+                          wrapperClassName={
+                            item.type === "doctor"
+                              ? "mb-3 h-16 w-16 rounded-full"
+                              : "mb-3 h-24 rounded-lg"
                           }
-                          size="sm"
                         />
+                        <Link
+                          href={
+                            "/" +
+                            (item.type === "hospital"
+                              ? "hospitals"
+                              : "doctors") +
+                            "/" +
+                            (r?.slug || "")
+                          }
+                          className="font-medium text-[#0B1F3A]"
+                        >
+                          {item.name}
+                        </Link>
+                        {!r && !loading && (
+                          <p className="mt-2 text-slate-500">
+                            Currently unavailable
+                          </p>
+                        )}
+                      </th>
+                    );
+                  })}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200/70">
+                {rows.map((label, index) => (
+                  <tr key={label}>
+                    <th
+                      scope="row"
+                      className="sticky left-0 bg-white p-5 font-normal text-slate-500"
+                    >
+                      {label}
+                    </th>
+                    {items.map((item) => {
+                      const r = records.find((r) => r.id === item.id);
+                      const c = r?.cost_estimates?.find(
+                        (c) => c.treatment_name === selected,
+                      );
+                      const value = !r ? (
+                        "—"
+                      ) : index === 0 ? (
+                        r.accreditations?.join(" · ") || "Not listed"
+                      ) : index === 1 ? (
+                        r.city || "Not listed"
+                      ) : index === 2 ? (
+                        c ? (
+                          <>
+                            <PriceDisplay
+                              amountUsd={c.min_cost_usd}
+                              size="sm"
+                            />
+                            <span className="mt-1 block text-xs text-slate-500">
+                              {c.is_estimate
+                                ? "Catalog estimate · quote to confirm"
+                                : "Published package · quote to confirm"}
+                            </span>
+                          </>
+                        ) : (
+                          "Request itemized quote"
+                        )
+                      ) : index === 3 ? (
+                        c?.hospital_stay_days != null ? (
+                          c.hospital_stay_days + " days"
+                        ) : (
+                          "Confirm with provider"
+                        )
+                      ) : index === 4 ? (
+                        c?.inclusions?.length ? (
+                          c.inclusions.join(" · ")
+                        ) : (
+                          "Confirm in itemized quote"
+                        )
+                      ) : index === 5 ? (
+                        r.years_of_experience != null ? (
+                          r.years_of_experience + " years"
+                        ) : (
+                          "—"
+                        )
+                      ) : index === 6 ? (
+                        r.teleconsult_fee_usd != null ? (
+                          <PriceDisplay
+                            amountUsd={r.teleconsult_fee_usd}
+                            size="sm"
+                          />
+                        ) : (
+                          "On request"
+                        )
                       ) : (
-                        "Request pricing"
-                      )}
-                    </dd>
-                  </div>
-                </dl>
-                <div className="mt-4 flex flex-wrap gap-4 text-sm font-medium text-[#0B5C4C]">
-                  <Link href={"/" + r.type + "/" + r.slug}>View profile</Link>
-                  <button
-                    onClick={() =>
-                      window.dispatchEvent(
-                        new CustomEvent("open_quote_modal", {
-                          detail: {
-                            hospitalId:
-                              r.type === "hospital" ? r.id : undefined,
-                            doctorId: r.type === "doctor" ? r.id : undefined,
-                            hospitalName:
-                              r.type === "hospital" ? r.name : undefined,
-                            doctorName:
-                              r.type === "doctor" ? r.name : undefined,
-                            specialty: r.specialty,
-                          },
-                        }),
-                      )
-                    }
-                  >
-                    Request quote
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+                        <button
+                          className="text-[#0B5C4C] underline"
+                          onClick={() => r && quote(r)}
+                        >
+                          Request availability
+                        </button>
+                      );
+                      return (
+                        <td
+                          key={item.id}
+                          className={
+                            "p-5 align-top text-[#0B1F3A] " +
+                            (index === 2 &&
+                            lowest !== null &&
+                            c?.min_cost_usd === lowest
+                              ? "bg-emerald-50/70"
+                              : "")
+                          }
+                        >
+                          {value}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+                <tr>
+                  <th className="sticky left-0 bg-white p-5 font-normal text-slate-500">
+                    Next step
+                  </th>
+                  {items.map((item) => (
+                    <td key={item.id} className="p-5">
+                      <button
+                        disabled={!records.some((r) => r.id === item.id)}
+                        onClick={() =>
+                          quote(records.find((r) => r.id === item.id)!)
+                        }
+                        className="editorial-button disabled:opacity-40"
+                      >
+                        Request Quote →
+                      </button>
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs leading-relaxed text-slate-500">
+            Only the same procedure is compared for price. Published estimates
+            are confirmed in a hospital quote. Availability is confirmed by the
+            provider.
+          </p>
+        </>
       )}
     </div>
   );

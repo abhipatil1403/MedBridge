@@ -55,11 +55,11 @@ export default async function AdminPage() {
       }
     >
       <AdminClient
-        hospitalCount={hospitalCount || 105}
-        doctorCount={doctorCount || 104}
-        costCount={costCount || 145}
-        complianceCount={complianceCount || 14}
-        caseCount={caseCount || 3}
+        hospitalCount={hospitalCount ?? 0}
+        doctorCount={doctorCount ?? 0}
+        costCount={costCount ?? 0}
+        complianceCount={complianceCount ?? 0}
+        caseCount={caseCount ?? 0}
         specialties={specialties || []}
         sources={sources || []}
         auditLogs={auditLogs || []}

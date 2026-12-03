@@ -1,32 +1,41 @@
-'use client';
+"use client";
+import { EditorialDialog } from "@/components/editorial-dialog";
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { Doctor } from '@/types/database';
-import { Video, Scale, AlertCircle, FileText, CheckCircle2, X, Send } from 'lucide-react';
-import { CompareItem } from '@/components/compare-tray';
-import { PriceDisplay } from '@/components/price-display';
-import { ConsultBookingModal } from '@/components/consult-booking-modal';
+import { useState } from "react";
+import Link from "next/link";
+import { Doctor } from "@/types/database";
+import {
+  Video,
+  Scale,
+  AlertCircle,
+  FileText,
+  CheckCircle2,
+  X,
+  Send,
+} from "lucide-react";
+import { CompareItem } from "@/components/compare-tray";
+import { PriceDisplay } from "@/components/price-display";
+import { ConsultBookingModal } from "@/components/consult-booking-modal";
 
 export function DoctorProfileClient({ doctor }: { doctor: Doctor }) {
   const [isCompared, setIsCompared] = useState(false);
   const [showCorrectionModal, setShowCorrectionModal] = useState(false);
-  const [correctionText, setCorrectionText] = useState('');
+  const [correctionText, setCorrectionText] = useState("");
   const [submittingCorrection, setSubmittingCorrection] = useState(false);
   const [correctionSubmitted, setCorrectionSubmitted] = useState(false);
 
   // Booking modal state
   const [bookingState, setBookingState] = useState<{
     isOpen: boolean;
-    consultType: 'video' | 'written_opinion';
+    consultType: "video" | "written_opinion";
   }>({
     isOpen: false,
-    consultType: 'video',
+    consultType: "video",
   });
 
   const toggleCompare = () => {
     try {
-      const stored = localStorage.getItem('medbridge_compare_items');
+      const stored = localStorage.getItem("medbridge_compare_items");
       let current: CompareItem[] = stored ? JSON.parse(stored) : [];
 
       const exists = current.some((item) => item.id === doctor.id);
@@ -35,12 +44,14 @@ export function DoctorProfileClient({ doctor }: { doctor: Doctor }) {
         setIsCompared(false);
       } else {
         if (current.length >= 4) {
-          alert('You can compare a maximum of 4 hospitals or doctors side-by-side.');
+          alert(
+            "You can compare a maximum of 4 hospitals or doctors side-by-side.",
+          );
           return;
         }
         current.push({
           id: doctor.id,
-          type: 'doctor',
+          type: "doctor",
           name: doctor.full_name,
           image_url: doctor.image_url || undefined,
           city: doctor.city,
@@ -50,8 +61,8 @@ export function DoctorProfileClient({ doctor }: { doctor: Doctor }) {
         setIsCompared(true);
       }
 
-      localStorage.setItem('medbridge_compare_items', JSON.stringify(current));
-      window.dispatchEvent(new Event('medbridge_compare_updated'));
+      localStorage.setItem("medbridge_compare_items", JSON.stringify(current));
+      window.dispatchEvent(new Event("medbridge_compare_updated"));
     } catch (e) {
       console.error(e);
     }
@@ -63,12 +74,12 @@ export function DoctorProfileClient({ doctor }: { doctor: Doctor }) {
 
     setSubmittingCorrection(true);
     try {
-      await fetch('/api/ai/compliance-scan', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      await fetch("/api/ai/compliance-scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           text: `User correction requested for Dr. ${doctor.full_name}: ${correctionText}`,
-          entityType: 'doctor',
+          entityType: "doctor",
           entityId: doctor.id,
           autoQueue: true,
         }),
@@ -82,26 +93,33 @@ export function DoctorProfileClient({ doctor }: { doctor: Doctor }) {
   };
 
   return (
-    <div className="pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
+    <div className="pt-4 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
       {/* Primary Conversion CTAs */}
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onClick={() => setBookingState({ isOpen: true, consultType: 'video' })}
-          className="bg-[#2f7b62] hover:bg-[#266450] text-white px-5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shadow"
+          onClick={() =>
+            setBookingState({ isOpen: true, consultType: "video" })
+          }
+          className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shadow"
         >
-          <Video className="w-3.5 h-3.5" />
+          <Video strokeWidth={1.35} className="w-3.5 h-3.5" />
           <span>Book Video Consult</span>
           <span className="opacity-70">·</span>
-          <PriceDisplay amount={doctor.teleconsult_fee_usd || 35} className="font-bold text-white" />
+          <PriceDisplay
+            amount={doctor.teleconsult_fee_usd || 35}
+            className="font-medium text-white"
+          />
         </button>
 
         <button
           type="button"
-          onClick={() => setBookingState({ isOpen: true, consultType: 'written_opinion' })}
-          className="bg-[#f0fdfa] hover:bg-emerald-100 text-[#2f7b62] border border-[#2f7b62]/30 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"
+          onClick={() =>
+            setBookingState({ isOpen: true, consultType: "written_opinion" })
+          }
+          className="bg-[#f0fdfa] hover:bg-emerald-100 text-[#0B5C4C] border border-[#0B5C4C]/30 px-4 py-2.5 rounded-xl text-xs font-medium flex items-center gap-1.5 transition"
         >
-          <FileText className="w-3.5 h-3.5" />
+          <FileText strokeWidth={1.35} className="w-3.5 h-3.5" />
           <span>Get Second Opinion (48h)</span>
         </button>
 
@@ -110,12 +128,12 @@ export function DoctorProfileClient({ doctor }: { doctor: Doctor }) {
           onClick={toggleCompare}
           className={`px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition border ${
             isCompared
-              ? 'bg-[#2f7b62] text-white border-[#2f7b62]'
-              : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+              ? "bg-[#0B5C4C] text-white border-[#0B5C4C]"
+              : "bg-white text-slate-700 border-slate-200/80 hover:bg-slate-50"
           }`}
         >
-          <Scale className="w-3.5 h-3.5" />
-          <span>{isCompared ? 'Added to Compare' : 'Add to Compare'}</span>
+          <Scale strokeWidth={1.35} className="w-3.5 h-3.5" />
+          <span>{isCompared ? "Added to Compare" : "Add to Compare"}</span>
         </button>
       </div>
 
@@ -125,41 +143,63 @@ export function DoctorProfileClient({ doctor }: { doctor: Doctor }) {
           setShowCorrectionModal(true);
           setCorrectionSubmitted(false);
         }}
-        className="text-[11px] text-gray-500 hover:text-gray-800 underline flex items-center gap-1"
+        className="text-xs text-slate-500 hover:text-slate-800 underline flex items-center gap-1"
       >
-        <AlertCircle className="w-3 h-3 text-amber-500" />
+        <AlertCircle strokeWidth={1.35} className="w-3 h-3 text-amber-500" />
         <span>Request Profile Correction (COMPLY-1)</span>
       </button>
 
       {/* Correction Modal */}
       {showCorrectionModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-in fade-in duration-200">
+        <EditorialDialog
+          open={true}
+          hideHeader
+          title="Request Doctor Profile Correction"
+          onClose={() => setShowCorrectionModal(false)}
+          widthClass="max-w-md"
+        >
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-sm space-y-4 animate-in fade-in duration-200">
             <div className="flex items-center justify-between border-b pb-2">
-              <h3 className="font-bold text-sm text-gray-900">Request Doctor Profile Correction</h3>
-              <button onClick={() => setShowCorrectionModal(false)} className="text-gray-400 p-1">
-                <X className="w-4 h-4" />
+              <h3 className="font-medium text-sm text-slate-900">
+                Request Doctor Profile Correction
+              </h3>
+              <button
+                onClick={() => setShowCorrectionModal(false)}
+                className="text-slate-400 p-1"
+              >
+                <X strokeWidth={1.35} className="w-4 h-4" />
               </button>
             </div>
 
             {correctionSubmitted ? (
               <div className="text-center py-4 space-y-2">
-                <CheckCircle2 className="w-10 h-10 text-[#2f7b62] mx-auto" />
-                <h4 className="font-bold text-sm text-gray-900">Correction Queued for Compliance Review</h4>
-                <p className="text-xs text-gray-600">
-                  Your ticket has been logged into our Compliance Review Portal. Our legal reviewer will verify the medical registration and update the doctor card.
+                <CheckCircle2
+                  strokeWidth={1.35}
+                  className="w-10 h-10 text-[#0B5C4C] mx-auto"
+                />
+                <h4 className="font-medium text-sm text-slate-900">
+                  Correction Queued for Compliance Review
+                </h4>
+                <p className="text-xs text-slate-600">
+                  Your ticket has been logged into our Compliance Review Portal.
+                  Our legal reviewer will verify the medical registration and
+                  update the doctor card.
                 </p>
                 <button
                   onClick={() => setShowCorrectionModal(false)}
-                  className="mt-2 bg-[#2f7b62] text-white px-4 py-1.5 rounded-lg text-xs font-semibold"
+                  className="mt-2 bg-[#0B5C4C] text-white px-4 py-1.5 rounded-lg text-xs font-semibold"
                 >
                   Close
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleCorrectionSubmit} className="space-y-3 text-xs">
-                <p className="text-gray-600">
-                  Spot a factual error in qualifications, hospital affiliation, or areas of expertise for <strong>{doctor.full_name}</strong>?
+              <form
+                onSubmit={handleCorrectionSubmit}
+                className="space-y-3 text-xs"
+              >
+                <p className="text-slate-600">
+                  Spot a factual error in qualifications, hospital affiliation,
+                  or areas of expertise for <strong>{doctor.full_name}</strong>?
                 </p>
                 <textarea
                   rows={4}
@@ -167,29 +207,29 @@ export function DoctorProfileClient({ doctor }: { doctor: Doctor }) {
                   value={correctionText}
                   onChange={(e) => setCorrectionText(e.target.value)}
                   placeholder="Detail the metric or credential that requires update..."
-                  className="w-full bg-gray-50 border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-[#2f7b62] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-3 focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setShowCorrectionModal(false)}
-                    className="px-3 py-1.5 border rounded-lg text-gray-600"
+                    className="px-3 py-1.5 border rounded-lg text-slate-600"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={submittingCorrection}
-                    className="bg-[#2f7b62] text-white px-4 py-1.5 rounded-lg font-semibold flex items-center gap-1 shadow"
+                    className="bg-[#0B5C4C] text-white px-4 py-1.5 rounded-lg font-semibold flex items-center gap-1 shadow"
                   >
-                    {submittingCorrection ? 'Submitting...' : 'Queue Review'}
-                    <Send className="w-3 h-3" />
+                    {submittingCorrection ? "Submitting..." : "Queue Review"}
+                    <Send strokeWidth={1.35} className="w-3 h-3" />
                   </button>
                 </div>
               </form>
             )}
           </div>
-        </div>
+        </EditorialDialog>
       )}
 
       {/* Reusable Consultation & Second Opinion Modal */}

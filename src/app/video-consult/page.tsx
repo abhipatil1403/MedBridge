@@ -1,5 +1,5 @@
-import { supabaseAdmin } from '@/lib/supabase/admin';
-import { VideoConsultClient } from './video-consult-client';
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { VideoConsultClient } from "./video-consult-client";
 
 export const revalidate = 60;
 
@@ -9,13 +9,16 @@ export default async function VideoConsultPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const resolvedParams = await searchParams;
-  const initialDoctorId = typeof resolvedParams.doctorId === 'string' ? resolvedParams.doctorId : '';
+  const initialDoctorId =
+    typeof resolvedParams.doctorId === "string" ? resolvedParams.doctorId : "";
 
   // Query all active doctors with hospitals
   const { data: doctors } = await supabaseAdmin
-    .from('doctors')
-    .select('*, hospital:hospitals(*)')
-    .order('years_of_experience', { ascending: false });
+    .from("doctors")
+    .select("*, hospital:hospitals(*)")
+    .neq("compliance", "BLOCKED")
+    .neq("verification", "Disputed")
+    .order("years_of_experience", { ascending: false });
 
   return (
     <VideoConsultClient

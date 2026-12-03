@@ -14,7 +14,7 @@ export function HeroTriageBar() {
         if (city) p.set("city", city);
         router.push("/hospitals?" + p);
       }}
-      className="flex flex-col rounded-2xl border border-slate-300 bg-white p-2 sm:flex-row sm:items-center sm:rounded-full"
+      className="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-2 sm:flex-row sm:items-center sm:rounded-full"
     >
       <input
         value={search}
@@ -41,7 +41,7 @@ export function HeroTriageBar() {
           <option key={c}>{c}</option>
         ))}
       </select>
-      <button className="rounded-full bg-[#0B5C4C] px-6 py-3 text-base font-medium text-white hover:bg-[#14826D]">
+      <button className="rounded-full bg-[#0B5C4C] px-6 py-3 text-base font-medium text-white hover:bg-[#0B5C4C]">
         Search →
       </button>
     </form>

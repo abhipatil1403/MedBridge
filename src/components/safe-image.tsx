@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { SmartMedicalImage } from './smart-image';
+import { SmartMedicalImage } from "./smart-image";
 
 export function SafeImage({
   src,
@@ -14,8 +14,9 @@ export function SafeImage({
   className?: string;
 }) {
   const isDoctor =
-    alt.toLowerCase().startsWith('dr') ||
-    fallbackSrc?.includes('doctor') ||
+    alt.toLowerCase().startsWith("dr") ||
+    fallbackSrc?.includes("doctor") ||
+    fallbackSrc?.includes("photo-1622253692010") ||
     false;
 
   return (
@@ -23,7 +24,7 @@ export function SafeImage({
       src={src}
       fallbackSrc={fallbackSrc}
       alt={alt}
-      entityType={isDoctor ? 'doctor' : 'hospital'}
+      entityType={isDoctor ? "doctor" : "hospital"}
       wrapperClassName={className}
       className={className}
     />
