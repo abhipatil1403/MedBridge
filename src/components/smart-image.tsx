@@ -135,15 +135,7 @@ export function SmartMedicalImage({
   }, [signature]);
   useEffect(() => {
     setLoaded(!!img.current?.complete && !!img.current?.naturalWidth);
-    if (!current || doctor) return;
-    const timer = setTimeout(() => {
-      if (img.current && !img.current.complete && index < sources.length - 1) {
-        setLoaded(false);
-        setIndex((i) => i + 1);
-      }
-    }, 5000);
-    return () => clearTimeout(timer);
-  }, [current, doctor, index, signature]);
+  }, [current, signature]);
   const aspect = {
     "16/10": "aspect-[16/10]",
     "16/9": "aspect-video",
