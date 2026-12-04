@@ -128,11 +128,13 @@ export function QuoteModal(props: QuoteModalProps) {
             : "Request a treatment quote"
       }
     >
-      <p className="mb-5 text-sm text-slate-500">
-        {[target.procedure, target.hospitalName, target.doctorName]
-          .filter(Boolean)
-          .join(" · ")}
-      </p>
+      {(target.procedure || target.hospitalName || target.doctorName) && (
+        <p className="mb-5 text-sm text-slate-500">
+          {[target.procedure, target.hospitalName, target.doctorName]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      )}
       {created ? (
         <div className="space-y-6">
           <p className="text-xl font-semibold text-[#0B5C4C]">
@@ -157,7 +159,7 @@ export function QuoteModal(props: QuoteModalProps) {
       ) : (
         <form
           ref={formRef}
-          className="space-y-5"
+          className="inquiry-form"
           onSubmit={async (e) => {
             e.preventDefault();
             if (busy) return;
@@ -212,7 +214,7 @@ export function QuoteModal(props: QuoteModalProps) {
           ].map((f) => (
             <label
               key={f.name}
-              className="block text-sm font-medium text-slate-700"
+              className="inquiry-half block text-sm font-medium text-slate-700"
             >
               {f.label}
               <input
@@ -224,7 +226,7 @@ export function QuoteModal(props: QuoteModalProps) {
               />
             </label>
           ))}
-          <label className="block text-sm font-medium text-slate-700">
+          <label className="inquiry-half block text-sm font-medium text-slate-700">
             Country
             <input
               name="patientCountry"

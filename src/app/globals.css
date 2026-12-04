@@ -1419,16 +1419,6 @@ input[type="file"]::file-selector-button {
   max-width: 100%;
 }
 
-/* Navigation feedback stays on the selected control; current content stays visible. */
-.link-pending-indicator {
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  margin-inline-start: 0.4em;
-  flex-shrink: 0;
-  vertical-align: middle;
-}
-
 html {
   scroll-padding-top: 80px;
 }
@@ -1519,7 +1509,7 @@ html {
   color: #0b5c4c;
 }
 .landing-section {
-  padding: 88px 0;
+  padding: 52px 0;
 }
 .landing-soft-section {
   background: #f5f8f6;
@@ -1530,7 +1520,7 @@ html {
   align-items: flex-end;
   justify-content: space-between;
   gap: 28px;
-  margin-bottom: 40px;
+  margin-bottom: 32px;
 }
 .landing-title,
 .landing-section-heading h2 {
@@ -1963,7 +1953,7 @@ html {
 }
 @media (max-width: 1023px) {
   .landing-section {
-    padding: 64px 0;
+    padding: 44px 0;
   }
   .landing-hero {
     padding: 44px 0;
@@ -1999,6 +1989,9 @@ html {
   }
 }
 @media (max-width: 767px) {
+  .landing-section {
+    padding: 36px 0;
+  }
   .landing-plans-grid,
   .landing-story-grid {
     grid-template-columns: 1fr;
@@ -2069,5 +2062,149 @@ html {
   }
   .landing-procedure-card h3 {
     font-size: 14px;
+  }
+}
+
+/* Visible, consistent fields on pages, in workspaces and in modal forms. */
+input,
+select,
+textarea {
+  color-scheme: light;
+}
+.editorial-field,
+:is(.editorial-page, .portal-workspace, .editorial-dialog)
+  :is(input, select, textarea):not(
+    :where(
+      [type="checkbox"],
+      [type="radio"],
+      [type="file"],
+      [type="range"],
+      [type="color"],
+      [type="hidden"],
+      [type="submit"],
+      [type="button"],
+      [type="reset"]
+    )
+  ) {
+  background-color: #f6f8f6;
+  border-color: #b7c8be;
+  color: #0b1f3a;
+  caret-color: #0b5c4c;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.editorial-field::placeholder,
+:is(.editorial-page, .portal-workspace, .editorial-dialog)
+  :is(input, textarea)::placeholder {
+  color: #6a7d72;
+  opacity: 1;
+}
+.editorial-field:focus,
+:is(.editorial-page, .portal-workspace, .editorial-dialog)
+  :is(input, select, textarea):not(
+    :where(
+      [type="checkbox"],
+      [type="radio"],
+      [type="file"],
+      [type="range"],
+      [type="color"],
+      [type="hidden"],
+      [type="submit"],
+      [type="button"],
+      [type="reset"]
+    )
+  ):focus {
+  border-color: #0b5c4c;
+  box-shadow: 0 0 0 3px #0b5c4c12;
+}
+.editorial-field:disabled,
+.editorial-field[readonly] {
+  background-color: #edf2ee;
+  color: #5a6d60;
+}
+select option {
+  background: #fff;
+  color: #0b1f3a;
+}
+.auth-page {
+  width: min(520px, 100%);
+  margin-inline: auto;
+  padding: 36px 24px 48px;
+}
+.auth-heading {
+  margin-bottom: 24px;
+}
+.auth-heading .editorial-eyebrow {
+  margin-bottom: 8px;
+}
+.auth-heading h1 {
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  color: #0b1f3a;
+}
+.auth-description {
+  margin-top: 10px;
+  color: #64776b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.auth-form,
+.inquiry-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.auth-form > *,
+.inquiry-form > * {
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+.auth-form .editorial-field {
+  margin-top: 6px;
+}
+.auth-links {
+  margin-top: 20px;
+  font-size: 14px;
+  color: #64776b;
+  line-height: 1.6;
+}
+.auth-more {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #dce6df;
+}
+.auth-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #52685b;
+}
+.auth-consent input {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  margin-top: 4px;
+}
+.auth-consent span {
+  min-width: 0;
+}
+@media (min-width: 480px) {
+  .auth-form,
+  .inquiry-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .auth-form > .auth-half,
+  .inquiry-form > .inquiry-half {
+    grid-column: auto;
+  }
+}
+@media (max-width: 479px) {
+  .auth-page {
+    padding: 28px 20px 36px;
   }
 }

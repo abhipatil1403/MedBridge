@@ -6,11 +6,11 @@ export default function Page() {
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   return (
-    <div className="editorial-page max-w-lg">
-      <header className="mb-10">
+    <div className="auth-page">
+      <header className="auth-heading">
         <p className="editorial-eyebrow">Your care workspace</p>
-        <h1 className="editorial-title">Create your account.</h1>
-        <p className="mt-4 text-slate-500">
+        <h1>Create an account</h1>
+        <p className="auth-description">
           Keep your treatment planning in one place.
         </p>
       </header>
@@ -29,7 +29,8 @@ export default function Page() {
         </div>
       ) : (
         <form
-          className="space-y-5"
+          className="auth-form"
+          aria-busy={busy}
           onSubmit={async (e) => {
             e.preventDefault();
             if (busy) return;
@@ -61,7 +62,14 @@ export default function Page() {
             ["country", "Country", "text"],
             ["password", "Password", "password"],
           ].map(([name, label, type]) => (
-            <label key={name} className="block text-sm">
+            <label
+              key={name}
+              className={
+                name === "phone" || name === "country"
+                  ? "auth-half text-sm"
+                  : "block text-sm"
+              }
+            >
               {label}
               <input
                 name={name}
@@ -69,21 +77,44 @@ export default function Page() {
                 required
                 minLength={name === "password" ? 8 : 1}
                 maxLength={name === "email" ? 254 : 160}
-                autoComplete={name === "password" ? "new-password" : name}
+                autoComplete={
+                  name === "password"
+                    ? "new-password"
+                    : name === "phone"
+                      ? "tel"
+                      : name === "country"
+                        ? "country-name"
+                        : name
+                }
+                readOnly={busy}
+                placeholder={
+                  name === "name"
+                    ? "Your full name"
+                    : name === "email"
+                      ? "you@example.com"
+                      : name === "phone"
+                        ? "Include country code"
+                        : name === "country"
+                          ? "Your country"
+                          : "At least 8 characters"
+                }
                 className="editorial-field mt-2"
               />
             </label>
           ))}
-          <label className="flex items-start gap-3 text-sm text-slate-500">
-            <input required type="checkbox" className="mt-1" />I accept the{" "}
-            <Link href="/terms-of-service" className="underline">
-              terms
-            </Link>{" "}
-            and{" "}
-            <Link href="/privacy-policy" className="underline">
-              privacy policy
-            </Link>
-            .
+          <label className="auth-consent">
+            <input required type="checkbox" disabled={busy} />
+            <span>
+              I accept the{" "}
+              <Link href="/terms-of-service" className="underline">
+                terms
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy-policy" className="underline">
+                privacy policy
+              </Link>
+              .
+            </span>
           </label>
           {error && (
             <p role="alert" className="text-sm text-red-700">

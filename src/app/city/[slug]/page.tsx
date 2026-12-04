@@ -26,6 +26,7 @@ export default async function Page({
     supabaseAdmin
       .from("hospitals")
       .select("*,cost_estimates(*)")
+      .neq("cost_estimates.compliance", "BLOCKED")
       .ilike("city", "%" + city.dbCityFilter + "%")
       .neq("compliance", "BLOCKED")
       .neq("verification", "Disputed"),

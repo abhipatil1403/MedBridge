@@ -22,6 +22,7 @@ export default async function HospitalsPage({
   const { data: hospitals } = await supabaseAdmin
     .from("hospitals")
     .select("*, cost_estimates(*)")
+    .neq("cost_estimates.compliance", "BLOCKED")
     .neq("compliance", "BLOCKED")
     .neq("verification", "Disputed")
     .order("public_rating", { ascending: false });

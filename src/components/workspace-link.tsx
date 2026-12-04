@@ -1,6 +1,5 @@
 "use client";
-import NextLink, { useLinkStatus } from "next/link";
-import { LoaderCircle } from "lucide-react";
+import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentProps } from "react";
 import { workspaceHref, localTabDestination } from "@/lib/workspace-navigation";
@@ -20,7 +19,14 @@ export default function WorkspaceLink(props: ComponentProps<typeof NextLink>) {
         href.split("?")[0] === pathname &&
         href.includes("tab=")
           ? false
-          : props.prefetch
+          : props.prefetch !== undefined
+            ? props.prefetch
+            : typeof href === "string" &&
+                /^\/(?:hospitals?|doctors?|treatments|city|cost-comparison|search)(?:\/|\?|$)/.test(
+                  href,
+                )
+              ? true
+              : undefined
       }
       onNavigate={(event) => {
         let prevented = false;
@@ -39,18 +45,6 @@ export default function WorkspaceLink(props: ComponentProps<typeof NextLink>) {
       }}
     >
       {props.children}
-      <LinkPending />
     </NextLink>
   );
-}
-
-function LinkPending() {
-  const { pending } = useLinkStatus();
-  return pending ? (
-    <LoaderCircle
-      className="link-pending-indicator motion-safe:animate-spin"
-      aria-label="Loading destination"
-      role="status"
-    />
-  ) : null;
 }

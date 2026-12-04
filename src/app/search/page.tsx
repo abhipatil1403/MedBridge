@@ -13,6 +13,7 @@ export default async function Page({
     supabaseAdmin
       .from("hospitals")
       .select("*,cost_estimates(*)")
+      .neq("cost_estimates.compliance", "BLOCKED")
       .neq("compliance", "BLOCKED")
       .neq("verification", "Disputed"),
     supabaseAdmin

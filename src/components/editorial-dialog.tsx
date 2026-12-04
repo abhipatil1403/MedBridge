@@ -116,7 +116,7 @@ export function EditorialDialog({
         }
       >
         {!hideHeader && (
-          <header className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-200/80 px-6 py-5">
+          <header className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-200/80 px-6 py-4">
             <h2
               id={id}
               className="text-xl font-medium tracking-tight text-[#0B1F3A]"
