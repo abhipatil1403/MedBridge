@@ -77,7 +77,7 @@ export function FloatingAILauncher() {
         drawer
         keepMounted
       >
-        <div className="flex h-[min(680px,calc(100dvh-150px))] min-h-0 flex-col">
+        <div className="flex h-[min(680px,calc(100dvh-190px))] min-h-0 flex-col">
           <PatientAIChat
             key={key}
             isFloating

@@ -14,6 +14,7 @@ import {
   ChevronLeft,
 } from "lucide-react";
 import { workspaceHref } from "@/lib/workspace-navigation";
+import { AssistantMessage } from "@/components/assistant-message";
 import { ConsultBookingModal } from "@/components/consult-booking-modal";
 
 import { useState, useRef, useEffect } from "react";
@@ -497,7 +498,13 @@ export function PatientAIChat({
                               : "bg-white text-slate-800 border border-slate-200/80/80 rounded-tl-none"
                           }`}
                         >
-                          <div className="whitespace-pre-line">{m.content}</div>
+                          {isUser ? (
+                            <div className="whitespace-pre-line">
+                              {m.content}
+                            </div>
+                          ) : (
+                            <AssistantMessage content={m.content} />
+                          )}
                         </div>
 
                         {/* Action UI Cards Returned by Groq Tool Calling */}
