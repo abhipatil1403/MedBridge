@@ -57,7 +57,7 @@ export default async function Page({
           plan after reviewing your reports.
         </p>
       </header>
-      <TreatmentsClient initialCosts={costs} />
+      <TreatmentsClient initialCosts={costs} procedureName={name} />
     </div>
   );
 }

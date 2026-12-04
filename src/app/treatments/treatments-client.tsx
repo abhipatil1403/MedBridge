@@ -8,8 +8,10 @@ import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 import { slugifyTreatment } from "@/lib/treatment-benchmarks";
 export function TreatmentsClient({
   initialCosts,
+  procedureName,
 }: {
   initialCosts: CostEstimate[];
+  procedureName?: string;
 }) {
   const [search, setSearch] = useState("");
   const [specialty, setSpecialty] = useState("");
@@ -31,6 +33,32 @@ export function TreatmentsClient({
   const selected = names.includes(procedure) ? procedure : names[0];
   const costs = filtered.filter((c) => c.treatment_name === selected);
   const key = benchmarkKey(selected || "");
+  if (!initialCosts.length) {
+    return (
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <h2 className="text-2xl font-medium tracking-tight text-[#0B1F3A]">
+          Get a personalised hospital estimate.
+        </h2>
+        <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-500">
+          Published hospital packages are not available
+          {procedureName ? ` for ${procedureName}` : " yet"}. Share your
+          requirements so the care team can request an itemised quote from a
+          suitable hospital.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-5">
+          <QuoteButton procedure={procedureName}>
+            Request hospital quotes →
+          </QuoteButton>
+          <Link
+            href="/hospitals"
+            className="text-sm font-medium text-[#0B5C4C]"
+          >
+            Explore hospitals →
+          </Link>
+        </div>
+      </section>
+    );
+  }
   return (
     <div className="space-y-10">
       <div className="grid gap-4 border-y border-slate-200/80 py-5 sm:grid-cols-3">

@@ -19,6 +19,7 @@ import {
 import { RecoveryStories } from "@/components/recovery-stories";
 import { LandingInquiryButton } from "@/components/landing-actions";
 import { catalogueSuggestions } from "@/lib/hero-search";
+import { procedureCategories } from "@/data/landing-page";
 import type { Doctor } from "@/types/database";
 import { RealtimeAutoSync } from "@/components/realtime-auto-sync";
 import {
@@ -97,7 +98,11 @@ export default async function HomePage() {
               India. Stay connected to your recovery, for life.
             </p>
             <HeroTriageBar
-              suggestions={catalogueSuggestions(catalogue.data || [])}
+              suggestions={catalogueSuggestions([
+                ...(catalogue.data || []),
+                ...procedureCategories.map((p) => ({ treatment_name: p.name })),
+                ...specialists.map((d) => ({ specialty_name: d.specialty })),
+              ])}
             />
             <div className="flex flex-wrap items-center gap-4">
               <LandingInquiryButton>Start my care plan</LandingInquiryButton>
@@ -107,7 +112,10 @@ export default async function HomePage() {
             </div>
             <p className="text-sm leading-7 text-slate-500">
               {hCount.count ?? "—"} hospitals · {dCount.count ?? "—"}{" "}
-              specialists · {catalogue.count ?? "—"} procedure estimates
+              specialists
+              {catalogue.count
+                ? ` · ${catalogue.count} procedure estimates`
+                : " · Personalised hospital quotes"}
             </p>
           </div>
           <figure className="landing-hero-figure">
