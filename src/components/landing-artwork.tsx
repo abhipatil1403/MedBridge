@@ -1,5 +1,6 @@
 "use client";
 import { useState, type ComponentType } from "react";
+import Image from "next/image";
 import {
   Activity,
   Accessibility,
@@ -38,11 +39,12 @@ export function ProcedureArtwork({
   return (
     <span className="landing-procedure-icon" aria-hidden="true">
       {availableAssets.includes(src) && !failed ? (
-        <img
+        <Image
           src={src}
           alt=""
           width={48}
           height={48}
+          sizes="48px"
           loading="lazy"
           onError={() => setFailed(true)}
         />
@@ -84,11 +86,12 @@ export function DestinationArtwork({
       </svg>
       <span>{name}</span>
       {availableAssets.includes(src) && !failed && (
-        <img
+        <Image
           src={src}
           alt=""
           width={1200}
           height={900}
+          sizes="(max-width: 1023px) 50vw, 33vw"
           loading="lazy"
           onError={() => setFailed(true)}
         />
