@@ -1,7 +1,6 @@
 "use client";
 import Link from "@/components/workspace-link";
 import { usePathname } from "next/navigation";
-import { ShieldCheck, Lock } from "lucide-react";
 import { PortalActionButton } from "./portal-action-button";
 const COLUMNS = [
   {
@@ -54,16 +53,6 @@ export function Footer() {
             <p className="mt-4 max-w-xs text-sm leading-6">
               A clearer path to care in India.
             </p>
-            <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-500">
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck strokeWidth={1.35} className="h-3.5 w-3.5" />
-                NMC Clause 6.1
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Lock strokeWidth={1.35} className="h-3.5 w-3.5" />
-                DPDP Act 2023
-              </span>
-            </div>
           </div>
           {COLUMNS.map((c) => (
             <div key={c.title} className="lg:px-8">

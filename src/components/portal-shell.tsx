@@ -158,7 +158,9 @@ export function PortalShell({
   actions,
   children,
   cases = [],
+  hideHeading = false,
 }: {
+  hideHeading?: boolean;
   role: PortalRole;
   title: string;
   subtitle?: string;
@@ -261,7 +263,7 @@ export function PortalShell({
       <header className="workspace-topbar">
         <div className="flex min-w-0 items-center gap-3">
           <button
-            className="workspace-icon lg:hidden"
+            className="workspace-icon workspace-mobile-toggle"
             aria-label="Open workspace navigation"
             aria-expanded={mobile}
             onClick={() => setMobile(!mobile)}
@@ -414,30 +416,32 @@ export function PortalShell({
           </div>
         )}
         <main className="workspace-main">
-          <div className="portal-page-heading">
-            {caseNumber && (
-              <Link href={config.home} className="workspace-back">
-                <ChevronLeft size={16} /> All cases
-              </Link>
-            )}
-            <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-5">
-              <div className="min-w-0">
-                <p className="workspace-eyebrow">
-                  {caseNumber || config.title}
-                </p>
-                <h1>{title}</h1>
-                {subtitle && <p className="workspace-subtitle">{subtitle}</p>}
-                {stage && (
-                  <p className="mt-3 text-sm text-[#0B5C4C]">
-                    {stage.replace(/^Stage:\s*\d+\s*/, "")}
+          {!hideHeading && (
+            <div className="portal-page-heading">
+              {caseNumber && (
+                <Link href={config.home} className="workspace-back">
+                  <ChevronLeft size={16} /> All cases
+                </Link>
+              )}
+              <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-5">
+                <div className="min-w-0">
+                  <p className="workspace-eyebrow">
+                    {caseNumber || config.title}
                   </p>
+                  <h1>{title}</h1>
+                  {subtitle && <p className="workspace-subtitle">{subtitle}</p>}
+                  {stage && (
+                    <p className="mt-3 text-sm text-[#0B5C4C]">
+                      {stage.replace(/^Stage:\s*\d+\s*/, "")}
+                    </p>
+                  )}
+                </div>
+                {actions && (
+                  <div className="workspace-heading-actions">{actions}</div>
                 )}
               </div>
-              {actions && (
-                <div className="workspace-heading-actions">{actions}</div>
-              )}
             </div>
-          </div>
+          )}
           <div className="workspace-content">{children}</div>
         </main>
       </div>

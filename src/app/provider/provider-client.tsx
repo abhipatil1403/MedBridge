@@ -1443,7 +1443,7 @@ export function ProviderClient({
                     <span>
                       {scanningDocBio
                         ? "Scanning..."
-                        : "Check Clause 6.1 Compliance"}
+                        : "Review profile wording"}
                     </span>
                   </button>
                 </div>

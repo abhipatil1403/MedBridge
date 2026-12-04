@@ -714,19 +714,15 @@ export function CaseWorkspaceClient({
         </p>
       )}
       {/* TOP COMMAND STRIP: Case Status & Quick Actions */}
-      <div className="bg-white rounded-xl p-5 border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl p-5 border border-slate-200/80 flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-5">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-xl bg-[#FAFAF9] text-[#0B5C4C] flex items-center justify-center font-medium">
             <UserSquare2 strokeWidth={1.35} className="w-6 h-6" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base font-medium text-slate-900">
-                {(currentCase.patient as any)?.full_name ||
-                  "International Patient"}
-              </h2>
+            <div className="flex flex-wrap items-center gap-3">
               <span className="bg-blue-50 text-blue-800 text-sm font-medium px-2 py-0.5 rounded-full border border-blue-200">
-                Tier: {currentCase.tier}
+                {currentCase.tier} care
               </span>
               <span className="bg-[#FAFAF9] text-[#0B5C4C] text-sm font-medium px-2 py-0.5 rounded-full border border-[#0B5C4C]/20">
                 {currentCase.target_specialty}

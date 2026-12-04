@@ -237,7 +237,17 @@ export function PartnerClient({
           </div>
         ) : (
           <div className="p-10 text-center text-sm text-slate-500">
-            No active dispatches match this filter.
+            {tasks.length === 0 ? (
+              <>
+                <h3 className="mb-2 text-slate-800">No assignments yet</h3>
+                <p>
+                  Your care team will add scheduled transfers and interpreter
+                  appointments here.
+                </p>
+              </>
+            ) : (
+              "No assignments match this filter."
+            )}
           </div>
         )}
       </div>

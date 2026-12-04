@@ -79,8 +79,16 @@ export async function WorkspaceToolPage({
     else content = <VisaChecklist />;
   }
   return (
-    <PortalShell role={CONFIG[root].role} title={TOOL_NAMES[tool]}>
-      <div className="workspace-tool">{content}</div>
+    <PortalShell
+      role={CONFIG[root].role}
+      title={TOOL_NAMES[tool]}
+      hideHeading={
+        !!slug || !["hospitals", "doctors", "treatments", "visa"].includes(tool)
+      }
+    >
+      <div className="workspace-tool" data-tool={tool} data-detail={!!slug}>
+        {content}
+      </div>
     </PortalShell>
   );
 }

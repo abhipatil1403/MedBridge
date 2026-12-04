@@ -495,9 +495,15 @@ input[type="file"]::file-selector-button {
   padding: 0;
   max-width: none;
 }
-.workspace-tool > div > header,
-.workspace-tool > div > .container-custom > header,
-.workspace-tool > .editorial-page > header {
+.workspace-tool[data-detail="false"][data-tool="hospitals"]
+  .container-custom
+  > header,
+.workspace-tool[data-detail="false"][data-tool="doctors"]
+  .container-custom
+  > header,
+.workspace-tool[data-detail="false"][data-tool="treatments"]
+  > .editorial-page
+  > header {
   display: none;
 }
 .workspace-tool .editorial-page {
@@ -659,4 +665,13 @@ input[type="file"]::file-selector-button {
     grid-column: 1/-1;
     max-width: none;
   }
+}
+
+@media (min-width: 1024px) {
+  .workspace-mobile-toggle {
+    display: none;
+  }
+}
+.workspace-tool [class*="rounded-md"][class*="border"] {
+  max-width: 100%;
 }
