@@ -98,7 +98,6 @@ Patient export and deletion-review routes resolve the account through verified s
 
 Account regression checks: `npx tsx --test scripts/profile-settings.test.tsx` (included alongside the existing portal test suite).
 
-
 ### Workspace navigation and review UX
 
 All six role workspaces share the same responsive navigation, header, forms and type hierarchy. Sidebar directories and planning tools render as components under `/<workspace>/tools/*`; hospital and specialist detail links stay in that route. Admin case management, call intake, profile reviews and transport run under `/admin/*`, using the existing role checks and APIs. Patient and Operations case details include a scoped case list and an explicit “All cases” link.
@@ -112,3 +111,11 @@ node scripts/verify-workspaces.mjs
 ```
 
 Set `VERIFY_BASE_URL` for a deployed environment. `scripts/workspace-navigation.test.ts` covers scoped destinations, admin detail routes and selected navigation. The existing deployment workflow verifier also checks case switching and admin case detail with disposable fixtures.
+
+### Navigation without full-page loading screens
+
+Route-level `loading.tsx` replacements have been removed across the app. During client navigation, the existing page remains visible while the next route is prepared; only the selected link shows pending feedback. Sign-in keeps its form visible and disables/spins the submit button until the authenticated navigation starts. Assistant requests and operations tools also keep progress on their action buttons and open results after successful completion.
+
+Independent case, provider and compliance queries run concurrently after authorization, retaining the existing ownership/hospital filters. The public navigation component does not mount or fetch account state inside role workspaces.
+
+Workspace tab buttons update the URL through Next-integrated browser history because their data is already present; tab changes do not refetch the server page.

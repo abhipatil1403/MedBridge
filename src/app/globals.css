@@ -675,3 +675,13 @@ input[type="file"]::file-selector-button {
 .workspace-tool [class*="rounded-md"][class*="border"] {
   max-width: 100%;
 }
+
+/* Navigation feedback stays on the selected control; current content stays visible. */
+.link-pending-indicator {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-inline-start: 0.4em;
+  flex-shrink: 0;
+  vertical-align: middle;
+}

@@ -22,6 +22,16 @@ const LINKS = [
 ];
 export function Navbar() {
   const pathname = usePathname();
+  if (
+    /^\/(patient|ops|provider|compliance|partner|admin|portal)(?:\/|$)/.test(
+      pathname,
+    )
+  )
+    return null;
+  return <PublicNavbar />;
+}
+function PublicNavbar() {
+  const pathname = usePathname();
   const [mobile, setMobile] = useState(false);
   const [account, setAccount] = useState(false);
   const [profile, setProfile] = useState<any>(null);
@@ -84,12 +94,6 @@ export function Navbar() {
       document.removeEventListener("keydown", key);
     };
   }, []);
-  if (
-    /^\/(patient|ops|provider|compliance|partner|admin|portal)(?:\/|$)/.test(
-      pathname,
-    )
-  )
-    return null;
   const workspace =
     WORKSPACES.find(
       (w) =>

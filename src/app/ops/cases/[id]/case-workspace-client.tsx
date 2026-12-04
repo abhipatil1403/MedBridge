@@ -162,7 +162,6 @@ export function CaseWorkspaceClient({
 
   // Autonomous Case Orchestrator state (Step 1 -> 2 -> 3 Human-in-the-Loop Gate)
   const [orchestrating, setOrchestrating] = useState(false);
-  const [orchestratorStep, setOrchestratorStep] = useState<string>("");
   const [showOrchestratorDrawer, setShowOrchestratorDrawer] = useState(false);
   const [orchestrationResult, setOrchestrationResult] = useState<any>(null);
   const [selectedRfqIndices, setSelectedRfqIndices] = useState<number[]>([
@@ -542,17 +541,6 @@ export function CaseWorkspaceClient({
   const handleRunAutonomousOrchestrator = async () => {
     if (orchestrating) return;
     setOrchestrating(true);
-    setShowOrchestratorDrawer(true);
-    setOrchestratorStep(
-      "Step 1: Reading uploaded clinical reports & intake notes...",
-    );
-
-    const stepTimer = setTimeout(() => {
-      setOrchestratorStep(
-        "Step 2: Matching top 3 JCI/NABH hospitals & drafting tailored quote requests...",
-      );
-    }, 900);
-
     try {
       const res = await fetch("/api/ai/orchestrate-case", {
         method: "POST",
@@ -570,12 +558,11 @@ export function CaseWorkspaceClient({
         notesMap[i] = r.clinicalNotes || "";
       });
       setEditableRfqNotes(notesMap);
-      setOrchestratorStep("Step 3: Human-in-the-Loop Gate Ready for Approval");
+      setShowOrchestratorDrawer(true);
     } catch (err: any) {
       setFeedback("Hospital matching failed: " + err.message);
       setShowOrchestratorDrawer(false);
     } finally {
-      clearTimeout(stepTimer);
       setOrchestrating(false);
     }
   };
@@ -638,7 +625,6 @@ export function CaseWorkspaceClient({
   const handleRunQuoteAudit = async () => {
     if (auditingQuotes || quotes.length === 0) return;
     setAuditingQuotes(true);
-    setShowAuditDrawer(true);
     try {
       const res = await fetch("/api/ai/audit-quotes", {
         method: "POST",
@@ -648,6 +634,7 @@ export function CaseWorkspaceClient({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Audit failed");
       setAuditResult(data);
+      setShowAuditDrawer(true);
       setEditablePatientBrief(data.patient_comparison_brief || "");
     } catch (err: any) {
       setFeedback("Quote Audit Error: " + err.message);
@@ -1926,9 +1913,6 @@ export function CaseWorkspaceClient({
                     <h3 className="font-medium text-base text-[#0B1F3A]">
                       Care coordination · {currentCase.case_number}
                     </h3>
-                    <p className="text-sm text-[#0B5C4C] font-semibold">
-                      {orchestratorStep}
-                    </p>
                   </div>
                 </div>
                 <button
@@ -1940,20 +1924,7 @@ export function CaseWorkspaceClient({
                 </button>
               </div>
 
-              {orchestrating ? (
-                <div className="py-16 text-center space-y-3">
-                  <RefreshCw
-                    strokeWidth={1.35}
-                    className="w-10 h-10 text-[#0B5C4C] animate-spin mx-auto"
-                  />
-                  <p className="font-medium text-sm text-[#0B1F3A]">
-                    {orchestratorStep}
-                  </p>
-                  <p className="text-slate-500 max-w-md mx-auto">
-                    Matching hospitals and drafting quote requests…
-                  </p>
-                </div>
-              ) : orchestrationResult ? (
+              {orchestrationResult ? (
                 <div className="space-y-5">
                   {/* Step 1: Clinical & Document Synthesis */}
                   <div className="p-4 space-y-2.5 border-t border-slate-200/80">
@@ -2157,20 +2128,7 @@ export function CaseWorkspaceClient({
                 </button>
               </div>
 
-              {auditingQuotes ? (
-                <div className="py-16 text-center space-y-3">
-                  <RefreshCw
-                    strokeWidth={1.35}
-                    className="w-10 h-10 text-[#0B5C4C] animate-spin mx-auto"
-                  />
-                  <p className="font-medium text-sm text-[#0B1F3A]">
-                    Auditing Hospital Proposals...
-                  </p>
-                  <p className="text-slate-500 max-w-md mx-auto">
-                    Checking prices and exclusions…
-                  </p>
-                </div>
-              ) : auditResult ? (
+              {auditResult ? (
                 <div className="space-y-5">
                   <div className="p-4 space-y-1 border-t border-slate-200/80">
                     <span className="text-sm font-medium uppercase tracking-wider text-[#0B5C4C]">

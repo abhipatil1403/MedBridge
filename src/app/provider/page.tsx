@@ -19,54 +19,46 @@ export default async function ProviderPortalPage() {
   } = await syncProviderAffiliation(userProfile);
   const hospId = primaryHospital.id;
 
-  // 3. Query doctors affiliated with this hospital or matching hospital name
-  const { data: doctors, error: doctorsError } = await supabaseAdmin
-    .from("doctors")
-    .select("*")
-    .eq("primary_hospital_id", hospId)
-    .order("full_name", { ascending: true });
-  if (doctorsError)
-    throw new Error("Could not load workspace information. Please try again.");
-
-  // 4. Query quote requests (quote requests from coordinators)
-  const { data: quoteRequests, error: quoteRequestsError } = await supabaseAdmin
-    .from("quote_requests")
-    .select(
-      "*, case:cases(*, patient:user_profiles!cases_patient_id_fkey(*)), preferred_doctor:doctors(*)",
-    )
-    .eq("hospital_id", hospId)
-    .order("created_at", { ascending: false });
-  if (quoteRequestsError)
-    throw new Error("Could not load workspace information. Please try again.");
-
-  // 5. Query teleconsultations & second opinions matching hospital_id, doctor_id, or patient_questions
-  const docIdsFilter =
-    doctorIds && doctorIds.length > 0 ? doctorIds.join(",") : hospId;
-  const { data: teleconsultations, error: teleconsultationsError } =
-    await supabaseAdmin
+  const [
+    { data: doctors, error: doctorsError },
+    { data: quoteRequests, error: quoteRequestsError },
+    { data: teleconsultations, error: teleconsultationsError },
+    { data: visaCases, error: visaCasesError },
+    { data: claimedHospitals, error: claimedHospitalsError },
+  ] = await Promise.all([
+    supabaseAdmin
+      .from("doctors")
+      .select("*")
+      .eq("primary_hospital_id", hospId)
+      .order("full_name", { ascending: true }),
+    supabaseAdmin
+      .from("quote_requests")
+      .select(
+        "*, case:cases(*, patient:user_profiles!cases_patient_id_fkey(*)), preferred_doctor:doctors(*)",
+      )
+      .eq("hospital_id", hospId)
+      .order("created_at", { ascending: false }),
+    supabaseAdmin
       .from("teleconsultations")
       .select("*, doctor:doctors(*), patient:user_profiles(*), case:cases(*)")
       .eq("hospital_id", hospId)
-      .order("created_at", { ascending: false });
-  if (teleconsultationsError)
-    throw new Error("Could not load workspace information. Please try again.");
-
-  // 6. Query cases requiring or having visa letters
-  const { data: visaCases, error: visaCasesError } = await supabaseAdmin
-    .from("cases")
-    .select("*, patient:user_profiles!cases_patient_id_fkey(*)")
-    .contains("shortlisted_hospital_ids", [hospId])
-    .in("visa_invitation_status", ["requested", "issued", "granted"])
-    .order("created_at", { ascending: false });
-  if (visaCasesError)
-    throw new Error("Could not load workspace information. Please try again.");
-
-  // 7. Query all claimed hospitals list
-  const { data: claimedHospitals, error: claimedHospitalsError } =
-    await supabaseAdmin.from("hospitals").select("*").eq("id", hospId);
-  if (claimedHospitalsError)
-    throw new Error("Could not load workspace information. Please try again.");
-
+      .order("created_at", { ascending: false }),
+    supabaseAdmin
+      .from("cases")
+      .select("*, patient:user_profiles!cases_patient_id_fkey(*)")
+      .contains("shortlisted_hospital_ids", [hospId])
+      .in("visa_invitation_status", ["requested", "issued", "granted"])
+      .order("created_at", { ascending: false }),
+    supabaseAdmin.from("hospitals").select("*").eq("id", hospId),
+  ]);
+  if (
+    doctorsError ||
+    quoteRequestsError ||
+    teleconsultationsError ||
+    visaCasesError ||
+    claimedHospitalsError
+  )
+    throw new Error("Could not load hospital information. Please try again.");
   return (
     <PortalShell
       role="provider_owner"

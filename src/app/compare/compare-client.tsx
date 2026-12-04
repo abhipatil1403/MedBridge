@@ -156,13 +156,11 @@ export function CompareClient({
               </select>
             </label>
           )}
-          {loading && (
-            <p role="status" className="text-sm text-slate-500">
-              Refreshing catalog…
-            </p>
-          )}
           <div className="max-h-[65vh] overflow-auto rounded-xl border border-slate-200/80">
-            <table className="w-full border-collapse text-left text-sm">
+            <table
+              aria-busy={loading}
+              className="w-full border-collapse text-left text-sm"
+            >
               <thead className="sticky top-0 z-10 bg-white">
                 <tr className="border-b border-slate-200/80">
                   <th className="sticky left-0 z-20 min-w-40 bg-white p-5 font-medium text-slate-500">

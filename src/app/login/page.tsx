@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, Suspense } from "react";
 import Link from "@/components/workspace-link";
 import { useSearchParams } from "next/navigation";
-import { CheckCircle2, LoaderCircle } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 const roles = [
   { role: "patient", label: "Patient" },
   { role: "coordinator", label: "Operations" },
@@ -20,27 +20,16 @@ const ERRORS: Record<string, string> = {
 };
 function Login() {
   const params = useSearchParams();
-  const [phase, setPhase] = useState<"idle" | "authenticating" | "opening">(
-    "idle",
-  );
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState(ERRORS[params.get("error") || ""] || "");
   const [demo, setDemo] = useState(false);
-  const [destination, setDestination] = useState("");
-  const [slow, setSlow] = useState(false);
   const locked = useRef(false);
   const pending = useRef<AbortController | null>(null);
-  const busy = phase !== "idle";
-  useEffect(() => {
-    setSlow(false);
-    if (phase === "idle") return;
-    const timer = setTimeout(() => setSlow(true), 4000);
-    return () => clearTimeout(timer);
-  }, [phase]);
   useEffect(() => () => pending.current?.abort(), []);
   const signIn = async (endpoint: string, payload: Record<string, unknown>) => {
     if (locked.current) return;
     locked.current = true;
-    setPhase("authenticating");
+    setBusy(true);
     setError("");
     const controller = new AbortController();
     pending.current = controller;
@@ -66,8 +55,6 @@ function Login() {
       const target = new URL(data.redirectUrl, window.location.origin);
       if (target.origin !== window.location.origin)
         throw new Error("Invalid workspace destination.");
-      setDestination(target.pathname + target.search + target.hash);
-      setPhase("opening");
       // A fresh document request uses the committed session cookies and cannot reuse
       // an unauthenticated App Router response or race router.push with refresh.
       window.location.replace(target.href);
@@ -79,48 +66,13 @@ function Login() {
             ? e.message
             : "Unable to sign in. Please try again.",
       );
-      setPhase("idle");
+      setBusy(false);
       locked.current = false;
     } finally {
       clearTimeout(timeout);
       pending.current = null;
     }
   };
-  if (phase === "opening")
-    return (
-      <section
-        className="editorial-page max-w-lg"
-        role="status"
-        aria-live="polite"
-        aria-busy="true"
-      >
-        <CheckCircle2
-          strokeWidth={1.35}
-          className="mb-6 h-10 w-10 text-[#0B5C4C]"
-        />
-        <p className="editorial-eyebrow">Welcome back</p>
-        <h1 className="editorial-title">You’re signed in.</h1>
-        <p className="mt-5 flex items-center gap-3 text-slate-500">
-          <LoaderCircle
-            strokeWidth={1.35}
-            className="h-4 w-4 animate-spin"
-            aria-hidden="true"
-          />
-          Opening your workspace…
-        </p>
-        {slow && (
-          <p className="mt-4 text-sm text-slate-500">
-            Your care updates are taking a moment to load.
-          </p>
-        )}
-        <a
-          href={destination}
-          className="mt-8 inline-flex text-sm text-[#0B5C4C] underline"
-        >
-          Continue to your workspace →
-        </a>
-      </section>
-    );
   return (
     <div className="editorial-page max-w-lg">
       <header className="mb-10">
@@ -181,17 +133,6 @@ function Login() {
             "Sign in →"
           )}
         </button>
-        {busy && (
-          <p
-            role="status"
-            aria-live="polite"
-            className="text-center text-sm text-slate-500"
-          >
-            {slow
-              ? "Still connecting. Your details are being checked…"
-              : "Checking your details…"}
-          </p>
-        )}
       </form>
       <p className="mt-6 text-sm text-slate-500">
         New to MedBridge?{" "}
@@ -231,13 +172,7 @@ function Login() {
 }
 export default function Page() {
   return (
-    <Suspense
-      fallback={
-        <div className="editorial-page max-w-lg" role="status">
-          Preparing sign in…
-        </div>
-      }
-    >
+    <Suspense fallback={null}>
       <Login />
     </Suspense>
   );

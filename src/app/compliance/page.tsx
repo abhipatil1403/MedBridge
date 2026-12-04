@@ -8,31 +8,27 @@ export const revalidate = 0; // Dynamic
 
 export default async function CompliancePage() {
   await requireRole(["compliance_reviewer", "admin"]);
-  // Query all pending and resolved compliance reviews
-  const { data: reviews, error: reviewsError } = await supabaseAdmin
-    .from("compliance_reviews")
-    .select("*")
-    .order("created_at", { ascending: false });
-  if (reviewsError)
-    throw new Error("Could not load workspace information. Please try again.");
-
-  // Query audit logs
-  const { data: auditLogs, error: auditLogsError } = await supabaseAdmin
-    .from("audit_logs")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(10);
-  if (auditLogsError)
-    throw new Error("Could not load workspace information. Please try again.");
-
-  // Query outcome statistics for sign-off workbench
-  const { data: outcomeStats, error: outcomeStatsError } = await supabaseAdmin
-    .from("outcome_statistics")
-    .select("*, hospital:hospitals(name), doctor:doctors(full_name)")
-    .limit(20);
-  if (outcomeStatsError)
-    throw new Error("Could not load workspace information. Please try again.");
-
+  const [
+    { data: reviews, error: reviewsError },
+    { data: auditLogs, error: auditLogsError },
+    { data: outcomeStats, error: outcomeStatsError },
+  ] = await Promise.all([
+    supabaseAdmin
+      .from("compliance_reviews")
+      .select("*")
+      .order("created_at", { ascending: false }),
+    supabaseAdmin
+      .from("audit_logs")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(10),
+    supabaseAdmin
+      .from("outcome_statistics")
+      .select("*, hospital:hospitals(name), doctor:doctors(full_name)")
+      .limit(20),
+  ]);
+  if (reviewsError || auditLogsError || outcomeStatsError)
+    throw new Error("Could not load review information. Please try again.");
   const [{ data: doctors }, { data: hospitals }] = await Promise.all([
     supabaseAdmin
       .from("doctors")

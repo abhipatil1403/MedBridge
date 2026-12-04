@@ -58,7 +58,6 @@ export function PatientAIChat({
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [liveSteps, setLiveSteps] = useState<string[]>([]);
   const [emergencyAlert, setEmergencyAlert] = useState<string | null>(null);
   const [showCoordinatorCTA, setShowCoordinatorCTA] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -78,7 +77,7 @@ export function PatientAIChat({
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages, loading, liveSteps, emergencyAlert, showCoordinatorCTA]);
+  }, [messages, loading, emergencyAlert, showCoordinatorCTA]);
 
   useEffect(() => {
     if (
@@ -90,38 +89,6 @@ export function PatientAIChat({
       handleSend(initialPrompt);
     }
   }, [initialPrompt]);
-
-  const deriveLiveStepLabels = (text: string): string[] => {
-    const lower = text.toLowerCase();
-    if (
-      lower.includes("book") ||
-      lower.includes("consult") ||
-      lower.includes("dr.")
-    ) {
-      return [
-        "Resolving Specialist Profile in Directory...",
-        "Checking IMC Clause 6.1 Compliance...",
-        "Booking Video Teleconsultation in Supabase...",
-      ];
-    }
-    if (
-      lower.includes("case") ||
-      lower.includes("quote") ||
-      lower.includes("rfq") ||
-      lower.includes("triage")
-    ) {
-      return [
-        "Searching 105 JCI/NABH Hospitals...",
-        "Checking IMC Clause 6.1 Compliance...",
-        "Staging Case MB-2026-XXXX & 3 Hospital RFQs...",
-      ];
-    }
-    return [
-      "Searching 105 JCI/NABH Hospitals...",
-      "Checking Live Package Estimates...",
-      "Checking IMC Clause 6.1 Compliance...",
-    ];
-  };
 
   const handleOpenSideBySideCompare = (hospitals: any[]) => {
     try {
@@ -169,15 +136,6 @@ export function PatientAIChat({
     if (!textToSend) setInput("");
     setLoading(true);
 
-    const plannedSteps = deriveLiveStepLabels(text);
-    setLiveSteps([plannedSteps[0]]);
-    const stepTimer1 = setTimeout(() => {
-      setLiveSteps([plannedSteps[0], plannedSteps[1]]);
-    }, 750);
-    const stepTimer2 = setTimeout(() => {
-      setLiveSteps(plannedSteps);
-    }, 1600);
-
     try {
       const res = await fetch("/api/ai/chat", {
         method: "POST",
@@ -215,9 +173,6 @@ export function PatientAIChat({
         },
       ]);
     } finally {
-      clearTimeout(stepTimer1);
-      clearTimeout(stepTimer2);
-      setLiveSteps([]);
       setLoading(false);
     }
   };
@@ -623,30 +578,6 @@ export function PatientAIChat({
             );
           })}
 
-        {/* Real-Time Agent Step Badges while tools execute */}
-        {loading && (
-          <div className="bg-white p-3 rounded-2xl border border-[#0B5C4C]/30 space-y-1.5 max-w-[90%]">
-            <div className="flex items-center gap-2 text-xs font-medium text-[#0B1F3A]">
-              <RefreshCw
-                strokeWidth={1.35}
-                className="w-3.5 h-3.5 animate-spin text-[#0B5C4C]"
-              />
-              <span>AI Agent Executing Workflows...</span>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {liveSteps.map((step, i) => (
-                <span
-                  key={i}
-                  className="inline-flex items-center gap-1 bg-[#FAFAF9] border border-[#0B5C4C]/30 text-[#0B5C4C] text-xs font-semibold px-2 py-0.5 rounded-full animate-pulse"
-                >
-                  <Sparkles strokeWidth={1.35} className="w-2.5 h-2.5" />
-                  <span>{step}</span>
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
         {/* Human Coordinator Referral CTA */}
         {showCoordinatorCTA && (
           <div className="p-3 flex flex-col gap-2 border-t border-slate-200/80">
@@ -714,9 +645,17 @@ export function PatientAIChat({
           type="submit"
           disabled={loading || !input.trim()}
           className="bg-[#0B5C4C] hover:bg-[#094A3D] disabled:opacity-50 text-white p-2 rounded-xl transition flex items-center justify-center shadow cursor-pointer"
-          aria-label="Send message"
+          aria-label={loading ? "Sending message" : "Send message"}
+          aria-busy={loading}
         >
-          <Send strokeWidth={1.35} className="w-3.5 h-3.5" />
+          {loading ? (
+            <RefreshCw
+              strokeWidth={1.35}
+              className="w-3.5 h-3.5 motion-safe:animate-spin"
+            />
+          ) : (
+            <Send strokeWidth={1.35} className="w-3.5 h-3.5" />
+          )}
         </button>
       </form>
     </div>

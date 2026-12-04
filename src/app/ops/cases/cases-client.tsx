@@ -126,6 +126,7 @@ export function OpsCasesClient({
   // Deduplication Modal State
   const [showDedupeModal, setShowDedupeModal] = useState(false);
   const [checkingDedupe, setCheckingDedupe] = useState(false);
+  const [checkingCaseId, setCheckingCaseId] = useState<string | null>(null);
   const [dedupeResult, setDedupeResult] = useState<any>(null);
 
   const filteredCases = useMemo(() => {
@@ -289,8 +290,9 @@ export function OpsCasesClient({
   };
 
   const handleRunDedupeScan = async (activeCase: Case) => {
+    if (checkingDedupe) return;
+    setCheckingCaseId(activeCase.id);
     setCheckingDedupe(true);
-    setShowDedupeModal(true);
     try {
       const res = await fetch("/api/ai/dedupe-inquiries", {
         method: "POST",
@@ -307,11 +309,13 @@ export function OpsCasesClient({
       if (!res.ok)
         throw new Error(data.error || "The duplicate scan failed. Try again.");
       setDedupeResult(data);
+      setShowDedupeModal(true);
     } catch (e: any) {
       setShowDedupeModal(false);
       setActionError(e.message || "The duplicate scan failed. Try again.");
     } finally {
       setCheckingDedupe(false);
+      setCheckingCaseId(null);
     }
   };
 
@@ -563,7 +567,9 @@ export function OpsCasesClient({
                       onClick={() => handleRunDedupeScan(c)}
                       disabled={checkingDedupe}
                     >
-                      Check duplicate
+                      {checkingCaseId === c.id
+                        ? "Checking…"
+                        : "Check duplicate"}
                     </button>
                   </div>
                 </article>
@@ -637,18 +643,7 @@ export function OpsCasesClient({
               </button>
             </div>
 
-            {checkingDedupe ? (
-              <div className="py-8 text-center space-y-2">
-                <Sparkles
-                  strokeWidth={1.35}
-                  className="w-8 h-8 text-[#0B5C4C] animate-spin mx-auto"
-                />
-                <p className="text-sm text-slate-600">
-                  Cross-referencing phone numbers, emails, and clinical intake
-                  notes...
-                </p>
-              </div>
-            ) : dedupeResult ? (
+            {dedupeResult ? (
               <div className="space-y-3 text-sm">
                 <div
                   className={`p-4 rounded-xl border space-y-1.5 ${
