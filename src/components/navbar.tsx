@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { ChevronDown, Menu, X, LogOut } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { ChevronDown, Menu, X, LogOut, LayoutDashboard } from "lucide-react";
 import { CurrencySelector } from "@/components/currency-selector";
+import { ROLE_HOMES, canOpenWorkspace } from "@/lib/auth-navigation";
 const WORKSPACES = [
   { role: "patient", label: "Patient", href: "/patient/cases" },
   { role: "coordinator", label: "Operations", href: "/ops/cases" },
@@ -21,12 +22,12 @@ const LINKS = [
 ];
 export function Navbar() {
   const pathname = usePathname();
-  const router = useRouter();
   const [mobile, setMobile] = useState(false);
   const [account, setAccount] = useState(false);
   const [profile, setProfile] = useState<any>(null);
   const [count, setCount] = useState(0);
   const [error, setError] = useState("");
+  const [signingOut, setSigningOut] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let active = true;
@@ -90,16 +91,21 @@ export function Navbar() {
   )
     return null;
   const workspace =
-    WORKSPACES.find((w) => w.role === profile?.role) || WORKSPACES[0];
+    WORKSPACES.find(
+      (w) =>
+        w.role ===
+        (profile?.role === "case_manager" ? "coordinator" : profile?.role),
+    ) || WORKSPACES[0];
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-[#FAFAF9]/90 backdrop-blur-md">
       <div className="container-custom flex h-14 items-center justify-between gap-3">
         <Link
           href="/"
+          aria-label="MedBridge India"
           className="flex shrink-0 items-center gap-2 text-base font-semibold tracking-tight text-[#0B1F3A]"
         >
           <img src="/medbridge-logo.webp" alt="" width="28" height="28" />
-          <span>
+          <span className="hidden min-[420px]:inline">
             MedBridge <span className="text-[#0B5C4C]">India</span>
           </span>
         </Link>
@@ -133,6 +139,23 @@ export function Navbar() {
           >
             Compare ({count})
           </button>
+          {profile && (
+            <Link
+              href={ROLE_HOMES[profile.role] || "/profile"}
+              aria-label="Dashboard"
+              aria-current={
+                pathname === ROLE_HOMES[profile.role] ? "page" : undefined
+              }
+              className="inline-flex h-9 shrink-0 items-center justify-center rounded-full border border-slate-200/80 bg-white px-3 text-sm font-medium text-[#0B5C4C] transition hover:border-[#0B5C4C]"
+            >
+              <LayoutDashboard
+                strokeWidth={1.35}
+                className="h-4 w-4 sm:hidden"
+                aria-hidden="true"
+              />
+              <span className="hidden sm:inline">Dashboard</span>
+            </Link>
+          )}
           <div ref={ref} className="relative">
             <button
               onClick={() => setAccount(!account)}
@@ -140,7 +163,7 @@ export function Navbar() {
               aria-controls="workspace-menu"
               className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/80 bg-white px-3 text-sm font-medium text-[#0B1F3A]"
             >
-              <span>{workspace.label}</span>
+              <span>{profile ? workspace.label : "Account"}</span>
               <ChevronDown strokeWidth={1.35} className="h-3.5 w-3.5" />
             </button>
             {account && (
@@ -171,7 +194,9 @@ export function Navbar() {
                   </div>
                 )}
                 <p className="px-3 py-2 text-xs text-slate-400">Workspaces</p>
-                {WORKSPACES.map((w) => (
+                {WORKSPACES.filter(
+                  (w) => !profile || canOpenWorkspace(profile.role, w.href),
+                ).map((w) => (
                   <Link
                     key={w.role}
                     href={w.href}
@@ -182,7 +207,11 @@ export function Navbar() {
                 ))}
                 {profile && (
                   <button
+                    disabled={signingOut}
                     onClick={async () => {
+                      if (signingOut) return;
+                      setSigningOut(true);
+                      setError("");
                       try {
                         const r = await fetch("/api/auth/logout", {
                           method: "POST",
@@ -193,18 +222,18 @@ export function Navbar() {
                         window.dispatchEvent(
                           new Event("medbridge_auth_changed"),
                         );
-                        router.push("/login");
-                        router.refresh();
+                        window.location.replace("/login");
                       } catch (e) {
                         setError(
                           e instanceof Error ? e.message : "Sign out failed",
                         );
+                        setSigningOut(false);
                       }
                     }}
                     className="mt-2 flex w-full items-center gap-2 border-t border-slate-200/70 px-3 pt-3 text-sm text-slate-500"
                   >
                     <LogOut strokeWidth={1.35} className="h-4 w-4" />
-                    Sign out
+                    {signingOut ? "Signing out…" : "Sign out"}
                   </button>
                 )}
                 {error && (
@@ -252,6 +281,14 @@ export function Navbar() {
           >
             Compare ({count})
           </button>
+          {profile && (
+            <Link
+              href={ROLE_HOMES[profile.role] || "/profile"}
+              className="py-2 text-base font-medium text-[#0B5C4C]"
+            >
+              Dashboard
+            </Link>
+          )}
         </nav>
       )}
     </header>

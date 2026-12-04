@@ -1,75 +1,73 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
-
-export const dynamic = 'force-dynamic';
-
+import { NextRequest, NextResponse } from "next/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getActor } from "@/lib/workflow";
+export const dynamic = "force-dynamic";
 export async function POST(req: NextRequest) {
   try {
-    const demoUserId = req.cookies.get('medbridge_user_id')?.value;
-    const demoRole = req.cookies.get('medbridge_demo_role')?.value;
-
-    let targetUserId = demoUserId;
-
-    if (!targetUserId) {
-      const { data: patientProfile } = await supabaseAdmin
-        .from('user_profiles')
-        .select('id')
-        .eq('role', 'patient')
-        .limit(1)
-        .maybeSingle();
-
-      targetUserId = patientProfile?.id;
-    }
-
-    if (!targetUserId) {
-      return NextResponse.json({ error: 'User not authenticated' }, { status: 401 });
-    }
-
-    const body = await req.json().catch(() => ({}));
-    const reason = body.reason || 'Patient requested data erasure under India DPDP Act 2023';
-
-    // Log deletion request to audit logs
-    await supabaseAdmin.from('audit_logs').insert({
-      actor_id: targetUserId,
-      actor_role: demoRole || 'patient',
-      action: 'dpdp_deletion_requested',
-      entity_type: 'user_profile',
-      entity_id: targetUserId,
-      details: {
-        reason,
-        requested_at: new Date().toISOString(),
-        dpdp_statutory_window_hours: 48,
-        legal_mandate: 'Digital Personal Data Protection Act 2023 (Section 12 - Right to Erasure)',
-      },
-    });
-
-    // Notify compliance team
-    const { data: complianceOfficer } = await supabaseAdmin
-      .from('user_profiles')
-      .select('id')
-      .eq('role', 'compliance_reviewer')
+    const actor = await getActor();
+    if (!actor)
+      return NextResponse.json(
+        { error: "Sign in to request a review of your account." },
+        { status: 401 },
+      );
+    if (actor.role !== "patient")
+      return NextResponse.json(
+        { error: "This request is available to patient accounts." },
+        { status: 403 },
+      );
+    const body = await req.json();
+    const reason =
+      body.reason ||
+      "Account holder requested account and record deletion review.";
+    if (typeof reason !== "string" || reason.length > 1000)
+      return NextResponse.json(
+        { error: "Use a reason of up to 1,000 characters." },
+        { status: 400 },
+      );
+    const { data: request, error } = await supabaseAdmin
+      .from("audit_logs")
+      .insert({
+        actor_id: actor.id,
+        action: "dpdp_deletion_requested",
+        entity_type: "user_profile",
+        entity_id: actor.id,
+        metadata: {
+          reason,
+          requested_at: new Date().toISOString(),
+          status: "pending_review",
+        },
+      })
+      .select("id")
+      .single();
+    if (error || !request) throw new Error("Request was not saved");
+    const { data: reviewer } = await supabaseAdmin
+      .from("user_profiles")
+      .select("id")
+      .eq("role", "compliance_reviewer")
+      .eq("is_active", true)
       .limit(1)
       .maybeSingle();
-
-    if (complianceOfficer) {
-      await supabaseAdmin.from('notifications').insert({
-        user_id: complianceOfficer.id,
-        title: 'DPDP Data Deletion Request Received',
-        body: `A patient has requested permanent data erasure under DPDP Act 2023. Compliance review required within 48 hours.`,
-        link_url: '/compliance',
-      });
+    if (reviewer) {
+      const { error: notificationError } = await supabaseAdmin
+        .from("notifications")
+        .insert({
+          user_id: reviewer.id,
+          title: "Account deletion review requested",
+          body: `An account holder requested deletion review. Audit reference: ${request.id}.`,
+          link_url: "/compliance",
+        });
+      if (notificationError)
+        console.warn("Deletion review notification could not be delivered.");
     }
-
     return NextResponse.json({
       success: true,
-      message: 'Your deletion request has been formally recorded under India DPDP Act 2023 (Section 12). Our Data Protection Officer will review and complete PII redaction and clinical archival within 48 hours.',
-      request_id: `DPDP-DEL-${Date.now().toString().slice(-6)}`,
+      request_id: request.id,
+      message: `Your request was saved for review. Reference: ${request.id.slice(0, 8)}. Your account remains available while it is reviewed.`,
     });
-  } catch (error: any) {
-    console.error('Error logging DPDP deletion request:', error);
+  } catch {
     return NextResponse.json(
-      { error: 'Failed to submit DPDP deletion request' },
-      { status: 500 }
+      { error: "Your request could not be saved. Please try again." },
+      { status: 503 },
     );
   }
 }

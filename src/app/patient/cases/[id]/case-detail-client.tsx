@@ -2295,7 +2295,7 @@ export function CaseDetailClient({
                     required
                     value={familyName}
                     onChange={(e) => setFamilyName(e.target.value)}
-                    placeholder="e.g. Tariq Al-Mansoor"
+                    placeholder="Companion full name"
                     className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
