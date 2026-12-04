@@ -6,6 +6,7 @@ import { SmartMedicalImage } from "@/components/smart-image";
 import { PriceDisplay } from "@/components/price-display";
 import { HomeCardActions } from "@/components/home-card-actions";
 import { ConsultBookingModal } from "@/components/consult-booking-modal";
+import { hospitalProcedure } from "@/lib/catalogue-integrity";
 export type ListedHospital = Hospital & { cost_estimates?: CostEstimate[] };
 export function SpecialistCard({ doctor: d }: { doctor: Doctor }) {
   const [booking, setBooking] = useState(false);
@@ -84,7 +85,7 @@ export function SpecialistCard({ doctor: d }: { doctor: Doctor }) {
 }
 export function HospitalCard({ hospital: h }: { hospital: ListedHospital }) {
   const estimates = [...(h.cost_estimates || [])]
-    .filter((c) => c.min_cost_usd > 0)
+    .filter(hospitalProcedure)
     .sort((a, b) => a.min_cost_usd - b.min_cost_usd);
   const estimate =
     estimates.find((c) => /cabg|bypass/i.test(c.treatment_name)) ||

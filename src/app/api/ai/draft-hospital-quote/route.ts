@@ -70,6 +70,7 @@ export async function POST(req: NextRequest) {
     let { data: hospitalPackages } = await supabaseAdmin
       .from("cost_estimates")
       .select("*")
+      .neq("compliance", "BLOCKED")
       .eq("hospital_id", targetHospitalId)
       .not("treatment_name", "ilike", "%Video Consultation%")
       .gte("min_cost_usd", 300)
@@ -92,6 +93,7 @@ export async function POST(req: NextRequest) {
       const { data: specialtyPackages } = await supabaseAdmin
         .from("cost_estimates")
         .select("*")
+        .neq("compliance", "BLOCKED")
         .not("treatment_name", "ilike", "%Video Consultation%")
         .gte("min_cost_usd", 300)
         .or(

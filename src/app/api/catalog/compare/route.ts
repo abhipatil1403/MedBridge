@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { hospitalProcedure } from "@/lib/catalogue-integrity";
 export async function GET(req: NextRequest) {
   const ids = (req.nextUrl.searchParams.get("ids") || "")
     .split(",")
@@ -10,7 +11,7 @@ export async function GET(req: NextRequest) {
     supabaseAdmin
       .from("hospitals")
       .select(
-        "id,name,slug,city,accreditations,bed_count,image_url,cost_estimates(treatment_name,specialty_name,min_cost_usd,max_cost_usd,hospital_stay_days,inclusions,exclusions,is_estimate)",
+        "id,name,slug,city,accreditations,bed_count,image_url,cost_estimates(treatment_name,specialty_name,min_cost_usd,max_cost_usd,hospital_stay_days,inclusions,exclusions,is_estimate,compliance)",
       )
       .in("id", ids)
       .neq("compliance", "BLOCKED")
@@ -29,5 +30,11 @@ export async function GET(req: NextRequest) {
       { error: "Comparison unavailable" },
       { status: 500 },
     );
-  return NextResponse.json({ hospitals: h.data, doctors: d.data });
+  return NextResponse.json({
+    hospitals: (h.data || []).map((h) => ({
+      ...h,
+      cost_estimates: (h.cost_estimates || []).filter(hospitalProcedure),
+    })),
+    doctors: d.data,
+  });
 }

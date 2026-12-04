@@ -1,18 +1,25 @@
-'use client';
+"use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+} from "react";
 
 export type SupportedCurrency =
-  | 'USD'
-  | 'AED'
-  | 'SAR'
-  | 'GBP'
-  | 'EUR'
-  | 'INR'
-  | 'BDT'
-  | 'KES'
-  | 'NGN'
-  | 'RUB';
+  | "USD"
+  | "AED"
+  | "SAR"
+  | "GBP"
+  | "EUR"
+  | "INR"
+  | "BDT"
+  | "KES"
+  | "NGN"
+  | "RUB";
 
 export interface CurrencyMeta {
   code: SupportedCurrency;
@@ -23,16 +30,76 @@ export interface CurrencyMeta {
 }
 
 export const CURRENCIES: CurrencyMeta[] = [
-  { code: 'USD', symbol: '$', label: 'USD ($)', country: 'United States', flag: '🇺🇸' },
-  { code: 'AED', symbol: 'د.إ', label: 'AED (د.إ)', country: 'United Arab Emirates', flag: '🇦🇪' },
-  { code: 'SAR', symbol: '﷼', label: 'SAR (﷼)', country: 'Saudi Arabia', flag: '🇸🇦' },
-  { code: 'GBP', symbol: '£', label: 'GBP (£)', country: 'United Kingdom', flag: '🇬🇧' },
-  { code: 'EUR', symbol: '€', label: 'EUR (€)', country: 'European Union', flag: '🇪🇺' },
-  { code: 'INR', symbol: '₹', label: 'INR (₹)', country: 'India', flag: '🇮🇳' },
-  { code: 'BDT', symbol: '৳', label: 'BDT (৳)', country: 'Bangladesh', flag: '🇧🇩' },
-  { code: 'KES', symbol: 'KSh', label: 'KES (KSh)', country: 'Kenya', flag: '🇰🇪' },
-  { code: 'NGN', symbol: '₦', label: 'NGN (₦)', country: 'Nigeria', flag: '🇳🇬' },
-  { code: 'RUB', symbol: '₽', label: 'RUB (₽)', country: 'CIS / Russia', flag: '🇷🇺' },
+  {
+    code: "USD",
+    symbol: "$",
+    label: "USD ($)",
+    country: "United States",
+    flag: "/images/flags/usd.webp",
+  },
+  {
+    code: "AED",
+    symbol: "د.إ",
+    label: "AED (د.إ)",
+    country: "United Arab Emirates",
+    flag: "/images/flags/aed.webp",
+  },
+  {
+    code: "SAR",
+    symbol: "﷼",
+    label: "SAR (﷼)",
+    country: "Saudi Arabia",
+    flag: "/images/flags/sar.webp",
+  },
+  {
+    code: "GBP",
+    symbol: "£",
+    label: "GBP (£)",
+    country: "United Kingdom",
+    flag: "/images/flags/gbp.webp",
+  },
+  {
+    code: "EUR",
+    symbol: "€",
+    label: "EUR (€)",
+    country: "European Union",
+    flag: "/images/flags/eur.webp",
+  },
+  {
+    code: "INR",
+    symbol: "₹",
+    label: "INR (₹)",
+    country: "India",
+    flag: "/images/flags/inr.webp",
+  },
+  {
+    code: "BDT",
+    symbol: "৳",
+    label: "BDT (৳)",
+    country: "Bangladesh",
+    flag: "/images/flags/bdt.webp",
+  },
+  {
+    code: "KES",
+    symbol: "KSh",
+    label: "KES (KSh)",
+    country: "Kenya",
+    flag: "/images/flags/kes.webp",
+  },
+  {
+    code: "NGN",
+    symbol: "₦",
+    label: "NGN (₦)",
+    country: "Nigeria",
+    flag: "/images/flags/ngn.webp",
+  },
+  {
+    code: "RUB",
+    symbol: "₽",
+    label: "RUB (₽)",
+    country: "Russia",
+    flag: "/images/flags/rub.webp",
+  },
 ];
 
 export const FALLBACK_RATES: Record<SupportedCurrency, number> = {
@@ -55,20 +122,29 @@ interface CurrencyContextValue {
   currencies: CurrencyMeta[];
   currentMeta: CurrencyMeta;
   convertPrice: (amountUsd: number) => number;
-  formatAmount: (amountUsd: number, options?: { maximumFractionDigits?: number }) => string;
+  formatAmount: (
+    amountUsd: number,
+    options?: { maximumFractionDigits?: number },
+  ) => string;
   formatRange: (minUsd: number, maxUsd?: number | null) => string;
 }
 
-const CurrencyContext = createContext<CurrencyContextValue | undefined>(undefined);
+const CurrencyContext = createContext<CurrencyContextValue | undefined>(
+  undefined,
+);
 
 export function CurrencyProvider({ children }: { children: React.ReactNode }) {
-  const [selectedCurrency, setSelectedCurrency] = useState<SupportedCurrency>('USD');
-  const [rates, setRates] = useState<Record<SupportedCurrency, number>>(FALLBACK_RATES);
+  const [selectedCurrency, setSelectedCurrency] =
+    useState<SupportedCurrency>("USD");
+  const [rates, setRates] =
+    useState<Record<SupportedCurrency, number>>(FALLBACK_RATES);
 
   // Load persisted currency on mount
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('medbridge_selected_currency') as SupportedCurrency;
+      const saved = localStorage.getItem(
+        "medbridge_selected_currency",
+      ) as SupportedCurrency;
       if (saved && FALLBACK_RATES[saved]) {
         setSelectedCurrency(saved);
       }
@@ -77,7 +153,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
     }
 
     // Fetch live FX rates
-    fetch('/api/fx-rates')
+    fetch("/api/fx-rates")
       .then((res) => res.json())
       .then((data) => {
         if (data && data.rates) {
@@ -88,7 +164,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
         }
       })
       .catch((err) => {
-        console.warn('Using fallback rates for currency context:', err);
+        console.warn("Using fallback rates for currency context:", err);
       });
 
     const handleCurrencyEvent = (e: Event) => {
@@ -99,17 +175,24 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
     };
 
     const handleStorageEvent = (e: StorageEvent) => {
-      if (e.key === 'medbridge_selected_currency' && e.newValue && FALLBACK_RATES[e.newValue as SupportedCurrency]) {
+      if (
+        e.key === "medbridge_selected_currency" &&
+        e.newValue &&
+        FALLBACK_RATES[e.newValue as SupportedCurrency]
+      ) {
         setSelectedCurrency(e.newValue as SupportedCurrency);
       }
     };
 
-    window.addEventListener('medbridge_currency_changed', handleCurrencyEvent);
-    window.addEventListener('storage', handleStorageEvent);
+    window.addEventListener("medbridge_currency_changed", handleCurrencyEvent);
+    window.addEventListener("storage", handleStorageEvent);
 
     return () => {
-      window.removeEventListener('medbridge_currency_changed', handleCurrencyEvent);
-      window.removeEventListener('storage', handleStorageEvent);
+      window.removeEventListener(
+        "medbridge_currency_changed",
+        handleCurrencyEvent,
+      );
+      window.removeEventListener("storage", handleStorageEvent);
     };
   }, []);
 
@@ -117,9 +200,13 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
     if (!FALLBACK_RATES[code]) return;
     setSelectedCurrency(code);
     try {
-      localStorage.setItem('medbridge_selected_currency', code);
+      localStorage.setItem("medbridge_selected_currency", code);
       document.cookie = `medbridge_currency=${code}; path=/; max-age=31536000; SameSite=Lax`;
-      window.dispatchEvent(new CustomEvent('medbridge_currency_changed', { detail: { currency: code } }));
+      window.dispatchEvent(
+        new CustomEvent("medbridge_currency_changed", {
+          detail: { currency: code },
+        }),
+      );
     } catch {
       // Ignore storage errors
     }
@@ -131,7 +218,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
       const rate = rates[selectedCurrency] || 1.0;
       return Math.round(amountUsd * rate);
     },
-    [rates, selectedCurrency]
+    [rates, selectedCurrency],
   );
 
   const currentMeta = useMemo(() => {
@@ -141,16 +228,26 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
   const formatAmount = useCallback(
     (amountUsd: number, options?: { maximumFractionDigits?: number }) => {
       const converted = convertPrice(amountUsd);
-      const isIntegerCurrency = ['INR', 'BDT', 'KES', 'NGN', 'RUB', 'USD', 'AED', 'SAR', 'EUR', 'GBP'].includes(
-        selectedCurrency
-      );
+      const isIntegerCurrency = [
+        "INR",
+        "BDT",
+        "KES",
+        "NGN",
+        "RUB",
+        "USD",
+        "AED",
+        "SAR",
+        "EUR",
+        "GBP",
+      ].includes(selectedCurrency);
 
       try {
-        const formattedNumber = new Intl.NumberFormat('en-US', {
-          maximumFractionDigits: options?.maximumFractionDigits ?? (isIntegerCurrency ? 0 : 2),
+        const formattedNumber = new Intl.NumberFormat("en-US", {
+          maximumFractionDigits:
+            options?.maximumFractionDigits ?? (isIntegerCurrency ? 0 : 2),
         }).format(converted);
 
-        if (['AED', 'SAR', 'KES', 'BDT'].includes(selectedCurrency)) {
+        if (["AED", "SAR", "KES", "BDT"].includes(selectedCurrency)) {
           return `${currentMeta.symbol} ${formattedNumber}`;
         }
         return `${currentMeta.symbol}${formattedNumber}`;
@@ -158,7 +255,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
         return `${currentMeta.symbol}${converted.toLocaleString()}`;
       }
     },
-    [convertPrice, currentMeta.symbol, selectedCurrency]
+    [convertPrice, currentMeta.symbol, selectedCurrency],
   );
 
   const formatRange = useCallback(
@@ -170,7 +267,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
       }
       return minFormatted;
     },
-    [formatAmount]
+    [formatAmount],
   );
 
   const value = useMemo(
@@ -184,16 +281,28 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
       formatAmount,
       formatRange,
     }),
-    [selectedCurrency, setCurrency, rates, currentMeta, convertPrice, formatAmount, formatRange]
+    [
+      selectedCurrency,
+      setCurrency,
+      rates,
+      currentMeta,
+      convertPrice,
+      formatAmount,
+      formatRange,
+    ],
   );
 
-  return <CurrencyContext.Provider value={value}>{children}</CurrencyContext.Provider>;
+  return (
+    <CurrencyContext.Provider value={value}>
+      {children}
+    </CurrencyContext.Provider>
+  );
 }
 
 export function useCurrency() {
   const context = useContext(CurrencyContext);
   if (!context) {
-    throw new Error('useCurrency must be used within a CurrencyProvider');
+    throw new Error("useCurrency must be used within a CurrencyProvider");
   }
   return context;
 }

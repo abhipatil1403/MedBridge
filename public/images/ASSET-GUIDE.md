@@ -50,3 +50,7 @@ Suggested shared prompt: “Minimal healthcare line icon of [subject]; deep gree
 ## Patient stories
 
 The seeded examples live in `src/data/landing-page.ts` and are explicitly labelled illustrative. Do not add generated portraits and describe them as real patients. Verified stories can replace these examples when approved patient text, image permissions and publication consent are available.
+
+## Currency flags
+
+Save **3:2, 600 × 400 WebP** flags in `public/images/flags/`. Exact filenames, countries and artwork instructions are in [the flag guide](flags/README.md). `npm run dev` and `npm run build` detect supplied files automatically.

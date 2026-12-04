@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { HospitalDetail } from "@/components/provider-detail";
+import { hospitalProcedure } from "@/lib/catalogue-integrity";
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
 async function hospital(slug: string) {
@@ -39,6 +40,10 @@ export default async function Page({ params }: Props) {
   ]);
   if (d.error || c.error) throw new Error("Hospital details unavailable");
   return (
-    <HospitalDetail hospital={h} doctors={d.data || []} costs={c.data || []} />
+    <HospitalDetail
+      hospital={h}
+      doctors={d.data || []}
+      costs={(c.data || []).filter(hospitalProcedure)}
+    />
   );
 }

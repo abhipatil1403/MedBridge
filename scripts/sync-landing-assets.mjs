@@ -35,3 +35,25 @@ writeFileSync(
 console.log(
   `Landing artwork: ${available.length}/${expected.length} custom assets; remaining entries use illustrations.`,
 );
+const currencyCodes = [
+  "usd",
+  "aed",
+  "sar",
+  "gbp",
+  "eur",
+  "inr",
+  "bdt",
+  "kes",
+  "ngn",
+  "rub",
+];
+const flagAssets = currencyCodes
+  .map((code) => `/images/flags/${code}.webp`)
+  .filter((asset) => existsSync(path.join(root, "public", asset)));
+writeFileSync(
+  path.join(root, "src/data/currency-flag-assets.json"),
+  JSON.stringify(flagAssets, null, 2) + "\n",
+);
+console.log(
+  `Currency flags: ${flagAssets.length}/${currencyCodes.length} supplied images.`,
+);

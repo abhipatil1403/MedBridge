@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
+import { providerPhoto } from "@/lib/catalogue-media";
+import { Building2 } from "lucide-react";
 export type SmartImageAspect = "16/10" | "16/9" | "4/3" | "square" | "auto";
 const LOCAL: Record<string, string> = {
   "/images/hero-care-hub.jpg": "/images/hero-care-hub.webp",
@@ -7,8 +9,6 @@ const LOCAL: Record<string, string> = {
   "/images/hospital-atrium.jpg": "/images/hospital-atrium.webp",
   "/images/teleconsult-doctor.jpg": "/images/teleconsult-doctor.webp",
 };
-const HOSPITAL_PHOTO =
-  "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=1200&auto=format&fit=crop";
 const CARE_PHOTO =
   "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=1200&auto=format&fit=crop";
 export function clinicalInitials(name: string) {
@@ -94,29 +94,10 @@ export function SmartMedicalImage({
   loading,
 }: Props) {
   const doctor = entityType === "doctor";
-  const personalPhoto =
-    doctor &&
-    src &&
-    !/teleconsult-doctor|photo-1622253692010|placeholder|default-doctor/i.test(
-      src,
-    )
-      ? src
-      : null;
-  const originals = doctor
-    ? personalPhoto
-      ? [personalPhoto]
-      : []
-    : [
-        src ||
-          fallbackSrc ||
-          (entityType === "scene"
-            ? "/images/hero-care-hub.webp"
-            : "/images/hospital-atrium.webp"),
-        entityType === "scene" ? CARE_PHOTO : HOSPITAL_PHOTO,
-        entityType === "scene"
-          ? "/images/hero-care-hub.webp"
-          : "/images/hospital-atrium.webp",
-      ];
+  const originals =
+    entityType === "scene"
+      ? [src || fallbackSrc || "/images/hero-care-hub.webp", CARE_PHOTO]
+      : [providerPhoto(src, entityType)];
   const sources = [
     ...new Set(
       originals
@@ -160,6 +141,15 @@ export function SmartMedicalImage({
           <span className="text-[clamp(1rem,3vw,2rem)]">
             {clinicalInitials(alt)}
           </span>
+        </div>
+      ) : entityType === "hospital" ? (
+        <div
+          className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#eef4f0] px-6 text-center text-[#476b58]"
+          aria-hidden="true"
+        >
+          <Building2 size={40} strokeWidth={1.1} />
+          <span className="max-w-xs text-base font-medium">{alt}</span>
+          <span className="text-xs text-[#7b8f82]">Photo unavailable</span>
         </div>
       ) : (
         <Architecture />

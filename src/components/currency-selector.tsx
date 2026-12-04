@@ -1,16 +1,18 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useId } from "react";
 import {
   useCurrency,
   CURRENCIES,
   SupportedCurrency,
 } from "@/context/currency-context";
+import { CurrencyFlag } from "./currency-flag";
 import { ChevronDown, Check } from "lucide-react";
 
 export function CurrencySelector({ className = "" }: { className?: string }) {
   const { selectedCurrency, setCurrency, currentMeta, rates } = useCurrency();
   const [open, setOpen] = useState(false);
+  const optionsId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -42,8 +44,9 @@ export function CurrencySelector({ className = "" }: { className?: string }) {
         title="Select Display Currency"
         aria-label="Currency Selector"
         aria-expanded={open}
-        aria-controls="currency-options"
+        aria-controls={optionsId}
       >
+        <CurrencyFlag key={currentMeta.code} code={currentMeta.code} />
         <span className="font-medium text-sm">{currentMeta.code}</span>
 
         <ChevronDown strokeWidth={1.35} className="w-3 h-3 text-slate-500" />
@@ -51,7 +54,7 @@ export function CurrencySelector({ className = "" }: { className?: string }) {
 
       {open && (
         <div
-          id="currency-options"
+          id={optionsId}
           className="absolute top-full right-0 mt-2 w-48 sm:w-52 max-w-[calc(100vw-24px)] bg-white rounded-2xl shadow-sm border border-[#e5e7eb] p-2 z-50 animate-in fade-in zoom-in-95 duration-150"
         >
           <div className="max-h-64 overflow-y-auto py-1 space-y-0.5">
@@ -73,7 +76,7 @@ export function CurrencySelector({ className = "" }: { className?: string }) {
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="text-base">{curr.flag}</span>
+                    <CurrencyFlag code={curr.code} />
                     <div className="truncate">
                       <div className="font-medium flex items-center gap-1">
                         <span>{curr.code}</span>
@@ -105,7 +108,7 @@ export function CurrencySelector({ className = "" }: { className?: string }) {
             })}
           </div>
           <div className="pt-1.5 mt-1 border-t border-slate-200/80 text-xs text-slate-400 text-center">
-            Daily open FX rates with 12h caching
+            Estimates in your preferred currency.
           </div>
         </div>
       )}
