@@ -15,3 +15,5 @@ These external clinical/architectural fallback URLs were verified to return HTTP
 - Consultation: `https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=1200&auto=format&fit=crop` (1200×800).
 
 Fallback photographs are delivered from Unsplash and have not replaced the repository photographs. See the [Unsplash License](https://unsplash.com/license).
+
+The six destination illustrations were supplied by the user and renamed to `destinations/delhi.webp`, `gurgaon.webp`, `mumbai.webp`, `chennai.webp`, `bangalore.webp` and `hyderabad.webp`. They depict city landmarks and are not images of hospitals.

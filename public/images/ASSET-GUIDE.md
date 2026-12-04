@@ -22,7 +22,7 @@ Generate **4:3 landscape, 1200 × 900 pixels**, delivered as WebP. Use consisten
 | `delhi.webp`     | India Gate, New Delhi's leafy avenues, warm morning light        |
 | `gurgaon.webp`   | Gurgaon's modern skyline, contemporary architecture and greenery |
 | `mumbai.webp`    | Gateway of India and Mumbai harbour, soft morning light          |
-| `chennai.webp`   | Marina Beach and Chennai's coastal cityscape                     |
+| `chennai.webp`   | Chennai Central's historic red-brick architecture                |
 | `bangalore.webp` | Vidhana Soudha with landscaped greenery                          |
 | `hyderabad.webp` | Charminar and Hyderabad's historic cityscape                     |
 
