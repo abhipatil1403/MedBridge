@@ -54,3 +54,7 @@ The seeded examples live in `src/data/landing-page.ts` and are explicitly labell
 ## Currency flags
 
 Save **3:2, 600 × 400 WebP** flags in `public/images/flags/`. Exact filenames, countries and artwork instructions are in [the flag guide](flags/README.md). `npm run dev` and `npm run build` detect supplied files automatically.
+
+## Assistant logo
+
+Save the supplied logo as **`public/images/chatbot.webp`**. Use a **1:1 square**, at least **512 × 512 pixels**, ideally with a transparent background and light artwork for the green launcher. Development and production builds detect it automatically; the same mark appears on the launcher, assistant messages and voice search.

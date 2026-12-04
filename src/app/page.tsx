@@ -124,6 +124,7 @@ export default async function HomePage() {
                 ...(catalogue.data || []),
                 ...(treatments.data || []).map((p) => ({
                   treatment_name: p.name,
+                  slug: p.slug,
                 })),
                 ...specialists.map((d) => ({ specialty_name: d.specialty })),
               ])}

@@ -3,8 +3,21 @@ import { TranslatedText, LocalizedInput } from "@/components/translated-text";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useLanguage } from "@/context/language-context";
 import { useRouter } from "next/navigation";
-import { Search, MapPin, ChevronDown, LoaderCircle, Check } from "lucide-react";
-import { matchingSuggestions, type SearchSuggestion } from "@/lib/hero-search";
+import { VoiceSearchDialog } from "./voice-search-dialog";
+import { RotatingSearchHint } from "./rotating-search-hint";
+import {
+  Search,
+  MapPin,
+  ChevronDown,
+  LoaderCircle,
+  Check,
+  Mic,
+} from "lucide-react";
+import {
+  heroDestination,
+  matchingSuggestions,
+  type SearchSuggestion,
+} from "@/lib/hero-search";
 export function HeroTriageBar({
   suggestions = [],
 }: {
@@ -12,6 +25,8 @@ export function HeroTriageBar({
 }) {
   const router = useRouter();
   const { t } = useLanguage();
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [canonicalSearch, setCanonicalSearch] = useState("");
   const [search, setSearch] = useState("");
   const [city, setCity] = useState("");
@@ -62,238 +77,290 @@ export function HeroTriageBar({
     setOpen(false);
     setActive(-1);
   }
+  const hints = [
+    t("Treatment or specialty"),
+    ...matchingSuggestions(suggestions, "")
+      .slice(0, 4)
+      .map((s) => t(s.label)),
+  ];
   return (
-    <form
-      ref={formRef}
-      role="search"
-      onSubmit={(e) => {
-        e.preventDefault();
-        setOpen(false);
-        setCityOpen(false);
-        const params = new URLSearchParams();
-        const term =
-          canonicalSearch ||
-          suggestions.find(
-            (s) => t(s.label).toLowerCase() === search.trim().toLowerCase(),
-          )?.label ||
-          search.trim();
-        if (term) params.set("search", term);
-        if (city) params.set("city", city);
-        startTransition(() =>
-          router.push("/hospitals" + (params.size ? "?" + params : "")),
-        );
-      }}
-      className="hero-search"
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) {
+    <>
+      <form
+        ref={formRef}
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
           setOpen(false);
           setCityOpen(false);
-        }
-      }}
-    >
-      <div className="hero-search-query">
-        <Search size={19} strokeWidth={1.5} aria-hidden="true" />
-        <LocalizedInput
-          value={search}
-          onFocus={() => {
-            setOpen(true);
-            setCityOpen(false);
-          }}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setCanonicalSearch("");
-            setActive(-1);
-            setOpen(true);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") {
-              e.preventDefault();
-              setOpen(false);
-            } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-              e.preventDefault();
-              setOpen(true);
-              setActive((i) =>
-                matches.length
-                  ? i < 0
-                    ? e.key === "ArrowDown"
-                      ? 0
-                      : matches.length - 1
-                    : (i + (e.key === "ArrowDown" ? 1 : matches.length - 1)) %
-                      matches.length
-                  : -1,
-              );
-            } else if (
-              e.key === "Enter" &&
-              open &&
-              active >= 0 &&
-              matches[active]
-            ) {
-              e.preventDefault();
-              choose(matches[active].label);
-            }
-          }}
-          role="combobox"
-          aria-autocomplete="list"
-          aria-expanded={open}
-          aria-controls={id}
-          aria-activedescendant={
-            open && active >= 0 ? `${id}-${active}` : undefined
-          }
-          aria-label="Treatment or specialty"
-          placeholder="Treatment or specialty"
-          autoComplete="off"
-        />
-        {open && (
-          <div className="hero-search-suggestions">
-            <p>
-              <TranslatedText
-                text={
-                  search.trim()
-                    ? "Matching treatments & specialties"
-                    : "Popular searches"
-                }
-              />
-            </p>
-            <ul id={id} role="listbox" aria-label="Search suggestions">
-              {matches.map((option, i) => (
-                <li
-                  key={option.label}
-                  id={`${id}-${i}`}
-                  role="option"
-                  aria-selected={active === i}
-                >
-                  <button
-                    type="button"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onMouseEnter={() => setActive(i)}
-                    onClick={() => choose(option.label)}
-                  >
-                    <span>{option.label}</span>
-                    <small>
-                      <TranslatedText text={option.kind || ""} />{" "}
-                    </small>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {!matches.length && (
-              <div className="hero-search-no-results">
-                <TranslatedText
-                  text={"No suggestions found. You can still search for “"}
-                />
-                {search}”.
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-      <div className="hero-search-city">
-        <button
-          ref={cityTriggerRef}
-          type="button"
-          className="hero-city-trigger"
-          aria-label={`City: ${city || "All cities"}`}
-          aria-haspopup="menu"
-          aria-expanded={cityOpen}
-          aria-controls={cityMenuId}
-          onClick={() => {
+          const term =
+            canonicalSearch ||
+            suggestions.find(
+              (s) => t(s.label).toLowerCase() === search.trim().toLowerCase(),
+            )?.label ||
+            search.trim();
+          startTransition(() =>
+            router.push(heroDestination(term, city, suggestions, t)),
+          );
+        }}
+        className="hero-search"
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) {
             setOpen(false);
-            setCityOpen(!cityOpen);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-              event.preventDefault();
-              setOpen(false);
-              setCityOpen(true);
-            }
-          }}
+            setCityOpen(false);
+          }
+        }}
+      >
+        <div
+          className={
+            "hero-search-query" +
+            (!search && !focused && !voiceOpen ? " hero-hints-on" : "")
+          }
         >
-          <MapPin size={16} strokeWidth={1.5} aria-hidden="true" />
-          <span>
-            <TranslatedText text={city || "All cities"} />{" "}
-          </span>
-          <ChevronDown size={14} aria-hidden="true" />
-        </button>
-        {cityOpen && (
-          <div
-            ref={cityListRef}
-            id={cityMenuId}
-            role="menu"
-            aria-label="Choose a city"
-            className="hero-city-menu"
-            onKeyDown={(event) => {
-              if (event.key === "Escape") {
-                event.preventDefault();
-                event.stopPropagation();
+          <Search size={19} strokeWidth={1.5} aria-hidden="true" />
+          <div className="hero-search-entry">
+            <LocalizedInput
+              value={search}
+              onBlur={() => setFocused(false)}
+              onFocus={() => {
+                setFocused(true);
+                setOpen(true);
                 setCityOpen(false);
-                cityTriggerRef.current?.focus();
-                return;
+              }}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setCanonicalSearch("");
+                setActive(-1);
+                setOpen(true);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  e.preventDefault();
+                  setOpen(false);
+                } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setOpen(true);
+                  setActive((i) =>
+                    matches.length
+                      ? i < 0
+                        ? e.key === "ArrowDown"
+                          ? 0
+                          : matches.length - 1
+                        : (i +
+                            (e.key === "ArrowDown" ? 1 : matches.length - 1)) %
+                          matches.length
+                      : -1,
+                  );
+                } else if (
+                  e.key === "Enter" &&
+                  open &&
+                  active >= 0 &&
+                  matches[active]
+                ) {
+                  e.preventDefault();
+                  choose(matches[active].label);
+                }
+              }}
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={open}
+              aria-controls={id}
+              aria-activedescendant={
+                open && active >= 0 ? `${id}-${active}` : undefined
               }
-              if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key))
-                return;
-              event.preventDefault();
-              const items = Array.from(
-                event.currentTarget.querySelectorAll<HTMLButtonElement>(
-                  '[role="menuitemradio"]',
-                ),
-              );
-              const index = items.indexOf(
-                document.activeElement as HTMLButtonElement,
-              );
-              const next =
-                event.key === "Home"
-                  ? 0
-                  : event.key === "End"
-                    ? items.length - 1
-                    : (index +
-                        (event.key === "ArrowDown" ? 1 : items.length - 1)) %
-                      items.length;
-              items[next]?.focus();
+              aria-label="Treatment or specialty"
+              placeholder="Treatment or specialty"
+              autoComplete="off"
+            />
+            <RotatingSearchHint
+              hints={hints}
+              visible={!search && !focused && !voiceOpen}
+            />
+          </div>
+          <button
+            type="button"
+            className="hero-mic-button"
+            disabled={pending}
+            aria-label={t("Voice search")}
+            title={t("Voice search")}
+            aria-haspopup="dialog"
+            onClick={() => {
+              setOpen(false);
+              setCityOpen(false);
+              setVoiceOpen(true);
             }}
           >
-            <p>
-              <TranslatedText text={"Choose your city"} />
-            </p>
-            {cityOptions.map((option) => (
-              <button
-                key={option || "all"}
-                type="button"
-                role="menuitemradio"
-                aria-checked={city === option}
-                tabIndex={-1}
-                onClick={() => {
-                  setCity(option);
+            <Mic size={18} strokeWidth={1.6} />
+          </button>
+          {open && (
+            <div className="hero-search-suggestions">
+              <p>
+                <TranslatedText
+                  text={
+                    search.trim()
+                      ? "Matching treatments & specialties"
+                      : "Popular searches"
+                  }
+                />
+              </p>
+              <ul id={id} role="listbox" aria-label="Search suggestions">
+                {matches.map((option, i) => (
+                  <li
+                    key={option.label}
+                    id={`${id}-${i}`}
+                    role="option"
+                    aria-selected={active === i}
+                  >
+                    <button
+                      type="button"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onMouseEnter={() => setActive(i)}
+                      onClick={() => choose(option.label)}
+                    >
+                      <span>{option.label}</span>
+                      <small>
+                        <TranslatedText text={option.kind || ""} />{" "}
+                      </small>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {!matches.length && (
+                <div className="hero-search-no-results">
+                  <TranslatedText
+                    text={"No suggestions found. You can still search for “"}
+                  />
+                  {search}”.
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+        <div className="hero-search-city">
+          <button
+            ref={cityTriggerRef}
+            type="button"
+            className="hero-city-trigger"
+            aria-label={`City: ${city || "All cities"}`}
+            aria-haspopup="menu"
+            aria-expanded={cityOpen}
+            aria-controls={cityMenuId}
+            onClick={() => {
+              setOpen(false);
+              setCityOpen(!cityOpen);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault();
+                setOpen(false);
+                setCityOpen(true);
+              }
+            }}
+          >
+            <MapPin size={16} strokeWidth={1.5} aria-hidden="true" />
+            <span>
+              <TranslatedText text={city || "All cities"} />{" "}
+            </span>
+            <ChevronDown size={14} aria-hidden="true" />
+          </button>
+          {cityOpen && (
+            <div
+              ref={cityListRef}
+              id={cityMenuId}
+              role="menu"
+              aria-label="Choose a city"
+              className="hero-city-menu"
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  event.stopPropagation();
                   setCityOpen(false);
                   cityTriggerRef.current?.focus();
-                }}
-              >
-                <span>
-                  <TranslatedText text={option || "All cities"} />{" "}
-                </span>
-                <span aria-hidden="true">
-                  {city === option && <Check size={15} strokeWidth={1.7} />}
-                </span>
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-      <button
-        type="submit"
-        disabled={pending}
-        className="hero-search-submit"
-        aria-busy={pending}
-      >
-        {pending ? (
-          <LoaderCircle
-            size={18}
-            className="motion-safe:animate-spin"
-            aria-label="Searching"
-          />
-        ) : (
-          "Search"
-        )}
-      </button>
-    </form>
+                  return;
+                }
+                if (
+                  !["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)
+                )
+                  return;
+                event.preventDefault();
+                const items = Array.from(
+                  event.currentTarget.querySelectorAll<HTMLButtonElement>(
+                    '[role="menuitemradio"]',
+                  ),
+                );
+                const index = items.indexOf(
+                  document.activeElement as HTMLButtonElement,
+                );
+                const next =
+                  event.key === "Home"
+                    ? 0
+                    : event.key === "End"
+                      ? items.length - 1
+                      : (index +
+                          (event.key === "ArrowDown" ? 1 : items.length - 1)) %
+                        items.length;
+                items[next]?.focus();
+              }}
+            >
+              <p>
+                <TranslatedText text={"Choose your city"} />
+              </p>
+              {cityOptions.map((option) => (
+                <button
+                  key={option || "all"}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={city === option}
+                  tabIndex={-1}
+                  onClick={() => {
+                    setCity(option);
+                    setCityOpen(false);
+                    cityTriggerRef.current?.focus();
+                  }}
+                >
+                  <span>
+                    <TranslatedText text={option || "All cities"} />{" "}
+                  </span>
+                  <span aria-hidden="true">
+                    {city === option && <Check size={15} strokeWidth={1.7} />}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <button
+          type="submit"
+          disabled={pending}
+          className="hero-search-submit"
+          aria-busy={pending}
+        >
+          {pending ? (
+            <LoaderCircle
+              size={18}
+              className="motion-safe:animate-spin"
+              aria-label="Searching"
+            />
+          ) : (
+            t("Search")
+          )}
+        </button>
+      </form>
+      {voiceOpen && (
+        <VoiceSearchDialog
+          onClose={() => setVoiceOpen(false)}
+          onUse={(text) => {
+            setSearch(text);
+            setCanonicalSearch("");
+            setVoiceOpen(false);
+            setOpen(true);
+            requestAnimationFrame(() =>
+              formRef.current
+                ?.querySelector<HTMLInputElement>('input[role="combobox"]')
+                ?.focus(),
+            );
+          }}
+        />
+      )}
+    </>
   );
 }

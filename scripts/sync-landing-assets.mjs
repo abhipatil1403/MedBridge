@@ -57,3 +57,13 @@ writeFileSync(
 console.log(
   `Currency flags: ${flagAssets.length}/${currencyCodes.length} supplied images.`,
 );
+const assistantAssets = {
+  chatbotLogo: existsSync(path.join(root, "public/images/chatbot.webp")),
+};
+writeFileSync(
+  path.join(root, "src/data/assistant-assets.json"),
+  JSON.stringify(assistantAssets, null, 2) + "\n",
+);
+console.log(
+  `Chatbot logo: ${assistantAssets.chatbotLogo ? "supplied image" : "waiting for public/images/chatbot.webp"}.`,
+);

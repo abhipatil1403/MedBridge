@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Bot } from "lucide-react";
+import { AssistantMark } from "./assistant-mark";
 import { PatientAIChat } from "./patient-ai-chat";
 import { EditorialDialog } from "./editorial-dialog";
 import {
@@ -65,10 +65,10 @@ export function FloatingAILauncher() {
           setPrompt(undefined);
           setOpen(true);
         }}
-        className="fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#0B5C4C] text-white shadow-sm"
+        className="assistant-launcher fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-[#0B5C4C] p-1.5 text-white shadow-sm"
         aria-label="Open care assistant"
       >
-        <Bot size={21} strokeWidth={1.35} />
+        <AssistantMark size={44} />
       </button>
       <EditorialDialog
         open={open}

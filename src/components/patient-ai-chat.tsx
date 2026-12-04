@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { workspaceHref } from "@/lib/workspace-navigation";
 import { AssistantMessage } from "@/components/assistant-message";
+import { AssistantMark } from "@/components/assistant-mark";
 import { ConsultBookingModal } from "@/components/consult-booking-modal";
 
 import { useState, useRef, useEffect } from "react";
@@ -22,7 +23,6 @@ import { useRouter, usePathname } from "next/navigation";
 import Link from "@/components/workspace-link";
 import {
   Send,
-  Bot,
   AlertTriangle,
   User,
   Sparkles,
@@ -485,7 +485,7 @@ export function PatientAIChat({
                         {isUser ? (
                           <User strokeWidth={1.35} className="w-3.5 h-3.5" />
                         ) : (
-                          <Bot strokeWidth={1.35} className="w-3.5 h-3.5" />
+                          <AssistantMark size={24} />
                         )}
                       </div>
 

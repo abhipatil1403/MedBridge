@@ -15,6 +15,7 @@ export function EditorialDialog({
   hideHeader = false,
   widthClass,
   keepMounted = false,
+  fullScreen = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -26,6 +27,7 @@ export function EditorialDialog({
   hideHeader?: boolean;
   widthClass?: string;
   keepMounted?: boolean;
+  fullScreen?: boolean;
 }) {
   const id = useId();
   const ref = useRef<HTMLDivElement>(null);
@@ -95,7 +97,8 @@ export function EditorialDialog({
       style={!open ? { display: "none" } : undefined}
       aria-hidden={!open}
       className={
-        "fixed inset-0 z-[100] flex bg-slate-950/30 p-3 sm:p-6 " +
+        "fixed inset-0 z-[100] flex " +
+        (fullScreen ? "bg-white " : "bg-slate-950/30 p-3 sm:p-6 ") +
         (drawer ? "justify-end" : "items-center justify-center")
       }
       onMouseDown={(e) => {
@@ -110,9 +113,18 @@ export function EditorialDialog({
         aria-labelledby={hideHeader ? undefined : id}
         aria-label={hideHeader ? title : undefined}
         className={
-          "editorial-dialog flex max-h-full w-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm outline-none " +
+          "editorial-dialog flex max-h-full w-full flex-col overflow-hidden bg-white outline-none " +
+          (fullScreen
+            ? "editorial-dialog-fullscreen h-full "
+            : "rounded-2xl border border-slate-200/80 shadow-sm ") +
           (widthClass ||
-            (drawer ? "max-w-md" : wide ? "max-w-6xl" : "max-w-xl"))
+            (fullScreen
+              ? "max-w-none"
+              : drawer
+                ? "max-w-md"
+                : wide
+                  ? "max-w-6xl"
+                  : "max-w-xl"))
         }
       >
         {!hideHeader && (
