@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Link from "@/components/workspace-link";
+import NextLink from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   FileText,
@@ -281,7 +282,7 @@ export function PortalShell({
           >
             {mobile ? <X size={19} /> : <Menu size={19} />}
           </button>
-          <Link
+          <NextLink
             href={config.home}
             aria-label="MedBridge workspace"
             className="flex items-center gap-2 shrink-0"
@@ -290,7 +291,7 @@ export function PortalShell({
             <span className="hidden sm:inline font-medium tracking-tight">
               MedBridge <span className="text-[#0B5C4C]">India</span>
             </span>
-          </Link>
+          </NextLink>
           <span className="hidden sm:block h-5 border-l border-slate-200" />
           <span className="truncate text-sm text-slate-600">
             {config.title}

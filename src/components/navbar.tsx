@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "@/components/workspace-link";
+import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, X, LogOut, LayoutDashboard } from "lucide-react";
 import { CurrencySelector } from "@/components/currency-selector";
@@ -103,7 +104,7 @@ function PublicNavbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-[#FAFAF9]/90 backdrop-blur-md">
       <div className="container-custom flex h-14 items-center justify-between gap-3">
-        <Link
+        <NextLink
           href="/"
           aria-label="MedBridge India"
           className="flex shrink-0 items-center gap-2 text-base font-semibold tracking-tight text-[#0B1F3A]"
@@ -112,7 +113,7 @@ function PublicNavbar() {
           <span className="hidden min-[420px]:inline">
             MedBridge <span className="text-[#0B5C4C]">India</span>
           </span>
-        </Link>
+        </NextLink>
         <nav
           aria-label="Main navigation"
           className="hidden items-center gap-5 xl:flex"

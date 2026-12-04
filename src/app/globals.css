@@ -1183,23 +1183,6 @@ html {
   border-radius: 22px;
   overflow: hidden;
 }
-.landing-hero-figure figcaption {
-  padding: 20px 24px;
-  background: #f5f8f6;
-}
-.landing-hero-figure figcaption span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: #61786b;
-}
-.landing-hero-figure figcaption strong {
-  display: block;
-  margin-top: 8px;
-  font-size: 17px;
-  font-weight: 500;
-}
 .landing-button,
 .landing-button-secondary {
   display: inline-flex;
@@ -1810,8 +1793,5 @@ html {
   }
   .landing-procedure-card h3 {
     font-size: 14px;
-  }
-  .landing-hero-figure figcaption {
-    padding: 17px 18px;
   }
 }

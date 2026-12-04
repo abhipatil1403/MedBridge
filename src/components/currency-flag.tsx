@@ -20,7 +20,7 @@ export function CurrencyFlag({ code }: { code: string }) {
   };
   return (
     <span
-      className="inline-flex h-4 w-6 shrink-0 items-center justify-center overflow-hidden rounded-[2px] bg-slate-100 text-[9px] font-semibold text-slate-500 ring-1 ring-slate-200/70"
+      className="inline-flex h-4 w-6 shrink-0 items-center justify-center text-[9px] font-semibold text-slate-500"
       aria-hidden="true"
     >
       {available.includes(path) && !failed ? (
@@ -31,7 +31,7 @@ export function CurrencyFlag({ code }: { code: string }) {
           height={16}
           sizes="24px"
           onError={() => setFailed(true)}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-contain"
         />
       ) : (
         countries[code] || code

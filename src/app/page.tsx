@@ -23,7 +23,6 @@ import { procedureCategories } from "@/data/landing-page";
 import type { Doctor } from "@/types/database";
 import { RealtimeAutoSync } from "@/components/realtime-auto-sync";
 import {
-  Check,
   Video,
   FileText,
   HeartHandshake,
@@ -127,13 +126,6 @@ export default async function HomePage() {
               priority
               loading="eager"
             />
-            <figcaption>
-              <span>
-                <Check size={16} strokeWidth={1.5} />
-                Before travel. During treatment. Back home.
-              </span>
-              <strong>One connected care journey.</strong>
-            </figcaption>
           </figure>
         </div>
       </section>
