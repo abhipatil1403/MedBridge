@@ -1,11 +1,7 @@
 "use client";
 
-import { useState, useRef, useEffect, useId } from "react";
-import {
-  useCurrency,
-  CURRENCIES,
-  SupportedCurrency,
-} from "@/context/currency-context";
+import { useState, useRef, useEffect, useLayoutEffect, useId } from "react";
+import { useCurrency, CURRENCIES } from "@/context/currency-context";
 import { CurrencyFlag } from "./currency-flag";
 import { ChevronDown, Check } from "lucide-react";
 
@@ -14,6 +10,41 @@ export function CurrencySelector({ className = "" }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const optionsId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [menuOffset, setMenuOffset] = useState(0);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const fit = () => {
+      const rect = menuRef.current?.getBoundingClientRect();
+      const anchor = containerRef.current?.getBoundingClientRect();
+      if (!rect || !anchor) return;
+      const naturalLeft = anchor.right - rect.width;
+      const left = Math.max(
+        12,
+        Math.min(naturalLeft, window.innerWidth - 12 - rect.width),
+      );
+      setMenuOffset(left - naturalLeft);
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [open]);
+  useEffect(() => {
+    if (open)
+      containerRef.current
+        ?.querySelector<HTMLButtonElement>(
+          '[role="menuitemradio"][aria-checked="true"]',
+        )
+        ?.focus();
+  }, [open]);
+  const close = () => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+  const formatRate = new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: 2,
+  });
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -24,91 +55,122 @@ export function CurrencySelector({ className = "" }: { className?: string }) {
         setOpen(false);
       }
     };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", onKey);
     };
   }, []);
 
   return (
-    <div ref={containerRef} className={`relative ${className}`}>
+    <div
+      ref={containerRef}
+      className={`relative ${className}`}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
       <button
+        ref={triggerRef}
         type="button"
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            setOpen(true);
+          } else if (event.key === "Escape") close();
+        }}
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-1 sm:gap-1.5 h-8 px-2.5 rounded-full border border-slate-200/80 hover:border-[#0B5C4C] bg-white text-sm font-medium text-[#0B1F3A] whitespace-nowrap transition focus:outline-none cursor-pointer shrink-0"
+        className="header-control"
         title="Select Display Currency"
         aria-label="Currency Selector"
+        aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={optionsId}
       >
         <CurrencyFlag key={currentMeta.code} code={currentMeta.code} />
-        <span className="font-medium text-sm">{currentMeta.code}</span>
+        <span className="font-medium">{currentMeta.code}</span>
 
-        <ChevronDown strokeWidth={1.35} className="w-3 h-3 text-slate-500" />
+        <ChevronDown strokeWidth={1.35} className="w-3.5 h-3.5" />
       </button>
 
       {open && (
         <div
-          id={optionsId}
-          className="absolute top-full right-0 mt-2 w-48 sm:w-52 max-w-[calc(100vw-24px)] bg-white rounded-2xl shadow-sm border border-[#e5e7eb] p-2 z-50 animate-in fade-in zoom-in-95 duration-150"
+          ref={menuRef}
+          className="currency-menu"
+          style={{ transform: `translateX(${menuOffset}px)` }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.preventDefault();
+              event.stopPropagation();
+              close();
+              return;
+            }
+            if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key))
+              return;
+            event.preventDefault();
+            const items = Array.from(
+              event.currentTarget.querySelectorAll<HTMLButtonElement>(
+                '[role="menuitemradio"]',
+              ),
+            );
+            const index = items.indexOf(
+              document.activeElement as HTMLButtonElement,
+            );
+            const next =
+              event.key === "Home"
+                ? 0
+                : event.key === "End"
+                  ? items.length - 1
+                  : (index +
+                      (event.key === "ArrowDown" ? 1 : items.length - 1)) %
+                    items.length;
+            items[next]?.focus();
+          }}
         >
-          <div className="max-h-64 overflow-y-auto py-1 space-y-0.5">
+          <div
+            id={optionsId}
+            className="currency-menu-options control-menu-scroll"
+            role="menu"
+            aria-label="Display currency"
+          >
+            <div className="currency-menu-heading" role="presentation">
+              <span>Currency</span>
+              <span>1 USD equals</span>
+            </div>
             {CURRENCIES.map((curr) => {
-              const isSelected = curr.code === selectedCurrency;
-              const rate = rates[curr.code] || 1.0;
+              const selected = curr.code === selectedCurrency;
+              const rate = curr.code === "USD" ? 1 : rates[curr.code];
               return (
                 <button
                   key={curr.code}
                   type="button"
+                  role="menuitemradio"
+                  aria-checked={selected}
+                  tabIndex={-1}
+                  className="currency-option"
                   onClick={() => {
-                    setCurrency(curr.code as SupportedCurrency);
-                    setOpen(false);
+                    setCurrency(curr.code);
+                    close();
                   }}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between transition ${
-                    isSelected
-                      ? "bg-[#f0fdfa] text-[#0B5C4C] font-medium border border-[#0B5C4C]/20"
-                      : "hover:bg-slate-50 text-slate-700"
-                  }`}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <CurrencyFlag code={curr.code} />
-                    <div className="truncate">
-                      <div className="font-medium flex items-center gap-1">
-                        <span>{curr.code}</span>
-                        <span className="text-slate-400 font-normal">
-                          ({curr.symbol})
-                        </span>
-                      </div>
-                      <div className="text-xs text-slate-400 truncate">
-                        {curr.country}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 flex-shrink-0">
-                    {curr.code !== "USD" && (
-                      <span className="text-xs text-slate-400 font-mono">
-                        1$={rate.toFixed(1)}
-                      </span>
-                    )}
-                    {isSelected && (
-                      <Check
-                        strokeWidth={1.35}
-                        className="w-3.5 h-3.5 text-[#0B5C4C]"
-                      />
-                    )}
-                  </div>
+                  <CurrencyFlag code={curr.code} />
+                  <span className="currency-option-name">
+                    <span>
+                      {curr.code}{" "}
+                      <span className="currency-symbol">{curr.symbol}</span>
+                    </span>
+                    <small title={curr.country}>{curr.country}</small>
+                  </span>
+                  <span className="currency-option-rate">
+                    {Number.isFinite(rate) && rate > 0
+                      ? formatRate.format(rate)
+                      : "—"}
+                  </span>
+                  <span className="currency-option-check" aria-hidden="true">
+                    {selected && <Check size={15} strokeWidth={1.7} />}
+                  </span>
                 </button>
               );
             })}
-          </div>
-          <div className="pt-1.5 mt-1 border-t border-slate-200/80 text-xs text-slate-400 text-center">
-            Estimates in your preferred currency.
           </div>
         </div>
       )}

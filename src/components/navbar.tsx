@@ -103,7 +103,7 @@ function PublicNavbar() {
     ) || WORKSPACES[0];
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-[#FAFAF9]/90 backdrop-blur-md">
-      <div className="container-custom flex h-14 items-center justify-between gap-3">
+      <div className="container-custom flex h-14 items-center justify-between gap-2 sm:gap-3">
         <NextLink
           href="/"
           aria-label="MedBridge India"
@@ -134,13 +134,13 @@ function PublicNavbar() {
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3">
           <CurrencySelector />
           <button
             onClick={() =>
               window.dispatchEvent(new Event("open_compare_modal"))
             }
-            className="hidden whitespace-nowrap text-sm font-medium text-[#0B1F3A] sm:block"
+            className="header-text-action hidden whitespace-nowrap text-sm font-medium sm:block"
           >
             Compare ({count})
           </button>
@@ -151,7 +151,7 @@ function PublicNavbar() {
               aria-current={
                 pathname === ROLE_HOMES[profile.role] ? "page" : undefined
               }
-              className="inline-flex h-9 shrink-0 items-center justify-center rounded-full border border-slate-200/80 bg-white px-3 text-sm font-medium text-[#0B5C4C] transition hover:border-[#0B5C4C]"
+              className="header-control"
             >
               <LayoutDashboard
                 strokeWidth={1.35}
@@ -166,9 +166,12 @@ function PublicNavbar() {
               onClick={() => setAccount(!account)}
               aria-expanded={account}
               aria-controls="workspace-menu"
-              className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/80 bg-white px-3 text-sm font-medium text-[#0B1F3A]"
+              className="header-control"
+              aria-label="Account menu"
             >
-              <span>{profile ? workspace.label : "Account"}</span>
+              <span className="max-w-[52px] truncate sm:max-w-none">
+                {profile ? workspace.label : "Account"}
+              </span>
               <ChevronDown strokeWidth={1.35} className="h-3.5 w-3.5" />
             </button>
             {account && (
@@ -183,7 +186,7 @@ function PublicNavbar() {
                     </p>
                     <Link
                       href="/profile"
-                      className="mt-1 inline-block text-sm text-slate-500"
+                      className="mt-1 inline-block text-sm text-slate-500 transition hover:text-[#0B5C4C]"
                     >
                       Account settings
                     </Link>
@@ -193,7 +196,10 @@ function PublicNavbar() {
                     <Link href="/login" className="font-medium text-[#0B5C4C]">
                       Sign in
                     </Link>
-                    <Link href="/signup" className="text-slate-600">
+                    <Link
+                      href="/signup"
+                      className="text-slate-600 transition hover:text-[#0B5C4C]"
+                    >
                       Create account
                     </Link>
                   </div>
@@ -205,7 +211,7 @@ function PublicNavbar() {
                   <Link
                     key={w.role}
                     href={w.href}
-                    className="block rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-50"
+                    className="block rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-[#0B5C4C]"
                   >
                     {w.label}
                   </Link>
@@ -235,7 +241,7 @@ function PublicNavbar() {
                         setSigningOut(false);
                       }
                     }}
-                    className="mt-2 flex w-full items-center gap-2 border-t border-slate-200/70 px-3 pt-3 text-sm text-slate-500"
+                    className="mt-2 flex w-full items-center gap-2 border-t border-slate-200/70 px-3 pt-3 text-sm text-slate-500 transition hover:text-[#0B5C4C]"
                   >
                     <LogOut strokeWidth={1.35} className="h-4 w-4" />
                     {signingOut ? "Signing out…" : "Sign out"}
@@ -272,7 +278,7 @@ function PublicNavbar() {
             <Link
               key={href}
               href={href}
-              className="py-2 text-base text-slate-600"
+              className="py-2 text-base text-slate-600 transition hover:text-[#0B5C4C]"
             >
               {label}
             </Link>

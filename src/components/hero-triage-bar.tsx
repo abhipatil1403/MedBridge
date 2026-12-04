@@ -1,7 +1,7 @@
 "use client";
-import { useId, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Search, MapPin, ChevronDown, LoaderCircle } from "lucide-react";
+import { Search, MapPin, ChevronDown, LoaderCircle, Check } from "lucide-react";
 import { matchingSuggestions, type SearchSuggestion } from "@/lib/hero-search";
 export function HeroTriageBar({
   suggestions = [],
@@ -14,6 +14,37 @@ export function HeroTriageBar({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [pending, startTransition] = useTransition();
+
+  const formRef = useRef<HTMLFormElement>(null);
+  const cityTriggerRef = useRef<HTMLButtonElement>(null);
+  const cityListRef = useRef<HTMLDivElement>(null);
+  const [cityOpen, setCityOpen] = useState(false);
+  const cityOptions = [
+    "",
+    "Delhi",
+    "Gurgaon",
+    "Mumbai",
+    "Chennai",
+    "Bangalore",
+    "Hyderabad",
+  ];
+  const cityMenuId = useId();
+  useEffect(() => {
+    const outside = (event: PointerEvent) => {
+      if (!formRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+        setCityOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, []);
+  useEffect(() => {
+    if (cityOpen)
+      cityListRef.current
+        ?.querySelector<HTMLButtonElement>('[aria-checked="true"]')
+        ?.focus();
+  }, [cityOpen]);
   const id = useId();
   const matches = matchingSuggestions(suggestions, search);
   function choose(label: string) {
@@ -23,9 +54,12 @@ export function HeroTriageBar({
   }
   return (
     <form
+      ref={formRef}
+      role="search"
       onSubmit={(e) => {
         e.preventDefault();
         setOpen(false);
+        setCityOpen(false);
         const params = new URLSearchParams();
         if (search.trim()) params.set("search", search.trim());
         if (city) params.set("city", city);
@@ -35,14 +69,20 @@ export function HeroTriageBar({
       }}
       className="hero-search"
       onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          setOpen(false);
+          setCityOpen(false);
+        }
       }}
     >
       <div className="hero-search-query">
         <Search size={19} strokeWidth={1.5} aria-hidden="true" />
         <input
           value={search}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            setOpen(true);
+            setCityOpen(false);
+          }}
           onChange={(e) => {
             setSearch(e.target.value);
             setActive(-1);
@@ -121,24 +161,91 @@ export function HeroTriageBar({
           </div>
         )}
       </div>
-      <label className="hero-search-city">
-        <span className="sr-only">City</span>
-        <MapPin size={17} strokeWidth={1.5} aria-hidden="true" />
-        <select value={city} onChange={(e) => setCity(e.target.value)}>
-          <option value="">All cities</option>
-          {[
-            "Delhi",
-            "Gurgaon",
-            "Mumbai",
-            "Chennai",
-            "Bangalore",
-            "Hyderabad",
-          ].map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
-        <ChevronDown size={14} aria-hidden="true" />
-      </label>
+      <div className="hero-search-city">
+        <button
+          ref={cityTriggerRef}
+          type="button"
+          className="hero-city-trigger"
+          aria-label={`City: ${city || "All cities"}`}
+          aria-haspopup="menu"
+          aria-expanded={cityOpen}
+          aria-controls={cityMenuId}
+          onClick={() => {
+            setOpen(false);
+            setCityOpen(!cityOpen);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+              event.preventDefault();
+              setOpen(false);
+              setCityOpen(true);
+            }
+          }}
+        >
+          <MapPin size={16} strokeWidth={1.5} aria-hidden="true" />
+          <span>{city || "All cities"}</span>
+          <ChevronDown size={14} aria-hidden="true" />
+        </button>
+        {cityOpen && (
+          <div
+            ref={cityListRef}
+            id={cityMenuId}
+            role="menu"
+            aria-label="Choose a city"
+            className="hero-city-menu"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.preventDefault();
+                event.stopPropagation();
+                setCityOpen(false);
+                cityTriggerRef.current?.focus();
+                return;
+              }
+              if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key))
+                return;
+              event.preventDefault();
+              const items = Array.from(
+                event.currentTarget.querySelectorAll<HTMLButtonElement>(
+                  '[role="menuitemradio"]',
+                ),
+              );
+              const index = items.indexOf(
+                document.activeElement as HTMLButtonElement,
+              );
+              const next =
+                event.key === "Home"
+                  ? 0
+                  : event.key === "End"
+                    ? items.length - 1
+                    : (index +
+                        (event.key === "ArrowDown" ? 1 : items.length - 1)) %
+                      items.length;
+              items[next]?.focus();
+            }}
+          >
+            <p>Choose your city</p>
+            {cityOptions.map((option) => (
+              <button
+                key={option || "all"}
+                type="button"
+                role="menuitemradio"
+                aria-checked={city === option}
+                tabIndex={-1}
+                onClick={() => {
+                  setCity(option);
+                  setCityOpen(false);
+                  cityTriggerRef.current?.focus();
+                }}
+              >
+                <span>{option || "All cities"}</span>
+                <span aria-hidden="true">
+                  {city === option && <Check size={15} strokeWidth={1.7} />}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       <button
         type="submit"
         disabled={pending}
