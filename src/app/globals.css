@@ -1583,7 +1583,7 @@ html {
   margin-top: 3px;
 }
 .landing-plan-highlight {
-  background: #edf5ef;
+  background: linear-gradient(145deg, #f7faf5 0%, #eaf3ed 48%, #d9ebe0 100%);
   border-color: #bdd2c4;
 }
 .landing-lifetime-badge {
