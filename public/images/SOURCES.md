@@ -17,3 +17,5 @@ These external clinical/architectural fallback URLs were verified to return HTTP
 Fallback photographs are delivered from Unsplash and have not replaced the repository photographs. See the [Unsplash License](https://unsplash.com/license).
 
 The six destination illustrations were supplied by the user and renamed to `destinations/delhi.webp`, `gurgaon.webp`, `mumbai.webp`, `chennai.webp`, `bangalore.webp` and `hyderabad.webp`. They depict city landmarks and are not images of hospitals.
+
+The eight procedure illustrations were supplied by the user and renamed to the filenames listed in `ASSET-GUIDE.md`. They are visual navigation icons, not diagnostic illustrations or clinical recommendations.
