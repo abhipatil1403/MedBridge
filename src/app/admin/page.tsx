@@ -48,7 +48,7 @@ export default async function AdminPage() {
       title="System Administration & Governance"
       subtitle="Sources, taxonomy and audit"
       actions={
-        <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 px-3 py-1.5 text-xs text-[#0B5C4C] font-semibold">
+        <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 px-3 py-1.5 text-sm text-[#0B5C4C] font-semibold">
           <ShieldCheck strokeWidth={1.35} className="w-4 h-4" />
           <span>Commercial Firewall Active</span>
         </div>

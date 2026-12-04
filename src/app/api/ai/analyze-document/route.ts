@@ -9,7 +9,11 @@ export async function POST(req: NextRequest) {
   try {
     const { documentText, fileName, caseId, uploadedBy } = await req.json();
 
-    if (!documentText || typeof documentText !== "string") {
+    if (
+      !documentText ||
+      typeof documentText !== "string" ||
+      documentText.length > 100000
+    ) {
       return NextResponse.json(
         { error: "documentText string is required" },
         { status: 400 },
@@ -59,17 +63,9 @@ Do not include any markdown backticks or commentary outside the JSON object.`;
     try {
       extraction = JSON.parse(responseText);
     } catch {
-      extraction = {
-        document_category: "discharge_summary",
-        extracted_condition: "Cardiovascular assessment requested",
-        target_specialty: "Cardiology",
-        clinical_parameters: [],
-        suggested_procedures: [],
-        missing_critical_records: ["Recent imaging & lab reports"],
-        summary_paragraph: documentText.slice(0, 200),
-        non_diagnostic_disclaimer:
-          "This summary is an automated pre-organization tool for administrative coordination and does not constitute medical diagnosis or advice under the Indian Medical Council Regulations 2002.",
-      };
+      throw new Error(
+        "AI organization did not return a readable summary. Please try again.",
+      );
     }
 
     // If caseId is provided, persist into Supabase Storage and case_documents table

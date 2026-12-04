@@ -1,4 +1,5 @@
 "use client";
+import { uploadReport, responseJson } from "@/lib/report-upload";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Doctor } from "@/types/database";
@@ -171,7 +172,7 @@ export function ConsultBookingModal({
         }),
       });
 
-      const data = await res.json();
+      const data = await responseJson(res);
       if (!res.ok || !data.success) {
         throw new Error(data.error || "Failed to book consultation");
       }
@@ -182,15 +183,7 @@ export function ConsultBookingModal({
       // 2. If file is selected, upload to case-vault
       if (selectedFile && caseId) {
         try {
-          const formData = new FormData();
-          formData.append("file", selectedFile);
-          formData.append("caseId", caseId);
-          formData.append("category", "discharge_summary");
-          const uploadRes = await fetch("/api/vault/upload", {
-            method: "POST",
-            body: formData,
-          });
-          if (!uploadRes.ok) throw new Error("Report upload failed");
+          await uploadReport(selectedFile, caseId);
         } catch (uploadErr) {
           setErrorMsg(
             "Request created. Upload your report again from the case tracker.",

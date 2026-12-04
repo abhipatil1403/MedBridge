@@ -85,7 +85,7 @@ export default async function OpsCaseDetailPage({
       title={`Coordinator Workspace: ${currentCase.case_number}`}
       subtitle={`Patient: ${(currentCase.patient as any)?.full_name || "International Patient"} · Specialty: ${currentCase.target_specialty} · Preferred City: ${currentCase.preferred_cities?.join(", ") || "Delhi NCR"}`}
       caseNumber={currentCase.case_number}
-      stage={`Stage: ${currentCase.stage?.replace("_", " ")}`}
+      stage={`Stage: ${currentCase.stage?.replaceAll("_", " ")}`}
     >
       <CaseWorkspaceClient
         initialCase={currentCase as Case}

@@ -98,7 +98,7 @@ export function OpsCopilotClient() {
               <h3 className="font-medium text-sm text-[#0B1F3A]">
                 Live Call / WhatsApp Transcript
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-sm text-slate-400">
                 Groq 20B Sub-2s Intake Parser
               </p>
             </div>
@@ -111,7 +111,7 @@ export function OpsCopilotClient() {
               key={idx}
               type="button"
               onClick={() => setRawNotes(sample.text)}
-              className="text-xs bg-[#FAFAF9] hover:border-[#0B5C4C] text-[#0B1F3A] px-2.5 py-1 rounded-lg border border-slate-200/80 font-medium cursor-pointer"
+              className="text-sm bg-[#FAFAF9] hover:border-[#0B5C4C] text-[#0B1F3A] px-2.5 py-1 rounded-lg border border-slate-200/80 font-medium cursor-pointer"
             >
               {sample.label}
             </button>
@@ -123,14 +123,14 @@ export function OpsCopilotClient() {
           value={rawNotes}
           onChange={(e) => setRawNotes(e.target.value)}
           placeholder="Paste raw phone or WhatsApp call transcript..."
-          className="w-full bg-[#FAFAF9] border border-slate-200/80 rounded-xl p-3.5 text-xs text-[#0B1F3A] leading-relaxed focus:border-[#0B5C4C] focus:outline-none"
+          className="w-full bg-[#FAFAF9] border border-slate-200/80 rounded-xl p-3.5 text-sm text-[#0B1F3A] leading-relaxed focus:border-[#0B5C4C] focus:outline-none"
         />
 
         <button
           type="button"
           onClick={handleSynthesize}
           disabled={loading || !rawNotes.trim()}
-          className="w-full bg-[#0B5C4C] hover:bg-[#0B5C4C] disabled:opacity-50 text-white py-2.5 rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
+          className="w-full bg-[#0B5C4C] hover:bg-[#0B5C4C] disabled:opacity-50 text-white py-2.5 rounded-lg font-semibold text-sm flex items-center justify-center gap-1.5 transition cursor-pointer"
         >
           {loading ? (
             <>
@@ -153,10 +153,10 @@ export function OpsCopilotClient() {
             <div className="flex items-start justify-between border-b border-slate-100 pb-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="rounded-md border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 text-[#0B5C4C] px-2 py-0.5 text-xs font-medium uppercase">
+                  <span className="rounded-md border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 text-[#0B5C4C] px-2 py-0.5 text-sm font-medium uppercase">
                     Structured Brief
                   </span>
-                  <span className="text-xs font-mono text-slate-400 inline-flex items-center gap-1">
+                  <span className="text-sm font-mono text-slate-400 inline-flex items-center gap-1">
                     <Clock
                       strokeWidth={1.35}
                       className="w-3 h-3 text-[#0B5C4C]"
@@ -170,30 +170,30 @@ export function OpsCopilotClient() {
                 </h3>
               </div>
 
-              <span className="rounded-md border border-[#D99B26]/35 bg-[#D99B26]/10 text-[#9A6B11] text-xs font-medium px-2 py-0.5 uppercase">
+              <span className="rounded-md border border-[#D99B26]/35 bg-[#D99B26]/10 text-[#9A6B11] text-sm font-medium px-2 py-0.5 uppercase">
                 {brief.urgency_level || "Routine"}
               </span>
             </div>
 
-            <div className="p-3 text-xs text-[#0B1F3A] leading-relaxed border-t border-slate-200/80">
+            <div className="p-3 text-sm text-[#0B1F3A] leading-relaxed border-t border-slate-200/80">
               {brief.condition_summary}
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
               <div className="p-2.5 border-t border-slate-200/80">
-                <span className="text-xs text-slate-400 block">Specialty</span>
+                <span className="text-sm text-slate-400 block">Specialty</span>
                 <span className="font-medium text-[#0B1F3A]">
                   {brief.target_specialty}
                 </span>
               </div>
               <div className="p-2.5 border-t border-slate-200/80">
-                <span className="text-xs text-slate-400 block">Hub City</span>
+                <span className="text-sm text-slate-400 block">Hub City</span>
                 <span className="font-medium text-[#0B1F3A]">
                   {brief.preferred_city || "Delhi"}
                 </span>
               </div>
               <div className="p-2.5 border-t border-slate-200/80">
-                <span className="text-xs text-slate-400 block">Budget</span>
+                <span className="text-sm text-slate-400 block">Budget</span>
                 <PriceDisplay
                   amount={brief.budget_min_usd || 4000}
                   maxAmount={brief.budget_max_usd || 8000}
@@ -202,14 +202,14 @@ export function OpsCopilotClient() {
                 />
               </div>
               <div className="p-2.5 border-t border-slate-200/80">
-                <span className="text-xs text-slate-400 block">Language</span>
+                <span className="text-sm text-slate-400 block">Language</span>
                 <span className="font-medium text-[#0B1F3A]">
                   {brief.language || "English"}
                 </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
               <div className="p-3 space-y-1.5 border-t border-slate-200/80">
                 <div className="font-medium text-[#0B1F3A] flex items-center gap-1.5">
                   <Building2
@@ -218,7 +218,7 @@ export function OpsCopilotClient() {
                   />
                   <span>Matched Hospitals</span>
                 </div>
-                <ul className="space-y-1 text-xs text-slate-600">
+                <ul className="space-y-1 text-sm text-slate-600">
                   {brief.matched_hospitals?.map((h: any) => (
                     <li key={h.id} className="truncate">
                       • <strong className="text-[#0B1F3A]">{h.name}</strong> (
@@ -236,7 +236,7 @@ export function OpsCopilotClient() {
                   />
                   <span>Matched Specialists</span>
                 </div>
-                <ul className="space-y-1 text-xs text-slate-600">
+                <ul className="space-y-1 text-sm text-slate-600">
                   {brief.matched_doctors?.map((d: any) => (
                     <li key={d.id} className="truncate flex items-center gap-1">
                       •{" "}
@@ -280,8 +280,8 @@ export function OpsCopilotClient() {
                 </label>
               ))}
             </div>
-            <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="text-xs text-slate-500">
+            <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span className="text-sm text-slate-500">
                 Action:{" "}
                 <strong className="text-[#0B1F3A]">
                   {brief.suggested_action || "Stage RFQs & request scans"}
@@ -290,13 +290,13 @@ export function OpsCopilotClient() {
 
               {createdCase ? (
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-[#0B5C4C] inline-flex items-center gap-1">
+                  <span className="text-sm font-medium text-[#0B5C4C] inline-flex items-center gap-1">
                     <CheckCircle2 strokeWidth={1.35} className="w-4 h-4" />
                     {createdCase.case_number}
                   </span>
                   <Link
                     href="/ops/cases"
-                    className="bg-[#0B5C4C] text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold"
+                    className="bg-[#0B5C4C] text-white px-3.5 py-1.5 rounded-lg text-sm font-semibold"
                   >
                     Open Pipeline
                   </Link>
@@ -311,7 +311,7 @@ export function OpsCopilotClient() {
                     !patientEmail.trim() ||
                     !patientPhone.trim()
                   }
-                  className="bg-[#0B1F3A] hover:bg-[#0B5C4C] text-white px-4 py-2 rounded-lg font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                  className="bg-[#0B1F3A] hover:bg-[#0B5C4C] text-white px-4 py-2 rounded-lg font-semibold text-sm inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <span>
                     {creatingCase ? "Staging..." : "Create Case & Stage RFQs"}
@@ -330,7 +330,7 @@ export function OpsCopilotClient() {
             <div className="font-medium text-sm text-[#0B1F3A]">
               Structured Brief Preview
             </div>
-            <p className="text-xs max-w-xs text-slate-500">
+            <p className="text-sm max-w-xs text-slate-500">
               Synthesize raw phone notes on the left to extract clinical tags,
               matched hospitals, and stage a live case.
             </p>

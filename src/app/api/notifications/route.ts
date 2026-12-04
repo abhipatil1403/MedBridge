@@ -1,21 +1,21 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
-import { cookies } from 'next/headers';
+import { getActor } from "@/lib/workflow";
+import { NextRequest, NextResponse } from "next/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { cookies } from "next/headers";
 
 export async function GET(req: NextRequest) {
   try {
-    const cookieStore = await cookies();
-    const userId = cookieStore.get('medbridge_user_id')?.value;
+    const userId = (await getActor())?.id;
 
     if (!userId) {
       return NextResponse.json({ notifications: [], unreadCount: 0 });
     }
 
     const { data: notifications, error } = await supabaseAdmin
-      .from('notifications')
-      .select('*')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: false })
+      .from("notifications")
+      .select("*")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
       .limit(25);
 
     if (error) {
@@ -35,11 +35,10 @@ export async function GET(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const cookieStore = await cookies();
-    const userId = cookieStore.get('medbridge_user_id')?.value;
+    const userId = (await getActor())?.id;
 
     if (!userId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const body = await req.json();
@@ -47,33 +46,42 @@ export async function PATCH(req: NextRequest) {
 
     if (markAll) {
       const { error } = await supabaseAdmin
-        .from('notifications')
+        .from("notifications")
         .update({ is_read: true })
-        .eq('user_id', userId)
-        .eq('is_read', false);
+        .eq("user_id", userId)
+        .eq("is_read", false);
 
       if (error) {
         return NextResponse.json({ error: error.message }, { status: 500 });
       }
 
-      return NextResponse.json({ success: true, message: 'All notifications marked as read' });
+      return NextResponse.json({
+        success: true,
+        message: "All notifications marked as read",
+      });
     }
 
     if (notificationId) {
       const { error } = await supabaseAdmin
-        .from('notifications')
+        .from("notifications")
         .update({ is_read: true })
-        .eq('id', notificationId)
-        .eq('user_id', userId);
+        .eq("id", notificationId)
+        .eq("user_id", userId);
 
       if (error) {
         return NextResponse.json({ error: error.message }, { status: 500 });
       }
 
-      return NextResponse.json({ success: true, message: 'Notification marked as read' });
+      return NextResponse.json({
+        success: true,
+        message: "Notification marked as read",
+      });
     }
 
-    return NextResponse.json({ error: 'notificationId or markAll is required' }, { status: 400 });
+    return NextResponse.json(
+      { error: "notificationId or markAll is required" },
+      { status: 400 },
+    );
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
   }

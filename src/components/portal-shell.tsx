@@ -282,7 +282,7 @@ export function PortalShell({
       .toUpperCase() || defaultProfile.initials;
 
   return (
-    <div className="min-h-screen bg-[#FAFAF9] flex flex-col">
+    <div className="portal-workspace min-h-screen bg-[#FAFAF9] flex flex-col">
       {/* Compact h-12 Hairline Topbar */}
       <header className="sticky top-0 z-40 w-full h-12 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
         <div className="h-full px-3 sm:px-5 flex items-center justify-between gap-2">
@@ -320,7 +320,7 @@ export function PortalShell({
                 alt="MedBridge India Logo"
                 className="w-6 h-6 object-contain shrink-0"
               />
-              <span className="hidden sm:inline font-medium text-xs text-[#0B1F3A] tracking-tight">
+              <span className="hidden sm:inline font-medium text-sm text-[#0B1F3A] tracking-tight">
                 MedBridge <span className="text-[#0B5C4C]">India</span>
               </span>
             </Link>
@@ -328,7 +328,7 @@ export function PortalShell({
             <div className="h-4 w-px bg-slate-200 hidden sm:block shrink-0" />
 
             <nav
-              className="flex items-center gap-1 text-xs text-slate-500 overflow-hidden"
+              className="flex items-center gap-1 text-sm text-slate-500 overflow-hidden"
               aria-label="Breadcrumb"
             >
               <Link
@@ -353,7 +353,7 @@ export function PortalShell({
 
           <div className="flex items-center gap-2 shrink-0">
             <span
-              className={`hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold border ${roleConfig.color}`}
+              className={`hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-sm font-semibold border ${roleConfig.color}`}
             >
               {roleConfig.badge}
             </span>
@@ -365,28 +365,28 @@ export function PortalShell({
               <button
                 type="button"
                 onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                className="w-7 h-7 rounded-lg bg-[#0B1F3A] text-white font-medium text-xs hover:bg-[#0B5C4C] flex items-center justify-center transition cursor-pointer"
+                className="w-7 h-7 rounded-lg bg-[#0B1F3A] text-white font-medium text-sm hover:bg-[#0B5C4C] flex items-center justify-center transition cursor-pointer"
                 title={`${displayName} (${displayEmail})`}
               >
                 {displayInitials}
               </button>
 
               {profileDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-sm border border-slate-200/80 py-2 z-50">
+                <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl  border border-slate-200/80 py-2 z-50">
                   <div className="px-3.5 py-2 border-b border-slate-100">
-                    <div className="font-medium text-xs text-[#0B1F3A] truncate">
+                    <div className="font-medium text-sm text-[#0B1F3A] truncate">
                       {displayName}
                     </div>
-                    <div className="text-xs text-slate-500 truncate">
+                    <div className="text-sm text-slate-500 truncate">
                       {displayEmail}
                     </div>
                     <span
-                      className={`inline-block mt-1.5 text-xs px-1.5 py-0.5 rounded-md border font-semibold ${roleConfig.color}`}
+                      className={`inline-block mt-1.5 text-sm px-1.5 py-0.5 rounded-md border font-semibold ${roleConfig.color}`}
                     >
                       {roleConfig.badge}
                     </span>
                   </div>
-                  <div className="py-1 text-xs">
+                  <div className="py-1 text-sm">
                     <Link
                       href={roleConfig.homeLink}
                       onClick={() => setProfileDropdownOpen(false)}
@@ -426,7 +426,7 @@ export function PortalShell({
                       type="button"
                       onClick={handleLogout}
                       disabled={signingOut}
-                      className="w-full flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer text-left"
+                      className="w-full flex items-center gap-2 px-3.5 py-1.5 text-sm font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer text-left"
                     >
                       <LogOut strokeWidth={1.35} className="w-4 h-4" />
                       <span>{signingOut ? "Signing out…" : "Sign Out"}</span>
@@ -457,7 +457,7 @@ export function PortalShell({
           <div className="p-2.5 flex-1 flex flex-col justify-between gap-4">
             <nav className="space-y-0.5">
               {!sidebarCollapsed && (
-                <div className="px-2.5 py-1.5 text-xs font-medium uppercase tracking-wider text-slate-400">
+                <div className="px-2.5 py-1.5 text-sm font-medium uppercase tracking-wider text-slate-400">
                   Workspace
                 </div>
               )}
@@ -471,7 +471,7 @@ export function PortalShell({
                     key={item.href}
                     href={item.href}
                     title={item.label}
-                    className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs transition ${
+                    className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-sm transition ${
                       isActive
                         ? "bg-[#0B5C4C]/10 text-[#0B5C4C] font-semibold border border-[#0B5C4C]/20"
                         : "text-slate-600 hover:bg-[#FAFAF9] hover:text-[#0B1F3A] border border-transparent font-medium"
@@ -488,7 +488,7 @@ export function PortalShell({
                     </div>
                     {!sidebarCollapsed && item.badge && (
                       <span
-                        className={`text-xs px-1.5 py-0.5 rounded-md font-medium shrink-0 ${
+                        className={`text-sm px-1.5 py-0.5 rounded-md font-medium shrink-0 ${
                           isActive
                             ? "bg-[#0B5C4C] text-white"
                             : "bg-slate-100 text-slate-600"
@@ -504,16 +504,16 @@ export function PortalShell({
 
             {!sidebarCollapsed && (
               <div className="p-3 space-y-2 border-t border-slate-200/80">
-                <div className="flex items-center gap-1.5 text-[#0B5C4C] text-xs font-medium">
+                <div className="flex items-center gap-1.5 text-[#0B5C4C] text-sm font-medium">
                   <HeartHandshake strokeWidth={1.35} className="w-4 h-4" />
                   <span>Care planning</span>
                 </div>
-                <p className="text-xs text-slate-500 leading-snug">
+                <p className="text-sm text-slate-500 leading-snug">
                   Visa, travel and treatment planning resources.
                 </p>
                 <Link
                   href="/travel-concierge"
-                  className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg bg-[#0B1F3A] hover:bg-[#0B5C4C] text-white text-xs font-semibold transition"
+                  className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg bg-[#0B1F3A] hover:bg-[#0B5C4C] text-white text-sm font-semibold transition"
                 >
                   <PhoneCall strokeWidth={1.35} className="w-3.5 h-3.5" />
                   <span>Open care resources</span>
@@ -529,7 +529,7 @@ export function PortalShell({
             <div className="w-64 bg-white h-full p-4 border-r border-slate-200 flex flex-col justify-between">
               <div className="space-y-3">
                 <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
-                  <span className="font-medium text-xs text-[#0B1F3A]">
+                  <span className="font-medium text-sm text-[#0B1F3A]">
                     {roleConfig.title}
                   </span>
                   <button
@@ -550,7 +550,7 @@ export function PortalShell({
                         key={item.href}
                         href={item.href}
                         onClick={() => setMobileMenuOpen(false)}
-                        className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium ${
+                        className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-sm font-medium ${
                           isActive
                             ? "bg-[#0B5C4C]/10 text-[#0B5C4C] font-semibold"
                             : "text-slate-600"
@@ -569,7 +569,7 @@ export function PortalShell({
                 type="button"
                 onClick={handleLogout}
                 disabled={signingOut}
-                className="w-full py-2 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold flex items-center justify-center gap-1.5"
+                className="w-full py-2 rounded-lg bg-rose-50 text-rose-600 text-sm font-semibold flex items-center justify-center gap-1.5"
               >
                 <LogOut strokeWidth={1.35} className="w-4 h-4" />
                 <span>{signingOut ? "Signing out…" : "Sign Out"}</span>
@@ -580,23 +580,26 @@ export function PortalShell({
         )}
 
         {/* Dense Workspace Canvas */}
-        <main className="flex-1 min-w-0 p-4 sm:p-6 space-y-5 max-w-[1380px] mx-auto w-full">
+        <main className="flex-1 min-w-0 p-5 sm:p-8 lg:p-10 space-y-8 max-w-[1380px] mx-auto w-full">
           {/* Compact Hairline Page Header */}
-          <div className="rounded-xl border border-slate-200/80 bg-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="portal-page-heading border-b border-slate-200/80 pb-7 pt-3 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
             <div className="space-y-1 min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-medium uppercase tracking-wider text-[#0B5C4C]">
+                <span className="text-sm font-medium uppercase tracking-wider text-[#0B5C4C]">
                   {roleConfig.title}
                 </span>
                 {stage && (
-                  <span className="rounded-md border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 text-[#0B5C4C] text-xs font-semibold px-2 py-0.5">
+                  <span className="rounded-md border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 text-[#0B5C4C] text-sm font-semibold px-2 py-0.5">
                     {stage}
                   </span>
                 )}
               </div>
-              <h1 className="text-lg sm:text-xl font-medium text-[#0B1F3A] tracking-tight truncate">
+              <h1 className="text-3xl sm:text-4xl font-medium text-[#0B1F3A] tracking-tight text-balance">
                 {title}
               </h1>
+              {subtitle && (
+                <p className="pt-2 text-base text-slate-500">{subtitle}</p>
+              )}
             </div>
             {actions && (
               <div className="flex items-center gap-2 shrink-0">{actions}</div>

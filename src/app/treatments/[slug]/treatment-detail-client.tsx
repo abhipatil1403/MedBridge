@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from "react";
 import Link from "next/link";
+import { submitInquiry } from "@/lib/report-upload";
 import {
   Building2,
   User,
@@ -45,6 +46,9 @@ export function TreatmentDetailClient({
   const [createdCaseNumber, setCreatedCaseNumber] = useState<string | null>(
     null,
   );
+  const [formError, setFormError] = useState("");
+  const [documentWarning, setDocumentWarning] = useState("");
+  const [trackerUrl, setTrackerUrl] = useState("");
   const [copied, setCopied] = useState(false);
 
   // Modal State
@@ -71,6 +75,7 @@ export function TreatmentDetailClient({
     if (submitting) return;
 
     setSubmitting(true);
+    setFormError("");
     try {
       const formData = new FormData();
       formData.append(
@@ -90,18 +95,15 @@ export function TreatmentDetailClient({
         formData.append("file", attachedFile);
       }
 
-      const res = await fetch("/api/quotes/free-quote", {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-
+      const data = await submitInquiry(formData);
       setCreatedCaseNumber(data.caseNumber);
-    } catch {
-      setCreatedCaseNumber(
-        `MB-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+      setTrackerUrl(data.trackerUrl);
+      setDocumentWarning(data.documentWarning || "");
+    } catch (error) {
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : "Your inquiry could not be created. Please try again.",
       );
     } finally {
       setSubmitting(false);
@@ -137,6 +139,17 @@ export function TreatmentDetailClient({
 
   return (
     <>
+      {documentWarning && (
+        <p role="alert" className="mb-4 text-sm text-amber-700">
+          {documentWarning}
+        </p>
+      )}
+      {trackerUrl && (
+        <Link href={trackerUrl} className="editorial-button mb-4">
+          Open your case tracker
+        </Link>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Clinical Content (8 Cols) */}
         <div className="lg:col-span-8 space-y-8">
@@ -448,6 +461,15 @@ export function TreatmentDetailClient({
 
             {!createdCaseNumber ? (
               <form onSubmit={handleCardSubmit} className="space-y-3 text-xs">
+                {formError && (
+                  <p
+                    role="alert"
+                    className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                  >
+                    {formError}
+                  </p>
+                )}
+
                 <div>
                   <label className="font-medium text-slate-700 block mb-1">
                     Your Full Name *
@@ -536,49 +558,17 @@ export function TreatmentDetailClient({
                   <label className="font-medium text-slate-700 block mb-1">
                     Attach Scans / Reports (Optional)
                   </label>
-                  <div
-                    onClick={() => fileInputRef.current?.click()}
-                    className={`border border-dashed rounded-xl p-3 text-center cursor-pointer transition ${
-                      attachedFile
-                        ? "border-[#0B5C4C] bg-[#f0fdfa]"
-                        : "border-slate-200/80 hover:border-[#0B5C4C] bg-slate-50"
-                    }`}
-                  >
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept=".pdf,.jpg,.jpeg,.png"
-                      onChange={handleFileChange}
-                      className="hidden"
-                    />
-                    {attachedFile ? (
-                      <div className="flex items-center justify-between text-left">
-                        <div className="truncate text-xs font-medium text-slate-800">
-                          {attachedFile.name}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setAttachedFile(null);
-                          }}
-                          className="text-slate-400 hover:text-rose-500 p-1"
-                        >
-                          <X strokeWidth={1.35} className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="flex items-center justify-center gap-1.5 text-slate-500">
-                        <Upload
-                          strokeWidth={1.35}
-                          className="w-3.5 h-3.5 text-[#0B5C4C]"
-                        />
-                        <span className="text-xs font-semibold">
-                          Upload PDF / Scan
-                        </span>
-                      </div>
-                    )}
-                  </div>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    aria-label="Attach scans or reports"
+                    accept=".pdf,.jpg,.jpeg,.png,.txt"
+                    onChange={handleFileChange}
+                    className="block w-full"
+                  />
+                  <p className="mt-2 text-sm text-slate-500">
+                    Maximum 20 MB. PDF, JPG, PNG or TXT.
+                  </p>
                 </div>
 
                 <button

@@ -108,7 +108,7 @@ export function VisaChecklist() {
             <option value="e-M3 V">e-M3 V · Medical</option>
           </select>
         </label>
-        <p className="text-xs leading-relaxed text-slate-500">
+        <p className="text-sm leading-relaxed text-slate-500">
           Choose the category offered for your nationality and treatment plan on
           the government portal.
         </p>
@@ -165,7 +165,7 @@ export function VisaChecklist() {
         </div>
         <div className="mt-5 border-t border-slate-200/80 pt-6">
           <QuoteButton>Request hospital invitation support →</QuoteButton>
-          <p className="mt-4 text-xs leading-relaxed text-slate-500">
+          <p className="mt-4 text-sm leading-relaxed text-slate-500">
             Progress is saved on this device. This checklist does not submit a
             visa application. Confirm requirements and obtain approval before
             travel. Source:{" "}

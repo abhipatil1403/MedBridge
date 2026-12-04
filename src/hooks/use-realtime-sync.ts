@@ -25,12 +25,15 @@ export function useRealtimeSync(tables: string[], onUpdate?: () => void) {
       upstreamReady = true;
       refresh();
     });
+    events.addEventListener("error", () => {
+      upstreamReady = false;
+    });
     events.addEventListener("unavailable", () => {
       upstreamReady = false;
     });
     window.addEventListener("focus", refresh);
     const recovery = setInterval(() => {
-      if (!upstreamReady || events.readyState !== EventSource.OPEN) refresh();
+      if (document.visibilityState === "visible") refresh();
     }, 30000);
     return () => {
       events.close();

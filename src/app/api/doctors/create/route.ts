@@ -37,13 +37,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (actor.role !== "admin" && actor.affiliated_hospital_id !== hospitalId)
+      throw new Error(
+        "You can only add specialists to your affiliated hospital.",
+      );
     const cookieStore = await cookies();
     const actorId = actor.id;
 
     // 1. Fetch Hospital to get name and city
     const { data: hosp } = await supabaseAdmin
       .from("hospitals")
-      .select("name, city, country")
+      .select("name, city, country, source_url")
       .eq("id", hospitalId)
       .single();
 
@@ -87,24 +91,27 @@ export async function POST(req: NextRequest) {
       slug,
       specialty,
       sub_specialty: subSpecialty || null,
-      qualifications: qualifications || "MBBS, MS/MD, Specialized Fellowship",
-      years_of_experience: yearsOfExperience ? Number(yearsOfExperience) : 15,
+      qualifications: qualifications || null,
+      years_of_experience:
+        yearsOfExperience == null ? null : Number(yearsOfExperience),
       primary_hospital_id: hospitalId,
       hospital_affiliation_name: hospitalName,
       city,
       country,
-      languages_spoken: languagesSpoken || ["English", "Hindi"],
+      languages_spoken: languagesSpoken || [],
       areas_of_expertise: areasOfExpertise || [specialty],
-      teleconsult_fee_usd: teleconsultFeeUsd ? Number(teleconsultFeeUsd) : 50,
-      image_url:
-        "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=800",
+      teleconsult_fee_usd:
+        teleconsultFeeUsd == null ? null : Number(teleconsultFeeUsd),
+      image_url: null,
       verification: "Unverified (scraped)",
       is_claimed: true,
       is_sponsored: false,
-      public_rating: 4.8,
-      public_review_count: 12,
-      source_url: "https://medigence.com",
-      source_tier: "Tier 1",
+      public_rating: null,
+      public_review_count: 0,
+      source_url:
+        hosp?.source_url ||
+        `${process.env.NEXT_PUBLIC_SITE_URL || "https://medbridge-five-eta.vercel.app"}/provider`,
+      source_tier: "Tier 3",
       retrieved_at: new Date().toISOString(),
       compliance: complianceFlag === "CLEAN" ? "CLEAN" : "FLAGGED_SUPERLATIVE",
       created_at: new Date().toISOString(),
@@ -151,7 +158,7 @@ export async function POST(req: NextRequest) {
       complianceNotice:
         complianceFlag !== "CLEAN"
           ? "Flagged for compliance review (Clause 6.1)"
-          : "Approved & Verified",
+          : "Saved to roster; clinical credentials require review",
     });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

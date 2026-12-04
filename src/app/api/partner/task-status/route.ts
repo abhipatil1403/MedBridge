@@ -1,36 +1,57 @@
-import { requireRole } from '@/lib/workflow';
-import { NextRequest, NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
-import { logAuditEvent } from '@/lib/audit';
-import { createNotification } from '@/lib/notifications';
-import { cookies } from 'next/headers';
+import { requireRole } from "@/lib/workflow";
+import { NextRequest, NextResponse } from "next/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { logAuditEvent } from "@/lib/audit";
+import { createNotification } from "@/lib/notifications";
+import { cookies } from "next/headers";
 
 export async function POST(req: NextRequest) {
   try {
-    const actor=await requireRole(['local_partner','admin']);
+    const actor = await requireRole(["local_partner", "admin"]);
     const body = await req.json();
-    const { taskId, status } = body;
+    const { taskId } = body;
+    const status = body.status === "in_progress" ? "en_route" : body.status;
 
     if (!taskId || !status) {
-      return NextResponse.json({ error: 'taskId and status are required' }, { status: 400 });
+      return NextResponse.json(
+        { error: "taskId and status are required" },
+        { status: 400 },
+      );
     }
 
-    if (!['assigned', 'in_progress', 'completed', 'cancelled'].includes(status)) {
-      return NextResponse.json({ error: 'Invalid logistics task status' }, { status: 400 });
+    if (!["assigned", "en_route", "completed", "delayed"].includes(status)) {
+      return NextResponse.json(
+        { error: "Invalid logistics task status" },
+        { status: 400 },
+      );
     }
 
     const cookieStore = await cookies();
-    const actorId = cookieStore.get('medbridge_user_id')?.value || null;
+    const actorId = actor.id;
 
-    const {data:existing}=await supabaseAdmin.from('logistics_tasks').select('partner_id,status').eq('id',taskId).single();
-    if(!existing || (actor.role!=='admin' && existing.partner_id!==actor.id)) throw new Error('Unauthorized task');
-    const next:Record<string,string[]>={assigned:['in_progress','cancelled'],in_progress:['completed','cancelled'],completed:[],cancelled:[]};
-    if(existing.status!==status && !next[existing.status]?.includes(status))throw new Error('Invalid status transition');
+    const { data: existing } = await supabaseAdmin
+      .from("logistics_tasks")
+      .select("partner_id,status")
+      .eq("id", taskId)
+      .single();
+    if (
+      !existing ||
+      (actor.role !== "admin" && existing.partner_id !== actor.id)
+    )
+      throw new Error("Unauthorized task");
+    const next: Record<string, string[]> = {
+      assigned: ["en_route", "delayed"],
+      en_route: ["completed", "delayed"],
+      delayed: ["en_route", "completed"],
+      completed: [],
+    };
+    if (existing.status !== status && !next[existing.status]?.includes(status))
+      throw new Error("Invalid status transition");
     const { data: updatedTask, error: taskError } = await supabaseAdmin
-      .from('logistics_tasks')
+      .from("logistics_tasks")
       .update({ status })
-      .eq('id', taskId)
-      .select('*')
+      .eq("id", taskId)
+      .select("*")
       .single();
 
     if (taskError) {
@@ -39,8 +60,8 @@ export async function POST(req: NextRequest) {
 
     await logAuditEvent({
       actorId,
-      action: 'logistics_updated',
-      entityType: 'logistics_tasks',
+      action: "logistics_updated",
+      entityType: "logistics_tasks",
       entityId: taskId,
       metadata: {
         task_type: updatedTask.task_type,
@@ -52,19 +73,19 @@ export async function POST(req: NextRequest) {
     // Notify Patient & Coordinator about Ground Logistics status update
     if (updatedTask.case_id) {
       const { data: c } = await supabaseAdmin
-        .from('cases')
-        .select('patient_id, assigned_coordinator_id')
-        .eq('id', updatedTask.case_id)
+        .from("cases")
+        .select("patient_id, assigned_coordinator_id")
+        .eq("id", updatedTask.case_id)
         .maybeSingle();
 
-      const taskLabel = updatedTask.task_type.replace('_', ' ');
-      const statusLabel = status.replace('_', ' ');
+      const taskLabel = updatedTask.task_type.replace("_", " ");
+      const statusLabel = status.replace("_", " ");
 
       if (c?.patient_id) {
         await createNotification({
           userId: c.patient_id,
           title: `Ground Mobility: ${taskLabel}`,
-          body: `Your ${taskLabel} service is now ${statusLabel}. Ground partner Delhi Mobility has logged your route.`,
+          body: `Your ${taskLabel} service is now ${statusLabel}. Your assigned ground partner updated this task.`,
           linkUrl: `/patient/cases/${updatedTask.case_id}`,
         });
       }

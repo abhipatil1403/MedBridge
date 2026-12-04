@@ -92,6 +92,7 @@ export function OpsCasesClient({
   initialQuoteRequests?: QuoteRequest[];
   initialLogisticsTasks?: any[];
 }) {
+  const [feedback, setFeedback] = useState("");
   const [cases, setCases] = useState<Case[]>(initialCases);
   const [quoteRequests, setQuoteRequests] =
     useState<QuoteRequest[]>(initialQuoteRequests);
@@ -121,7 +122,7 @@ export function OpsCasesClient({
   const [selectedUrgency, setSelectedUrgency] = useState("");
   const [selectedTier, setSelectedTier] = useState("");
 
-  // Deduplication Modal State (CASE-7)
+  // Deduplication Modal State
   const [showDedupeModal, setShowDedupeModal] = useState(false);
   const [checkingDedupe, setCheckingDedupe] = useState(false);
   const [dedupeResult, setDedupeResult] = useState<any>(null);
@@ -141,7 +142,7 @@ export function OpsCasesClient({
     });
   }, [cases, selectedUrgency, selectedTier, searchTerm]);
 
-  // SLA Watchdog: Check if case is stalled >24 hours in early stages (CASE-5)
+  // SLA Watchdog: Check if case is stalled >24 hours in early stages
   const isStalledSLA = (c: Case) => {
     if (["1_new_inquiry", "2_qualification"].includes(c.stage)) {
       const createdTime = new Date(c.created_at).getTime();
@@ -218,7 +219,7 @@ export function OpsCasesClient({
       if (!res.ok) throw new Error("Reminder failed");
       setRemindedRfqIds((prev) => [...prev, rfq.id]);
     } catch (e: any) {
-      alert("Failed to send IPD reminder: " + e.message);
+      setFeedback("Failed to send IPD reminder: " + e.message);
     } finally {
       setRemindingRfqId(null);
     }
@@ -242,7 +243,7 @@ export function OpsCasesClient({
         setLogisticsTasks((prev) => [...prev, ...data.tasks]);
       }
     } catch (e: any) {
-      alert("Failed to stage logistics: " + e.message);
+      setFeedback("Failed to stage logistics: " + e.message);
     } finally {
       setStagingCaseId(null);
     }
@@ -321,6 +322,14 @@ export function OpsCasesClient({
 
   return (
     <div className="space-y-6">
+      {feedback && (
+        <p
+          role="status"
+          className="fixed bottom-5 left-5 right-5 z-[150] mx-auto max-w-xl rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-700 shadow-lg"
+        >
+          {feedback}
+        </p>
+      )}
       {actionError && (
         <p
           role="alert"
@@ -330,10 +339,10 @@ export function OpsCasesClient({
         </p>
       )}
       {/* AGENT WATCHDOG INSIGHTS PANEL (Proactive SLA & Concierge Watchdog) */}
-      <div className="bg-gradient-to-r from-[#0B1F3A] to-[#132D4E] rounded-xl p-5 border border-[#0B5C4C]/40 text-white shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
+      <div className="bg-white rounded-xl p-5 border border-slate-200/80 text-slate-900  space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 pb-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#0B5C4C] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#0B5C4C] flex items-center justify-center shrink-0">
               <Bot strokeWidth={1.35} className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -341,21 +350,13 @@ export function OpsCasesClient({
                 <h3 className="text-sm sm:text-base font-medium">
                   Agent Watchdog Insights
                 </h3>
-                <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-medium px-2 py-0.5 rounded-full">
+                <span className="bg-emerald-500/20 text-emerald-700 border border-emerald-400/30 text-sm font-medium px-2 py-0.5 rounded-full">
                   Live SLA Scanner
                 </span>
               </div>
-              <p className="text-xs text-gray-300">
-                Scans live{" "}
-                <code className="font-mono text-emerald-300">cases</code>,{" "}
-                <code className="font-mono text-emerald-300">
-                  quote_requests
-                </code>{" "}
-                &{" "}
-                <code className="font-mono text-emerald-300">
-                  logistics_tasks
-                </code>{" "}
-                for 1-click autonomous fixes.
+              <p className="text-base text-slate-500">
+                Track delayed hospital responses and bookings that need ground
+                arrangements.
               </p>
             </div>
           </div>
@@ -364,7 +365,7 @@ export function OpsCasesClient({
             type="button"
             onClick={handleRefreshWatchdog}
             disabled={rescanningWatchdog}
-            className="bg-white/10 hover:bg-white/20 text-white px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 transition shrink-0 cursor-pointer"
+            className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/80 px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition shrink-0 cursor-pointer"
           >
             <RefreshCw
               strokeWidth={1.35}
@@ -376,15 +377,15 @@ export function OpsCasesClient({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-sm">
           {/* Card 1: Stalled RFQs (>24h without hospital reply) */}
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
+          <div className="bg-[#FAFAF9] border border-slate-200/80 rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 font-medium text-amber-300">
                 <BellRing strokeWidth={1.35} className="w-4 h-4" />
                 <span>Stalled RFQs (&gt;24h No Hospital Reply)</span>
               </div>
-              <span className="bg-amber-400/20 text-amber-200 px-2 py-0.5 rounded-full text-xs font-medium">
+              <span className="bg-amber-400/20 text-amber-200 px-2 py-0.5 rounded-full text-sm font-medium">
                 {stalledRfqs.length} Flagged
               </span>
             </div>
@@ -405,11 +406,11 @@ export function OpsCasesClient({
                       <div className="min-w-0">
                         <div className="font-medium text-white truncate">
                           {(rfq.hospital as any)?.name || "Partner Hospital"} ·{" "}
-                          <span className="font-mono text-emerald-300">
+                          <span className="font-mono text-emerald-700">
                             {(rfq.case as any)?.case_number}
                           </span>
                         </div>
-                        <div className="text-xs text-gray-300">
+                        <div className="text-sm text-slate-500">
                           Waiting {hours}h ·{" "}
                           {(rfq.case as any)?.target_specialty ||
                             "Specialty Evaluation"}
@@ -417,7 +418,7 @@ export function OpsCasesClient({
                       </div>
 
                       {isReminded ? (
-                        <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-3 py-1.5 rounded-xl text-xs font-medium shrink-0">
+                        <span className="bg-emerald-500/20 text-emerald-700 border border-emerald-400/30 px-3 py-1.5 rounded-xl text-sm font-medium shrink-0">
                           ✓ IPD Reminder Sent
                         </span>
                       ) : (
@@ -425,7 +426,7 @@ export function OpsCasesClient({
                           type="button"
                           onClick={() => handleSendIpdReminder(rfq)}
                           disabled={remindingRfqId === rfq.id}
-                          className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 shrink-0 transition cursor-pointer"
+                          className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3 py-1.5 rounded-xl text-sm font-medium flex items-center gap-1.5 shrink-0 transition cursor-pointer"
                         >
                           <BellRing strokeWidth={1.35} className="w-3 h-3" />
                           <span>
@@ -440,7 +441,7 @@ export function OpsCasesClient({
                 })}
               </div>
             ) : (
-              <div className="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-400/20 rounded-xl p-3">
+              <div className="text-sm text-emerald-700 bg-emerald-500/10 border border-emerald-400/20 rounded-xl p-3">
                 ✅ All pending hospital RFQs are currently within the 24-hour
                 SLA response window.
               </div>
@@ -448,13 +449,13 @@ export function OpsCasesClient({
           </div>
 
           {/* Card 2: Confirmed Bookings without Ground Pickup */}
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
+          <div className="bg-[#FAFAF9] border border-slate-200/80 rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 font-medium text-cyan-300">
                 <Truck strokeWidth={1.35} className="w-4 h-4" />
                 <span>Confirmed Bookings Missing Ground Pickup</span>
               </div>
-              <span className="bg-cyan-400/20 text-cyan-200 px-2 py-0.5 rounded-full text-xs font-medium">
+              <span className="bg-cyan-400/20 text-cyan-200 px-2 py-0.5 rounded-full text-sm font-medium">
                 {missingLogisticsCases.length} Unstaged
               </span>
             </div>
@@ -468,14 +469,14 @@ export function OpsCasesClient({
                   >
                     <div className="min-w-0">
                       <div className="font-medium text-white truncate">
-                        <span className="font-mono text-emerald-300">
+                        <span className="font-mono text-emerald-700">
                           {c.case_number}
                         </span>{" "}
                         ·{" "}
                         {(c.patient as any)?.full_name ||
                           "International Patient"}
                       </div>
-                      <div className="text-xs text-gray-300">
+                      <div className="text-sm text-slate-500">
                         {c.preferred_cities?.[0] || "Delhi"} · Language:{" "}
                         {c.preferred_language || "English"}
                       </div>
@@ -485,7 +486,7 @@ export function OpsCasesClient({
                       type="button"
                       onClick={() => handleAutoStageLogistics(c)}
                       disabled={stagingCaseId === c.id}
-                      className="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 shrink-0 transition cursor-pointer"
+                      className="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1.5 rounded-xl text-sm font-medium flex items-center gap-1.5 shrink-0 transition cursor-pointer"
                     >
                       <Truck strokeWidth={1.35} className="w-3 h-3" />
                       <span>
@@ -498,7 +499,7 @@ export function OpsCasesClient({
                 ))}
               </div>
             ) : (
-              <div className="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-400/20 rounded-xl p-3">
+              <div className="text-sm text-emerald-700 bg-emerald-500/10 border border-emerald-400/20 rounded-xl p-3">
                 ✅ Every confirmed booking has airport pickup & medical
                 interpreter tasks staged.
               </div>
@@ -509,16 +510,16 @@ export function OpsCasesClient({
 
       {/* SLA Alert Counter Banner */}
       {cases.some(isStalledSLA) && (
-        <div className="bg-amber-50 border border-amber-300 rounded-2xl p-4 text-xs text-amber-900 flex items-center justify-between gap-3">
+        <div className="bg-amber-50 border border-amber-300 rounded-xl p-4 text-sm text-amber-900 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <AlertTriangle
               strokeWidth={1.35}
               className="w-5 h-5 text-amber-600 flex-shrink-0"
             />
             <span>
-              <strong>24-Hour SLA Watchdog Alert (CASE-5):</strong> One or more
-              inquiries have exceeded our 24h qualification SLA window. Please
-              review and dispatch preliminary clinical opinions immediately.
+              <strong>24-Hour SLA Watchdog Alert:</strong> One or more inquiries
+              have exceeded our 24h qualification SLA window. Please review and
+              dispatch preliminary clinical opinions immediately.
             </span>
           </div>
           <button
@@ -544,7 +545,7 @@ export function OpsCasesClient({
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search case #, patient, condition..."
-            className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200/80 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+            className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200/80 rounded-xl text-sm sm:text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
           />
         </div>
 
@@ -552,7 +553,7 @@ export function OpsCasesClient({
           <button
             type="button"
             onClick={handleRunDedupeScan}
-            className="bg-[#FAFAF9] border border-[#0B5C4C]/30 text-[#0B5C4C] hover:bg-[#e0f7f3] px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 transition"
+            className="bg-[#FAFAF9] border border-[#0B5C4C]/30 text-[#0B5C4C] hover:bg-[#e0f7f3] px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition"
           >
             <CopyCheck strokeWidth={1.35} className="w-4 h-4" />
             <span>Run Duplicate Inquiry Check</span>
@@ -562,10 +563,10 @@ export function OpsCasesClient({
           <select
             value={selectedUrgency}
             onChange={(e) => setSelectedUrgency(e.target.value)}
-            className="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none"
+            className="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 focus:outline-none"
           >
             <option value="">All Urgency Levels</option>
-            <option value="routine">Routine</option>
+            <option value="routine">Standard queue</option>
             <option value="urgent">Urgent</option>
             <option value="critical">Critical Emergency</option>
           </select>
@@ -574,7 +575,7 @@ export function OpsCasesClient({
           <select
             value={selectedTier}
             onChange={(e) => setSelectedTier(e.target.value)}
-            className="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none"
+            className="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 focus:outline-none"
           >
             <option value="">All Care Tiers</option>
             <option value="Free">Free / Self-Serve</option>
@@ -589,7 +590,7 @@ export function OpsCasesClient({
               onClick={() => setViewMode("kanban")}
               className={`p-1.5 rounded-lg transition ${
                 viewMode === "kanban"
-                  ? "bg-white shadow text-[#0B5C4C]"
+                  ? "bg-white  text-[#0B5C4C]"
                   : "text-slate-500 hover:text-slate-900"
               }`}
               title="Kanban Board"
@@ -601,7 +602,7 @@ export function OpsCasesClient({
               onClick={() => setViewMode("table")}
               className={`p-1.5 rounded-lg transition ${
                 viewMode === "table"
-                  ? "bg-white shadow text-[#0B5C4C]"
+                  ? "bg-white  text-[#0B5C4C]"
                   : "text-slate-500 hover:text-slate-900"
               }`}
               title="Table View"
@@ -624,10 +625,10 @@ export function OpsCasesClient({
                   className="w-72 flex-shrink-0 bg-white rounded-xl p-4 border border-slate-200/80 flex flex-col space-y-3"
                 >
                   <div className="flex items-center justify-between pb-2 border-b border-slate-200/80">
-                    <span className="font-medium text-xs text-slate-900">
+                    <span className="font-medium text-sm text-slate-900">
                       {col.title}
                     </span>
-                    <span className="bg-gray-100 text-slate-700 text-xs font-medium px-2 py-0.5 rounded-full">
+                    <span className="bg-gray-100 text-slate-700 text-sm font-medium px-2 py-0.5 rounded-full">
                       {colCases.length}
                     </span>
                   </div>
@@ -638,7 +639,7 @@ export function OpsCasesClient({
                       return (
                         <div
                           key={c.id}
-                          className={`bg-slate-50 rounded-2xl p-4 border space-y-3 hover:shadow-sm transition ${
+                          className={`bg-slate-50 rounded-xl p-4 border space-y-3 hover: transition ${
                             c.emergency_flagged
                               ? "border-rose-400 bg-rose-50/30"
                               : stalled
@@ -647,11 +648,11 @@ export function OpsCasesClient({
                           }`}
                         >
                           <div className="flex items-center justify-between">
-                            <span className="font-mono text-xs font-medium text-slate-900">
+                            <span className="font-mono text-sm font-medium text-slate-900">
                               {c.case_number}
                             </span>
                             <span
-                              className={`text-xs font-medium px-2 py-0.5 rounded-full uppercase ${
+                              className={`text-sm font-medium px-2 py-0.5 rounded-full uppercase ${
                                 c.urgency_level === "urgent"
                                   ? "bg-amber-100 text-amber-800"
                                   : c.urgency_level === "critical"
@@ -659,13 +660,15 @@ export function OpsCasesClient({
                                     : "bg-blue-100 text-blue-800"
                               }`}
                             >
-                              {c.urgency_level}
+                              {c.urgency_level === "routine"
+                                ? "Standard queue"
+                                : c.urgency_level}
                             </span>
                           </div>
 
                           {/* Stalled SLA Badge */}
                           {stalled && (
-                            <div className="bg-amber-100 text-amber-900 text-xs font-medium px-2 py-0.5 rounded-md flex items-center gap-1">
+                            <div className="bg-amber-100 text-amber-900 text-sm font-medium px-2 py-0.5 rounded-md flex items-center gap-1">
                               <Clock
                                 strokeWidth={1.35}
                                 className="w-3 h-3 text-amber-600"
@@ -674,27 +677,31 @@ export function OpsCasesClient({
                             </div>
                           )}
 
-                          <div className="text-xs font-semibold text-[#0B5C4C]">
+                          <div className="text-sm font-semibold text-[#0B5C4C]">
                             {c.target_specialty}
                           </div>
 
-                          <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                          <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed">
                             {c.condition_summary}
                           </p>
 
-                          <div className="text-xs text-slate-500 flex items-center justify-between pt-1 border-t border-slate-200/80">
+                          <div className="text-sm text-slate-500 flex items-center justify-between pt-1 border-t border-slate-200/80">
                             <span>Target:</span>
-                            <PriceDisplay
-                              amount={c.budget_min_usd || 4500}
-                              maxAmount={c.budget_max_usd || 7500}
-                              className="font-medium text-slate-800 text-xs"
-                            />
+                            {c.budget_min_usd != null ? (
+                              <PriceDisplay
+                                amount={c.budget_min_usd}
+                                maxAmount={c.budget_max_usd ?? undefined}
+                                className="font-medium text-slate-800 text-sm"
+                              />
+                            ) : (
+                              <span>Not provided</span>
+                            )}
                           </div>
 
                           <div className="pt-2 flex items-center justify-between gap-2">
                             <Link
                               href={`/ops/cases/${c.id}`}
-                              className="text-xs bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3 py-1.5 rounded-xl font-semibold flex items-center gap-1"
+                              className="text-sm bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3 py-1.5 rounded-xl font-semibold flex items-center gap-1"
                             >
                               <span>Workspace</span>
                               <ArrowRight
@@ -707,7 +714,7 @@ export function OpsCasesClient({
                               type="button"
                               onClick={() => advanceStage(c.id)}
                               disabled={advancingCaseId !== null}
-                              className="text-xs bg-white border border-slate-200/80 hover:bg-gray-100 text-slate-700 px-2 py-1.5 rounded-xl font-medium"
+                              className="text-sm bg-white border border-slate-200/80 hover:bg-gray-100 text-slate-700 px-2 py-1.5 rounded-xl font-medium"
                               title="Advance to Next Stage"
                             >
                               {advancingCaseId === c.id
@@ -727,8 +734,8 @@ export function OpsCasesClient({
       ) : (
         /* Dense Table View */
         <div className="bg-white rounded-xl border border-slate-200/80 overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50/80 border-b border-slate-200/80 text-slate-500 font-medium uppercase text-xs">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-slate-50/80 border-b border-slate-200/80 text-slate-500 font-medium uppercase text-sm">
               <tr>
                 <th className="p-4">Case #</th>
                 <th className="p-4">Stage</th>
@@ -748,7 +755,7 @@ export function OpsCasesClient({
                       {c.case_number}
                     </td>
                     <td className="p-4">
-                      <span className="bg-[#FAFAF9] text-[#0B5C4C] font-medium px-2.5 py-1 rounded-full text-xs border border-[#0B5C4C]/20">
+                      <span className="bg-[#FAFAF9] text-[#0B5C4C] font-medium px-2.5 py-1 rounded-full text-sm border border-[#0B5C4C]/20">
                         {c.stage.replace(/_/g, " ")}
                       </span>
                     </td>
@@ -756,7 +763,7 @@ export function OpsCasesClient({
                       <div className="font-medium text-slate-900">
                         {c.target_specialty}
                       </div>
-                      <p className="text-slate-500 text-xs truncate">
+                      <p className="text-slate-500 text-sm truncate">
                         {c.condition_summary}
                       </p>
                     </td>
@@ -764,15 +771,19 @@ export function OpsCasesClient({
                       {c.preferred_cities?.join(", ") || "Delhi NCR"}
                     </td>
                     <td className="p-4">
-                      <PriceDisplay
-                        amount={c.budget_min_usd || 4500}
-                        maxAmount={c.budget_max_usd || 7500}
-                        className="font-medium text-slate-800"
-                      />
+                      {c.budget_min_usd != null ? (
+                        <PriceDisplay
+                          amount={c.budget_min_usd}
+                          maxAmount={c.budget_max_usd ?? undefined}
+                          className="font-medium text-slate-800"
+                        />
+                      ) : (
+                        <span>Not provided</span>
+                      )}
                     </td>
                     <td className="p-4">
                       {stalled ? (
-                        <span className="bg-amber-100 text-amber-900 text-xs font-medium px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+                        <span className="bg-amber-100 text-amber-900 text-sm font-medium px-2 py-0.5 rounded-full inline-flex items-center gap-1">
                           <AlertTriangle
                             strokeWidth={1.35}
                             className="w-3 h-3 text-amber-600"
@@ -780,7 +791,7 @@ export function OpsCasesClient({
                           <span>&gt;24h Stalled</span>
                         </span>
                       ) : (
-                        <span className="text-emerald-700 font-semibold text-xs">
+                        <span className="text-emerald-700 font-semibold text-sm">
                           Normal SLA
                         </span>
                       )}
@@ -788,7 +799,7 @@ export function OpsCasesClient({
                     <td className="p-4">
                       <Link
                         href={`/ops/cases/${c.id}`}
-                        className="bg-[#0B5C4C] text-white px-3 py-1.5 rounded-xl font-medium text-xs inline-flex items-center gap-1"
+                        className="bg-[#0B5C4C] text-white px-3 py-1.5 rounded-xl font-medium text-sm inline-flex items-center gap-1"
                       >
                         <span>Open Workspace</span>
                         <ArrowRight strokeWidth={1.35} className="w-3 h-3" />
@@ -802,7 +813,7 @@ export function OpsCasesClient({
         </div>
       )}
 
-      {/* Duplicate Inquiry Modal (CASE-7) */}
+      {/* Duplicate Inquiry Modal */}
       {showDedupeModal && (
         <EditorialDialog
           open={true}
@@ -811,7 +822,7 @@ export function OpsCasesClient({
           onClose={() => setShowDedupeModal(false)}
           widthClass="max-w-lg"
         >
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-sm space-y-4">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6  space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
                 <CopyCheck
@@ -836,15 +847,15 @@ export function OpsCasesClient({
                   strokeWidth={1.35}
                   className="w-8 h-8 text-[#0B5C4C] animate-spin mx-auto"
                 />
-                <p className="text-xs text-slate-600">
+                <p className="text-sm text-slate-600">
                   Cross-referencing phone numbers, emails, and clinical intake
                   notes...
                 </p>
               </div>
             ) : dedupeResult ? (
-              <div className="space-y-3 text-xs">
+              <div className="space-y-3 text-sm">
                 <div
-                  className={`p-4 rounded-2xl border space-y-1.5 ${
+                  className={`p-4 rounded-xl border space-y-1.5 ${
                     dedupeResult.is_duplicate
                       ? "bg-amber-50 border-amber-200 text-amber-900"
                       : "bg-emerald-50 border-emerald-200 text-emerald-900"
@@ -859,7 +870,7 @@ export function OpsCasesClient({
                     {dedupeResult.match_rationale ||
                       dedupeResult.recommendation}
                   </p>
-                  <div className="text-xs pt-1 font-mono">
+                  <div className="text-sm pt-1 font-mono">
                     Match Confidence: {dedupeResult.confidence_score}% · Action:{" "}
                     {dedupeResult.recommended_action}
                   </div>

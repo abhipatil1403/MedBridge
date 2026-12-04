@@ -7,28 +7,33 @@ export type Json =
   | Json[];
 
 export type UserRole =
-  | 'patient'
-  | 'coordinator'
-  | 'case_manager'
-  | 'compliance_reviewer'
-  | 'provider_owner'
-  | 'local_partner'
-  | 'admin';
+  | "patient"
+  | "coordinator"
+  | "case_manager"
+  | "compliance_reviewer"
+  | "provider_owner"
+  | "local_partner"
+  | "admin";
 
 export type CaseStage =
-  | '1_new_inquiry'
-  | '2_qualification'
-  | '3_options_shared'
-  | '4_quote_requested'
-  | '5_quote_sent'
-  | '6_booking_confirmed'
-  | '7_travel_planning'
-  | '8_in_treatment'
-  | '9_post_treatment_followup'
-  | '10_closed';
+  | "1_new_inquiry"
+  | "2_qualification"
+  | "3_options_shared"
+  | "4_quote_requested"
+  | "5_quote_sent"
+  | "6_booking_confirmed"
+  | "7_travel_planning"
+  | "8_in_treatment"
+  | "9_post_treatment_followup"
+  | "10_closed";
 
-export type CaseTier = 'Free' | 'Assisted' | 'Concierge';
-export type InquiryChannel = 'web_chatbot' | 'quote_form' | 'phone_copilot' | 'whatsapp' | 'email';
+export type CaseTier = "Free" | "Assisted" | "Concierge";
+export type InquiryChannel =
+  | "web_chatbot"
+  | "quote_form"
+  | "phone_copilot"
+  | "whatsapp"
+  | "email";
 
 export interface Hospital {
   id: string;
@@ -124,7 +129,13 @@ export interface Case {
   assigned_coordinator_id: string | null;
   assigned_case_manager_id: string | null;
   stage: CaseStage;
-  tier: 'self_serve' | 'assisted' | 'concierge' | 'Free' | 'Assisted' | 'Concierge';
+  tier:
+    | "self_serve"
+    | "assisted"
+    | "concierge"
+    | "Free"
+    | "Assisted"
+    | "Concierge";
   entry_channel: string;
   condition_summary: string;
   target_specialty: string;
@@ -133,10 +144,16 @@ export interface Case {
   budget_min_usd: number | null;
   budget_max_usd: number | null;
   travel_timeline: string | null;
-  urgency_level: 'routine' | 'urgent' | 'critical';
+  urgency_level: "routine" | "urgent" | "critical";
   shortlisted_hospital_ids: string[];
   shortlisted_doctor_ids: string[];
-  visa_invitation_status: 'not_requested' | 'not_started' | 'requested' | 'issued' | 'granted' | 'rejected';
+  visa_invitation_status:
+    | "not_requested"
+    | "not_started"
+    | "requested"
+    | "issued"
+    | "granted"
+    | "rejected";
   emergency_flagged: boolean;
   passport_country?: string | null;
   companion_count?: number | null;
@@ -160,7 +177,7 @@ export interface QuoteRequest {
   requested_by_coordinator_id?: string | null;
   clinical_notes_for_hospital: string;
   preferred_doctor_id?: string | null;
-  status: 'pending_hospital' | 'submitted' | 'quote_submitted' | 'declined';
+  status: "pending_hospital" | "submitted" | "quote_submitted" | "declined";
   created_at: string;
   updated_at: string;
   hospital?: Hospital;
@@ -174,15 +191,15 @@ export interface Teleconsultation {
   patient_id?: string | null;
   doctor_id: string;
   hospital_id?: string | null;
-  consult_type: 'video_consult' | 'written_second_opinion';
+  consult_type: "video_consult" | "written_second_opinion";
   preferred_slot?: string | null;
   confirmed_slot?: string | null;
   meeting_link?: string | null;
   patient_questions?: string | null;
   doctor_summary_notes?: string | null;
   fee_usd?: number | null;
-  status: 'requested' | 'confirmed' | 'completed' | 'cancelled';
-  payment_status: 'unpaid' | 'paid' | 'waived';
+  status: "requested" | "confirmed" | "completed" | "cancelled";
+  payment_status: "unpaid" | "paid" | "waived";
   invoice_number?: string | null;
   created_at: string;
   doctor?: Doctor;
@@ -195,7 +212,15 @@ export interface CaseMessage {
   id: string;
   case_id: string;
   sender_id: string | null;
-  sender_type: 'patient' | 'coordinator' | 'case_manager' | 'doctor' | 'ai_assistant';
+  sender_type:
+    | "patient"
+    | "family"
+    | "coordinator"
+    | "case_manager"
+    | "doctor"
+    | "ai_assistant"
+    | "ai_bot"
+    | "system";
   channel: string;
   message_text: string;
   ai_model_version: string | null;
@@ -218,7 +243,7 @@ export interface Quote {
   valid_until: string;
   verified_by_coordinator_id: string | null;
   verified_at: string | null;
-  status: 'draft' | 'pending_verification' | 'sent' | 'accepted' | 'declined';
+  status: "draft" | "pending_verification" | "sent" | "accepted" | "declined";
   created_at: string;
   hospital?: Hospital;
   doctor?: Doctor;
@@ -228,24 +253,30 @@ export interface LogisticsTask {
   id: string;
   case_id: string;
   partner_id: string;
-  task_type: 'airport_pickup' | 'interpreter' | 'hotel_checkin' | 'hotel_booking' | 'hospital_transfer' | 'pharmacy_delivery';
+  task_type:
+    | "airport_pickup"
+    | "interpreter"
+    | "hotel_checkin"
+    | "hotel_booking"
+    | "hospital_transfer"
+    | "pharmacy_delivery";
   patient_display_name: string;
   city: string;
   language_required: string | null;
   scheduled_at: string;
   pickup_or_venue_details: string;
   payout_amount_usd: number;
-  status: 'assigned' | 'in_progress' | 'completed' | 'cancelled';
+  status: "assigned" | "en_route" | "completed" | "delayed";
   created_at: string;
 }
 
 export interface ComplianceReview {
   id: string;
-  entity_type: 'doctor' | 'hospital' | 'quote';
+  entity_type: "doctor" | "hospital" | "quote";
   entity_id: string;
   review_reason: string;
   flagged_text: string;
-  status: 'pending' | 'approved' | 'reworded' | 'rejected';
+  status: "pending" | "approved" | "reworded" | "rejected";
   reviewer_id: string | null;
   resolution_notes: string | null;
   reviewer_notes?: string | null;

@@ -155,7 +155,7 @@ export async function storeReport(
     .insert({
       case_id: caseId,
       uploaded_by: patientId,
-      doc_category: "other",
+      doc_category: "medical_report",
       file_name: file.name,
       storage_path: path,
       is_medical_sensitive: true,

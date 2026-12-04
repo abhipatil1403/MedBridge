@@ -1,4 +1,5 @@
 "use client";
+import { uploadReport, responseJson } from "@/lib/report-upload";
 import { EditorialDialog } from "@/components/editorial-dialog";
 
 import { useState, useEffect } from "react";
@@ -75,7 +76,7 @@ const STAGES: { key: CaseStage; label: string; desc: string }[] = [
   {
     key: "7_travel_planning",
     label: "7. Travel",
-    desc: "e-Med visa issued & logistics",
+    desc: "Visa request & travel planning",
   },
   {
     key: "8_in_treatment",
@@ -111,6 +112,7 @@ export function CaseDetailClient({
   initialTasks: any[];
   initialDocuments?: any[];
 }) {
+  const [feedback, setFeedback] = useState("");
   const [activeTab, setActiveTab] = useState<
     | "overview"
     | "quotes"
@@ -149,32 +151,35 @@ export function CaseDetailClient({
 
   // Travel Details Form State
   const [passportCountry, setPassportCountry] = useState(
-    currentCase.passport_country || "Kenya",
+    currentCase.passport_country || "",
   );
   const [companionCount, setCompanionCount] = useState(
-    currentCase.companion_count?.toString() || "1",
+    currentCase.companion_count?.toString() || "0",
   );
   const [flightNo, setFlightNo] = useState(
-    currentCase.arrival_flight_number || "AI-992",
+    currentCase.arrival_flight_number || "",
   );
   const [arrivalDatetime, setArrivalDatetime] = useState(
     currentCase.arrival_datetime
       ? new Date(currentCase.arrival_datetime).toISOString().slice(0, 16)
-      : "2026-11-28T04:30",
+      : "",
   );
   const [hotelPreference, setHotelPreference] = useState(
-    currentCase.hotel_preference || "Hospital Guest House",
+    currentCase.hotel_preference || "",
   );
   const [savingTravel, setSavingTravel] = useState(false);
   const [travelSaved, setTravelSaved] = useState(false);
 
   // Document Organizer Modal State
   const [showDocModal, setShowDocModal] = useState(false);
+  const [organizeWithAi, setOrganizeWithAi] = useState(false);
   const [docUploadMode, setDocUploadMode] = useState<"file" | "text">("file");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [docCategory, setDocCategory] = useState("discharge_summary");
+  const [docCategory, setDocCategory] = useState("other");
   const [docText, setDocText] = useState("");
   const [docFileName, setDocFileName] = useState("");
+  const [docError, setDocError] = useState("");
+  const [docNotice, setDocNotice] = useState("");
   const [analyzingDoc, setAnalyzingDoc] = useState(false);
   const [docResult, setDocResult] = useState<any>(null);
   const [downloadingDocId, setDownloadingDocId] = useState<string | null>(null);
@@ -188,7 +193,7 @@ export function CaseDetailClient({
   const [familySubmitting, setFamilySubmitting] = useState(false);
   const [familyError, setFamilyError] = useState("");
 
-  // Recovery Check-in State (TRIP-8)
+  // Recovery Check-in State
   const [recoveryNotes, setRecoveryNotes] = useState("");
   const [daysPostOp, setDaysPostOp] = useState(4);
   const [checkingRecovery, setCheckingRecovery] = useState(false);
@@ -196,7 +201,7 @@ export function CaseDetailClient({
 
   // Review Submission State (TRUST-3)
   const [reviewHospital, setReviewHospital] = useState(
-    initialQuotes[0]?.hospital?.name || "BLK-Max Super Speciality Hospital",
+    initialQuotes[0]?.hospital?.name || "",
   );
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewText, setReviewText] = useState("");
@@ -216,7 +221,7 @@ export function CaseDetailClient({
         return {
           title: "Clinical Qualification & Specialist Matching in Progress",
           description:
-            "Your medical records are being examined by coordinator Priya Sharma and senior hospital chiefs to formulate clinical recommendations.",
+            "Your inquiry is saved. Your assigned care team will review the information you provide and contact you about missing records and hospital options.",
           ctaText: "Chat with Coordinator",
           action: () => setActiveTab("messages"),
           badge: "Stage 1-3 Review",
@@ -249,7 +254,7 @@ export function CaseDetailClient({
         return {
           title: "Booking Confirmed! Submit Travel Details for Visa Letter",
           description:
-            "Your hospital admission slot is pre-reserved. Next step: Submit your passport country, arrival flight, and companions below to receive your official Indian Medical Visa invitation letter.",
+            "Your quote is accepted. Share passport country and travel plans so the booked hospital can prepare an invitation. The hospital must confirm admission and issue the letter.",
           ctaText: "Submit Flight & Visa Details",
           action: () => setActiveTab("logistics"),
           badge: "Stage 6 Confirmed",
@@ -259,8 +264,8 @@ export function CaseDetailClient({
         return {
           title: "Medical Visa & Airport Mobility Active",
           description: currentCase.visa_letter_url
-            ? "Your official Hospital Medical Visa invitation letter is ready for download! Your airport pickup driver will meet you upon arrival at the terminal."
-            : "Hospital is issuing your visa invitation letter. Ensure flight and passport details are accurate below.",
+            ? "Your hospital invitation letter is available below. Check dispatch details separately for confirmed ground arrangements."
+            : "Visa invitation status and ground arrangements are tracked separately below. A letter is available only after the hospital issues it.",
           ctaText: "Download Visa Letter / View Driver",
           action: () => setActiveTab("logistics"),
           badge: "Stage 7 Travel Active",
@@ -278,7 +283,7 @@ export function CaseDetailClient({
         };
       case "9_post_treatment_followup":
         return {
-          title: "Post-Operative Recovery Monitoring (TRIP-8)",
+          title: "Post-Operative Recovery Monitoring",
           description:
             "Resting in your hotel? Submit daily recovery symptoms below. Our safety engine detects any early signs of complication for clinical escalation.",
           ctaText: "Daily Recovery Check-in",
@@ -300,7 +305,7 @@ export function CaseDetailClient({
         return {
           title: "Medical Travel Journey in Progress",
           description:
-            "MedBridge coordinator Priya Sharma is managing your care pathway.",
+            "Your assigned care team coordinates the next steps shown in this tracker.",
           ctaText: "View Case",
           action: () => setActiveTab("overview"),
           badge: "Active Journey",
@@ -349,11 +354,11 @@ export function CaseDetailClient({
       }));
 
       setTravelSaved(true);
-      alert(
+      setFeedback(
         "Travel & flight details saved! Your coordinator and ground partner have been notified.",
       );
     } catch (err: any) {
-      alert("Error: " + err.message);
+      setFeedback("Error: " + err.message);
     } finally {
       setSavingTravel(false);
     }
@@ -374,7 +379,7 @@ export function CaseDetailClient({
       setMessages((prev) => [...prev, data.message]);
       setNewMessage("");
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Message failed");
+      setFeedback(e instanceof Error ? e.message : "Message failed");
     } finally {
       setSendingMessage(false);
     }
@@ -402,11 +407,11 @@ export function CaseDetailClient({
         prev.map((q) => (q.id === quote.id ? { ...q, status: "accepted" } : q)),
       );
 
-      alert(
+      setFeedback(
         "Quote Accepted! Booking confirmed and Medical Visa Invitation requested from the hospital.",
       );
     } catch (e: any) {
-      alert("Error accepting quote: " + e.message);
+      setFeedback("Error accepting quote: " + e.message);
     } finally {
       setAcceptingQuoteId(null);
     }
@@ -418,8 +423,9 @@ export function CaseDetailClient({
       window.open(doc.signedUrl, "_blank");
       return;
     }
+    setFeedback("");
     if (!doc.storage_path) {
-      alert(
+      setFeedback(
         "This record has no downloadable file yet. Ask your care team to upload the original in Messages.",
       );
       return;
@@ -435,41 +441,37 @@ export function CaseDetailClient({
       if (data.signedUrl) {
         window.open(data.signedUrl, "_blank");
       } else {
-        alert(
+        setFeedback(
           "Could not generate signed download link: " +
             (data.error || "Check vault credentials"),
         );
       }
     } catch (err: any) {
-      alert("Error fetching signed download URL: " + err.message);
+      setFeedback("Error fetching signed download URL: " + err.message);
     } finally {
       setDownloadingDocId(null);
     }
   };
 
-  // Run Real Vault Upload & AI Document Pre-Organizer (BOT-8)
+  // Run Real Vault Upload & AI Document Pre-Organizer
   const handleAnalyzeDocument = async (e: React.FormEvent) => {
     e.preventDefault();
     if (analyzingDoc) return;
 
     setAnalyzingDoc(true);
+    setDocError("");
+    setDocNotice("");
     try {
       if (docUploadMode === "file" && selectedFile) {
-        const formData = new FormData();
-        formData.append("file", selectedFile);
-        formData.append("caseId", currentCase.id);
-        formData.append("uploadedBy", currentCase.patient_id);
-        formData.append("category", docCategory);
-        formData.append("analyzeWithAi", "true");
-
-        const res = await fetch("/api/vault/upload", {
-          method: "POST",
-          body: formData,
-        });
-        const data = await res.json();
-        if (!res.ok || !data.success) {
-          throw new Error(data.error || "Failed to upload document to vault");
-        }
+        const data = await uploadReport(
+          selectedFile,
+          currentCase.id,
+          docCategory,
+          organizeWithAi,
+        );
+        setDocNotice(
+          data.analysisWarning || "Report uploaded and saved to your case.",
+        );
 
         if (data.extraction) {
           setDocResult(data.extraction);
@@ -483,7 +485,7 @@ export function CaseDetailClient({
         setSelectedFile(null);
       } else {
         if (!docText.trim()) {
-          alert("Please paste clinical notes or choose a file.");
+          setDocError("Please paste clinical notes or choose a file.");
           setAnalyzingDoc(false);
           return;
         }
@@ -498,13 +500,17 @@ export function CaseDetailClient({
             uploadedBy: currentCase.patient_id,
           }),
         });
-        const data = await res.json();
+        const data = await responseJson(res);
+        if (data.saved_document)
+          setDocuments((prev) => [data.saved_document, ...prev]);
         if (data.extraction) {
           setDocResult(data.extraction);
         }
       }
     } catch (e: any) {
-      alert("Error analyzing document: " + e.message);
+      setDocError(
+        e.message || "The report could not be saved. Please try again.",
+      );
     } finally {
       setAnalyzingDoc(false);
     }
@@ -530,7 +536,7 @@ export function CaseDetailClient({
       const data = await res.json();
       setRecoveryResult(data.assessment);
     } catch (e: any) {
-      alert("Error in recovery check-in: " + e.message);
+      setFeedback("Error in recovery check-in: " + e.message);
     } finally {
       setCheckingRecovery(false);
     }
@@ -556,14 +562,14 @@ export function CaseDetailClient({
       const data = await res.json();
       setReviewResult(data.moderation);
       if (data.moderation?.approved) {
-        alert("Thank you! Your verified review has been published.");
+        setFeedback("Thank you! Your verified review has been published.");
       } else {
-        alert(
+        setFeedback(
           "Review moderated: Contains superlatives under Indian Medical Ethics. Queued for coordinator verification.",
         );
       }
     } catch (e: any) {
-      alert("Error submitting review: " + e.message);
+      setFeedback("Error submitting review: " + e.message);
     } finally {
       setSubmittingReview(false);
     }
@@ -585,21 +591,29 @@ export function CaseDetailClient({
 
   return (
     <div className="space-y-5">
+      {feedback && (
+        <p
+          role="status"
+          className="fixed bottom-5 left-5 right-5 z-[150] mx-auto max-w-xl rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-700 shadow-lg"
+        >
+          {feedback}
+        </p>
+      )}
       {/* 1. COMPACT NEXT-STEP BANNER */}
       <div className="rounded-xl border border-slate-200/80 bg-white px-5 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="space-y-0.5">
           <div className="flex items-center gap-2">
-            <span className="rounded-md border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 text-[#0B5C4C] font-medium text-xs uppercase px-2 py-0.5">
+            <span className="rounded-md border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 text-[#0B5C4C] font-medium text-sm uppercase px-2 py-0.5">
               {nextStep.badge}
             </span>
-            <span className="text-xs font-mono font-semibold text-slate-500">
+            <span className="text-sm font-mono font-semibold text-slate-500">
               {currentCase.case_number}
             </span>
           </div>
           <h2 className="text-sm sm:text-base font-medium text-[#0B1F3A]">
             {nextStep.title}
           </h2>
-          <p className="text-xs text-slate-500 max-w-2xl line-clamp-1">
+          <p className="text-sm text-slate-500 max-w-2xl line-clamp-1">
             {nextStep.description}
           </p>
         </div>
@@ -607,7 +621,7 @@ export function CaseDetailClient({
         <button
           type="button"
           onClick={nextStep.action}
-          className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-4 py-2 rounded-lg font-semibold text-xs inline-flex items-center gap-1.5 transition shrink-0 cursor-pointer"
+          className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-4 py-2 rounded-lg font-semibold text-sm inline-flex items-center gap-1.5 transition shrink-0 cursor-pointer"
         >
           <span>{nextStep.ctaText}</span>
           <ArrowRight strokeWidth={1.35} className="w-3.5 h-3.5" />
@@ -618,10 +632,10 @@ export function CaseDetailClient({
       <div className="rounded-xl border border-slate-200/80 bg-white p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h3 className="font-medium text-xs uppercase tracking-wider text-[#0B1F3A]">
+            <h3 className="font-medium text-sm uppercase tracking-wider text-[#0B1F3A]">
               10-Stage Care Journey
             </h3>
-            <span className="rounded-md border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 text-[#0B5C4C] text-xs font-medium px-2 py-0.5">
+            <span className="rounded-md border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 text-[#0B5C4C] text-sm font-medium px-2 py-0.5">
               Stage {currentStageIndex + 1} / 10
             </span>
           </div>
@@ -631,7 +645,7 @@ export function CaseDetailClient({
               <button
                 type="button"
                 onClick={() => setShowCheckoutModal(true)}
-                className="rounded-lg border border-[#0B5C4C]/30 bg-[#0B5C4C]/8 text-[#0B5C4C] px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                className="rounded-lg border border-[#0B5C4C]/30 bg-[#0B5C4C]/8 text-[#0B5C4C] px-2.5 py-1 text-sm font-semibold inline-flex items-center gap-1 cursor-pointer"
               >
                 <FileCheck strokeWidth={1.35} className="w-3.5 h-3.5" />
                 <span>{currentCase.tier} Active</span>
@@ -640,7 +654,7 @@ export function CaseDetailClient({
               <button
                 type="button"
                 onClick={() => setShowCheckoutModal(true)}
-                className="rounded-lg bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                className="rounded-lg bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-2.5 py-1 text-sm font-semibold inline-flex items-center gap-1 cursor-pointer"
               >
                 <Sparkles strokeWidth={1.35} className="w-3.5 h-3.5" />
                 <span>Upgrade Tier ($99)</span>
@@ -650,7 +664,7 @@ export function CaseDetailClient({
             <button
               type="button"
               onClick={() => setShowFamilyModal(true)}
-              className="rounded-lg border border-slate-200/80 bg-[#FAFAF9] hover:border-[#0B5C4C] px-2.5 py-1 text-xs font-semibold text-[#0B1F3A] inline-flex items-center gap-1 cursor-pointer"
+              className="rounded-lg border border-slate-200/80 bg-[#FAFAF9] hover:border-[#0B5C4C] px-2.5 py-1 text-sm font-semibold text-[#0B1F3A] inline-flex items-center gap-1 cursor-pointer"
             >
               <Users
                 strokeWidth={1.35}
@@ -677,10 +691,10 @@ export function CaseDetailClient({
                 }`}
                 title={s.desc}
               >
-                <div className="text-xs font-mono font-medium">
+                <div className="text-sm font-mono font-medium">
                   {isCompleted ? "✓" : idx + 1}
                 </div>
-                <div className="text-xs font-semibold truncate mt-0.5">
+                <div className="text-sm font-semibold truncate mt-0.5">
                   {s.label.replace(/^\d+\.\s*/, "")}
                 </div>
               </div>
@@ -693,7 +707,7 @@ export function CaseDetailClient({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div className="lg:col-span-8 min-w-0 space-y-4">
           {/* TABS NAVIGATION */}
-          <div className="flex items-center gap-1.5 border-b border-slate-200/80 overflow-x-auto text-xs font-semibold">
+          <div className="flex items-center gap-1.5 border-b border-slate-200/80 overflow-x-auto text-sm font-semibold">
             {[
               { key: "overview", label: "Clinical Brief" },
               { key: "quotes", label: `Quotes (${quotes.length})` },
@@ -724,21 +738,21 @@ export function CaseDetailClient({
           {/* TAB 1: OVERVIEW */}
           {activeTab === "overview" && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-8 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-5">
+              <div className="lg:col-span-8 bg-white p-6 rounded-xl border border-slate-200/80  space-y-5">
                 <div>
                   <h3 className="font-medium text-base text-slate-900">
                     Clinical Intake Summary
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-sm text-slate-500">
                     Verified by MedBridge AI Triage Engine
                   </p>
                 </div>
 
-                <div className="p-4 text-xs sm:text-sm text-slate-700 leading-relaxed border-t border-slate-200/80">
+                <div className="p-4 text-sm sm:text-sm text-slate-700 leading-relaxed border-t border-slate-200/80">
                   {currentCase.condition_summary}
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs pt-1">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm pt-1">
                   <div className="p-3.5 border-t border-slate-200/80">
                     <span className="text-slate-400 block mb-0.5 font-medium">
                       Target Specialty
@@ -757,28 +771,34 @@ export function CaseDetailClient({
                   </div>
                   <div className="p-3.5 border-t border-slate-200/80">
                     <span className="text-slate-400 block mb-0.5 font-medium">
-                      Urgency Level
+                      Review priority
                     </span>
                     <span className="font-medium text-emerald-700 uppercase">
-                      {currentCase.urgency_level}
+                      {currentCase.urgency_level === "routine"
+                        ? "Standard queue / not clinically triaged"
+                        : currentCase.urgency_level}
                     </span>
                   </div>
                   <div className="p-3.5 border-t border-slate-200/80">
                     <span className="text-slate-400 block mb-0.5 font-medium">
                       Estimated Budget
                     </span>
-                    <PriceDisplay
-                      amount={currentCase.budget_min_usd || 4500}
-                      maxAmount={currentCase.budget_max_usd || 7500}
-                      className="font-medium text-slate-900"
-                    />
+                    {currentCase.budget_min_usd != null ? (
+                      <PriceDisplay
+                        amount={currentCase.budget_min_usd}
+                        maxAmount={currentCase.budget_max_usd ?? undefined}
+                        className="font-medium text-slate-900"
+                      />
+                    ) : (
+                      <span>Not provided</span>
+                    )}
                   </div>
                   <div className="p-3.5 border-t border-slate-200/80">
                     <span className="text-slate-400 block mb-0.5 font-medium">
                       Passport Country
                     </span>
                     <span className="font-medium text-slate-900">
-                      {currentCase.passport_country || "Kenya"}
+                      {currentCase.passport_country || "Not provided"}
                     </span>
                   </div>
                   <div className="p-3.5 border-t border-slate-200/80">
@@ -786,29 +806,34 @@ export function CaseDetailClient({
                       Medical Visa Status
                     </span>
                     <span className="font-medium text-[#0B5C4C] uppercase">
-                      {currentCase.visa_invitation_status?.replace("_", " ")}
+                      {currentCase.visa_invitation_status === "not_requested"
+                        ? "Not requested / available after booking"
+                        : currentCase.visa_invitation_status?.replaceAll(
+                            "_",
+                            " ",
+                          )}
                     </span>
                   </div>
                 </div>
               </div>
 
               <div className="lg:col-span-4 space-y-4">
-                <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+                <div className="bg-white p-6 rounded-xl border border-slate-200/80  space-y-4">
                   <h3 className="font-medium text-sm text-slate-900">
                     Dedicated Care Coordinator
                   </h3>
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-2xl bg-[#f0fdfa] text-[#0B5C4C] flex items-center justify-center font-medium">
+                    <div className="w-12 h-12 rounded-xl bg-[#f0fdfa] text-[#0B5C4C] flex items-center justify-center font-medium">
                       <User strokeWidth={1.35} className="w-6 h-6" />
                     </div>
                     <div>
                       <h4 className="font-medium text-sm text-slate-900">
                         {currentCase.coordinator?.full_name || "Your care team"}
                       </h4>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-sm text-slate-500">
                         Case coordination
                       </p>
-                      <p className="text-xs text-[#0B5C4C] font-semibold">
+                      <p className="text-sm text-[#0B5C4C] font-semibold">
                         Updates in your case messages
                       </p>
                     </div>
@@ -817,7 +842,7 @@ export function CaseDetailClient({
                     <button
                       type="button"
                       onClick={() => setActiveTab("messages")}
-                      className="w-full bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white py-2.5 rounded-xl font-medium text-xs flex items-center justify-center gap-1.5 transition shadow"
+                      className="w-full bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white py-2.5 rounded-xl font-medium text-sm flex items-center justify-center gap-1.5 transition "
                     >
                       <Phone strokeWidth={1.35} className="w-3.5 h-3.5" />
                       <span>Message care team</span>
@@ -825,7 +850,7 @@ export function CaseDetailClient({
                   </div>
                 </div>
 
-                <div className="bg-emerald-50/70 p-5 rounded-2xl border border-emerald-200/80 space-y-2 text-xs">
+                <div className="bg-emerald-50/70 p-5 rounded-xl border border-emerald-200/80 space-y-2 text-sm">
                   <div className="flex items-center gap-1.5 font-medium text-emerald-900">
                     <ShieldCheck
                       strokeWidth={1.35}
@@ -833,7 +858,7 @@ export function CaseDetailClient({
                     />
                     <span>Commercial Firewall Active</span>
                   </div>
-                  <p className="text-emerald-800 text-xs leading-relaxed">
+                  <p className="text-emerald-800 text-sm leading-relaxed">
                     Review credentials and accreditations.
                   </p>
                 </div>
@@ -849,7 +874,7 @@ export function CaseDetailClient({
                   <h3 className="font-medium text-base text-slate-900">
                     Verified Hospital Surgical Quotes ({quotes.length})
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-sm text-slate-500">
                     Check inclusions and exclusions before accepting.
                   </p>
                 </div>
@@ -864,7 +889,7 @@ export function CaseDetailClient({
                     return (
                       <div
                         key={q.id}
-                        className={`bg-white rounded-2xl p-6 sm:p-7 border shadow-xs space-y-5 flex flex-col justify-between transition ${
+                        className={`bg-white rounded-xl p-6 sm:p-7 border  space-y-5 flex flex-col justify-between transition ${
                           isAccepted
                             ? "border-emerald-400 ring-2 ring-emerald-200 bg-[#f0fdfa]/20"
                             : isDraft
@@ -878,7 +903,7 @@ export function CaseDetailClient({
                             <div>
                               <div className="flex items-center gap-1.5">
                                 <span
-                                  className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+                                  className={`text-sm font-medium px-2 py-0.5 rounded-full ${
                                     isAccepted
                                       ? "bg-emerald-100 text-emerald-800"
                                       : isDraft
@@ -896,7 +921,7 @@ export function CaseDetailClient({
                               <h4 className="text-base sm:text-lg font-medium text-slate-900 mt-1">
                                 {q.hospital?.name || "Accredited Hospital"}
                               </h4>
-                              <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                              <p className="text-sm text-slate-500 flex items-center gap-1 mt-0.5">
                                 <MapPin
                                   strokeWidth={1.35}
                                   className="w-3 h-3 text-slate-400"
@@ -911,29 +936,29 @@ export function CaseDetailClient({
                             </div>
 
                             <div className="text-right">
-                              <div className="text-xs text-slate-400 uppercase font-medium">
+                              <div className="text-sm text-slate-400 uppercase font-medium">
                                 Total Cost
                               </div>
                               <PriceDisplay
                                 amount={q.total_amount_usd}
                                 className="text-xl sm:text-2xl font-medium text-[#0B5C4C]"
                               />
-                              <div className="text-xs text-slate-500 font-medium">
+                              <div className="text-sm text-slate-500 font-medium">
                                 {q.estimated_stay_days} Days Stay
                               </div>
                             </div>
                           </div>
 
                           {/* Procedure Summary */}
-                          <div className="p-3 text-xs border-t border-slate-200/80">
-                            <span className="text-slate-400 block text-xs font-semibold">
+                          <div className="p-3 text-sm border-t border-slate-200/80">
+                            <span className="text-slate-400 block text-sm font-semibold">
                               Procedure Plan:
                             </span>
                             <strong className="text-slate-900 block mt-0.5">
                               {q.treatment_plan_summary}
                             </strong>
                             {q.doctor && (
-                              <div className="text-slate-600 text-xs mt-1">
+                              <div className="text-slate-600 text-sm mt-1">
                                 Lead Surgeon:{" "}
                                 <strong>{q.doctor.full_name}</strong> (
                                 {q.doctor.specialty})
@@ -942,15 +967,15 @@ export function CaseDetailClient({
                           </div>
 
                           {/* Inclusions Checklist */}
-                          <div className="space-y-1.5 text-xs">
-                            <span className="font-medium text-slate-800 text-xs flex items-center gap-1">
+                          <div className="space-y-1.5 text-sm">
+                            <span className="font-medium text-slate-800 text-sm flex items-center gap-1">
                               <CheckCircle2
                                 strokeWidth={1.35}
                                 className="w-3.5 h-3.5 text-[#0B5C4C]"
                               />
                               <span>Package Inclusions:</span>
                             </span>
-                            <ul className="space-y-1 pl-4 list-disc text-slate-700 text-xs">
+                            <ul className="space-y-1 pl-4 list-disc text-slate-700 text-sm">
                               {q.inclusions?.map((inc, i) => (
                                 <li key={i}>{inc}</li>
                               ))}
@@ -959,11 +984,11 @@ export function CaseDetailClient({
 
                           {/* Exclusions Checklist */}
                           {q.exclusions && q.exclusions.length > 0 && (
-                            <div className="space-y-1 text-xs pt-1 border-t border-slate-200/80">
-                              <span className="font-medium text-slate-500 text-xs">
+                            <div className="space-y-1 text-sm pt-1 border-t border-slate-200/80">
+                              <span className="font-medium text-slate-500 text-sm">
                                 Exclusions:
                               </span>
-                              <ul className="space-y-0.5 pl-4 list-disc text-slate-500 text-xs">
+                              <ul className="space-y-0.5 pl-4 list-disc text-slate-500 text-sm">
                                 {q.exclusions.map((exc, i) => (
                                   <li key={i}>{exc}</li>
                                 ))}
@@ -979,7 +1004,7 @@ export function CaseDetailClient({
                               type="button"
                               onClick={() => handleAcceptQuote(q)}
                               disabled={acceptingQuoteId === q.id || isDraft}
-                              className="w-full bg-[#0B5C4C] hover:bg-[#0B5C4C] disabled:bg-gray-200 disabled:text-slate-500 text-white py-2.5 rounded-xl font-medium text-xs flex items-center justify-center gap-2 transition shadow cursor-pointer"
+                              className="w-full bg-[#0B5C4C] hover:bg-[#0B5C4C] disabled:bg-gray-200 disabled:text-slate-500 text-white py-2.5 rounded-xl font-medium text-sm flex items-center justify-center gap-2 transition  cursor-pointer"
                             >
                               <CheckCircle2
                                 strokeWidth={1.35}
@@ -994,7 +1019,7 @@ export function CaseDetailClient({
                               </span>
                             </button>
                           ) : (
-                            <div className="flex items-center justify-center gap-2 text-emerald-800 bg-emerald-50 py-2.5 rounded-xl text-xs font-medium border border-emerald-200">
+                            <div className="flex items-center justify-center gap-2 text-emerald-800 bg-emerald-50 py-2.5 rounded-xl text-sm font-medium border border-emerald-200">
                               <CheckCircle2
                                 strokeWidth={1.35}
                                 className="w-4 h-4 text-[#0B5C4C]"
@@ -1008,7 +1033,7 @@ export function CaseDetailClient({
                   })}
                 </div>
               ) : (
-                <div className="bg-white p-12 text-center rounded-2xl border border-slate-200/80 text-slate-500 space-y-2">
+                <div className="bg-white p-12 text-center rounded-xl border border-slate-200/80 text-slate-500 space-y-2">
                   <Building2
                     strokeWidth={1.35}
                     className="w-10 h-10 text-gray-300 mx-auto"
@@ -1016,7 +1041,7 @@ export function CaseDetailClient({
                   <h4 className="font-medium text-base text-slate-800">
                     Quotes In Preparation
                   </h4>
-                  <p className="text-xs max-w-sm mx-auto">
+                  <p className="text-sm max-w-sm mx-auto">
                     Awaiting hospital quotes.
                   </p>
                 </div>
@@ -1033,7 +1058,7 @@ export function CaseDetailClient({
                     Specialist Teleconsultations & Written Opinions (
                     {teleconsultations.length})
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-sm text-slate-500">
                     Join live video consults with Indian surgeons from home
                     before traveling.
                   </p>
@@ -1042,7 +1067,7 @@ export function CaseDetailClient({
                 <button
                   type="button"
                   onClick={() => setActiveTab("messages")}
-                  className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 transition shadow cursor-pointer"
+                  className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition  cursor-pointer"
                 >
                   <Video strokeWidth={1.35} className="w-3.5 h-3.5" />
                   <span>Request New Video Consult</span>
@@ -1058,7 +1083,7 @@ export function CaseDetailClient({
                     return (
                       <div
                         key={tc.id}
-                        className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4"
+                        className="bg-white rounded-xl p-6 border border-slate-200/80  space-y-4"
                       >
                         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-3 border-b border-slate-200/80">
                           <div>
@@ -1068,7 +1093,7 @@ export function CaseDetailClient({
                                   "Video Consultation"}
                               </span>
                               <span
-                                className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+                                className={`text-sm font-medium px-2 py-0.5 rounded-full ${
                                   isCompleted
                                     ? "bg-emerald-100 text-emerald-800"
                                     : isConfirmed
@@ -1079,21 +1104,20 @@ export function CaseDetailClient({
                                 {tc.status?.toUpperCase()}
                               </span>
                             </div>
-                            <p className="text-xs text-slate-600 mt-1">
+                            <p className="text-sm text-slate-600 mt-1">
                               Doctor:{" "}
                               <strong>
                                 {tc.doctor?.full_name || "Senior Specialist"}
                               </strong>{" "}
                               ({tc.doctor?.specialty}) · Hospital:{" "}
                               <strong>
-                                {tc.hospital?.name ||
-                                  "BLK-Max Super Speciality Hospital"}
+                                {tc.hospital?.name || "Hospital not specified"}
                               </strong>
                             </p>
                           </div>
 
                           <div className="text-right">
-                            <div className="text-xs text-slate-400 uppercase font-semibold">
+                            <div className="text-sm text-slate-400 uppercase font-semibold">
                               Fee
                             </div>
                             <PriceDisplay
@@ -1103,9 +1127,9 @@ export function CaseDetailClient({
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                           <div className="p-3.5 space-y-1 border-t border-slate-200/80">
-                            <span className="text-slate-400 block text-xs">
+                            <span className="text-slate-400 block text-sm">
                               Confirmed Date & Time:
                             </span>
                             <strong className="text-slate-900 text-sm">
@@ -1118,10 +1142,10 @@ export function CaseDetailClient({
                           {tc.meeting_link && (
                             <div className="p-3.5 flex items-center justify-between border-t border-slate-200/80">
                               <div>
-                                <span className="text-[#0B5C4C] block text-xs font-medium">
+                                <span className="text-[#0B5C4C] block text-sm font-medium">
                                   Encrypted Video Room:
                                 </span>
-                                <span className="text-xs font-semibold text-slate-800">
+                                <span className="text-sm font-semibold text-slate-800">
                                   Google Meet / Video Link
                                 </span>
                               </div>
@@ -1129,7 +1153,7 @@ export function CaseDetailClient({
                                 href={tc.meeting_link}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-4 py-2 rounded-xl font-medium text-xs flex items-center gap-1.5 shadow"
+                                className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-4 py-2 rounded-xl font-medium text-sm flex items-center gap-1.5 "
                               >
                                 <Video
                                   strokeWidth={1.35}
@@ -1142,8 +1166,8 @@ export function CaseDetailClient({
                         </div>
 
                         {tc.doctor_summary_notes && (
-                          <div className="bg-emerald-50/70 p-4 rounded-2xl border border-emerald-100 text-xs space-y-1.5">
-                            <span className="font-medium text-emerald-900 block text-xs">
+                          <div className="bg-emerald-50/70 p-4 rounded-xl border border-emerald-100 text-sm space-y-1.5">
+                            <span className="font-medium text-emerald-900 block text-sm">
                               Surgeon Second Opinion Notes:
                             </span>
                             <p className="text-slate-800 leading-relaxed">
@@ -1156,7 +1180,7 @@ export function CaseDetailClient({
                   })}
                 </div>
               ) : (
-                <div className="bg-white p-12 text-center rounded-2xl border border-slate-200/80 text-slate-500 space-y-2">
+                <div className="bg-white p-12 text-center rounded-xl border border-slate-200/80 text-slate-500 space-y-2">
                   <Video
                     strokeWidth={1.35}
                     className="w-10 h-10 text-gray-300 mx-auto"
@@ -1164,7 +1188,7 @@ export function CaseDetailClient({
                   <h4 className="font-medium text-base text-slate-800">
                     No Teleconsultations Booked
                   </h4>
-                  <p className="text-xs max-w-sm mx-auto">
+                  <p className="text-sm max-w-sm mx-auto">
                     Request a 30-minute direct video consultation with a senior
                     Indian surgeon before traveling.
                   </p>
@@ -1173,16 +1197,16 @@ export function CaseDetailClient({
             </div>
           )}
 
-          {/* TAB 4: DOCUMENT VAULT & LIVE AI PRE-ORGANIZER (BOT-8) */}
+          {/* TAB 4: DOCUMENT VAULT & LIVE AI PRE-ORGANIZER */}
           {activeTab === "documents" && (
             <div className="space-y-6">
-              <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-5">
+              <div className="bg-white rounded-xl p-6 sm:p-8 border border-slate-200/80  space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <h3 className="font-medium text-base text-slate-900">
-                      Medical Document Vault & AI Pre-Organizer (BOT-8)
+                      Medical documents
                     </h3>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-sm text-slate-500">
                       Upload reports for hospital review.
                     </p>
                   </div>
@@ -1192,45 +1216,51 @@ export function CaseDetailClient({
                     onClick={() => {
                       setShowDocModal(true);
                       setDocResult(null);
+                      setDocError("");
+                      setDocNotice("");
                     }}
-                    className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 transition shadow cursor-pointer"
+                    className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition  cursor-pointer"
                   >
                     <Sparkles strokeWidth={1.35} className="w-4 h-4" />
-                    <span>AI Analyze New Document</span>
+                    <span>Upload a report</span>
                   </button>
                 </div>
 
+                {currentCase.visa_letter_url &&
+                  currentCase.visa_invitation_status === "issued" && (
+                    <a
+                      href={currentCase.visa_letter_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm text-[#0B5C4C]"
+                    >
+                      View issued hospital invitation
+                    </a>
+                  )}
+                {documents.length === 0 && (
+                  <div className="border-y border-slate-200 py-10">
+                    <h4 className="text-lg font-medium">
+                      No reports uploaded yet
+                    </h4>
+                    <p className="mt-2 text-sm text-slate-500">
+                      Only reports uploaded to this case appear here. Visa
+                      letters appear after the hospital issues one.
+                    </p>
+                  </div>
+                )}
+                {docNotice && (
+                  <p role="status" className="text-sm text-[#0B5C4C]">
+                    {docNotice}
+                  </p>
+                )}
+                <p className="text-sm text-slate-500">
+                  Reports up to 20 MB. AI organization is optional and does not
+                  replace hospital review.
+                </p>
                 {/* Document Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                  {[
-                    {
-                      id: "sample-1",
-                      name: "Knee_MRI_Bilateral_2026.pdf",
-                      size: "14.2 MB",
-                      category: "imaging_report",
-                      date: "Uploaded Nov 12",
-                      storage_path: null,
-                      signedUrl: null,
-                    },
-                    {
-                      id: "sample-2",
-                      name: "Cardiac_Echo_Report.pdf",
-                      size: "4.8 MB",
-                      category: "pathology_lab",
-                      date: "Uploaded Nov 14",
-                      storage_path: null,
-                      signedUrl: null,
-                    },
-                    {
-                      id: "sample-3",
-                      name: "Official_Hospital_Visa_Invitation_BLK.pdf",
-                      size: "1.2 MB",
-                      category: "visa_document",
-                      date: "Issued Nov 16",
-                      storage_path: null,
-                      signedUrl: null,
-                    },
-                    ...documents.map((d) => ({
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                  {documents
+                    .map((d) => ({
                       id: d.id,
                       name: d.file_name,
                       size: "Cloud Vault",
@@ -1240,54 +1270,57 @@ export function CaseDetailClient({
                       date: d.created_at
                         ? new Date(d.created_at).toLocaleDateString()
                         : "Just now",
-                    })),
-                  ].map((doc, idx) => (
-                    <div
-                      key={idx}
-                      className="p-4 space-y-3 flex flex-col justify-between border-t border-slate-200/80"
-                    >
-                      <div className="space-y-2">
-                        <div className="flex items-start gap-2.5">
-                          <div className="w-8 h-8 rounded-xl bg-emerald-100 text-[#0B5C4C] flex items-center justify-center font-medium flex-shrink-0">
-                            <FileText strokeWidth={1.35} className="w-4 h-4" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <h5
-                              className="font-medium text-xs text-slate-900 truncate"
-                              title={doc.name}
-                            >
-                              {doc.name}
-                            </h5>
-                            <div className="flex items-center gap-1.5 mt-0.5">
-                              <span className="text-xs bg-white border px-1.5 py-0.5 rounded text-slate-600 font-medium">
-                                {doc.category}
-                              </span>
-                              <span className="text-xs text-slate-400">
-                                {doc.date}
-                              </span>
+                    }))
+                    .map((doc, idx) => (
+                      <div
+                        key={idx}
+                        className="p-4 space-y-3 flex flex-col justify-between border-t border-slate-200/80"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-start gap-2.5">
+                            <div className="w-8 h-8 rounded-xl bg-emerald-100 text-[#0B5C4C] flex items-center justify-center font-medium flex-shrink-0">
+                              <FileText
+                                strokeWidth={1.35}
+                                className="w-4 h-4"
+                              />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <h5
+                                className="font-medium text-sm text-slate-900 truncate"
+                                title={doc.name}
+                              >
+                                {doc.name}
+                              </h5>
+                              <div className="flex items-center gap-1.5 mt-0.5">
+                                <span className="text-sm bg-white border px-1.5 py-0.5 rounded text-slate-600 font-medium">
+                                  {doc.category?.replaceAll("_", " ")}
+                                </span>
+                                <span className="text-sm text-slate-400">
+                                  {doc.date}
+                                </span>
+                              </div>
                             </div>
                           </div>
                         </div>
-                      </div>
 
-                      <button
-                        type="button"
-                        onClick={() => handleDownloadDoc(doc)}
-                        disabled={downloadingDocId === (doc.id || doc.name)}
-                        className="w-full bg-white hover:bg-gray-100 text-slate-800 py-2 rounded-xl border text-center font-semibold text-xs flex items-center justify-center gap-1.5 transition shadow-2xs cursor-pointer"
-                      >
-                        <Download
-                          strokeWidth={1.35}
-                          className="w-3.5 h-3.5 text-[#0B5C4C]"
-                        />
-                        <span>
-                          {downloadingDocId === (doc.id || doc.name)
-                            ? "Generating Link..."
-                            : "Download / Preview"}
-                        </span>
-                      </button>
-                    </div>
-                  ))}
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadDoc(doc)}
+                          disabled={downloadingDocId === (doc.id || doc.name)}
+                          className="w-full bg-white hover:bg-gray-100 text-slate-800 py-2 rounded-xl border text-center font-semibold text-sm flex items-center justify-center gap-1.5 transition  cursor-pointer"
+                        >
+                          <Download
+                            strokeWidth={1.35}
+                            className="w-3.5 h-3.5 text-[#0B5C4C]"
+                          />
+                          <span>
+                            {downloadingDocId === (doc.id || doc.name)
+                              ? "Generating Link..."
+                              : "Download / Preview"}
+                          </span>
+                        </button>
+                      </div>
+                    ))}
                 </div>
               </div>
 
@@ -1300,7 +1333,7 @@ export function CaseDetailClient({
                   onClose={() => setShowDocModal(false)}
                   widthClass="max-w-2xl"
                 >
-                  <div className="bg-white rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-sm space-y-5 max-h-[90vh] overflow-y-auto">
+                  <div className="bg-white rounded-xl max-w-2xl w-full p-6 sm:p-8  space-y-5 max-h-[90vh] overflow-y-auto">
                     <div className="flex items-center justify-between border-b pb-3">
                       <div className="flex items-center gap-2">
                         <Sparkles
@@ -1311,7 +1344,7 @@ export function CaseDetailClient({
                           <h3 className="font-medium text-base text-slate-900">
                             Review medical document
                           </h3>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-sm text-slate-500">
                             Encrypted upload to Supabase case-vault with
                             automatic clinical data extraction.
                           </p>
@@ -1326,13 +1359,13 @@ export function CaseDetailClient({
                     </div>
 
                     {docResult ? (
-                      <div className="space-y-4 text-xs">
-                        <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl space-y-2">
+                      <div className="space-y-4 text-sm">
+                        <div className="bg-emerald-50 border border-emerald-200 p-4 rounded-xl space-y-2">
                           <div className="flex items-center justify-between">
-                            <span className="font-medium text-emerald-900 uppercase text-xs">
+                            <span className="font-medium text-emerald-900 uppercase text-sm">
                               Category: {docResult.document_category}
                             </span>
-                            <span className="bg-[#0B5C4C] text-white text-xs font-medium px-2 py-0.5 rounded-full">
+                            <span className="bg-[#0B5C4C] text-white text-sm font-medium px-2 py-0.5 rounded-full">
                               {docResult.target_specialty}
                             </span>
                           </div>
@@ -1347,17 +1380,17 @@ export function CaseDetailClient({
                         {docResult.clinical_parameters &&
                           docResult.clinical_parameters.length > 0 && (
                             <div className="p-3.5 space-y-2 border-t border-slate-200/80">
-                              <span className="font-medium text-slate-800 text-xs block">
+                              <span className="font-medium text-slate-800 text-sm block">
                                 Key Clinical Findings Extracted:
                               </span>
-                              <div className="grid grid-cols-2 gap-2 text-xs">
+                              <div className="grid grid-cols-2 gap-2 text-sm">
                                 {docResult.clinical_parameters.map(
                                   (p: any, i: number) => (
                                     <div
                                       key={i}
                                       className="bg-white p-2 rounded-lg border border-slate-200/80"
                                     >
-                                      <span className="text-slate-500 block text-xs">
+                                      <span className="text-slate-500 block text-sm">
                                         {p.metric}
                                       </span>
                                       <strong className="text-slate-900">
@@ -1377,7 +1410,7 @@ export function CaseDetailClient({
                         <div className="flex justify-end pt-2">
                           <button
                             onClick={() => setShowDocModal(false)}
-                            className="bg-[#0B5C4C] text-white px-6 py-2.5 rounded-xl font-medium text-xs shadow cursor-pointer"
+                            className="bg-[#0B5C4C] text-white px-6 py-2.5 rounded-xl font-medium text-sm  cursor-pointer"
                           >
                             Done & Close
                           </button>
@@ -1386,26 +1419,39 @@ export function CaseDetailClient({
                     ) : (
                       <form
                         onSubmit={handleAnalyzeDocument}
-                        className="space-y-4 text-xs"
+                        className="space-y-4 text-sm"
                       >
+                        {docError && (
+                          <p
+                            role="alert"
+                            className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                          >
+                            {docError}
+                          </p>
+                        )}
+                        {docNotice && (
+                          <p role="status" className="text-sm text-[#0B5C4C]">
+                            {docNotice}
+                          </p>
+                        )}
                         <div className="flex p-1 border-t border-slate-200/80">
                           <button
                             type="button"
                             onClick={() => setDocUploadMode("file")}
-                            className={`flex-1 py-1.5 rounded-lg font-medium text-xs transition cursor-pointer ${
+                            className={`flex-1 py-1.5 rounded-lg font-medium text-sm transition cursor-pointer ${
                               docUploadMode === "file"
-                                ? "bg-white text-[#0B5C4C] shadow-xs"
+                                ? "bg-white text-[#0B5C4C] "
                                 : "text-slate-600"
                             }`}
                           >
-                            Upload Real File (PDF / Image / TXT)
+                            Upload a file
                           </button>
                           <button
                             type="button"
                             onClick={() => setDocUploadMode("text")}
-                            className={`flex-1 py-1.5 rounded-lg font-medium text-xs transition cursor-pointer ${
+                            className={`flex-1 py-1.5 rounded-lg font-medium text-sm transition cursor-pointer ${
                               docUploadMode === "text"
-                                ? "bg-white text-[#0B5C4C] shadow-xs"
+                                ? "bg-white text-[#0B5C4C] "
                                 : "text-slate-600"
                             }`}
                           >
@@ -1420,7 +1466,7 @@ export function CaseDetailClient({
                           <select
                             value={docCategory}
                             onChange={(e) => setDocCategory(e.target.value)}
-                            className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                            className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                           >
                             <option value="discharge_summary">
                               Discharge Summary / Clinical Notes
@@ -1443,34 +1489,30 @@ export function CaseDetailClient({
                             <label className="block font-medium text-slate-700 mb-1">
                               Select Document File (PDF, PNG, JPG, TXT)
                             </label>
-                            <div className="hover:border-[#0B5C4C] p-6 text-center relative cursor-pointer transition border-t border-slate-200/80">
+                            <input
+                              type="file"
+                              aria-label="Choose a medical report"
+                              accept=".pdf,.png,.jpg,.jpeg,.txt"
+                              disabled={analyzingDoc}
+                              onChange={(e) => {
+                                setSelectedFile(e.target.files?.[0] || null);
+                                setDocError("");
+                              }}
+                              className="block w-full"
+                            />
+                            <p className="mt-2 text-sm text-slate-500">
+                              PDF, PNG, JPG or TXT. Maximum 20 MB per report.
+                            </p>
+                            <label className="mt-4 flex items-center gap-3 text-sm">
                               <input
-                                type="file"
-                                accept=".pdf,.png,.jpg,.jpeg,.txt"
-                                onChange={(e) => {
-                                  if (e.target.files && e.target.files[0]) {
-                                    setSelectedFile(e.target.files[0]);
-                                  }
-                                }}
-                                className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                                type="checkbox"
+                                checked={organizeWithAi}
+                                onChange={(event) =>
+                                  setOrganizeWithAi(event.target.checked)
+                                }
                               />
-                              <div className="flex flex-col items-center gap-2 text-slate-600">
-                                <Upload
-                                  strokeWidth={1.35}
-                                  className="w-6 h-6 text-[#0B5C4C]"
-                                />
-                                <span className="font-semibold text-xs">
-                                  {selectedFile
-                                    ? selectedFile.name
-                                    : "Click to select file or drag and drop"}
-                                </span>
-                                <span className="text-xs text-slate-400">
-                                  {selectedFile
-                                    ? `${(selectedFile.size / 1024 / 1024).toFixed(2)} MB · Ready to upload to case-vault`
-                                    : "Supports PDF reports, DICOM summaries, and lab panels up to 25MB"}
-                                </span>
-                              </div>
-                            </div>
+                              Organize readable report text with AI after saving
+                            </label>
                           </div>
                         ) : (
                           <div className="space-y-3">
@@ -1483,7 +1525,7 @@ export function CaseDetailClient({
                                 value={docFileName}
                                 onChange={(e) => setDocFileName(e.target.value)}
                                 placeholder="e.g. Echo_Report_2026.txt"
-                                className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                                className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                               />
                             </div>
                             <div>
@@ -1497,7 +1539,7 @@ export function CaseDetailClient({
                                 value={docText}
                                 onChange={(e) => setDocText(e.target.value)}
                                 placeholder="Paste OCR text, laboratory findings, MRI impression, or surgical discharge notes..."
-                                className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none font-mono"
+                                className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none font-mono"
                               />
                             </div>
                           </div>
@@ -1517,7 +1559,7 @@ export function CaseDetailClient({
                               analyzingDoc ||
                               (docUploadMode === "file" && !selectedFile)
                             }
-                            className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-medium flex items-center gap-1.5 shadow cursor-pointer"
+                            className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-medium flex items-center gap-1.5  cursor-pointer"
                           >
                             {analyzingDoc
                               ? "Parsing & Organizing..."
@@ -1541,20 +1583,20 @@ export function CaseDetailClient({
             <div className="space-y-6">
               {/* Section 1: Official Indian Medical Visa Invitation Letter Download Card */}
               {currentCase.visa_letter_url ? (
-                <div className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl p-6 sm:p-7 border border-emerald-300 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl p-6 sm:p-7 border border-emerald-300  flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="bg-[#0B5C4C] text-white text-xs font-medium px-2.5 py-0.5 rounded-full">
+                      <span className="bg-[#0B5C4C] text-white text-sm font-medium px-2.5 py-0.5 rounded-full">
                         Official Visa Document
                       </span>
-                      <span className="text-xs text-emerald-800 font-semibold">
+                      <span className="text-sm text-emerald-800 font-semibold">
                         Government of India / FRRO Compliant
                       </span>
                     </div>
                     <h3 className="text-base sm:text-lg font-medium text-slate-900">
                       Hospital Medical Visa (e-Med) Invitation Letter
                     </h3>
-                    <p className="text-xs text-slate-600 max-w-xl">
+                    <p className="text-sm text-slate-600 max-w-xl">
                       Download your hospital invitation letter.
                     </p>
                   </div>
@@ -1563,14 +1605,14 @@ export function CaseDetailClient({
                     href={currentCase.visa_letter_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-medium text-xs flex items-center justify-center gap-2 transition shadow self-start sm:self-auto shrink-0"
+                    className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-medium text-sm flex items-center justify-center gap-2 transition  self-start sm:self-auto shrink-0"
                   >
                     <Download strokeWidth={1.35} className="w-4 h-4" />
                     <span>Download Official Visa Letter</span>
                   </a>
                 </div>
               ) : (
-                <div className="bg-amber-50 rounded-2xl p-6 border border-amber-200 text-xs text-amber-900 space-y-1">
+                <div className="bg-amber-50 rounded-xl p-6 border border-amber-200 text-sm text-amber-900 space-y-1">
                   <div className="font-medium text-sm flex items-center gap-1.5">
                     <Clock
                       strokeWidth={1.35}
@@ -1598,7 +1640,7 @@ export function CaseDetailClient({
                       Direct Flight & Hospital Stay Comparison (Indian OTAs &
                       Skyscanner)
                     </h3>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-sm text-slate-500">
                       Pre-filled with your case destination (
                       {currentCase.preferred_cities?.[0] || "Delhi"}), dates,
                       and companion count.
@@ -1607,7 +1649,7 @@ export function CaseDetailClient({
                   <Link
                     href="/book-flights"
                     target="_blank"
-                    className="text-xs text-[#0B5C4C] hover:underline font-medium flex items-center gap-1"
+                    className="text-sm text-[#0B5C4C] hover:underline font-medium flex items-center gap-1"
                   >
                     <span>Full Screen Booking Portal</span>
                     <ExternalLink strokeWidth={1.35} className="w-3.5 h-3.5" />
@@ -1636,10 +1678,7 @@ export function CaseDetailClient({
                             : "DEL"
                   }
                   initialCity={currentCase.preferred_cities?.[0] || "Delhi"}
-                  initialHospitalArea={
-                    currentCase.hotel_preference ||
-                    "Near BLK-Max Super Speciality Hospital, Pusa Road, New Delhi"
-                  }
+                  initialHospitalArea={currentCase.hotel_preference || ""}
                   initialDepartureDate={
                     currentCase.arrival_datetime
                       ? new Date(currentCase.arrival_datetime)
@@ -1667,17 +1706,17 @@ export function CaseDetailClient({
               </div>
 
               {/* Section 3: Ground Logistics & Assigned Airport Driver Card */}
-              <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-4">
+              <div className="bg-white rounded-xl p-6 sm:p-8 border border-slate-200/80  space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="font-medium text-base text-slate-900">
                       Ground Mobility & Airport Transit ({tasks.length})
                     </h3>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-sm text-slate-500">
                       Coordinated under DPDP non-medical privacy shield
                     </p>
                   </div>
-                  <span className="text-xs bg-emerald-50 text-[#0B5C4C] px-3 py-1 rounded-full font-medium border border-emerald-200">
+                  <span className="text-sm bg-emerald-50 text-[#0B5C4C] px-3 py-1 rounded-full font-medium border border-emerald-200">
                     Ground Shield Active
                   </span>
                 </div>
@@ -1687,31 +1726,31 @@ export function CaseDetailClient({
                     {tasks.map((t: any) => (
                       <div
                         key={t.id}
-                        className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs border-t border-slate-200/80"
+                        className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm border-t border-slate-200/80"
                       >
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
                             <span className="font-medium text-sm text-slate-900 capitalize">
                               {t.task_type.replace("_", " ")}
                             </span>
-                            <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2 py-0.5 rounded-full uppercase">
+                            <span className="bg-blue-100 text-blue-800 text-sm font-medium px-2 py-0.5 rounded-full uppercase">
                               {t.status}
                             </span>
                           </div>
                           <p className="text-slate-700 font-medium">
                             {t.pickup_or_venue_details}
                           </p>
-                          <p className="text-slate-400 text-xs">
+                          <p className="text-slate-400 text-sm">
                             Scheduled: {new Date(t.scheduled_at).toUTCString()}{" "}
                             · Language: {t.language_required}
                           </p>
                         </div>
 
                         <div className="text-right">
-                          <div className="text-xs text-slate-500 font-semibold">
+                          <div className="text-sm text-slate-500 font-semibold">
                             Concierge Service
                           </div>
-                          <div className="text-xs text-emerald-700 font-medium">
+                          <div className="text-sm text-emerald-700 font-medium">
                             Complimentary with Assisted Care
                           </div>
                         </div>
@@ -1719,7 +1758,7 @@ export function CaseDetailClient({
                     ))}
                   </div>
                 ) : (
-                  <div className="p-4 text-center text-xs text-slate-500 border-t border-slate-200/80">
+                  <div className="p-4 text-center text-sm text-slate-500 border-t border-slate-200/80">
                     Airport pickup will be dispatched automatically upon
                     confirmation of your arrival flight schedule.
                   </div>
@@ -1730,7 +1769,7 @@ export function CaseDetailClient({
 
           {/* TAB 6: RECOVERY CHECK-IN SIMULATOR (TRIP-8 & SEC 9.2) */}
           {activeTab === "recovery" && (
-            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-5">
+            <div className="bg-white rounded-xl p-6 sm:p-8 border border-slate-200/80  space-y-5">
               <div>
                 <h3 className="font-medium text-base text-slate-900 flex items-center gap-2">
                   <HeartPulse
@@ -1739,24 +1778,24 @@ export function CaseDetailClient({
                   />
                   <span>
                     Post-Treatment Recovery & Complication Escalation Safety
-                    Check (TRIP-8)
+                    Check
                   </span>
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-sm text-slate-500 mt-0.5">
                   Log recovery updates for your care team.
                 </p>
               </div>
 
               {recoveryResult && (
                 <div
-                  className={`p-5 rounded-2xl border space-y-2 text-xs ${
+                  className={`p-5 rounded-xl border space-y-2 text-sm ${
                     recoveryResult.is_emergency
                       ? "bg-rose-50 border-rose-300 text-rose-900"
                       : "bg-emerald-50 border-emerald-200 text-emerald-900"
                   }`}
                 >
                   <div className="flex items-center justify-between font-medium">
-                    <span className="uppercase text-xs flex items-center gap-1.5">
+                    <span className="uppercase text-sm flex items-center gap-1.5">
                       {recoveryResult.is_emergency ? (
                         <>
                           <AlertTriangle
@@ -1775,7 +1814,7 @@ export function CaseDetailClient({
                         </>
                       )}
                     </span>
-                    <span className="text-xs font-mono">
+                    <span className="text-sm font-mono">
                       {recoveryResult.severity_level}
                     </span>
                   </div>
@@ -1791,7 +1830,7 @@ export function CaseDetailClient({
 
               <form
                 onSubmit={handleRecoveryCheckin}
-                className="space-y-4 text-xs"
+                className="space-y-4 text-sm"
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
@@ -1804,7 +1843,7 @@ export function CaseDetailClient({
                       max={60}
                       value={daysPostOp}
                       onChange={(e) => setDaysPostOp(Number(e.target.value))}
-                      className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                      className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -1815,7 +1854,7 @@ export function CaseDetailClient({
                       type="text"
                       disabled
                       value={currentCase.target_specialty}
-                      className="w-full bg-gray-100 border border-slate-200/80 rounded-xl px-3 py-2 text-xs text-slate-600"
+                      className="w-full bg-gray-100 border border-slate-200/80 rounded-xl px-3 py-2 text-sm text-slate-600"
                     />
                   </div>
                 </div>
@@ -1831,14 +1870,14 @@ export function CaseDetailClient({
                     value={recoveryNotes}
                     onChange={(e) => setRecoveryNotes(e.target.value)}
                     placeholder="e.g. Mild pain around knee incision, taking paracetamol, walked 100 meters with walker. No fever."
-                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={checkingRecovery}
-                  className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-medium text-xs flex items-center gap-1.5 shadow cursor-pointer"
+                  className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-medium text-sm flex items-center gap-1.5  cursor-pointer"
                 >
                   {checkingRecovery
                     ? "Evaluating with Safety AI..."
@@ -1851,7 +1890,7 @@ export function CaseDetailClient({
 
           {/* TAB 7: WRITE REVIEW & AI MODERATION (TRUST-3) */}
           {activeTab === "review" && (
-            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-5">
+            <div className="bg-white rounded-xl p-6 sm:p-8 border border-slate-200/80  space-y-5">
               <div>
                 <h3 className="font-medium text-base text-slate-900 flex items-center gap-2">
                   <Star
@@ -1860,14 +1899,14 @@ export function CaseDetailClient({
                   />
                   <span>Submit Verified Post-Treatment Review (TRUST-3)</span>
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-sm text-slate-500 mt-0.5">
                   Share your care experience.
                 </p>
               </div>
 
               {reviewResult && (
                 <div
-                  className={`p-4 rounded-2xl border text-xs space-y-1.5 ${
+                  className={`p-4 rounded-xl border text-sm space-y-1.5 ${
                     reviewResult.approved
                       ? "bg-emerald-50 border-emerald-200 text-emerald-900"
                       : "bg-amber-50 border-amber-200 text-amber-900"
@@ -1889,7 +1928,7 @@ export function CaseDetailClient({
                 </div>
               )}
 
-              <form onSubmit={handleSubmitReview} className="space-y-4 text-xs">
+              <form onSubmit={handleSubmitReview} className="space-y-4 text-sm">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block font-semibold text-slate-700 mb-1">
@@ -1899,7 +1938,7 @@ export function CaseDetailClient({
                       type="text"
                       value={reviewHospital}
                       onChange={(e) => setReviewHospital(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                      className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -1909,7 +1948,7 @@ export function CaseDetailClient({
                     <select
                       value={reviewRating}
                       onChange={(e) => setReviewRating(Number(e.target.value))}
-                      className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                      className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                     >
                       <option value={5}>
                         5 Stars - Outstanding Care & Outcomes
@@ -1932,14 +1971,14 @@ export function CaseDetailClient({
                     value={reviewText}
                     onChange={(e) => setReviewText(e.target.value)}
                     placeholder="Describe your care experience, doctor communication, room cleanliness, and coordinator support..."
-                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={submittingReview}
-                  className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-medium text-xs flex items-center gap-1.5 shadow cursor-pointer"
+                  className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-medium text-sm flex items-center gap-1.5  cursor-pointer"
                 >
                   {submittingReview
                     ? "Screening with Ethics AI..."
@@ -1952,17 +1991,17 @@ export function CaseDetailClient({
 
           {/* TAB 8: COORDINATOR CHAT */}
           {activeTab === "messages" && (
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col h-[580px]">
+            <div className="bg-white rounded-xl border border-slate-200/80  overflow-hidden flex flex-col h-[580px]">
               <div className="p-4 bg-[#0B1F3A] text-white flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-full bg-[#0B5C4C] text-white flex items-center justify-center font-medium">
                     <User strokeWidth={1.35} className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="font-medium text-xs">
-                      Priya Sharma & MedBridge AI Care Desk
+                    <h4 className="font-medium text-sm">
+                      {currentCase.coordinator?.full_name || "Your care team"}
                     </h4>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-sm text-slate-400">
                       Encrypted Case Discussion · Case #
                       {currentCase.case_number}
                     </p>
@@ -1973,14 +2012,16 @@ export function CaseDetailClient({
               <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#FAFAF9]">
                 {messages.map((m) => {
                   const isPatient = m.sender_type === "patient";
-                  const isAI = m.sender_type === "ai_assistant";
+                  const isAI = ["ai_assistant", "ai_bot"].includes(
+                    m.sender_type,
+                  );
                   return (
                     <div
                       key={m.id}
                       className={`flex items-start gap-2.5 ${isPatient ? "flex-row-reverse" : "flex-row"}`}
                     >
                       <div
-                        className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold ${
+                        className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-semibold ${
                           isPatient
                             ? "bg-gray-800 text-white"
                             : isAI
@@ -1998,22 +2039,28 @@ export function CaseDetailClient({
                       </div>
 
                       <div
-                        className={`max-w-[80%] p-3.5 rounded-2xl text-xs leading-relaxed ${
+                        className={`max-w-[80%] p-3.5 rounded-xl text-sm leading-relaxed ${
                           isPatient
                             ? "bg-[#0B5C4C] text-white rounded-tr-none"
-                            : "bg-white text-slate-800 border border-slate-200/80 shadow-2xs rounded-tl-none"
+                            : "bg-white text-slate-800 border border-slate-200/80  rounded-tl-none"
                         }`}
                       >
-                        <div className="text-xs font-medium text-slate-400 mb-1 flex items-center justify-between">
+                        <div className="text-sm font-medium text-slate-400 mb-1 flex items-center justify-between">
                           <span>
                             {isPatient
                               ? "You"
                               : isAI
                                 ? "MedBridge AI"
-                                : "Coordinator (Priya)"}
+                                : m.sender_type === "doctor"
+                                  ? "Hospital care desk"
+                                  : m.sender_type === "system"
+                                    ? "Case update"
+                                    : m.sender_type === "family"
+                                      ? "Family companion"
+                                      : "Care coordinator"}
                           </span>
                           {m.channel === "whatsapp" && (
-                            <span className="bg-[#25D366] text-white text-xs px-1.5 py-0.2 rounded font-medium">
+                            <span className="bg-[#25D366] text-white text-sm px-1.5 py-0.2 rounded font-medium">
                               WhatsApp
                             </span>
                           )}
@@ -2035,8 +2082,8 @@ export function CaseDetailClient({
                   type="text"
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
-                  placeholder="Type your question for Coordinator Priya or AI Assistant..."
-                  className="flex-1 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0B5C4C]"
+                  placeholder="Write a message to your care team..."
+                  className="flex-1 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0B5C4C]"
                   disabled={sendingMessage}
                 />
                 <button
@@ -2055,14 +2102,14 @@ export function CaseDetailClient({
         <aside className="lg:col-span-4 space-y-4">
           <div className="rounded-xl border border-slate-200/80 bg-white p-4 space-y-3">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-              <span className="text-xs font-medium text-[#0B1F3A]">
+              <span className="text-sm font-medium text-[#0B1F3A]">
                 Action Checklist
               </span>
-              <span className="text-xs font-semibold text-[#0B5C4C]">
+              <span className="text-sm font-semibold text-[#0B5C4C]">
                 Live Sync
               </span>
             </div>
-            <div className="space-y-2 text-xs">
+            <div className="space-y-2 text-sm">
               {[
                 {
                   label: "Upload diagnostic scans / lab reports",
@@ -2110,10 +2157,10 @@ export function CaseDetailClient({
           </div>
 
           <div className="rounded-xl border border-slate-200/80 bg-white p-4 space-y-2.5">
-            <div className="text-xs font-medium text-[#0B1F3A] border-b border-slate-100 pb-2">
+            <div className="text-sm font-medium text-[#0B1F3A] border-b border-slate-100 pb-2">
               Unified Activity Timeline ({messages.length})
             </div>
-            <div className="space-y-2 max-h-72 overflow-y-auto pr-1 text-xs">
+            <div className="space-y-2 max-h-72 overflow-y-auto pr-1 text-sm">
               {messages
                 .slice(-5)
                 .reverse()
@@ -2122,7 +2169,7 @@ export function CaseDetailClient({
                     key={m.id}
                     className="p-2.5 space-y-0.5 border-t border-slate-200/80"
                   >
-                    <div className="flex items-center justify-between text-xs font-medium text-[#0B5C4C] uppercase">
+                    <div className="flex items-center justify-between text-sm font-medium text-[#0B5C4C] uppercase">
                       <span>{m.sender_type.replace("_", " ")}</span>
                       <span className="font-mono text-slate-400 font-normal">
                         {new Date(m.created_at).toLocaleDateString()}
@@ -2153,7 +2200,7 @@ export function CaseDetailClient({
           onClose={() => setShowFamilyModal(false)}
           widthClass="max-w-md"
         >
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-sm space-y-4 animate-in fade-in duration-150">
+          <div className="bg-white rounded-xl max-w-md w-full p-6  space-y-4 animate-in fade-in duration-150">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
                 <Users strokeWidth={1.35} className="w-5 h-5 text-[#0B5C4C]" />
@@ -2178,7 +2225,7 @@ export function CaseDetailClient({
                 <h4 className="font-medium text-sm text-slate-900">
                   Request saved
                 </h4>
-                <p className="text-xs text-slate-600">
+                <p className="text-sm text-slate-600">
                   Your care team has received the access request for{" "}
                   <strong>{familyEmail}</strong>. They will verify consent and
                   identity before arranging access. No invitation email has been
@@ -2189,7 +2236,7 @@ export function CaseDetailClient({
                     setShowFamilyModal(false);
                     setFamilyInvited(false);
                   }}
-                  className="mt-2 bg-[#0B5C4C] text-white px-4 py-1.5 rounded-xl text-xs font-semibold cursor-pointer"
+                  className="mt-2 bg-[#0B5C4C] text-white px-4 py-1.5 rounded-xl text-sm font-semibold cursor-pointer"
                 >
                   Close
                 </button>
@@ -2227,7 +2274,7 @@ export function CaseDetailClient({
                     setFamilySubmitting(false);
                   }
                 }}
-                className="space-y-3 text-xs"
+                className="space-y-3 text-sm"
               >
                 <p className="text-slate-600">
                   Ask your care team to arrange access for a trusted companion.
@@ -2247,7 +2294,7 @@ export function CaseDetailClient({
                     value={familyName}
                     onChange={(e) => setFamilyName(e.target.value)}
                     placeholder="e.g. Tariq Al-Mansoor"
-                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -2260,7 +2307,7 @@ export function CaseDetailClient({
                     value={familyEmail}
                     onChange={(e) => setFamilyEmail(e.target.value)}
                     placeholder="e.g. tariq@gmail.com"
-                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -2270,7 +2317,7 @@ export function CaseDetailClient({
                   <select
                     value={familyRelation}
                     onChange={(e) => setFamilyRelation(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   >
                     <option value="Spouse">Spouse</option>
                     <option value="Adult Child">Adult Child</option>
@@ -2289,7 +2336,7 @@ export function CaseDetailClient({
                   <button
                     type="submit"
                     disabled={familySubmitting}
-                    className="bg-[#0B5C4C] text-white px-4 py-1.5 rounded-xl font-medium shadow cursor-pointer"
+                    className="bg-[#0B5C4C] text-white px-4 py-1.5 rounded-xl font-medium  cursor-pointer"
                   >
                     {familySubmitting ? "Saving request…" : "Request access"}
                   </button>

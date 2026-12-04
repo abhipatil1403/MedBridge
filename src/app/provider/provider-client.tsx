@@ -46,6 +46,7 @@ export function ProviderClient({
   initialVisaCases: any[];
   claimedHospitals?: any[];
 }) {
+  const [feedback, setFeedback] = useState("");
   const [activeTab, setActiveTab] = useState<
     "rfps" | "doctors" | "consultations" | "visa" | "facilities"
   >("rfps");
@@ -58,28 +59,21 @@ export function ProviderClient({
     "cases",
     "visa_letters",
     "doctors",
+    "hospitals",
   ]);
 
   // 1. Doctors Roster State
   const [doctors, setDoctors] = useState<any[]>(initialDoctors);
   const [showAddDoctorModal, setShowAddDoctorModal] = useState(false);
   const [docName, setDocName] = useState("");
-  const [docSpecialty, setDocSpecialty] = useState(
-    hospital.name?.includes("BLK") ? "Cardiac Sciences" : "Oncology",
-  );
-  const [docSubSpecialty, setDocSubSpecialty] = useState(
-    "Cardiothoracic Surgery",
-  );
-  const [docQualifications, setDocQualifications] = useState(
-    "MBBS, MS, MCh (CTVS)",
-  );
-  const [docRegNumber, setDocRegNumber] = useState("DMC-58291");
-  const [docExp, setDocExp] = useState("18");
-  const [docFee, setDocFee] = useState("60");
-  const [docLanguages, setDocLanguages] = useState("English, Hindi");
-  const [docBio, setDocBio] = useState(
-    "Senior cardiovascular surgeon specializing in minimally invasive CABG and aortic valve repair.",
-  );
+  const [docSpecialty, setDocSpecialty] = useState("");
+  const [docSubSpecialty, setDocSubSpecialty] = useState("");
+  const [docQualifications, setDocQualifications] = useState("");
+  const [docRegNumber, setDocRegNumber] = useState("");
+  const [docExp, setDocExp] = useState("");
+  const [docFee, setDocFee] = useState("");
+  const [docLanguages, setDocLanguages] = useState("");
+  const [docBio, setDocBio] = useState("");
   const [scanningDocBio, setScanningDocBio] = useState(false);
   const [docBioScanResult, setDocBioScanResult] = useState<any>(null);
   const [addingDoctor, setAddingDoctor] = useState(false);
@@ -96,22 +90,16 @@ export function ProviderClient({
   const [quoteRequests, setQuoteRequests] =
     useState<any[]>(initialQuoteRequests);
   const [selectedRfq, setSelectedRfq] = useState<any>(null);
-  const [quoteDoctorId, setQuoteDoctorId] = useState(
-    initialDoctors[0]?.id || "",
+  const [quoteDoctorId, setQuoteDoctorId] = useState("");
+  const [quoteProcedure, setQuoteProcedure] = useState("");
+  const [quoteAmount, setQuoteAmount] = useState("");
+  const [quoteStayDays, setQuoteStayDays] = useState("");
+  const [quoteIcuDays, setQuoteIcuDays] = useState("");
+  const [quoteInclusions, setQuoteInclusions] = useState("");
+  const [quoteExclusions, setQuoteExclusions] = useState("");
+  const [quoteValidity, setQuoteValidity] = useState(
+    new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
   );
-  const [quoteProcedure, setQuoteProcedure] = useState(
-    "Coronary Artery Bypass Graft (CABG) - Off-Pump",
-  );
-  const [quoteAmount, setQuoteAmount] = useState("5800");
-  const [quoteStayDays, setQuoteStayDays] = useState("7");
-  const [quoteIcuDays, setQuoteIcuDays] = useState("2");
-  const [quoteInclusions, setQuoteInclusions] = useState(
-    "Modular OT Charges, Lead Surgeon & Anesthetist Fee, 7 Days Inpatient Room, Standard Cardiac Consumables, Pre-op Lab Workup, Companion Stay",
-  );
-  const [quoteExclusions, setQuoteExclusions] = useState(
-    "Blood products beyond standard protocol, Post-discharge take-home pharmaceuticals, Treatment for pre-existing unrelated conditions",
-  );
-  const [quoteValidity, setQuoteValidity] = useState("2026-12-31");
   const [submittingQuote, setSubmittingQuote] = useState(false);
   const [autoDraftingQuote, setAutoDraftingQuote] = useState(false);
   const [autoDraftRationale, setAutoDraftRationale] = useState<string | null>(
@@ -131,20 +119,14 @@ export function ProviderClient({
 
   // Written notes modal
   const [notesConsult, setNotesConsult] = useState<any>(null);
-  const [doctorNotes, setDoctorNotes] = useState(
-    "Patient clinical scans reviewed. Candidate is suitable for off-pump CABG. Estimated surgical risk is low-to-moderate. Travel to India safe with companion.",
-  );
+  const [doctorNotes, setDoctorNotes] = useState("");
   const [submittingNotes, setSubmittingNotes] = useState(false);
 
   // 4. Visa Letters State
   const [visaCases, setVisaCases] = useState<any[]>(initialVisaCases);
   const [issuingVisaCase, setIssuingVisaCase] = useState<any>(null);
-  const [visaRefNo, setVisaRefNo] = useState(
-    `BLK-VISA-${new Date().getFullYear()}-001`,
-  );
-  const [visaSignatory, setVisaSignatory] = useState(
-    "Dr. Rajesh Sharma, Director CTVS",
-  );
+  const [visaRefNo, setVisaRefNo] = useState("");
+  const [visaSignatory, setVisaSignatory] = useState("");
   const [visaDocUrl, setVisaDocUrl] = useState("");
   const [issuingVisa, setIssuingVisa] = useState(false);
 
@@ -167,9 +149,10 @@ export function ProviderClient({
         body: JSON.stringify({ text: docBio }),
       });
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Compliance scan unavailable");
       setDocBioScanResult(data.analysis);
     } catch (e: any) {
-      alert("Error scanning doctor bio: " + e.message);
+      setFeedback("Error scanning doctor bio: " + e.message);
     } finally {
       setScanningDocBio(false);
     }
@@ -192,8 +175,8 @@ export function ProviderClient({
           subSpecialty: docSubSpecialty,
           qualifications: docQualifications,
           registrationNumber: docRegNumber,
-          yearsOfExperience: parseInt(docExp, 10) || 10,
-          teleconsultFeeUsd: parseFloat(docFee) || 50,
+          yearsOfExperience: parseInt(docExp, 10) || 0,
+          teleconsultFeeUsd: parseFloat(docFee) || 0,
           languagesSpoken: docLanguages
             .split(",")
             .map((s) => s.trim())
@@ -212,11 +195,11 @@ export function ProviderClient({
       setShowAddDoctorModal(false);
       setDocName("");
       setDocBioScanResult(null);
-      alert(
-        "Specialist successfully onboarded to hospital directory and validated for regulatory compliance!",
+      setFeedback(
+        "Specialist saved to your hospital roster. Review the compliance status before publishing.",
       );
     } catch (err: any) {
-      alert("Error: " + err.message);
+      setFeedback("Error: " + err.message);
     } finally {
       setAddingDoctor(false);
     }
@@ -225,8 +208,8 @@ export function ProviderClient({
   // Open Edit Doctor Modal
   const openEditDoctor = (doc: any) => {
     setEditingDoctor(doc);
-    setEditFee(doc.teleconsult_fee_usd?.toString() || "60");
-    setEditExp(doc.years_of_experience?.toString() || "15");
+    setEditFee(doc.teleconsult_fee_usd?.toString() || "");
+    setEditExp(doc.years_of_experience?.toString() || "");
     setEditQualifications(doc.qualifications || "");
     setEditIsActive(doc.is_claimed !== false);
   };
@@ -243,8 +226,8 @@ export function ProviderClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           doctorId: editingDoctor.id,
-          teleconsultFeeUsd: parseFloat(editFee) || 60,
-          yearsOfExperience: parseInt(editExp, 10) || 15,
+          teleconsultFeeUsd: parseFloat(editFee) || 0,
+          yearsOfExperience: parseInt(editExp, 10) || 0,
           qualifications: editQualifications,
           isClaimed: editIsActive,
         }),
@@ -259,9 +242,9 @@ export function ProviderClient({
         ),
       );
       setEditingDoctor(null);
-      alert("Specialist credentials updated!");
+      setFeedback("Specialist credentials updated!");
     } catch (err: any) {
-      alert("Error: " + err.message);
+      setFeedback("Error: " + err.message);
     } finally {
       setSavingDoctorEdit(false);
     }
@@ -299,7 +282,7 @@ export function ProviderClient({
         setQuoteExclusions(d.exclusions.join(", "));
       if (d.match_rationale) setAutoDraftRationale(d.match_rationale);
     } catch (err: any) {
-      alert("Auto-Draft Error: " + err.message);
+      setFeedback("Auto-Draft Error: " + err.message);
     } finally {
       setAutoDraftingQuote(false);
     }
@@ -342,16 +325,16 @@ export function ProviderClient({
       // Update local RFQ status
       setQuoteRequests((prev) =>
         prev.map((r) =>
-          r.id === selectedRfq.id ? { ...r, status: "submitted" } : r,
+          r.id === selectedRfq.id ? { ...r, status: "quote_submitted" } : r,
         ),
       );
 
       setSelectedRfq(null);
-      alert(
+      setFeedback(
         "Official itemized hospital quote submitted! It is now pending MedBridge coordinator verification before delivery to patient.",
       );
     } catch (err: any) {
-      alert("Error submitting quote: " + err.message);
+      setFeedback("Error submitting quote: " + err.message);
     } finally {
       setSubmittingQuote(false);
     }
@@ -391,9 +374,11 @@ export function ProviderClient({
         ),
       );
       setConfirmingConsult(null);
-      alert("Teleconsultation confirmed! Video meeting link sent to patient.");
+      setFeedback(
+        "Teleconsultation confirmed. The meeting link is now available in the patient tracker.",
+      );
     } catch (err: any) {
-      alert("Error: " + err.message);
+      setFeedback("Error: " + err.message);
     } finally {
       setConfirmingSlot(false);
     }
@@ -427,11 +412,11 @@ export function ProviderClient({
         ),
       );
       setNotesConsult(null);
-      alert(
+      setFeedback(
         "Clinical summary and second opinion notes delivered to patient portal!",
       );
     } catch (err: any) {
-      alert("Error: " + err.message);
+      setFeedback("Error: " + err.message);
     } finally {
       setSubmittingNotes(false);
     }
@@ -470,11 +455,11 @@ export function ProviderClient({
         ),
       );
       setIssuingVisaCase(null);
-      alert(
+      setFeedback(
         "Official Indian Medical Visa Invitation Letter issued and delivered to patient vault!",
       );
     } catch (err: any) {
-      alert("Error: " + err.message);
+      setFeedback("Error: " + err.message);
     } finally {
       setIssuingVisa(false);
     }
@@ -503,9 +488,9 @@ export function ProviderClient({
         ),
       );
       setEditingHospital(null);
-      alert("Bed capacity updated in verified hospital registry.");
+      setFeedback("Bed capacity updated in verified hospital registry.");
     } catch (err: any) {
-      alert("Error: " + err.message);
+      setFeedback("Error: " + err.message);
     } finally {
       setSavingCapacity(false);
     }
@@ -521,9 +506,21 @@ export function ProviderClient({
     [initialTeleconsultations],
   );
   useEffect(() => setVisaCases(initialVisaCases), [initialVisaCases]);
+  useEffect(
+    () => setHospitals(claimedHospitals.length ? claimedHospitals : [hospital]),
+    [claimedHospitals, hospital],
+  );
 
   return (
     <div className="space-y-5">
+      {feedback && (
+        <p
+          role="status"
+          className="fixed bottom-5 left-5 right-5 z-[150] mx-auto max-w-xl rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-700 shadow-lg"
+        >
+          {feedback}
+        </p>
+      )}
       {/* Hospital Identity Header Card */}
       <div className="bg-white rounded-xl p-5 border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
@@ -535,18 +532,18 @@ export function ProviderClient({
               <h2 className="text-base font-medium text-[#0B1F3A] tracking-tight">
                 {hospital.name}
               </h2>
-              <span className="bg-[#D99B26]/10 text-[#0B1F3A] text-xs font-semibold px-2 py-0.5 rounded-md border border-[#D99B26]/30">
+              <span className="bg-[#D99B26]/10 text-[#0B1F3A] text-sm font-semibold px-2 py-0.5 rounded-md border border-[#D99B26]/30">
                 {hospital.accreditation?.join(" + ") || "JCI + NABH"}
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-sm text-slate-500 mt-0.5">
               City:{" "}
               <strong className="text-[#0B1F3A] font-semibold">
                 {hospital.city}, India
               </strong>{" "}
               · Operational Beds:{" "}
               <strong className="text-[#0B1F3A] font-semibold tabular-nums">
-                {hospital.bed_count || 650} Beds
+                {hospital.bed_count ?? "Not provided"} Beds
               </strong>{" "}
               · IPD Care Hub
             </p>
@@ -554,9 +551,9 @@ export function ProviderClient({
         </div>
 
         {/* Quick Summary Badges */}
-        <div className="flex items-center gap-2.5 text-xs">
+        <div className="flex items-center gap-2.5 text-sm">
           <div className="px-3 py-1.5 text-center border-t border-slate-200/80">
-            <span className="text-xs text-slate-500 block font-medium">
+            <span className="text-sm text-slate-500 block font-medium">
               Pending RFQs
             </span>
             <span className="font-medium text-[#D99B26] text-sm tabular-nums">
@@ -567,7 +564,7 @@ export function ProviderClient({
             </span>
           </div>
           <div className="px-3 py-1.5 text-center border-t border-slate-200/80">
-            <span className="text-xs text-slate-500 block font-medium">
+            <span className="text-sm text-slate-500 block font-medium">
               Specialists
             </span>
             <span className="font-medium text-[#0B5C4C] text-sm tabular-nums">
@@ -575,7 +572,7 @@ export function ProviderClient({
             </span>
           </div>
           <div className="px-3 py-1.5 text-center border-t border-slate-200/80">
-            <span className="text-xs text-slate-500 block font-medium">
+            <span className="text-sm text-slate-500 block font-medium">
               Teleconsults
             </span>
             <span className="font-medium text-[#0B1F3A] text-sm tabular-nums">
@@ -586,7 +583,7 @@ export function ProviderClient({
       </div>
 
       {/* 5 Dedicated Hairline Tabs Navigation */}
-      <div className="flex items-center gap-1 border-b border-slate-200/80 overflow-x-auto text-xs font-medium">
+      <div className="flex items-center gap-1 border-b border-slate-200/80 overflow-x-auto text-sm font-medium">
         <button
           onClick={() => setActiveTab("rfps")}
           className={`py-2.5 px-3.5 rounded-t-lg transition border-b-2 flex-shrink-0 flex items-center gap-1.5 ${
@@ -662,7 +659,7 @@ export function ProviderClient({
               <h3 className="font-medium text-base text-slate-900">
                 Department Specialists & Consultants
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-sm text-slate-500">
                 Availability, fees and credentials.
               </p>
             </div>
@@ -670,10 +667,11 @@ export function ProviderClient({
             <button
               type="button"
               onClick={() => {
+                setFeedback("");
                 setShowAddDoctorModal(true);
                 setDocBioScanResult(null);
               }}
-              className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-4 py-2.5 rounded-xl text-xs font-medium flex items-center gap-1.5 transition shadow"
+              className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-1.5 transition "
             >
               <Plus strokeWidth={1.35} className="w-4 h-4" />
               <span>Add New Specialist</span>
@@ -684,11 +682,11 @@ export function ProviderClient({
             {doctors.map((doc) => (
               <div
                 key={doc.id}
-                className="bg-white rounded-xl p-5 border border-slate-200/80 flex flex-col justify-between space-y-4 hover:shadow-sm transition"
+                className="bg-white rounded-xl p-5 border border-slate-200/80 flex flex-col justify-between space-y-4 hover: transition"
               >
                 <div className="space-y-3">
                   <div className="flex items-start gap-3">
-                    <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-[#0B5C4C] overflow-hidden flex items-center justify-center font-medium flex-shrink-0">
+                    <div className="w-12 h-12 rounded-xl bg-emerald-100 text-[#0B5C4C] overflow-hidden flex items-center justify-center font-medium flex-shrink-0">
                       {doc.image_url ? (
                         <img
                           src={doc.image_url}
@@ -708,7 +706,7 @@ export function ProviderClient({
                           {doc.full_name}
                         </h4>
                         <span
-                          className={`text-xs font-medium px-1.5 py-0.2 rounded uppercase ${
+                          className={`text-sm font-medium px-1.5 py-0.2 rounded uppercase ${
                             doc.compliance === "CLEAN"
                               ? "bg-emerald-50 text-emerald-800"
                               : "bg-amber-50 text-amber-800"
@@ -717,53 +715,59 @@ export function ProviderClient({
                           {doc.compliance || "CLEAN"}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-500 font-medium truncate">
+                      <p className="text-sm text-slate-500 font-medium truncate">
                         {doc.specialty}
                       </p>
-                      <p className="text-xs text-slate-400 truncate">
+                      <p className="text-sm text-slate-400 truncate">
                         {doc.qualifications || "MBBS, MD"}
                       </p>
                     </div>
                   </div>
 
-                  <div className="p-3 space-y-1.5 text-xs border-t border-slate-200/80">
+                  <div className="p-3 space-y-1.5 text-sm border-t border-slate-200/80">
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400 text-xs">
+                      <span className="text-slate-400 text-sm">
                         Experience:
                       </span>
                       <strong className="text-slate-800">
-                        {doc.years_of_experience || 15}+ Years
+                        {doc.years_of_experience ?? "Not provided"}+ Years
                       </strong>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400 text-xs">
+                      <span className="text-slate-400 text-sm">
                         Teleconsult Fee:
                       </span>
-                      <PriceDisplay
-                        amount={doc.teleconsult_fee_usd || 60}
-                        className="font-medium text-[#0B5C4C]"
-                      />
+                      {doc.teleconsult_fee_usd != null ? (
+                        <PriceDisplay
+                          amount={doc.teleconsult_fee_usd}
+                          className="font-medium text-[#0B5C4C]"
+                        />
+                      ) : (
+                        <span>Not provided</span>
+                      )}
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400 text-xs">Languages:</span>
-                      <span className="text-slate-700 font-medium text-xs truncate max-w-[140px]">
+                      <span className="text-slate-400 text-sm">Languages:</span>
+                      <span className="text-slate-700 font-medium text-sm truncate max-w-[140px]">
                         {Array.isArray(doc.languages_spoken)
                           ? doc.languages_spoken.join(", ")
-                          : "English, Hindi"}
+                          : "Not provided"}
                       </span>
                     </div>
                   </div>
                 </div>
 
                 <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-emerald-700 flex items-center gap-1">
+                  <span className="text-sm font-semibold text-emerald-700 flex items-center gap-1">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse" />
-                    <span>Active on Portal</span>
+                    <span>
+                      {doc.is_claimed ? "Claimed profile" : "Not claimed"}
+                    </span>
                   </span>
                   <button
                     type="button"
                     onClick={() => openEditDoctor(doc)}
-                    className="bg-slate-50 hover:bg-gray-100 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1 transition"
+                    className="bg-slate-50 hover:bg-gray-100 text-slate-700 px-3 py-1.5 rounded-xl text-sm font-semibold border flex items-center gap-1 transition"
                   >
                     <Edit
                       strokeWidth={1.35}
@@ -786,7 +790,7 @@ export function ProviderClient({
               <h3 className="font-medium text-base text-slate-900">
                 Hospital IPD Inquiries & RFQs ({quoteRequests.length})
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-sm text-slate-500">
                 Review RFQs and submit quotes.
               </p>
             </div>
@@ -809,11 +813,11 @@ export function ProviderClient({
                           <span className="font-medium text-sm text-slate-900">
                             {c?.case_number || "Case Inquiry"}
                           </span>
-                          <span className="bg-blue-50 text-blue-800 text-xs font-medium px-2 py-0.5 rounded-full border border-blue-200">
-                            {c?.target_specialty || "Cardiac"}
+                          <span className="bg-blue-50 text-blue-800 text-sm font-medium px-2 py-0.5 rounded-full border border-blue-200">
+                            {c?.target_specialty || "Specialty not specified"}
                           </span>
                           <span
-                            className={`text-xs font-medium px-2.5 py-0.5 rounded-full ${
+                            className={`text-sm font-medium px-2.5 py-0.5 rounded-full ${
                               isPending
                                 ? "bg-amber-100 text-amber-800"
                                 : "bg-emerald-100 text-emerald-800"
@@ -824,15 +828,17 @@ export function ProviderClient({
                               : "✓ Quote Submitted"}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-600 mt-0.5">
+                        <p className="text-sm text-slate-600 mt-0.5">
                           Patient:{" "}
                           <strong>
                             {(c?.patient as any)?.full_name ||
                               "International Patient"}
                           </strong>{" "}
                           · Passport Country:{" "}
-                          <strong>{c?.passport_country || "Kenya"}</strong> ·
-                          Dispatched:{" "}
+                          <strong>
+                            {c?.passport_country || "Not provided"}
+                          </strong>{" "}
+                          · Dispatched:{" "}
                           {new Date(rfq.created_at).toLocaleDateString()}
                         </p>
                       </div>
@@ -841,12 +847,11 @@ export function ProviderClient({
                         <button
                           type="button"
                           onClick={() => {
+                            setFeedback("");
                             setSelectedRfq(rfq);
-                            setQuoteProcedure(
-                              `${c?.target_specialty || "Cardiac"} Surgery Package`,
-                            );
+                            setQuoteProcedure(c?.condition_summary || "");
                           }}
-                          className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 transition shadow"
+                          className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition "
                         >
                           <Plus strokeWidth={1.35} className="w-3.5 h-3.5" />
                           <span>Submit Itemized Quote</span>
@@ -854,9 +859,9 @@ export function ProviderClient({
                       )}
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                       <div className="p-3.5 space-y-1 border-t border-slate-200/80">
-                        <span className="text-slate-400 block font-semibold text-xs">
+                        <span className="text-slate-400 block font-semibold text-sm">
                           Patient Clinical Summary:
                         </span>
                         <p className="text-slate-800 leading-relaxed">
@@ -866,7 +871,7 @@ export function ProviderClient({
                       </div>
 
                       <div className="p-3.5 space-y-1 border-t border-slate-200/80">
-                        <span className="text-[#0B5C4C] block font-semibold text-xs">
+                        <span className="text-[#0B5C4C] block font-semibold text-sm">
                           Coordinator Notes for Hospital:
                         </span>
                         <p className="text-slate-800 leading-relaxed">
@@ -888,9 +893,10 @@ export function ProviderClient({
               <h4 className="font-medium text-base text-slate-800">
                 No Pending RFQs
               </h4>
-              <p className="text-xs max-w-sm mx-auto">
-                All patient inquiries for {hospital.name} have been responded
-                to. New coordinator dispatches will appear here instantly.
+              <p className="text-sm max-w-sm mx-auto">
+                No quote requests have been sent to {hospital.name} yet.
+                Requests appear here after a patient or coordinator selects this
+                hospital.
               </p>
             </div>
           )}
@@ -906,7 +912,7 @@ export function ProviderClient({
                 Telemedicine & Second Opinions Center (
                 {teleconsultations.length})
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-sm text-slate-500">
                 Confirm slots and submit notes.
               </p>
             </div>
@@ -932,7 +938,7 @@ export function ProviderClient({
                               "Video Consultation"}
                           </span>
                           <span
-                            className={`text-xs font-medium px-2.5 py-0.5 rounded-full ${
+                            className={`text-sm font-medium px-2.5 py-0.5 rounded-full ${
                               isCompleted
                                 ? "bg-emerald-100 text-emerald-800"
                                 : isConfirmed
@@ -943,7 +949,7 @@ export function ProviderClient({
                             {tc.status?.toUpperCase()}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-600 mt-0.5">
+                        <p className="text-sm text-slate-600 mt-0.5">
                           Patient:{" "}
                           <strong>
                             {(tc.patient as any)?.full_name ||
@@ -961,13 +967,14 @@ export function ProviderClient({
                           <button
                             type="button"
                             onClick={() => {
+                              setFeedback("");
                               setConfirmingConsult(tc);
                               setConfirmedSlot(
                                 tc.preferred_slot ||
                                   new Date().toISOString().slice(0, 16),
                               );
                             }}
-                            className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 transition shadow"
+                            className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition "
                           >
                             <Calendar
                               strokeWidth={1.35}
@@ -980,11 +987,12 @@ export function ProviderClient({
                         <button
                           type="button"
                           onClick={() => {
+                            setFeedback("");
                             setNotesConsult(tc);
                             if (tc.doctor_summary_notes)
                               setDoctorNotes(tc.doctor_summary_notes);
                           }}
-                          className="bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition"
+                          className="bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-700 px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 transition"
                         >
                           <FileText
                             strokeWidth={1.35}
@@ -999,9 +1007,9 @@ export function ProviderClient({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
                       <div className="p-3 border-t border-slate-200/80">
-                        <span className="text-slate-400 block text-xs">
+                        <span className="text-slate-400 block text-sm">
                           Preferred Timing:
                         </span>
                         <strong className="text-slate-800">
@@ -1011,16 +1019,20 @@ export function ProviderClient({
                         </strong>
                       </div>
                       <div className="p-3 border-t border-slate-200/80">
-                        <span className="text-slate-400 block text-xs">
+                        <span className="text-slate-400 block text-sm">
                           Consultation Fee:
                         </span>
-                        <PriceDisplay
-                          amount={tc.fee_usd || 60}
-                          className="font-medium text-[#0B5C4C]"
-                        />
+                        {tc.fee_usd != null ? (
+                          <PriceDisplay
+                            amount={tc.fee_usd}
+                            className="font-medium text-[#0B5C4C]"
+                          />
+                        ) : (
+                          <span>Not provided</span>
+                        )}
                       </div>
                       <div className="p-3 border-t border-slate-200/80">
-                        <span className="text-slate-400 block text-xs">
+                        <span className="text-slate-400 block text-sm">
                           Meeting URL:
                         </span>
                         {tc.meeting_link ? (
@@ -1041,8 +1053,8 @@ export function ProviderClient({
                     </div>
 
                     {tc.doctor_summary_notes && (
-                      <div className="bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-100 text-xs space-y-1">
-                        <span className="font-medium text-emerald-900 block text-xs">
+                      <div className="bg-emerald-50/70 p-3.5 rounded-xl border border-emerald-100 text-sm space-y-1">
+                        <span className="font-medium text-emerald-900 block text-sm">
                           Submitted Clinical Second Opinion Notes:
                         </span>
                         <p className="text-slate-700 leading-relaxed">
@@ -1063,7 +1075,7 @@ export function ProviderClient({
               <h4 className="font-medium text-base text-slate-800">
                 No Active Consultations
               </h4>
-              <p className="text-xs max-w-sm mx-auto">
+              <p className="text-sm max-w-sm mx-auto">
                 No consultation requests yet.
               </p>
             </div>
@@ -1080,7 +1092,7 @@ export function ProviderClient({
                 Indian Medical Visa (e-Med) Invitation Letters (
                 {visaCases.length})
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-sm text-slate-500">
                 Upload hospital invitation letters.
               </p>
             </div>
@@ -1103,11 +1115,11 @@ export function ProviderClient({
                         <span className="font-medium text-sm text-slate-900">
                           {vc.case_number}
                         </span>
-                        <span className="bg-purple-50 text-purple-800 text-xs font-medium px-2 py-0.5 rounded-full border border-purple-200">
+                        <span className="bg-purple-50 text-purple-800 text-sm font-medium px-2 py-0.5 rounded-full border border-purple-200">
                           {vc.target_specialty}
                         </span>
                         <span
-                          className={`text-xs font-medium px-2.5 py-0.5 rounded-full ${
+                          className={`text-sm font-medium px-2.5 py-0.5 rounded-full ${
                             hasLetter
                               ? "bg-emerald-100 text-emerald-800"
                               : "bg-amber-100 text-amber-800"
@@ -1118,15 +1130,15 @@ export function ProviderClient({
                             : "Awaiting Hospital Letter"}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-600 mt-0.5">
+                      <p className="text-sm text-slate-600 mt-0.5">
                         Patient:{" "}
                         <strong>
                           {(vc.patient as any)?.full_name ||
                             "International Patient"}
                         </strong>{" "}
                         · Passport Country:{" "}
-                        <strong>{vc.passport_country || "Kenya"}</strong> ·
-                        Companions: <strong>{vc.companion_count ?? 1}</strong>
+                        <strong>{vc.passport_country || "Not provided"}</strong>{" "}
+                        · Companions: <strong>{vc.companion_count ?? 0}</strong>
                       </p>
                     </div>
 
@@ -1136,7 +1148,7 @@ export function ProviderClient({
                           href={vc.visa_letter_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 transition"
+                          className="bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition"
                         >
                           <FileCheck
                             strokeWidth={1.35}
@@ -1152,12 +1164,13 @@ export function ProviderClient({
                         <button
                           type="button"
                           onClick={() => {
+                            setFeedback("");
                             setIssuingVisaCase(vc);
                             setVisaRefNo(
-                              `BLK-VISA-${new Date().getFullYear()}-${vc.case_number.slice(-4)}`,
+                              `INV-${new Date().getFullYear()}-${vc.case_number.slice(-4)}`,
                             );
                           }}
-                          className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 transition shadow"
+                          className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition "
                         >
                           <Plus strokeWidth={1.35} className="w-3.5 h-3.5" />
                           <span>Issue Official Visa Letter</span>
@@ -1166,31 +1179,31 @@ export function ProviderClient({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
                     <div className="p-3 border-t border-slate-200/80">
-                      <span className="text-slate-400 block text-xs">
+                      <span className="text-slate-400 block text-sm">
                         Proposed Arrival:
                       </span>
                       <strong className="text-slate-800">
                         {vc.arrival_datetime
                           ? new Date(vc.arrival_datetime).toLocaleDateString()
-                          : "Nov 28, 2026"}
+                          : "Not provided"}
                       </strong>
                     </div>
                     <div className="p-3 border-t border-slate-200/80">
-                      <span className="text-slate-400 block text-xs">
+                      <span className="text-slate-400 block text-sm">
                         Flight No:
                       </span>
                       <strong className="text-slate-800">
-                        {vc.arrival_flight_number || "AI-992 (DXB -> DEL)"}
+                        {vc.arrival_flight_number || "Not provided"}
                       </strong>
                     </div>
                     <div className="p-3 border-t border-slate-200/80">
-                      <span className="text-slate-400 block text-xs">
+                      <span className="text-slate-400 block text-sm">
                         Hospital Desk Status:
                       </span>
                       <strong className="text-emerald-700">
-                        Admission Slot Pre-Reserved
+                        Check booking details
                       </strong>
                     </div>
                   </div>
@@ -1209,7 +1222,7 @@ export function ProviderClient({
               <h3 className="font-medium text-base text-slate-900">
                 Hospital Infrastructure & Bed Capacities
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-sm text-slate-500">
                 Update verified bed inventory and facility credentials on the
                 national registry.
               </p>
@@ -1227,29 +1240,30 @@ export function ProviderClient({
                     <h4 className="font-medium text-base text-slate-900">
                       {h.name}
                     </h4>
-                    <p className="text-xs text-slate-500">{h.city}, India</p>
+                    <p className="text-sm text-slate-500">{h.city}, India</p>
                   </div>
-                  <span className="bg-[#FAFAF9] text-[#0B5C4C] text-xs font-medium px-3 py-1 rounded-full border border-[#0B5C4C]/20">
+                  <span className="bg-[#FAFAF9] text-[#0B5C4C] text-sm font-medium px-3 py-1 rounded-full border border-[#0B5C4C]/20">
                     {h.accreditation?.join(" + ") || "JCI Accredited"}
                   </span>
                 </div>
 
                 <div className="p-4 flex items-center justify-between border-t border-slate-200/80">
                   <div>
-                    <span className="text-xs text-slate-400 block">
+                    <span className="text-sm text-slate-400 block">
                       Total Certified Beds
                     </span>
                     <strong className="text-2xl font-medium text-slate-900">
-                      {h.bed_count || 650} Beds
+                      {h.bed_count ?? "Not provided"} Beds
                     </strong>
                   </div>
                   <button
                     type="button"
                     onClick={() => {
+                      setFeedback("");
                       setEditingHospital(h);
                       setNewBedCount(h.bed_count?.toString() || "650");
                     }}
-                    className="bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition"
+                    className="bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-700 px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 transition"
                   >
                     <Edit
                       strokeWidth={1.35}
@@ -1273,7 +1287,7 @@ export function ProviderClient({
           onClose={() => setShowAddDoctorModal(false)}
           widthClass="max-w-xl"
         >
-          <div className="bg-white rounded-xl max-w-xl w-full p-6 sm:p-8 shadow-sm space-y-5 max-h-[90vh] overflow-y-auto text-xs">
+          <div className="bg-white rounded-xl max-w-xl w-full p-6 sm:p-8  space-y-5 max-h-[90vh] overflow-y-auto text-sm">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
                 <Stethoscope
@@ -1304,7 +1318,7 @@ export function ProviderClient({
                     placeholder="e.g. Dr. Rajesh Sharma"
                     value={docName}
                     onChange={(e) => setDocName(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1317,7 +1331,7 @@ export function ProviderClient({
                     placeholder="e.g. MCI-18492"
                     value={docRegNumber}
                     onChange={(e) => setDocRegNumber(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
               </div>
@@ -1332,7 +1346,7 @@ export function ProviderClient({
                     required
                     value={docSpecialty}
                     onChange={(e) => setDocSpecialty(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1343,7 +1357,7 @@ export function ProviderClient({
                     type="text"
                     value={docSubSpecialty}
                     onChange={(e) => setDocSubSpecialty(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
               </div>
@@ -1358,7 +1372,7 @@ export function ProviderClient({
                     required
                     value={docQualifications}
                     onChange={(e) => setDocQualifications(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1370,7 +1384,7 @@ export function ProviderClient({
                     required
                     value={docExp}
                     onChange={(e) => setDocExp(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1382,7 +1396,7 @@ export function ProviderClient({
                     required
                     value={docFee}
                     onChange={(e) => setDocFee(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
               </div>
@@ -1395,7 +1409,7 @@ export function ProviderClient({
                   type="text"
                   value={docLanguages}
                   onChange={(e) => setDocLanguages(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -1409,7 +1423,7 @@ export function ProviderClient({
                     type="button"
                     onClick={handleScanDoctorBio}
                     disabled={scanningDocBio || !docBio.trim()}
-                    className="text-[#0B5C4C] font-medium text-xs flex items-center gap-1 hover:underline"
+                    className="text-[#0B5C4C] font-medium text-sm flex items-center gap-1 hover:underline"
                   >
                     <Sparkles strokeWidth={1.35} className="w-3.5 h-3.5" />
                     <span>
@@ -1424,12 +1438,12 @@ export function ProviderClient({
                   required
                   value={docBio}
                   onChange={(e) => setDocBio(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
 
                 {docBioScanResult && (
                   <div
-                    className={`p-3.5 rounded-2xl border text-xs space-y-1.5 ${
+                    className={`p-3.5 rounded-xl border text-sm space-y-1.5 ${
                       docBioScanResult.has_prohibited_superlatives
                         ? "bg-rose-50 border-rose-200 text-rose-900"
                         : "bg-emerald-50 border-emerald-200 text-emerald-900"
@@ -1460,13 +1474,13 @@ export function ProviderClient({
                     </div>
                     {docBioScanResult.flagged_terms &&
                       docBioScanResult.flagged_terms.length > 0 && (
-                        <div className="text-xs">
+                        <div className="text-sm">
                           <strong>Prohibited Words:</strong>{" "}
                           {docBioScanResult.flagged_terms.join(", ")}
                         </div>
                       )}
                     {docBioScanResult.suggested_rewrite && (
-                      <div className="bg-white p-2.5 rounded-xl border border-slate-200/80 text-xs text-slate-800">
+                      <div className="bg-white p-2.5 rounded-xl border border-slate-200/80 text-sm text-slate-800">
                         <strong>Suggested Rewrite:</strong>{" "}
                         {docBioScanResult.suggested_rewrite}
                       </div>
@@ -1486,7 +1500,7 @@ export function ProviderClient({
                 <button
                   type="submit"
                   disabled={addingDoctor}
-                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium shadow"
+                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium "
                 >
                   {addingDoctor ? "Onboarding..." : "Confirm & Add Specialist"}
                 </button>
@@ -1505,7 +1519,7 @@ export function ProviderClient({
           onClose={() => setEditingDoctor(null)}
           widthClass="max-w-md"
         >
-          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-sm space-y-4 text-xs">
+          <div className="bg-white rounded-xl max-w-md w-full p-6  space-y-4 text-sm">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-medium text-base text-slate-900">
                 Edit Specialist: {editingDoctor.full_name}
@@ -1528,7 +1542,7 @@ export function ProviderClient({
                   required
                   value={editFee}
                   onChange={(e) => setEditFee(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -1541,7 +1555,7 @@ export function ProviderClient({
                   required
                   value={editExp}
                   onChange={(e) => setEditExp(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -1553,7 +1567,7 @@ export function ProviderClient({
                   type="text"
                   value={editQualifications}
                   onChange={(e) => setEditQualifications(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -1568,7 +1582,7 @@ export function ProviderClient({
                 <button
                   type="submit"
                   disabled={savingDoctorEdit}
-                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium shadow"
+                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium "
                 >
                   {savingDoctorEdit ? "Saving..." : "Save Changes"}
                 </button>
@@ -1590,7 +1604,7 @@ export function ProviderClient({
           }}
           widthClass="max-w-xl"
         >
-          <div className="bg-white rounded-xl max-w-xl w-full p-6 sm:p-8 shadow-sm space-y-4 max-h-[90vh] overflow-y-auto text-xs">
+          <div className="bg-white rounded-xl max-w-xl w-full p-6 sm:p-8  space-y-4 max-h-[90vh] overflow-y-auto text-sm">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
                 <Send strokeWidth={1.35} className="w-5 h-5 text-[#0B5C4C]" />
@@ -1602,6 +1616,7 @@ export function ProviderClient({
               <button
                 type="button"
                 onClick={() => {
+                  setFeedback("");
                   setSelectedRfq(null);
                   setAutoDraftRationale(null);
                 }}
@@ -1612,26 +1627,26 @@ export function ProviderClient({
             </div>
 
             <div className="p-3 space-y-1 border-t border-slate-200/80">
-              <span className="text-slate-400 block text-xs">Patient:</span>
+              <span className="text-slate-400 block text-sm">Patient:</span>
               <strong className="text-slate-900">
                 {(selectedRfq.case?.patient as any)?.full_name ||
                   "International Patient"}
               </strong>
-              <p className="text-slate-600 text-xs">
+              <p className="text-slate-600 text-sm">
                 {selectedRfq.case?.condition_summary}
               </p>
             </div>
 
             <div className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-t border-slate-200/80">
               <div>
-                <div className="font-medium text-[#0B1F3A] text-xs flex items-center gap-1.5">
+                <div className="font-medium text-[#0B1F3A] text-sm flex items-center gap-1.5">
                   <Sparkles
                     strokeWidth={1.35}
                     className="w-3.5 h-3.5 text-[#0B5C4C]"
                   />
                   <span>AI Package Matcher</span>
                 </div>
-                <p className="text-xs text-slate-600">
+                <p className="text-sm text-slate-600">
                   Pre-fill specialist, USD cost, stay days & exclusions from{" "}
                   {hospital.name} catalog.
                 </p>
@@ -1640,7 +1655,7 @@ export function ProviderClient({
                 type="button"
                 onClick={handleAutoDraftQuote}
                 disabled={autoDraftingQuote}
-                className="bg-[#0B1F3A] hover:bg-[#1a2f4d] disabled:opacity-60 text-white px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 transition shrink-0 cursor-pointer"
+                className="bg-[#0B1F3A] hover:bg-[#1a2f4d] disabled:opacity-60 text-white px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition shrink-0 cursor-pointer"
               >
                 <Sparkles
                   strokeWidth={1.35}
@@ -1655,7 +1670,7 @@ export function ProviderClient({
             </div>
 
             {autoDraftRationale && (
-              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-xs text-emerald-900 flex items-start gap-2">
+              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-sm text-emerald-900 flex items-start gap-2">
                 <CheckCircle2
                   strokeWidth={1.35}
                   className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"
@@ -1672,7 +1687,7 @@ export function ProviderClient({
                 <select
                   value={quoteDoctorId}
                   onChange={(e) => setQuoteDoctorId(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 >
                   {doctors.map((d) => (
                     <option key={d.id} value={d.id}>
@@ -1691,7 +1706,7 @@ export function ProviderClient({
                   required
                   value={quoteProcedure}
                   onChange={(e) => setQuoteProcedure(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -1705,7 +1720,7 @@ export function ProviderClient({
                     required
                     value={quoteAmount}
                     onChange={(e) => setQuoteAmount(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1717,7 +1732,7 @@ export function ProviderClient({
                     required
                     value={quoteStayDays}
                     onChange={(e) => setQuoteStayDays(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1729,7 +1744,7 @@ export function ProviderClient({
                     required
                     value={quoteIcuDays}
                     onChange={(e) => setQuoteIcuDays(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
               </div>
@@ -1743,7 +1758,7 @@ export function ProviderClient({
                   required
                   value={quoteInclusions}
                   onChange={(e) => setQuoteInclusions(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -1756,11 +1771,11 @@ export function ProviderClient({
                   required
                   value={quoteExclusions}
                   onChange={(e) => setQuoteExclusions(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
-              <div className="p-3 text-xs text-[#0B5C4C] border-t border-slate-200/80">
+              <div className="p-3 text-sm text-[#0B5C4C] border-t border-slate-200/80">
                 ℹ️ Once submitted, the quote enters <strong>draft</strong>{" "}
                 status for MedBridge clinical coordinator verification before
                 release to the patient.
@@ -1777,7 +1792,7 @@ export function ProviderClient({
                 <button
                   type="submit"
                   disabled={submittingQuote}
-                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium shadow"
+                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium "
                 >
                   {submittingQuote
                     ? "Submitting..."
@@ -1798,7 +1813,7 @@ export function ProviderClient({
           onClose={() => setConfirmingConsult(null)}
           widthClass="max-w-md"
         >
-          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-sm space-y-4 text-xs">
+          <div className="bg-white rounded-xl max-w-md w-full p-6  space-y-4 text-sm">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-medium text-base text-slate-900">
                 Confirm Teleconsultation Slot
@@ -1821,7 +1836,7 @@ export function ProviderClient({
                   required
                   value={confirmedSlot}
                   onChange={(e) => setConfirmedSlot(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -1834,7 +1849,7 @@ export function ProviderClient({
                   required
                   value={meetingLink}
                   onChange={(e) => setMeetingLink(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -1849,7 +1864,7 @@ export function ProviderClient({
                 <button
                   type="submit"
                   disabled={confirmingSlot}
-                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium shadow"
+                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium "
                 >
                   {confirmingSlot
                     ? "Confirming..."
@@ -1870,7 +1885,7 @@ export function ProviderClient({
           onClose={() => setNotesConsult(null)}
           widthClass="max-w-lg"
         >
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-sm space-y-4 text-xs">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6  space-y-4 text-sm">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-medium text-base text-slate-900">
                 Record specialist opinion
@@ -1894,7 +1909,7 @@ export function ProviderClient({
                   required
                   value={doctorNotes}
                   onChange={(e) => setDoctorNotes(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none leading-relaxed"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none leading-relaxed"
                 />
               </div>
 
@@ -1909,7 +1924,7 @@ export function ProviderClient({
                 <button
                   type="submit"
                   disabled={submittingNotes}
-                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium shadow"
+                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium "
                 >
                   {submittingNotes
                     ? "Submitting..."
@@ -1930,7 +1945,7 @@ export function ProviderClient({
           onClose={() => setIssuingVisaCase(null)}
           widthClass="max-w-md"
         >
-          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-sm space-y-4 text-xs">
+          <div className="bg-white rounded-xl max-w-md w-full p-6  space-y-4 text-sm">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
                 <FileCheck
@@ -1959,7 +1974,7 @@ export function ProviderClient({
                   required
                   value={visaRefNo}
                   onChange={(e) => setVisaRefNo(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none font-mono"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none font-mono"
                 />
               </div>
 
@@ -1972,7 +1987,7 @@ export function ProviderClient({
                   required
                   value={visaSignatory}
                   onChange={(e) => setVisaSignatory(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -1985,7 +2000,7 @@ export function ProviderClient({
                   required
                   value={visaDocUrl}
                   onChange={(e) => setVisaDocUrl(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -2000,7 +2015,7 @@ export function ProviderClient({
                 <button
                   type="submit"
                   disabled={issuingVisa}
-                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium shadow"
+                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium "
                 >
                   {issuingVisa ? "Issuing..." : "Issue & Send to Patient"}
                 </button>
@@ -2019,7 +2034,7 @@ export function ProviderClient({
           onClose={() => setEditingHospital(null)}
           widthClass="max-w-xl"
         >
-          <div className="bg-white rounded-xl max-w-sm w-full p-6 shadow-sm space-y-4 text-xs">
+          <div className="bg-white rounded-xl max-w-sm w-full p-6  space-y-4 text-sm">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-medium text-base text-slate-900">
                 Update Bed Count
@@ -2042,7 +2057,7 @@ export function ProviderClient({
                   required
                   value={newBedCount}
                   onChange={(e) => setNewBedCount(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -2057,7 +2072,7 @@ export function ProviderClient({
                 <button
                   type="submit"
                   disabled={savingCapacity}
-                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium shadow"
+                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium "
                 >
                   {savingCapacity ? "Updating..." : "Save"}
                 </button>

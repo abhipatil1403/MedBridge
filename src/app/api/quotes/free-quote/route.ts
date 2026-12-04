@@ -8,8 +8,12 @@ import {
 export const dynamic = "force-dynamic";
 export async function POST(req: NextRequest) {
   try {
-    const form = await req.formData();
+    const form = req.headers.get("content-type")?.includes("application/json")
+      ? new Map(Object.entries(await req.json()))
+      : await req.formData();
     const text = (key: string) => String(form.get(key) || "").trim();
+    if (!text("notes") && !text("procedureName"))
+      throw new Error("Describe your treatment or medical question.");
     const patient = await resolveInquiryPatient({
       name: text("patientName"),
       email: text("patientEmail"),

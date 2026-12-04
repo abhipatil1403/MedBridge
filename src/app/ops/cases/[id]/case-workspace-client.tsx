@@ -1,4 +1,5 @@
 "use client";
+import { uploadReport } from "@/lib/report-upload";
 import { EditorialDialog } from "@/components/editorial-dialog";
 
 import { useState, useEffect } from "react";
@@ -76,6 +77,7 @@ export function CaseWorkspaceClient({
   hospitals: any[];
   doctors: any[];
 }) {
+  const [feedback, setFeedback] = useState("");
   const [currentCase, setCurrentCase] = useState<Case>(initialCase);
   const [quotes, setQuotes] = useState<Quote[]>(initialQuotes);
 
@@ -110,11 +112,9 @@ export function CaseWorkspaceClient({
   const [selectedDoctorId, setSelectedDoctorId] = useState(
     doctors[0]?.id || "",
   );
-  const [treatmentPlan, setTreatmentPlan] = useState(
-    "Coronary Artery Bypass Graft (CABG) with 7 Days Inpatient Care",
-  );
-  const [quoteAmount, setQuoteAmount] = useState("5800");
-  const [stayDays, setStayDays] = useState("7");
+  const [treatmentPlan, setTreatmentPlan] = useState("");
+  const [quoteAmount, setQuoteAmount] = useState("");
+  const [stayDays, setStayDays] = useState("");
   const [submittingQuote, setSubmittingQuote] = useState(false);
 
   // RFQ Dispatch to Hospital IPD modal
@@ -128,19 +128,17 @@ export function CaseWorkspaceClient({
 
   // Quote Verification Checklist Modal
   const [verifyingQuote, setVerifyingQuote] = useState<Quote | null>(null);
-  const [chkInclusions, setChkInclusions] = useState(true);
-  const [chkStay, setChkStay] = useState(true);
-  const [chkPriceBenchmark, setChkPriceBenchmark] = useState(true);
-  const [chkSpecialistReg, setChkSpecialistReg] = useState(true);
-  const [verificationNotes, setVerificationNotes] = useState(
-    "Verified against MedBridge clinical guidelines and NABH hospital fee benchmarks.",
-  );
+  const [chkInclusions, setChkInclusions] = useState(false);
+  const [chkStay, setChkStay] = useState(false);
+  const [chkPriceBenchmark, setChkPriceBenchmark] = useState(false);
+  const [chkSpecialistReg, setChkSpecialistReg] = useState(false);
+  const [verificationNotes, setVerificationNotes] = useState("");
   const [submittingVerification, setSubmittingVerification] = useState(false);
 
   // Visa Request state
   const [requestingVisa, setRequestingVisa] = useState(false);
 
-  // Next-Best-Questions state (OPSAI-3)
+  // Next-Best-Questions state
   const [generatingQuestions, setGeneratingQuestions] = useState(false);
   const [nextQuestions, setNextQuestions] = useState<any>(null);
 
@@ -201,12 +199,12 @@ export function CaseWorkspaceClient({
       if (!res.ok) throw new Error(data.error);
       setCurrentCase((prev) => ({ ...prev, ...data.case }));
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Stage update failed");
+      setFeedback(e instanceof Error ? e.message : "Stage update failed");
     }
   };
   const handleVisaStatusChange = async (status: string) => {
     if (status !== "requested") {
-      alert("The hospital issues the letter from its provider desk.");
+      setFeedback("The hospital issues the letter from its provider desk.");
       return;
     }
     try {
@@ -219,7 +217,7 @@ export function CaseWorkspaceClient({
       if (!res.ok) throw new Error(data.error);
       setCurrentCase((prev) => ({ ...prev, ...data.case }));
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Visa request failed");
+      setFeedback(e instanceof Error ? e.message : "Visa request failed");
     }
   };
 
@@ -266,11 +264,11 @@ export function CaseWorkspaceClient({
       setQuoteRequests((prev) => [newRfq, ...prev]);
       setCurrentCase((prev) => ({ ...prev, stage: "4_quote_requested" }));
       setShowRfqModal(false);
-      alert(
+      setFeedback(
         `Quote Request (RFQ) successfully dispatched to ${hospObj?.name || "hospital"} IPD desk!`,
       );
     } catch (err: any) {
-      alert("Error dispatching RFQ: " + err.message);
+      setFeedback("Error dispatching RFQ: " + err.message);
     } finally {
       setDispatchingRfq(false);
     }
@@ -280,7 +278,7 @@ export function CaseWorkspaceClient({
   const handleVerifyQuote = async () => {
     if (!verifyingQuote || submittingVerification) return;
     if (!chkInclusions || !chkStay || !chkPriceBenchmark) {
-      alert(
+      setFeedback(
         "Please check all critical clinical and pricing verification boxes before approving.",
       );
       return;
@@ -311,11 +309,11 @@ export function CaseWorkspaceClient({
       );
       setCurrentCase((prev) => ({ ...prev, stage: "5_quote_sent" }));
       setVerifyingQuote(null);
-      alert(
+      setFeedback(
         "Hospital quote verified and released to patient! Patient can now review and accept in portal.",
       );
     } catch (err: any) {
-      alert("Verification error: " + err.message);
+      setFeedback("Verification error: " + err.message);
     } finally {
       setSubmittingVerification(false);
     }
@@ -339,11 +337,11 @@ export function CaseWorkspaceClient({
         ...prev,
         visa_invitation_status: "requested",
       }));
-      alert(
+      setFeedback(
         "Medical Visa invitation letter requested from hospital! The hospital desk has been notified.",
       );
     } catch (err: any) {
-      alert("Error: " + err.message);
+      setFeedback("Error: " + err.message);
     } finally {
       setRequestingVisa(false);
     }
@@ -367,11 +365,11 @@ export function CaseWorkspaceClient({
         setLogisticsTasks(data.tasks);
       }
       setPartnerDispatched(data);
-      alert(
+      setFeedback(
         "Ground partner successfully dispatched! Airport pickup & interpreter tasks created under DPDP privacy shield.",
       );
     } catch (err: any) {
-      alert("Dispatch error: " + err.message);
+      setFeedback("Dispatch error: " + err.message);
     } finally {
       setDispatchingPartner(false);
     }
@@ -399,11 +397,11 @@ export function CaseWorkspaceClient({
         setMessages((prev) => [...prev, data.message]);
       }
       setShowWhatsAppModal(false);
-      alert(
+      setFeedback(
         "Simulated inbound WhatsApp reply successfully delivered to case timeline!",
       );
     } catch (err: any) {
-      alert("WhatsApp simulation error: " + err.message);
+      setFeedback("WhatsApp simulation error: " + err.message);
     } finally {
       setSimulatingWa(false);
     }
@@ -416,7 +414,9 @@ export function CaseWorkspaceClient({
       return;
     }
     if (!doc.storage_path) {
-      alert(`Simulated record: ${doc.file_name || doc.name}`);
+      setFeedback(
+        "No original file is available for this record. Request the file from the care team.",
+      );
       return;
     }
     setDownloadingDocId(doc.id || doc.name);
@@ -430,13 +430,13 @@ export function CaseWorkspaceClient({
       if (data.signedUrl) {
         window.open(data.signedUrl, "_blank");
       } else {
-        alert(
+        setFeedback(
           "Could not generate signed download link: " +
             (data.error || "Check vault credentials"),
         );
       }
     } catch (err: any) {
-      alert("Error fetching signed download URL: " + err.message);
+      setFeedback("Error fetching signed download URL: " + err.message);
     } finally {
       setDownloadingDocId(null);
     }
@@ -449,20 +449,7 @@ export function CaseWorkspaceClient({
 
     setUploadingDoc(true);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("caseId", currentCase.id);
-      formData.append("category", "discharge_summary");
-      formData.append("analyzeWithAi", "true");
-
-      const res = await fetch("/api/vault/upload", {
-        method: "POST",
-        body: formData,
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || "Upload failed");
-      }
+      const data = await uploadReport(file, currentCase.id, "other", true);
 
       if (data.document) {
         setDocuments((prev) => [
@@ -470,16 +457,16 @@ export function CaseWorkspaceClient({
           ...prev,
         ]);
       }
-      alert(`File "${file.name}" uploaded to case-vault and AI structured!`);
+      setFeedback(`File "${file.name}" saved to the document vault.`);
     } catch (err: any) {
-      alert("Upload error: " + err.message);
+      setFeedback("Upload error: " + err.message);
     } finally {
       setUploadingDoc(false);
       e.target.value = "";
     }
   };
 
-  // Generate Stage-Aware Next-Best-Questions (OPSAI-3)
+  // Generate Stage-Aware Next-Best-Questions
   const handleFetchNextQuestions = async () => {
     setGeneratingQuestions(true);
     try {
@@ -496,7 +483,7 @@ export function CaseWorkspaceClient({
       const data = await res.json();
       setNextQuestions(data);
     } catch (e: any) {
-      alert("Error fetching next questions: " + e.message);
+      setFeedback("Error fetching next questions: " + e.message);
     } finally {
       setGeneratingQuestions(false);
     }
@@ -524,7 +511,7 @@ export function CaseWorkspaceClient({
       setQuotes((prev) => [data.quote, ...prev]);
       setShowQuoteModal(false);
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Quote creation failed");
+      setFeedback(e instanceof Error ? e.message : "Quote creation failed");
     } finally {
       setSubmittingQuote(false);
     }
@@ -545,7 +532,7 @@ export function CaseWorkspaceClient({
       setMessages((prev) => [...prev, data.message]);
       setNewMessage("");
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Message failed");
+      setFeedback(e instanceof Error ? e.message : "Message failed");
     } finally {
       setSendingMsg(false);
     }
@@ -585,7 +572,7 @@ export function CaseWorkspaceClient({
       setEditableRfqNotes(notesMap);
       setOrchestratorStep("Step 3: Human-in-the-Loop Gate Ready for Approval");
     } catch (err: any) {
-      alert("Autonomous Orchestrator Error: " + err.message);
+      setFeedback("Autonomous Orchestrator Error: " + err.message);
       setShowOrchestratorDrawer(false);
     } finally {
       clearTimeout(stepTimer);
@@ -609,7 +596,7 @@ export function CaseWorkspaceClient({
       .filter(Boolean);
 
     if (selected.length === 0) {
-      alert("Please select at least 1 hospital RFQ to dispatch.");
+      setFeedback("Please select at least 1 hospital RFQ to dispatch.");
       return;
     }
 
@@ -639,7 +626,7 @@ export function CaseWorkspaceClient({
       setCurrentCase((prev) => ({ ...prev, stage: "4_quote_requested" }));
       setShowOrchestratorDrawer(false);
     } catch (err: any) {
-      alert("Error dispatching RFQs: " + err.message);
+      setFeedback("Error dispatching RFQs: " + err.message);
     } finally {
       setDispatchingAllRfqs(false);
     }
@@ -661,7 +648,7 @@ export function CaseWorkspaceClient({
       setAuditResult(data);
       setEditablePatientBrief(data.patient_comparison_brief || "");
     } catch (err: any) {
-      alert("Quote Audit Error: " + err.message);
+      setFeedback("Quote Audit Error: " + err.message);
       setShowAuditDrawer(false);
     } finally {
       setAuditingQuotes(false);
@@ -695,7 +682,7 @@ export function CaseWorkspaceClient({
       setCurrentCase((prev) => ({ ...prev, stage: "5_quote_sent" }));
       setShowAuditDrawer(false);
     } catch (err: any) {
-      alert("Error releasing comparison brief: " + err.message);
+      setFeedback("Error releasing comparison brief: " + err.message);
     } finally {
       setReleasingBrief(false);
     }
@@ -716,10 +703,18 @@ export function CaseWorkspaceClient({
 
   return (
     <div className="space-y-6">
+      {feedback && (
+        <p
+          role="status"
+          className="fixed bottom-5 left-5 right-5 z-[150] mx-auto max-w-xl rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-700 shadow-lg"
+        >
+          {feedback}
+        </p>
+      )}
       {/* TOP COMMAND STRIP: Case Status & Quick Actions */}
       <div className="bg-white rounded-xl p-5 border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#FAFAF9] text-[#0B5C4C] flex items-center justify-center font-medium">
+          <div className="w-11 h-11 rounded-xl bg-[#FAFAF9] text-[#0B5C4C] flex items-center justify-center font-medium">
             <UserSquare2 strokeWidth={1.35} className="w-6 h-6" />
           </div>
           <div>
@@ -728,21 +723,21 @@ export function CaseWorkspaceClient({
                 {(currentCase.patient as any)?.full_name ||
                   "International Patient"}
               </h2>
-              <span className="bg-blue-50 text-blue-800 text-xs font-medium px-2 py-0.5 rounded-full border border-blue-200">
+              <span className="bg-blue-50 text-blue-800 text-sm font-medium px-2 py-0.5 rounded-full border border-blue-200">
                 Tier: {currentCase.tier}
               </span>
-              <span className="bg-[#FAFAF9] text-[#0B5C4C] text-xs font-medium px-2 py-0.5 rounded-full border border-[#0B5C4C]/20">
+              <span className="bg-[#FAFAF9] text-[#0B5C4C] text-sm font-medium px-2 py-0.5 rounded-full border border-[#0B5C4C]/20">
                 {currentCase.target_specialty}
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-sm text-slate-500 mt-0.5">
               Case Ref:{" "}
               <strong className="text-slate-800 font-mono">
                 {currentCase.case_number}
               </strong>{" "}
               · Passport Country:{" "}
               <strong className="text-slate-700">
-                {currentCase.passport_country || "Kenya"}
+                {currentCase.passport_country || "Not provided"}
               </strong>{" "}
               · Preferred City:{" "}
               <strong className="text-slate-700">
@@ -757,7 +752,7 @@ export function CaseWorkspaceClient({
           <button
             type="button"
             onClick={() => setShowRfqModal(true)}
-            className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 transition"
+            className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition"
           >
             <Send strokeWidth={1.35} className="w-3.5 h-3.5" />
             <span>Dispatch RFQ to Hospital IPD</span>
@@ -766,7 +761,7 @@ export function CaseWorkspaceClient({
           <button
             type="button"
             onClick={() => setShowQuoteModal(true)}
-            className="bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-800 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition"
+            className="bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-800 px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 transition"
           >
             <Plus strokeWidth={1.35} className="w-3.5 h-3.5 text-[#0B5C4C]" />
             <span>Direct Binding Quote</span>
@@ -776,7 +771,7 @@ export function CaseWorkspaceClient({
             type="button"
             onClick={handle1ClickDispatchLogistics}
             disabled={dispatchingPartner}
-            className="bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 transition"
+            className="bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition"
           >
             <Truck strokeWidth={1.35} className="w-3.5 h-3.5" />
             <span>
@@ -786,21 +781,23 @@ export function CaseWorkspaceClient({
             </span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => setShowWhatsAppModal(true)}
-            className="bg-[#25D366] hover:bg-[#1ebd5a] text-white px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 transition cursor-pointer"
-          >
-            <MessageCircle strokeWidth={1.35} className="w-3.5 h-3.5" />
-            <span>Simulate WhatsApp Inbound</span>
-          </button>
+          {process.env.NODE_ENV !== "production" && (
+            <button
+              type="button"
+              onClick={() => setShowWhatsAppModal(true)}
+              className="bg-[#25D366] hover:bg-[#1ebd5a] text-white px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <MessageCircle strokeWidth={1.35} className="w-3.5 h-3.5" />
+              <span>Simulate WhatsApp Inbound</span>
+            </button>
+          )}
         </div>
       </div>
 
       {/* AUTONOMOUS CASE ORCHESTRATOR ACTION BAR */}
-      <div className="bg-gradient-to-r from-[#0B1F3A] via-[#13253e] to-[#163344] rounded-xl p-4 sm:p-5 border border-[#0B5C4C]/40 text-white shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-gradient-to-r from-[#0B1F3A] via-[#13253e] to-[#163344] rounded-xl p-4 sm:p-5 border border-[#0B5C4C]/40 text-white  flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-[#0B5C4C] flex items-center justify-center shrink-0 shadow">
+          <div className="w-11 h-11 rounded-xl bg-[#0B5C4C] flex items-center justify-center shrink-0 ">
             <Bot strokeWidth={1.35} className="w-6 h-6 text-white" />
           </div>
           <div>
@@ -808,11 +805,11 @@ export function CaseWorkspaceClient({
               <h3 className="text-sm sm:text-base font-medium tracking-tight">
                 Autonomous Case Orchestrator Agent
               </h3>
-              <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-medium px-2.5 py-0.5 rounded-full">
+              <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-sm font-medium px-2.5 py-0.5 rounded-full">
                 Groq Multi-Step Workflow
               </span>
             </div>
-            <p className="text-xs text-gray-300 mt-0.5">
+            <p className="text-sm text-gray-300 mt-0.5">
               Review matched hospitals and approve RFQs.
             </p>
           </div>
@@ -822,7 +819,7 @@ export function CaseWorkspaceClient({
           type="button"
           onClick={handleRunAutonomousOrchestrator}
           disabled={orchestrating}
-          className="bg-[#0B5C4C] hover:bg-[#094A3D] disabled:opacity-60 text-white px-5 py-2.5 rounded-2xl text-xs font-medium flex items-center justify-center gap-2 transition shadow-sm shrink-0 cursor-pointer"
+          className="bg-[#0B5C4C] hover:bg-[#094A3D] disabled:opacity-60 text-white px-5 py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition  shrink-0 cursor-pointer"
         >
           {orchestrating ? (
             <RefreshCw strokeWidth={1.35} className="w-4 h-4 animate-spin" />
@@ -843,22 +840,22 @@ export function CaseWorkspaceClient({
           {/* Clinical Case Profile */}
           <div className="bg-white rounded-xl p-5 border border-slate-200/80 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200/80">
-              <span className="text-xs font-medium uppercase tracking-wider text-[#0B5C4C]">
+              <span className="text-sm font-medium uppercase tracking-wider text-[#0B5C4C]">
                 Clinical Summary
               </span>
-              <span className="text-xs font-medium text-slate-400">
+              <span className="text-sm font-medium text-slate-400">
                 Intake Engine
               </span>
             </div>
 
-            <div className="space-y-2 text-xs">
+            <div className="space-y-2 text-sm">
               <p className="text-slate-700 bg-slate-50 p-3.5 rounded-xl border leading-relaxed">
                 {currentCase.condition_summary}
               </p>
 
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <div className="p-2.5 border-t border-slate-200/80">
-                  <span className="text-slate-400 block text-xs">
+                  <span className="text-slate-400 block text-sm">
                     Target Specialty
                   </span>
                   <span className="font-medium text-slate-800">
@@ -866,7 +863,7 @@ export function CaseWorkspaceClient({
                   </span>
                 </div>
                 <div className="p-2.5 border-t border-slate-200/80">
-                  <span className="text-slate-400 block text-xs">
+                  <span className="text-slate-400 block text-sm">
                     Preferred Hub
                   </span>
                   <span className="font-medium text-slate-800">
@@ -876,28 +873,32 @@ export function CaseWorkspaceClient({
               </div>
 
               <div className="p-2.5 flex items-center justify-between border-t border-slate-200/80">
-                <span className="text-slate-400 text-xs">Budget Target:</span>
-                <PriceDisplay
-                  amount={currentCase.budget_min_usd || 4500}
-                  maxAmount={currentCase.budget_max_usd || 7500}
-                  className="font-medium text-slate-900"
-                />
+                <span className="text-slate-400 text-sm">Budget Target:</span>
+                {currentCase.budget_min_usd != null ? (
+                  <PriceDisplay
+                    amount={currentCase.budget_min_usd}
+                    maxAmount={currentCase.budget_max_usd ?? undefined}
+                    className="font-medium text-slate-900"
+                  />
+                ) : (
+                  <span>Not provided</span>
+                )}
               </div>
             </div>
           </div>
 
           {/* 10-Stage Workflow Control */}
-          <div className="bg-white rounded-xl p-5 border border-slate-200/80 space-y-3 text-xs">
+          <div className="bg-white rounded-xl p-5 border border-slate-200/80 space-y-3 text-sm">
             <div className="flex items-center justify-between">
               <h4 className="font-medium text-sm text-slate-900">
                 Journey Stage Control
               </h4>
-              <span className="text-xs text-slate-400">Active Stage</span>
+              <span className="text-sm text-slate-400">Active Stage</span>
             </div>
             <select
               value={currentCase.stage}
               onChange={(e) => handleStageChange(e.target.value as CaseStage)}
-              className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+              className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm font-medium text-slate-800 focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
             >
               {STAGES.map((s) => (
                 <option key={s.key} value={s.key}>
@@ -913,7 +914,7 @@ export function CaseWorkspaceClient({
                   e-Med Visa Invitation:
                 </span>
                 <span
-                  className={`text-xs font-medium px-2 py-0.5 rounded-full uppercase ${
+                  className={`text-sm font-medium px-2 py-0.5 rounded-full uppercase ${
                     currentCase.visa_invitation_status === "issued"
                       ? "bg-emerald-100 text-emerald-800"
                       : currentCase.visa_invitation_status === "requested"
@@ -930,7 +931,7 @@ export function CaseWorkspaceClient({
                   href={currentCase.visa_letter_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 p-2.5 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5 transition"
+                  className="w-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 p-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-1.5 transition"
                 >
                   <FileCheck
                     strokeWidth={1.35}
@@ -950,7 +951,7 @@ export function CaseWorkspaceClient({
                     requestingVisa ||
                     currentCase.visa_invitation_status === "requested"
                   }
-                  className="w-full bg-[#FAFAF9] hover:bg-[#e0f7f2] border border-[#0B5C4C]/30 text-[#0B5C4C] p-2.5 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5 transition"
+                  className="w-full bg-[#FAFAF9] hover:bg-[#e0f7f2] border border-[#0B5C4C]/30 text-[#0B5C4C] p-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-1.5 transition"
                 >
                   <Plane strokeWidth={1.35} className="w-4 h-4" />
                   <span>
@@ -968,13 +969,13 @@ export function CaseWorkspaceClient({
                 <span className="font-medium text-slate-700">
                   Patient Arrival Schedule
                 </span>
-                <span className="text-xs text-slate-400">Flight & Hotel</span>
+                <span className="text-sm text-slate-400">Flight & Hotel</span>
               </div>
-              <div className="p-3 space-y-1.5 text-xs border-t border-slate-200/80">
+              <div className="p-3 space-y-1.5 text-sm border-t border-slate-200/80">
                 <div className="flex justify-between">
                   <span className="text-slate-400">Flight No:</span>
                   <strong className="text-slate-800">
-                    {currentCase.arrival_flight_number || "AI-992 (DXB -> DEL)"}
+                    {currentCase.arrival_flight_number || "Not provided"}
                   </strong>
                 </div>
                 <div className="flex justify-between">
@@ -982,7 +983,7 @@ export function CaseWorkspaceClient({
                   <strong className="text-slate-800">
                     {currentCase.arrival_datetime
                       ? new Date(currentCase.arrival_datetime).toLocaleString()
-                      : "Nov 28, 2026, 04:30 AM"}
+                      : "Not provided"}
                   </strong>
                 </div>
                 <div className="flex justify-between">
@@ -1002,7 +1003,7 @@ export function CaseWorkspaceClient({
           </div>
 
           {/* Real Document Vault & Fast Upload */}
-          <div className="bg-white rounded-xl p-5 border border-slate-200/80 space-y-3 text-xs">
+          <div className="bg-white rounded-xl p-5 border border-slate-200/80 space-y-3 text-sm">
             <div className="flex items-center justify-between pb-2 border-b border-slate-200/80">
               <div className="flex items-center gap-2">
                 <FileText
@@ -1013,7 +1014,16 @@ export function CaseWorkspaceClient({
                   Case Documents Vault ({documents.length})
                 </h4>
               </div>
-              <label className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-2.5 py-1 rounded-xl text-xs font-medium cursor-pointer transition flex items-center gap-1">
+              <label
+                tabIndex={0}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    event.currentTarget.querySelector("input")?.click();
+                  }
+                }}
+                className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-2.5 py-1 rounded-xl text-sm font-medium cursor-pointer transition flex items-center gap-1"
+              >
                 <Upload strokeWidth={1.35} className="w-3 h-3" />
                 <span>{uploadingDoc ? "Uploading..." : "Upload"}</span>
                 <input
@@ -1021,7 +1031,8 @@ export function CaseWorkspaceClient({
                   accept=".pdf,.png,.jpg,.jpeg,.txt"
                   disabled={uploadingDoc}
                   onChange={handleFileUpload}
-                  className="hidden"
+                  aria-label="Upload a case report"
+                  className="sr-only"
                 />
               </label>
             </div>
@@ -1034,10 +1045,10 @@ export function CaseWorkspaceClient({
                     className="p-2.5 flex items-center justify-between gap-2 border-t border-slate-200/80"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="font-medium text-slate-900 truncate text-xs">
+                      <p className="font-medium text-slate-900 truncate text-sm">
                         {d.file_name || d.name}
                       </p>
-                      <span className="text-xs text-[#0B5C4C] font-semibold uppercase">
+                      <span className="text-sm text-[#0B5C4C] font-semibold uppercase">
                         {d.doc_category || "medical_record"}
                       </span>
                     </div>
@@ -1056,7 +1067,7 @@ export function CaseWorkspaceClient({
                   </div>
                 ))
               ) : (
-                <p className="text-xs text-slate-400 italic text-center py-2">
+                <p className="text-sm text-slate-400 italic text-center py-2">
                   No documents in vault.
                 </p>
               )}
@@ -1081,7 +1092,7 @@ export function CaseWorkspaceClient({
               <button
                 type="button"
                 onClick={() => setShowRfqModal(true)}
-                className="text-xs text-[#0B5C4C] font-medium hover:underline flex items-center gap-1"
+                className="text-sm text-[#0B5C4C] font-medium hover:underline flex items-center gap-1"
               >
                 <Plus strokeWidth={1.35} className="w-3.5 h-3.5" />
                 <span>New RFQ</span>
@@ -1093,21 +1104,21 @@ export function CaseWorkspaceClient({
                 {quoteRequests.map((rfq) => (
                   <div
                     key={rfq.id}
-                    className="p-3.5 space-y-2 text-xs border-t border-slate-200/80"
+                    className="p-3.5 space-y-2 text-sm border-t border-slate-200/80"
                   >
                     <div className="flex items-start justify-between">
                       <div>
                         <h5 className="font-medium text-slate-900">
                           {rfq.hospital?.name || "Accredited Hospital"}
                         </h5>
-                        <p className="text-slate-500 text-xs">
+                        <p className="text-slate-500 text-sm">
                           Specialist:{" "}
                           {rfq.preferred_doctor?.full_name ||
                             "Hospital IPD Chief"}
                         </p>
                       </div>
                       <span
-                        className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+                        className={`text-sm font-medium px-2 py-0.5 rounded-full ${
                           rfq.status === "quote_submitted"
                             ? "bg-emerald-100 text-emerald-800"
                             : rfq.status === "declined"
@@ -1121,7 +1132,7 @@ export function CaseWorkspaceClient({
                       </span>
                     </div>
                     {rfq.clinical_notes_for_hospital && (
-                      <p className="text-xs text-slate-600 bg-white p-2 rounded-xl border border-slate-200/80 line-clamp-2">
+                      <p className="text-sm text-slate-600 bg-white p-2 rounded-xl border border-slate-200/80 line-clamp-2">
                         {rfq.clinical_notes_for_hospital}
                       </p>
                     )}
@@ -1129,7 +1140,7 @@ export function CaseWorkspaceClient({
                 ))}
               </div>
             ) : (
-              <div className="p-4 text-center text-xs text-slate-500 border-t border-slate-200/80">
+              <div className="p-4 text-center text-sm text-slate-500 border-t border-slate-200/80">
                 No RFQs dispatched yet. Click{" "}
                 <strong>"Dispatch RFQ to Hospital IPD"</strong> above to send
                 clinical summary to BLK-Max or Medanta.
@@ -1155,7 +1166,7 @@ export function CaseWorkspaceClient({
                     type="button"
                     onClick={handleRunQuoteAudit}
                     disabled={auditingQuotes}
-                    className="bg-[#0B1F3A] hover:bg-[#1c2f4d] text-white px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 transition cursor-pointer"
+                    className="bg-[#0B1F3A] hover:bg-[#1c2f4d] text-white px-3 py-1.5 rounded-xl text-sm font-medium flex items-center gap-1.5 transition cursor-pointer"
                   >
                     {auditingQuotes ? (
                       <RefreshCw
@@ -1174,7 +1185,7 @@ export function CaseWorkspaceClient({
                 <button
                   type="button"
                   onClick={() => setShowQuoteModal(true)}
-                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1 cursor-pointer"
+                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3 py-1.5 rounded-xl text-sm font-medium flex items-center gap-1 cursor-pointer"
                 >
                   <Plus strokeWidth={1.35} className="w-3.5 h-3.5" />
                   <span>Create Quote</span>
@@ -1191,7 +1202,7 @@ export function CaseWorkspaceClient({
                 return (
                   <div
                     key={q.id}
-                    className={`p-4 rounded-2xl border space-y-2 text-xs transition ${
+                    className={`p-4 rounded-xl border space-y-2 text-sm transition ${
                       isDraft
                         ? "bg-amber-50/70 border-amber-300 ring-1 ring-amber-200"
                         : isAccepted
@@ -1206,17 +1217,17 @@ export function CaseWorkspaceClient({
                             {q.treatment_plan_summary}
                           </h5>
                           {isDraft && (
-                            <span className="bg-amber-200 text-amber-900 text-xs font-medium uppercase px-2 py-0.5 rounded-full">
+                            <span className="bg-amber-200 text-amber-900 text-sm font-medium uppercase px-2 py-0.5 rounded-full">
                               Draft from Hospital
                             </span>
                           )}
                           {isAccepted && (
-                            <span className="bg-emerald-200 text-emerald-900 text-xs font-medium uppercase px-2 py-0.5 rounded-full">
+                            <span className="bg-emerald-200 text-emerald-900 text-sm font-medium uppercase px-2 py-0.5 rounded-full">
                               Accepted by Patient
                             </span>
                           )}
                         </div>
-                        <p className="text-slate-500 text-xs mt-0.5">
+                        <p className="text-slate-500 text-sm mt-0.5">
                           {q.hospital?.name || "Accredited Hospital"} · Doctor:{" "}
                           {q.doctor?.full_name || "Department Specialist"}
                         </p>
@@ -1227,7 +1238,7 @@ export function CaseWorkspaceClient({
                       />
                     </div>
 
-                    <div className="text-xs text-slate-500 flex items-center justify-between">
+                    <div className="text-sm text-slate-500 flex items-center justify-between">
                       <span>
                         Stay: {q.estimated_stay_days} days · Status:{" "}
                         <strong className="uppercase text-slate-700">
@@ -1244,14 +1255,14 @@ export function CaseWorkspaceClient({
                     {/* If draft, display Human Verification CTA */}
                     {isDraft && (
                       <div className="pt-2 border-t border-amber-200 flex items-center justify-between">
-                        <span className="text-xs text-amber-800 font-semibold">
+                        <span className="text-sm text-amber-800 font-semibold">
                           ⚠️ Requires coordinator checklist review before
                           patient can view.
                         </span>
                         <button
                           type="button"
                           onClick={() => setVerifyingQuote(q)}
-                          className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3 py-1.5 rounded-xl font-medium text-xs flex items-center gap-1"
+                          className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3 py-1.5 rounded-xl font-medium text-sm flex items-center gap-1"
                         >
                           <CheckSquare
                             strokeWidth={1.35}
@@ -1280,7 +1291,7 @@ export function CaseWorkspaceClient({
                     Active Ground Logistics ({logisticsTasks.length})
                   </h4>
                 </div>
-                <span className="bg-purple-100 text-purple-800 text-xs font-medium px-2 py-0.5 rounded-full">
+                <span className="bg-purple-100 text-purple-800 text-sm font-medium px-2 py-0.5 rounded-full">
                   DPDP Shielded
                 </span>
               </div>
@@ -1289,20 +1300,20 @@ export function CaseWorkspaceClient({
                 {logisticsTasks.map((task: any) => (
                   <div
                     key={task.id}
-                    className="bg-purple-50/50 p-3.5 rounded-2xl border border-purple-200 text-xs space-y-1"
+                    className="bg-purple-50/50 p-3.5 rounded-xl border border-purple-200 text-sm space-y-1"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-medium text-purple-900 capitalize">
                         {task.task_type?.replace("_", " ")}
                       </span>
-                      <span className="bg-white text-purple-800 border border-purple-200 text-xs font-medium px-2 py-0.5 rounded-full uppercase">
+                      <span className="bg-white text-purple-800 border border-purple-200 text-sm font-medium px-2 py-0.5 rounded-full uppercase">
                         {task.status}
                       </span>
                     </div>
-                    <p className="text-slate-700 text-xs font-medium">
+                    <p className="text-slate-700 text-sm font-medium">
                       {task.pickup_or_venue_details}
                     </p>
-                    <div className="text-xs text-slate-500 flex justify-between pt-1">
+                    <div className="text-sm text-slate-500 flex justify-between pt-1">
                       <span>
                         Scheduled:{" "}
                         {new Date(task.scheduled_at).toLocaleDateString()}
@@ -1317,23 +1328,23 @@ export function CaseWorkspaceClient({
 
           {/* Section 4: Messaging Box */}
           <div className="bg-white rounded-xl border border-slate-200/80 flex flex-col h-[350px] overflow-hidden">
-            <div className="p-3.5 bg-slate-50 border-b border-slate-200/80 text-xs font-medium text-slate-800 flex items-center justify-between">
+            <div className="p-3.5 bg-slate-50 border-b border-slate-200/80 text-sm font-medium text-slate-800 flex items-center justify-between">
               <span>Encrypted Patient Conversation</span>
-              <span className="text-xs text-slate-400 font-normal">
+              <span className="text-sm text-slate-400 font-normal">
                 Real-Time Chat
               </span>
             </div>
-            <div className="flex-1 overflow-y-auto p-4 space-y-2.5 text-xs bg-[#FAFAF9]">
+            <div className="flex-1 overflow-y-auto p-4 space-y-2.5 text-sm bg-[#FAFAF9]">
               {messages.map((m) => (
                 <div
                   key={m.id}
-                  className={`p-3 rounded-2xl max-w-[85%] leading-relaxed ${
+                  className={`p-3 rounded-xl max-w-[85%] leading-relaxed ${
                     m.sender_type === "coordinator"
                       ? "bg-[#0B5C4C] text-white ml-auto rounded-tr-none"
                       : "bg-white text-slate-800 border rounded-tl-none"
                   }`}
                 >
-                  <div className="text-xs opacity-75 font-semibold mb-0.5">
+                  <div className="text-sm opacity-75 font-semibold mb-0.5">
                     {m.sender_type === "coordinator"
                       ? "You (Coordinator)"
                       : "Patient / Family"}
@@ -1351,7 +1362,7 @@ export function CaseWorkspaceClient({
                 value={newMessage}
                 onChange={(e) => setNewMessage(e.target.value)}
                 placeholder="Send guidance or updates to patient..."
-                className="flex-1 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                className="flex-1 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
               />
               <button
                 type="submit"
@@ -1366,18 +1377,18 @@ export function CaseWorkspaceClient({
 
         {/* COLUMN 3: Stage-Aware AI Copilot & Next-Best-Questions (3 Cols) */}
         <div className="lg:col-span-3 space-y-5">
-          <div className="bg-gradient-to-br from-[#0B1F3A] to-[#0B1F3A] rounded-xl p-5 text-white shadow-sm space-y-4 text-xs">
+          <div className="bg-gradient-to-br from-[#0B1F3A] to-[#0B1F3A] rounded-xl p-5 text-white  space-y-4 text-sm">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 font-medium text-emerald-400">
                 <Sparkles strokeWidth={1.35} className="w-4 h-4" />
-                <span>Ops Clinical Copilot (OPSAI-3)</span>
+                <span>Ops Clinical Copilot</span>
               </div>
-              <span className="text-xs bg-white/10 px-2 py-0.5 rounded-full font-mono">
+              <span className="text-sm bg-white/10 px-2 py-0.5 rounded-full font-mono">
                 Fast 20B
               </span>
             </div>
 
-            <p className="text-gray-300 text-xs leading-relaxed">
+            <p className="text-gray-300 text-sm leading-relaxed">
               Find missing intake details.
             </p>
 
@@ -1385,7 +1396,7 @@ export function CaseWorkspaceClient({
               type="button"
               onClick={handleFetchNextQuestions}
               disabled={generatingQuestions}
-              className="w-full bg-[#0B5C4C] hover:bg-[#094A3D] text-white py-2 rounded-xl font-medium flex items-center justify-center gap-1.5 transition shadow"
+              className="w-full bg-[#0B5C4C] hover:bg-[#094A3D] text-white py-2 rounded-xl font-medium flex items-center justify-center gap-1.5 transition "
             >
               {generatingQuestions
                 ? "Synthesizing..."
@@ -1396,10 +1407,10 @@ export function CaseWorkspaceClient({
             {nextQuestions && (
               <div className="space-y-3 pt-2 border-t border-white/10">
                 <div className="space-y-1.5">
-                  <span className="font-medium text-emerald-300 text-xs block">
+                  <span className="font-medium text-emerald-300 text-sm block">
                     Questions to Ask Patient:
                   </span>
-                  <ul className="space-y-1.5 text-gray-200 pl-4 list-disc text-xs">
+                  <ul className="space-y-1.5 text-gray-200 pl-4 list-disc text-sm">
                     {nextQuestions.next_best_questions?.map(
                       (q: string, i: number) => (
                         <li key={i}>{q}</li>
@@ -1410,10 +1421,10 @@ export function CaseWorkspaceClient({
 
                 {nextQuestions.missing_clinical_checklist && (
                   <div className="space-y-1 pt-1 border-t border-white/10">
-                    <span className="font-medium text-amber-300 text-xs block">
+                    <span className="font-medium text-amber-300 text-sm block">
                       Missing Clinical Checklist:
                     </span>
-                    <ul className="space-y-1 text-gray-300 pl-4 list-disc text-xs">
+                    <ul className="space-y-1 text-gray-300 pl-4 list-disc text-sm">
                       {nextQuestions.missing_clinical_checklist.map(
                         (c: string, i: number) => (
                           <li key={i}>{c}</li>
@@ -1437,7 +1448,7 @@ export function CaseWorkspaceClient({
           onClose={() => setShowRfqModal(false)}
           widthClass="max-w-lg"
         >
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-sm space-y-4 text-xs">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6  space-y-4 text-sm">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
                 <Building2
@@ -1464,7 +1475,7 @@ export function CaseWorkspaceClient({
                 <select
                   value={rfqHospitalId}
                   onChange={(e) => setRfqHospitalId(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 >
                   {hospitals.map((h) => (
                     <option key={h.id} value={h.id}>
@@ -1481,7 +1492,7 @@ export function CaseWorkspaceClient({
                 <select
                   value={rfqDoctorId}
                   onChange={(e) => setRfqDoctorId(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 >
                   <option value="">
                     Any Senior Specialist in {currentCase.target_specialty}
@@ -1503,11 +1514,11 @@ export function CaseWorkspaceClient({
                   required
                   value={rfqClinicalNotes}
                   onChange={(e) => setRfqClinicalNotes(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
-              <div className="p-3 text-xs text-[#0B5C4C] border-t border-slate-200/80">
+              <div className="p-3 text-sm text-[#0B5C4C] border-t border-slate-200/80">
                 ℹ️ Once dispatched, the hospital IPD desk will receive this
                 inquiry in their Provider Portal to submit an itemized surgical
                 quote.
@@ -1524,7 +1535,7 @@ export function CaseWorkspaceClient({
                 <button
                   type="submit"
                   disabled={dispatchingRfq}
-                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium shadow"
+                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium "
                 >
                   {dispatchingRfq
                     ? "Dispatching..."
@@ -1545,7 +1556,7 @@ export function CaseWorkspaceClient({
           onClose={() => setVerifyingQuote(null)}
           widthClass="max-w-lg"
         >
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-sm space-y-4 text-xs">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6  space-y-4 text-sm">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
                 <CheckSquare
@@ -1579,7 +1590,7 @@ export function CaseWorkspaceClient({
             </div>
 
             <div className="space-y-2.5">
-              <span className="font-medium text-slate-800 block text-xs">
+              <span className="font-medium text-slate-800 block text-sm">
                 Clinical Verification Requirements:
               </span>
 
@@ -1646,7 +1657,7 @@ export function CaseWorkspaceClient({
                 rows={2}
                 value={verificationNotes}
                 onChange={(e) => setVerificationNotes(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
               />
             </div>
 
@@ -1662,7 +1673,7 @@ export function CaseWorkspaceClient({
                 type="button"
                 onClick={handleVerifyQuote}
                 disabled={submittingVerification}
-                className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium shadow"
+                className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium "
               >
                 {submittingVerification
                   ? "Releasing..."
@@ -1682,7 +1693,7 @@ export function CaseWorkspaceClient({
           onClose={() => setShowQuoteModal(false)}
           widthClass="max-w-lg"
         >
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-sm space-y-4 text-xs">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6  space-y-4 text-sm">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-medium text-base text-slate-900">
                 Prepare hospital quote
@@ -1703,7 +1714,7 @@ export function CaseWorkspaceClient({
                 <select
                   value={selectedHospitalId}
                   onChange={(e) => setSelectedHospitalId(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 >
                   {hospitals.map((h) => (
                     <option key={h.id} value={h.id}>
@@ -1722,7 +1733,7 @@ export function CaseWorkspaceClient({
                   required
                   value={treatmentPlan}
                   onChange={(e) => setTreatmentPlan(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
               </div>
 
@@ -1736,7 +1747,7 @@ export function CaseWorkspaceClient({
                     required
                     value={quoteAmount}
                     onChange={(e) => setQuoteAmount(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1748,7 +1759,7 @@ export function CaseWorkspaceClient({
                     required
                     value={stayDays}
                     onChange={(e) => setStayDays(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
               </div>
@@ -1764,7 +1775,7 @@ export function CaseWorkspaceClient({
                 <button
                   type="submit"
                   disabled={submittingQuote}
-                  className="bg-[#0B5C4C] text-white px-5 py-2 rounded-xl font-medium shadow"
+                  className="bg-[#0B5C4C] text-white px-5 py-2 rounded-xl font-medium "
                 >
                   Deliver Quote to Patient
                 </button>
@@ -1783,7 +1794,7 @@ export function CaseWorkspaceClient({
           onClose={() => setShowWhatsAppModal(false)}
           widthClass="max-w-lg"
         >
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-sm space-y-4 text-xs animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6  space-y-4 text-sm animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-xl bg-[#25D366]/10 text-[#25D366] flex items-center justify-center font-medium">
@@ -1796,9 +1807,9 @@ export function CaseWorkspaceClient({
                   <h3 className="font-medium text-base text-slate-900">
                     Test WhatsApp intake
                   </h3>
-                  <p className="text-xs text-slate-500">
-                    Demonstrate omnichannel message ingestion, deduplication
-                    (CASE-7) & emergency screener
+                  <p className="text-sm text-slate-500">
+                    Demonstrate omnichannel message ingestion, deduplication &
+                    emergency screener
                   </p>
                 </div>
               </div>
@@ -1812,7 +1823,7 @@ export function CaseWorkspaceClient({
 
             {/* Quick Templates */}
             <div className="space-y-1.5">
-              <span className="font-medium text-slate-600 text-xs block">
+              <span className="font-medium text-slate-600 text-sm block">
                 Quick Template Replies:
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -1823,7 +1834,7 @@ export function CaseWorkspaceClient({
                       "Hi Priya, our e-Medical Visa is approved! Flight KQ-204 arrives at Delhi T3 on Nov 28 at 4:30 AM.",
                     )
                   }
-                  className="bg-gray-100 hover:bg-gray-200 text-slate-800 px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer"
+                  className="bg-gray-100 hover:bg-gray-200 text-slate-800 px-2.5 py-1 rounded-lg text-sm font-semibold transition cursor-pointer"
                 >
                   ✈️ Visa Approved & Flight Info
                 </button>
@@ -1834,7 +1845,7 @@ export function CaseWorkspaceClient({
                       "Can you please ask Dr. Rajesh if my husband needs to stop aspirin before our flight to Delhi?",
                     )
                   }
-                  className="bg-gray-100 hover:bg-gray-200 text-slate-800 px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer"
+                  className="bg-gray-100 hover:bg-gray-200 text-slate-800 px-2.5 py-1 rounded-lg text-sm font-semibold transition cursor-pointer"
                 >
                   💊 Clinical Medication Query
                 </button>
@@ -1845,7 +1856,7 @@ export function CaseWorkspaceClient({
                       "Emergency: Patient experiencing sudden severe chest tightness and shortness of breath while packing.",
                     )
                   }
-                  className="bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer"
+                  className="bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 px-2.5 py-1 rounded-lg text-sm font-medium transition cursor-pointer"
                 >
                   🚨 Emergency Screener Test
                 </button>
@@ -1863,7 +1874,7 @@ export function CaseWorkspaceClient({
                     required
                     value={waSenderName}
                     onChange={(e) => setWaSenderName(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#25D366] focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#25D366] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1875,7 +1886,7 @@ export function CaseWorkspaceClient({
                     required
                     value={waPhone}
                     onChange={(e) => setWaPhone(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#25D366] focus:outline-none font-mono"
+                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#25D366] focus:outline-none font-mono"
                   />
                 </div>
               </div>
@@ -1889,7 +1900,7 @@ export function CaseWorkspaceClient({
                   required
                   value={waMessage}
                   onChange={(e) => setWaMessage(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs focus:ring-2 focus:ring-[#25D366] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-sm focus:ring-2 focus:ring-[#25D366] focus:outline-none"
                 />
               </div>
 
@@ -1904,7 +1915,7 @@ export function CaseWorkspaceClient({
                 <button
                   type="submit"
                   disabled={simulatingWa}
-                  className="bg-[#25D366] hover:bg-[#1ebd5a] text-white px-5 py-2 rounded-xl font-medium flex items-center gap-1.5 shadow transition cursor-pointer"
+                  className="bg-[#25D366] hover:bg-[#1ebd5a] text-white px-5 py-2 rounded-xl font-medium flex items-center gap-1.5  transition cursor-pointer"
                 >
                   <MessageCircle strokeWidth={1.35} className="w-3.5 h-3.5" />
                   <span>
@@ -1927,7 +1938,7 @@ export function CaseWorkspaceClient({
           widthClass="max-w-2xl"
           drawer
         >
-          <div className="bg-white w-full max-w-2xl h-full overflow-y-auto p-6 shadow-sm flex flex-col justify-between space-y-5 text-xs">
+          <div className="bg-white w-full max-w-2xl h-full overflow-y-auto p-6  flex flex-col justify-between space-y-5 text-sm">
             <div className="space-y-5">
               <div className="flex items-center justify-between border-b border-slate-200/80 pb-4">
                 <div className="flex items-center gap-2.5">
@@ -1938,7 +1949,7 @@ export function CaseWorkspaceClient({
                     <h3 className="font-medium text-base text-[#0B1F3A]">
                       Care coordination · {currentCase.case_number}
                     </h3>
-                    <p className="text-xs text-[#0B5C4C] font-semibold">
+                    <p className="text-sm text-[#0B5C4C] font-semibold">
                       {orchestratorStep}
                     </p>
                   </div>
@@ -1970,11 +1981,11 @@ export function CaseWorkspaceClient({
                   {/* Step 1: Clinical & Document Synthesis */}
                   <div className="p-4 space-y-2.5 border-t border-slate-200/80">
                     <div className="flex items-center justify-between">
-                      <span className="font-medium text-xs text-[#0B5C4C] uppercase tracking-wider">
+                      <span className="font-medium text-sm text-[#0B5C4C] uppercase tracking-wider">
                         Step 1 · Clinical & Document Synthesis (
                         {orchestrationResult.documents_count || 0} Vault Files)
                       </span>
-                      <span className="bg-white border border-[#0B5C4C]/20 text-[#0B1F3A] px-2.5 py-0.5 rounded-full font-medium text-xs">
+                      <span className="bg-white border border-[#0B5C4C]/20 text-[#0B1F3A] px-2.5 py-0.5 rounded-full font-medium text-sm">
                         {orchestrationResult.recommended_procedure}
                       </span>
                     </div>
@@ -1984,10 +1995,10 @@ export function CaseWorkspaceClient({
 
                     {orchestrationResult.missing_records?.length > 0 && (
                       <div className="pt-2 border-t border-[#0B5C4C]/15">
-                        <span className="text-xs font-medium uppercase text-amber-800 block mb-1">
+                        <span className="text-sm font-medium uppercase text-amber-800 block mb-1">
                           Suggested Follow-up Checklist:
                         </span>
-                        <ul className="list-disc pl-4 space-y-0.5 text-xs text-slate-700">
+                        <ul className="list-disc pl-4 space-y-0.5 text-sm text-slate-700">
                           {orchestrationResult.missing_records.map(
                             (rec: string, rIdx: number) => (
                               <li key={rIdx}>{rec}</li>
@@ -2001,10 +2012,10 @@ export function CaseWorkspaceClient({
                   {/* Step 2 & 3: Staged RFQs (Editable Human Review Gate) */}
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="font-medium text-xs text-[#0B1F3A] uppercase tracking-wider">
+                      <span className="font-medium text-sm text-[#0B1F3A] uppercase tracking-wider">
                         Step 2 & 3 · Review & Approve Top 3 Staged RFQs
                       </span>
-                      <span className="text-xs text-slate-500">
+                      <span className="text-sm text-slate-500">
                         {selectedRfqIndices.length} of{" "}
                         {orchestrationResult.staged_rfqs?.length || 0} selected
                       </span>
@@ -2016,7 +2027,7 @@ export function CaseWorkspaceClient({
                         return (
                           <div
                             key={rfq.hospitalId || idx}
-                            className={`rounded-2xl border p-4 space-y-2.5 transition ${
+                            className={`rounded-xl border p-4 space-y-2.5 transition ${
                               isSelected
                                 ? "border-[#0B5C4C] bg-white"
                                 : "border-slate-200/80 bg-slate-50 opacity-65"
@@ -2045,7 +2056,7 @@ export function CaseWorkspaceClient({
                                   <div className="font-medium text-sm text-[#0B1F3A]">
                                     {rfq.hospitalName}
                                   </div>
-                                  <div className="text-xs text-slate-500">
+                                  <div className="text-sm text-slate-500">
                                     {rfq.city} · {rfq.accreditations?.join("/")}{" "}
                                     ·{" "}
                                     {rfq.preferredDoctorName
@@ -2062,14 +2073,14 @@ export function CaseWorkspaceClient({
                                   size="xs"
                                   className="text-[#0B5C4C]"
                                 />
-                                <div className="text-xs text-slate-400">
+                                <div className="text-sm text-slate-400">
                                   {rfq.matchedPackage}
                                 </div>
                               </div>
                             </div>
 
                             <div>
-                              <label className="block text-xs font-medium text-slate-500 uppercase mb-1">
+                              <label className="block text-sm font-medium text-slate-500 uppercase mb-1">
                                 Tailored Clinical RFQ Brief (Editable before
                                 dispatch):
                               </label>
@@ -2084,7 +2095,7 @@ export function CaseWorkspaceClient({
                                     [idx]: e.target.value,
                                   }))
                                 }
-                                className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 text-xs text-slate-800 focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
+                                className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                               />
                             </div>
                           </div>
@@ -2098,7 +2109,7 @@ export function CaseWorkspaceClient({
 
             {orchestrationResult && !orchestrating && (
               <div className="pt-4 border-t border-slate-200/80 flex items-center justify-between gap-3 sticky bottom-0 bg-white">
-                <span className="text-xs text-slate-500">
+                <span className="text-sm text-slate-500">
                   Human-in-the-Loop Gate: Dispatch updates{" "}
                   <code className="font-mono">quote_requests</code> & notifies
                   Hospital IPD live.
@@ -2117,7 +2128,7 @@ export function CaseWorkspaceClient({
                     disabled={
                       dispatchingAllRfqs || selectedRfqIndices.length === 0
                     }
-                    className="bg-[#0B5C4C] hover:bg-[#094A3D] disabled:opacity-50 text-white px-5 py-2.5 rounded-xl font-medium flex items-center gap-1.5 shadow cursor-pointer"
+                    className="bg-[#0B5C4C] hover:bg-[#094A3D] disabled:opacity-50 text-white px-5 py-2.5 rounded-xl font-medium flex items-center gap-1.5  cursor-pointer"
                   >
                     <Send strokeWidth={1.35} className="w-3.5 h-3.5" />
                     <span>
@@ -2143,7 +2154,7 @@ export function CaseWorkspaceClient({
           widthClass="max-w-3xl"
           drawer
         >
-          <div className="bg-white w-full max-w-3xl h-full overflow-y-auto p-6 shadow-sm flex flex-col justify-between space-y-5 text-xs">
+          <div className="bg-white w-full max-w-3xl h-full overflow-y-auto p-6  flex flex-col justify-between space-y-5 text-sm">
             <div className="space-y-5">
               <div className="flex items-center justify-between border-b border-slate-200/80 pb-4">
                 <div className="flex items-center gap-2.5">
@@ -2154,7 +2165,7 @@ export function CaseWorkspaceClient({
                     <h3 className="font-medium text-base text-[#0B1F3A]">
                       Review quote inclusions
                     </h3>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-sm text-slate-500">
                       Compare scope and exclusions.
                     </p>
                   </div>
@@ -2184,7 +2195,7 @@ export function CaseWorkspaceClient({
               ) : auditResult ? (
                 <div className="space-y-5">
                   <div className="p-4 space-y-1 border-t border-slate-200/80">
-                    <span className="text-xs font-medium uppercase tracking-wider text-[#0B5C4C]">
+                    <span className="text-sm font-medium uppercase tracking-wider text-[#0B5C4C]">
                       Executive Audit Findings
                     </span>
                     <p className="text-slate-800 leading-relaxed font-medium">
@@ -2198,14 +2209,14 @@ export function CaseWorkspaceClient({
                       (nq: any, idx: number) => (
                         <div
                           key={nq.quote_id || idx}
-                          className="rounded-2xl border border-slate-200/80 bg-white p-4 space-y-3"
+                          className="rounded-xl border border-slate-200/80 bg-white p-4 space-y-3"
                         >
                           <div className="flex items-start justify-between gap-2 pb-2 border-b border-slate-200/80">
                             <div>
                               <h4 className="font-medium text-sm text-[#0B1F3A]">
                                 {nq.hospital_name}
                               </h4>
-                              <p className="text-xs text-slate-500">
+                              <p className="text-sm text-slate-500">
                                 {nq.doctor_name} · {nq.stay_days}d Stay
                               </p>
                             </div>
@@ -2215,13 +2226,13 @@ export function CaseWorkspaceClient({
                                 size="sm"
                                 className="text-[#0B5C4C]"
                               />
-                              <div className="text-xs font-medium text-emerald-700">
+                              <div className="text-sm font-medium text-emerald-700">
                                 Transparency: {nq.transparency_score || 85}/100
                               </div>
                             </div>
                           </div>
 
-                          <div className="flex items-center justify-between text-xs">
+                          <div className="flex items-center justify-between text-sm">
                             <span className="bg-blue-50 text-blue-800 border border-blue-200 px-2 py-0.5 rounded-full font-medium">
                               {nq.benchmark_status || "Within Benchmark"}
                             </span>
@@ -2229,7 +2240,7 @@ export function CaseWorkspaceClient({
 
                           {/* Hidden Exclusions Warnings */}
                           <div className="space-y-1.5">
-                            <span className="text-xs font-medium uppercase text-amber-800 flex items-center gap-1">
+                            <span className="text-sm font-medium uppercase text-amber-800 flex items-center gap-1">
                               <AlertTriangle
                                 strokeWidth={1.35}
                                 className="w-3 h-3 text-amber-600"
@@ -2245,7 +2256,7 @@ export function CaseWorkspaceClient({
                                   (w: any, wIdx: number) => (
                                     <div
                                       key={wIdx}
-                                      className={`p-2 rounded-xl border text-xs ${
+                                      className={`p-2 rounded-xl border text-sm ${
                                         w.severity === "high"
                                           ? "bg-rose-50 border-rose-200 text-rose-900"
                                           : "bg-amber-50 border-amber-200 text-amber-900"
@@ -2253,11 +2264,11 @@ export function CaseWorkspaceClient({
                                     >
                                       <div className="flex items-center justify-between gap-2 font-medium">
                                         <span>{w.item}</span>
-                                        <span className="uppercase text-xs px-1.5 py-0.2 rounded bg-white/80">
+                                        <span className="uppercase text-sm px-1.5 py-0.2 rounded bg-white/80">
                                           {w.severity} risk
                                         </span>
                                       </div>
-                                      <p className="text-xs opacity-85 mt-0.5">
+                                      <p className="text-sm opacity-85 mt-0.5">
                                         {w.note}
                                       </p>
                                     </div>
@@ -2265,7 +2276,7 @@ export function CaseWorkspaceClient({
                                 )}
                               </div>
                             ) : (
-                              <p className="text-xs text-emerald-700 font-medium">
+                              <p className="text-sm text-emerald-700 font-medium">
                                 No major hidden exclusions flagged.
                               </p>
                             )}
@@ -2278,10 +2289,10 @@ export function CaseWorkspaceClient({
                   {/* Unbiased Patient-Ready Comparison Brief */}
                   <div className="p-4 space-y-2 border-t border-slate-200/80">
                     <div className="flex items-center justify-between">
-                      <span className="font-medium text-xs text-[#0B1F3A]">
+                      <span className="font-medium text-sm text-[#0B1F3A]">
                         Patient-Ready Comparison Brief (IMC Neutrality Checked)
                       </span>
-                      <span className="text-xs text-slate-400">
+                      <span className="text-sm text-slate-400">
                         Editable before release
                       </span>
                     </div>
@@ -2289,7 +2300,7 @@ export function CaseWorkspaceClient({
                       rows={4}
                       value={editablePatientBrief}
                       onChange={(e) => setEditablePatientBrief(e.target.value)}
-                      className="w-full bg-white border border-slate-200/80 rounded-xl p-3 text-xs text-slate-800 focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none leading-relaxed"
+                      className="w-full bg-white border border-slate-200/80 rounded-xl p-3 text-sm text-slate-800 focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none leading-relaxed"
                     />
                   </div>
                 </div>
@@ -2298,7 +2309,7 @@ export function CaseWorkspaceClient({
 
             {auditResult && !auditingQuotes && (
               <div className="pt-4 border-t border-slate-200/80 flex items-center justify-between gap-3 sticky bottom-0 bg-white">
-                <span className="text-xs text-slate-500">
+                <span className="text-sm text-slate-500">
                   Verifies all draft quotes, advances case to Quote Sent, and
                   delivers brief to Patient Portal.
                 </span>
@@ -2314,7 +2325,7 @@ export function CaseWorkspaceClient({
                     type="button"
                     onClick={handleReleaseComparisonBrief}
                     disabled={releasingBrief}
-                    className="bg-[#0B5C4C] hover:bg-[#094A3D] disabled:opacity-50 text-white px-5 py-2.5 rounded-xl font-medium flex items-center gap-1.5 shadow cursor-pointer"
+                    className="bg-[#0B5C4C] hover:bg-[#094A3D] disabled:opacity-50 text-white px-5 py-2.5 rounded-xl font-medium flex items-center gap-1.5  cursor-pointer"
                   >
                     <CheckCircle2 strokeWidth={1.35} className="w-4 h-4" />
                     <span>

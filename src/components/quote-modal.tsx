@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { submitInquiry } from "@/lib/report-upload";
 import { EditorialDialog } from "./editorial-dialog";
 import { usePathname } from "next/navigation";
 import {
@@ -172,13 +173,7 @@ export function QuoteModal(props: QuoteModalProps) {
             }))
               if (value) data.set(key, String(value));
             try {
-              const res = await fetch("/api/quotes/free-quote", {
-                method: "POST",
-                body: data,
-              });
-              const result = await res.json();
-              if (!res.ok || !result.caseId)
-                throw new Error(result.error || "Inquiry failed");
+              const result = await submitInquiry(data);
               setCreated(result);
             } catch (err) {
               setError(err instanceof Error ? err.message : "Inquiry failed");
@@ -188,7 +183,10 @@ export function QuoteModal(props: QuoteModalProps) {
           }}
         >
           {error && (
-            <p role="alert" className="text-sm text-red-700">
+            <p
+              role="alert"
+              className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+            >
               {error}
             </p>
           )}

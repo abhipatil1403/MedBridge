@@ -1,84 +1,91 @@
-import { accessibleCase } from '@/lib/workflow';
-import { NextRequest, NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
-import { groq, GROQ_MODELS } from '@/lib/groq';
-import { extractTextFromPdf } from '@/lib/pdf-parser';
+import { readUploadTicket } from "@/lib/upload-ticket";
+import { accessibleCase } from "@/lib/workflow";
+import { NextRequest, NextResponse } from "next/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { groq, GROQ_MODELS } from "@/lib/groq";
+import { extractTextFromPdf } from "@/lib/pdf-parser";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
   try {
-    const formData = await req.formData();
-    const file = formData.get('file') as File | null;
-    const caseId = (formData.get('caseId') as string) || '';
-    const uploadedBy = (formData.get('uploadedBy') as string) || null;
-    const specifiedCategory = (formData.get('category') as string) || null;
-    const runAi = formData.get('analyzeWithAi') !== 'false';
-
-    if (!file) {
-      return NextResponse.json({ error: 'No file provided' }, { status: 400 });
-    }
-
-    if (!caseId) {
-      return NextResponse.json({ error: 'caseId is required' }, { status: 400 });
-    }
-
+    const { receipt, analyzeWithAi = false } = await req.json();
+    const ticket = readUploadTicket(receipt);
+    const {
+      caseId,
+      path: storagePath,
+      name: fileName,
+      category: specifiedCategory,
+    } = ticket;
     const accessible = await accessibleCase(caseId);
-    if(file.size > 20*1024*1024) return NextResponse.json({error:'Reports must be under 20 MB'},{status:400});
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-    const fileName = file.name || `record-${Date.now()}.pdf`;
-    const sanitizedFileName = fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
-    const storagePath = `cases/${caseId}/${Date.now()}-${sanitizedFileName}`;
-
-    // 1. Upload to Supabase Storage bucket 'case-vault'
-    const { error: uploadError } = await supabaseAdmin.storage
-      .from('case-vault')
-      .upload(storagePath, buffer, {
-        contentType: file.type || 'application/octet-stream',
-        upsert: true,
-      });
-
-    if (uploadError) {
-      console.error('Storage upload error:', uploadError);
-      return NextResponse.json({ error: uploadError.message }, { status: 500 });
+    const runAi = analyzeWithAi === true;
+    const { data: existing, error: lookupError } = await supabaseAdmin
+      .from("case_documents")
+      .select("*")
+      .eq("storage_path", storagePath)
+      .maybeSingle();
+    if (lookupError) throw lookupError;
+    if (existing)
+      return NextResponse.json({ success: true, document: existing });
+    const { data: metadata, error: metadataError } = await supabaseAdmin.storage
+      .from("case-vault")
+      .info(storagePath);
+    if (metadataError || !metadata)
+      throw new Error(
+        "Upload was not received. Please choose the report again.",
+      );
+    if (metadata.size !== ticket.size || metadata.size > 20 * 1024 * 1024) {
+      await supabaseAdmin.storage.from("case-vault").remove([storagePath]);
+      throw new Error(
+        "Report size does not match the upload. Choose a report up to 20 MB.",
+      );
     }
-
-    // 2. Generate time-limited signed URL (1 hour)
+    const { data: newDoc, error: docErr } = await supabaseAdmin
+      .from("case_documents")
+      .insert({
+        case_id: caseId,
+        uploaded_by: accessible.patient_id,
+        doc_category: specifiedCategory,
+        file_name: fileName,
+        storage_path: storagePath,
+        is_medical_sensitive: true,
+      })
+      .select()
+      .single();
+    if (docErr) throw docErr;
     const { data: signedData } = await supabaseAdmin.storage
-      .from('case-vault')
+      .from("case-vault")
       .createSignedUrl(storagePath, 3600);
-
-    const signedUrl = signedData?.signedUrl || '';
-
+    const signedUrl = signedData?.signedUrl || "";
+    let analysisWarning: string | undefined;
     // 3. Extract text content for Groq AI Document Pre-Organizer
-    let extractedText = '';
-    const lowerName = fileName.toLowerCase();
-
-    if (lowerName.endsWith('.pdf') || file.type === 'application/pdf') {
+    let extractedText = "";
+    if (runAi) {
       try {
-        extractedText = await extractTextFromPdf(buffer);
-      } catch (err) {
-        console.warn('PDF extraction failed:', err);
+        const { data: file, error: downloadError } = await supabaseAdmin.storage
+          .from("case-vault")
+          .download(storagePath);
+        if (downloadError || !file)
+          throw new Error("Could not read the uploaded report.");
+        const buffer = Buffer.from(await file.arrayBuffer());
+        if (fileName.toLowerCase().endsWith(".pdf"))
+          extractedText = await extractTextFromPdf(buffer);
+        else if (fileName.toLowerCase().endsWith(".txt"))
+          extractedText = buffer.toString("utf-8");
+      } catch {
+        analysisWarning =
+          "Report saved. Text extraction is unavailable; your care team can review the original.";
       }
-    } else if (
-      lowerName.endsWith('.txt') ||
-      lowerName.endsWith('.csv') ||
-      lowerName.endsWith('.md') ||
-      lowerName.endsWith('.json') ||
-      file.type.startsWith('text/')
-    ) {
-      extractedText = buffer.toString('utf-8');
     }
-
-    // If text extraction yielded very little or it's an image, provide a descriptive string
-    if (!extractedText || extractedText.trim().length < 20) {
-      extractedText = `Medical Record File: ${fileName} (${(file.size / 1024).toFixed(1)} KB, type: ${file.type || 'binary'}). Clinical review requested for international hospital quote preparation.`;
+    // Never infer clinical findings from a filename or an unreadable scan.
+    if (runAi && (!extractedText || extractedText.trim().length < 20)) {
+      analysisWarning =
+        "Report saved. No readable text was found; your care team can review the original file.";
     }
-
     // 4. Run Groq AI Pre-Organizer Agent if requested
     let extraction: any = null;
-    if (runAi) {
+    if (runAi && extractedText.trim().length >= 20) {
       const systemPrompt = `You are the MedBridge India Document Pre-Organizer Agent (PRD BOT-8).
 Your task is to parse unstructured clinical notes, discharge summaries, imaging reports, or pathology lab results uploaded by an international patient or coordinator.
 Extract structured clinical and administrative data to accelerate hospital quote issuance.
@@ -106,75 +113,37 @@ Do not include any markdown backticks or commentary outside the JSON object.`;
         const completion = await groq.chat.completions.create({
           model: GROQ_MODELS.REASONING_AGENT,
           messages: [
-            { role: 'system', content: systemPrompt },
+            { role: "system", content: systemPrompt },
             {
-              role: 'user',
+              role: "user",
               content: `Document File: ${fileName}\n\nDocument Text Content:\n"""\n${extractedText.slice(0, 10000)}\n"""`,
             },
           ],
           temperature: 0.1,
-          response_format: { type: 'json_object' },
+          response_format: { type: "json_object" },
         });
 
-        const responseText = completion.choices[0]?.message?.content || '{}';
+        const responseText = completion.choices[0]?.message?.content || "{}";
         extraction = JSON.parse(responseText);
       } catch (aiErr) {
-        console.warn('Groq extraction error:', aiErr);
-        extraction = {
-          document_category: specifiedCategory || 'imaging_report',
-          extracted_condition: 'Clinical record under hospital evaluation',
-          target_specialty: 'Multispecialty Care',
-          clinical_parameters: [],
-          suggested_procedures: [],
-          missing_critical_records: ['Recent imaging & lab panels'],
-          summary_paragraph: `Uploaded document ${fileName} (${(file.size / 1024).toFixed(1)} KB) queued for hospital specialist review.`,
-          non_diagnostic_disclaimer:
-            'This summary is an automated pre-organization tool for administrative coordination and does not constitute medical diagnosis or advice under the Indian Medical Council Regulations 2002.',
-        };
+        console.warn("Groq extraction error:", aiErr);
+        analysisWarning =
+          "Report saved. AI organization is unavailable; your care team can review the original.";
       }
-    }
-
-    // 5. Determine category to store
-    const docCategory =
-      specifiedCategory ||
-      (extraction?.document_category &&
-      ['discharge_summary', 'imaging_report', 'pathology_lab', 'prescription'].includes(
-        extraction.document_category
-      )
-        ? extraction.document_category
-        : 'other');
-
-    // 6. Persist into case_documents table
-    const { data: newDoc, error: docErr } = await supabaseAdmin
-      .from('case_documents')
-      .insert({
-        case_id: caseId,
-        uploaded_by: accessible.patient_id,
-        doc_category: docCategory,
-        file_name: fileName,
-        storage_path: storagePath,
-        is_medical_sensitive: true,
-      })
-      .select()
-      .single();
-
-    if (docErr) {
-      await supabaseAdmin.storage.from('case-vault').remove([storagePath]);
-      return NextResponse.json({error:docErr.message},{status:500});
     }
 
     // 7. Audit Log
     try {
-      await supabaseAdmin.from('audit_logs').insert({
-        actor_id: uploadedBy || null,
-        action: 'FILE_VAULT_UPLOADED',
-        entity_type: 'case_documents',
+      await supabaseAdmin.from("audit_logs").insert({
+        actor_id: null,
+        action: "FILE_VAULT_UPLOADED",
+        entity_type: "case_documents",
         entity_id: newDoc?.id || caseId,
         metadata: {
           file_name: fileName,
-          file_size: file.size,
+          file_size: metadata.size,
           storage_path: storagePath,
-          category: docCategory,
+          category: specifiedCategory,
           ai_organized: Boolean(extraction),
         },
       });
@@ -187,9 +156,13 @@ Do not include any markdown backticks or commentary outside the JSON object.`;
       document: newDoc,
       signedUrl,
       extraction,
+      analysisWarning,
     });
   } catch (err: any) {
-    console.error('Vault upload handler error:', err);
-    return NextResponse.json({ error: err.message || 'Server error' }, { status: 500 });
+    console.error("Vault upload handler error:", err);
+    return NextResponse.json(
+      { error: err.message || "Server error" },
+      { status: 500 },
+    );
   }
 }

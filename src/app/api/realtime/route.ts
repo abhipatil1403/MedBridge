@@ -4,79 +4,25 @@ import { getActor, patientScope } from "@/lib/workflow";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
-const publicTables = ["hospitals", "doctors", "cost_estimates"];
-const roleTables: Record<string, string[]> = {
-  patient: [
-    "cases",
-    "quotes",
-    "quote_requests",
-    "teleconsultations",
-    "visa_letters",
-    "case_messages",
-    "case_documents",
-    "logistics_tasks",
-  ],
-  coordinator: [
-    "cases",
-    "quotes",
-    "quote_requests",
-    "teleconsultations",
-    "visa_letters",
-    "case_messages",
-    "case_documents",
-    "logistics_tasks",
-  ],
-  provider_owner: [
-    "cases",
-    "quotes",
-    "quote_requests",
-    "teleconsultations",
-    "visa_letters",
-    "doctors",
-  ],
-  local_partner: ["logistics_tasks"],
-  compliance_reviewer: [
-    "compliance_reviews",
-    "compliance_queue",
-    "doctors",
-    "hospitals",
-    "partner_applications",
-    "outcome_statistics",
-  ],
-  admin: ["notifications", "audit_logs", "partner_applications", "cases"],
-};
+import { publicTables, permittedRealtimeTables } from "@/lib/realtime-policy";
 export async function GET(req: NextRequest) {
   const requested = [
     ...new Set((req.nextUrl.searchParams.get("tables") || "").split(",")),
   ].slice(0, 12);
-  let allowed = publicTables;
+  let role: string | undefined;
   if (requested.some((t) => !publicTables.includes(t))) {
     const actor = await getActor();
-    if (actor)
-      allowed = [
-        ...allowed,
-        ...(actor.role === "admin"
-          ? Object.values(roleTables).flat()
-          : roleTables[
-              actor.role === "case_manager" ? "coordinator" : actor.role
-            ] || []),
-      ];
+    if (actor) role = actor.role;
     else {
       try {
         await patientScope();
-        allowed = [...allowed, ...roleTables.patient];
+        role = "patient";
       } catch {
         return new Response("Unauthorized", { status: 401 });
       }
     }
   }
-  const tables = [
-    ...new Set(
-      requested
-        .filter((t) => allowed.includes(t))
-        .map((t) => (t === "compliance_queue" ? "compliance_reviews" : t)),
-    ),
-  ];
+  const tables = permittedRealtimeTables(requested, role);
   if (!tables.length)
     return new Response("No permitted tables", { status: 400 });
   const encoder = new TextEncoder();

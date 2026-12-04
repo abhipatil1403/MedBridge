@@ -168,6 +168,45 @@ select,
 textarea {
   accent-color: #0b5c4c;
 }
+input[type="file"] {
+  min-height: 46px;
+  border: 1px solid rgb(226 232 240 / 0.85);
+  border-radius: 0.65rem;
+  padding: 0.4rem;
+  background: white;
+  color: #475569;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+input[type="file"]::file-selector-button {
+  margin-right: 0.8rem;
+  border: 1px solid #0b5c4c;
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+  background: #0b5c4c;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+.portal-workspace {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.portal-workspace button,
+.portal-workspace a {
+  touch-action: manipulation;
+}
+.portal-workspace button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+.portal-workspace table th {
+  font-weight: 500;
+  letter-spacing: 0.025em;
+}
+.portal-workspace table td {
+  vertical-align: top;
+}
 @media (min-width: 1024px) {
   .editorial-page {
     padding-inline: 2rem;

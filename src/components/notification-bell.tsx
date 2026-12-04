@@ -18,7 +18,7 @@ export function NotificationBell() {
   const router = useRouter();
 
   // Instant live update on Supabase notifications & cases events
-  useRealtimeSync(["notifications", "cases"], () => {
+  useRealtimeSync(["notifications"], () => {
     fetchNotifications();
   });
 

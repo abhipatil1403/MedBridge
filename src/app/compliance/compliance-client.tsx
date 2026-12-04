@@ -22,6 +22,7 @@ export function ComplianceClient({
   initialAuditLogs: any[];
   initialOutcomeStats?: any[];
 }) {
+  const [feedback, setFeedback] = useState("");
   const [activeTab, setActiveTab] = useState<
     "superlatives" | "outcomes" | "dedupe"
   >("superlatives");
@@ -32,6 +33,7 @@ export function ComplianceClient({
     "doctors",
     "hospitals",
     "partner_applications",
+    "outcome_statistics",
   ]);
   const [, setAuditLogs] = useState<any[]>(initialAuditLogs);
   const [outcomeStats, setOutcomeStats] = useState<any[]>(initialOutcomeStats);
@@ -62,9 +64,11 @@ export function ComplianceClient({
           throw new Error(
             scanData.error || "The wording review failed. Please try again.",
           );
-        sanitizedText =
-          scanData.analysis?.reworded_compliant_text ||
-          "Factual clinical credentials and NABH/JCI compliance applied.";
+        sanitizedText = scanData.analysis?.reworded_compliant_text;
+        if (!sanitizedText?.trim())
+          throw new Error(
+            "The wording review returned no usable text. Review the original manually.",
+          );
         resolutionNote = `AI sanitized text: "${sanitizedText}"`;
       }
 
@@ -106,7 +110,7 @@ export function ComplianceClient({
         ...prev,
       ]);
     } catch (e: any) {
-      alert("Error updating compliance review: " + e.message);
+      setFeedback("Error updating compliance review: " + e.message);
     } finally {
       setProcessingId(null);
     }
@@ -153,7 +157,7 @@ export function ComplianceClient({
         throw new Error(data.error || "The duplicate scan failed. Try again.");
       setDedupeResults(data);
     } catch (e: any) {
-      alert("Error running deduplication scan: " + e.message);
+      setFeedback("Error running deduplication scan: " + e.message);
     } finally {
       setScanningDedupe(false);
     }
@@ -168,6 +172,14 @@ export function ComplianceClient({
 
   return (
     <div className="space-y-5">
+      {feedback && (
+        <p
+          role="status"
+          className="fixed bottom-5 left-5 right-5 z-[150] mx-auto max-w-xl rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-700 shadow-lg"
+        >
+          {feedback}
+        </p>
+      )}
       {actionError && (
         <p
           role="alert"
@@ -176,7 +188,7 @@ export function ComplianceClient({
           {actionError}
         </p>
       )}
-      <div className="flex items-center gap-1.5 border-b border-slate-200/80 overflow-x-auto text-xs font-semibold">
+      <div className="flex items-center gap-1.5 border-b border-slate-200/80 overflow-x-auto text-sm font-semibold">
         {[
           {
             key: "superlatives",
@@ -219,41 +231,41 @@ export function ComplianceClient({
                 key={rev.id}
                 className="rounded-xl border border-slate-200/80 bg-white overflow-hidden"
               >
-                <div className="px-4 py-2.5 bg-[#FAFAF9] border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="px-4 py-2.5 bg-[#FAFAF9] border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-sm">
                   <div className="flex items-center gap-2">
-                    <span className="rounded-md border border-[#D99B26]/35 bg-[#D99B26]/10 text-[#9A6B11] px-2 py-0.5 text-xs font-medium uppercase">
+                    <span className="rounded-md border border-[#D99B26]/35 bg-[#D99B26]/10 text-[#9A6B11] px-2 py-0.5 text-sm font-medium uppercase">
                       {rev.review_reason}
                     </span>
                     <span className="font-semibold text-[#0B1F3A] capitalize">
                       {rev.entity_type} #{rev.entity_id?.slice(0, 8)}
                     </span>
                   </div>
-                  <span className="text-xs font-mono text-slate-400">
+                  <span className="text-sm font-mono text-slate-400">
                     {new Date(rev.created_at).toLocaleDateString()}
                   </span>
                 </div>
 
                 {/* Side-by-Side Redline Diff */}
-                <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200/80 text-xs">
+                <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200/80 text-sm">
                   <div className="p-4 bg-rose-50/30 space-y-1.5">
-                    <div className="text-xs font-medium uppercase tracking-wider text-rose-700 flex items-center gap-1">
+                    <div className="text-sm font-medium uppercase tracking-wider text-rose-700 flex items-center gap-1">
                       <AlertTriangle
                         strokeWidth={1.35}
                         className="w-3.5 h-3.5"
                       />
                       <span>Original Profile Text (Redline)</span>
                     </div>
-                    <div className="rounded-lg border border-rose-200/80 bg-white p-3 font-mono text-xs text-rose-900 line-through decoration-rose-400">
+                    <div className="rounded-lg border border-rose-200/80 bg-white p-3 font-mono text-sm text-rose-900 line-through decoration-rose-400">
                       {rev.flagged_text}
                     </div>
                   </div>
 
                   <div className="p-4 bg-[#0B5C4C]/[0.03] space-y-1.5">
-                    <div className="text-xs font-medium uppercase tracking-wider text-[#0B5C4C] flex items-center gap-1">
+                    <div className="text-sm font-medium uppercase tracking-wider text-[#0B5C4C] flex items-center gap-1">
                       <Sparkles strokeWidth={1.35} className="w-3.5 h-3.5" />
                       <span>NMC Clause 6.1 Compliant Rewrite</span>
                     </div>
-                    <div className="rounded-lg border border-[#0B5C4C]/25 bg-white p-3 text-xs text-[#0B1F3A]">
+                    <div className="rounded-lg border border-[#0B5C4C]/25 bg-white p-3 text-sm text-[#0B1F3A]">
                       {rev.resolution_notes ||
                         rev.reviewer_notes ||
                         "Senior specialist with verified clinical accreditations and peer-reviewed procedural experience."}
@@ -262,8 +274,8 @@ export function ComplianceClient({
                 </div>
 
                 {/* Instant Approve / Mark Disputed / Block Controls */}
-                <div className="px-4 py-2.5 bg-[#FAFAF9] border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="text-xs text-slate-500">
+                <div className="px-4 py-2.5 bg-[#FAFAF9] border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <span className="text-sm text-slate-500">
                     NMC Ethics Code Clause 6.1 &amp; 6.2
                   </span>
                   <div className="flex items-center gap-2">
@@ -273,7 +285,7 @@ export function ComplianceClient({
                       onClick={() =>
                         handleAction(rev.id, "approved", rev.flagged_text)
                       }
-                      className="px-3 py-1.5 rounded-lg bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white text-sm font-semibold inline-flex items-center gap-1 cursor-pointer"
                     >
                       <CheckCircle2
                         strokeWidth={1.35}
@@ -287,7 +299,7 @@ export function ComplianceClient({
                       onClick={() =>
                         handleAction(rev.id, "reworded", rev.flagged_text)
                       }
-                      className="px-3 py-1.5 rounded-lg border border-[#D99B26]/40 bg-[#D99B26]/10 text-[#9A6B11] hover:bg-[#D99B26]/20 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg border border-[#D99B26]/40 bg-[#D99B26]/10 text-[#9A6B11] hover:bg-[#D99B26]/20 text-sm font-semibold inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Sparkles strokeWidth={1.35} className="w-3.5 h-3.5" />
                       <span>
@@ -302,7 +314,7 @@ export function ComplianceClient({
                       onClick={() =>
                         handleAction(rev.id, "rejected", rev.flagged_text)
                       }
-                      className="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 text-sm font-semibold inline-flex items-center gap-1 cursor-pointer"
                     >
                       <XCircle strokeWidth={1.35} className="w-3.5 h-3.5" />
                       <span>Block</span>
@@ -312,17 +324,17 @@ export function ComplianceClient({
               </div>
             ))
           ) : (
-            <div className="rounded-xl border border-slate-200/80 bg-white p-10 text-center text-xs text-slate-500">
+            <div className="rounded-xl border border-slate-200/80 bg-white p-10 text-center text-sm text-slate-500">
               All profiles comply with NMC Clause 6.1 regulations.
             </div>
           )}
 
           {resolvedReviews.length > 0 && (
             <div className="rounded-xl border border-slate-200/80 bg-white overflow-hidden">
-              <div className="px-4 py-2.5 bg-[#FAFAF9] border-b border-slate-200/80 text-xs font-medium text-[#0B1F3A]">
+              <div className="px-4 py-2.5 bg-[#FAFAF9] border-b border-slate-200/80 text-sm font-medium text-[#0B1F3A]">
                 Resolved Audit History ({resolvedReviews.length})
               </div>
-              <div className="divide-y divide-slate-100 text-xs">
+              <div className="divide-y divide-slate-100 text-sm">
                 {resolvedReviews.slice(0, 6).map((r) => (
                   <div
                     key={r.id}
@@ -331,7 +343,7 @@ export function ComplianceClient({
                     <span className="text-slate-700 truncate max-w-xl">
                       {r.flagged_text}
                     </span>
-                    <span className="rounded-md bg-[#0B5C4C]/10 text-[#0B5C4C] px-2 py-0.5 text-xs font-medium uppercase shrink-0">
+                    <span className="rounded-md bg-[#0B5C4C]/10 text-[#0B5C4C] px-2 py-0.5 text-sm font-medium uppercase shrink-0">
                       {r.status}
                     </span>
                   </div>
@@ -344,9 +356,9 @@ export function ComplianceClient({
 
       {/* Tab 2: Outcome Statistics */}
       {activeTab === "outcomes" && (
-        <div className="rounded-xl border border-slate-200/80 bg-white overflow-x-auto text-xs">
+        <div className="rounded-xl border border-slate-200/80 bg-white overflow-x-auto text-sm">
           <table className="w-full text-left">
-            <thead className="bg-[#FAFAF9] border-b border-slate-200/80 text-xs font-medium uppercase text-slate-500">
+            <thead className="bg-[#FAFAF9] border-b border-slate-200/80 text-sm font-medium uppercase text-slate-500">
               <tr>
                 <th className="p-3.5">Provider</th>
                 <th className="p-3.5">Metric</th>
@@ -373,7 +385,7 @@ export function ComplianceClient({
                   </td>
                   <td className="p-3.5">
                     <span
-                      className={`rounded-md px-2 py-0.5 text-xs font-medium ${
+                      className={`rounded-md px-2 py-0.5 text-sm font-medium ${
                         stat.is_approved
                           ? "bg-[#0B5C4C]/10 text-[#0B5C4C]"
                           : "bg-[#D99B26]/15 text-[#9A6B11]"
@@ -387,7 +399,7 @@ export function ComplianceClient({
                       type="button"
                       onClick={() => handleToggleStatApproval(stat.id)}
                       disabled={processingId !== null}
-                      className="px-2.5 py-1 rounded-lg border border-slate-200/80 bg-white hover:border-[#0B5C4C] text-xs font-semibold cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg border border-slate-200/80 bg-white hover:border-[#0B5C4C] text-sm font-semibold cursor-pointer"
                     >
                       {processingId === stat.id
                         ? "Saving…"
@@ -405,13 +417,13 @@ export function ComplianceClient({
 
       {/* Tab 3: Deduplication */}
       {activeTab === "dedupe" && (
-        <div className="rounded-xl border border-slate-200/80 bg-white p-5 space-y-4 text-xs">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-5 space-y-4 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="font-medium text-sm text-[#0B1F3A]">
                 Catalog Deduplication Scanner
               </h3>
-              <p className="text-slate-500 text-xs">
+              <p className="text-slate-500 text-sm">
                 Detect duplicate profiles or conflicting accreditation counts.
               </p>
             </div>

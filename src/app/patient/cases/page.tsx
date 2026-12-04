@@ -87,7 +87,9 @@ export default async function PatientCasesPage() {
   query = scope.patientId
     ? query.eq("patient_id", scope.patientId)
     : query.eq("guest_session_token", scope.guestToken!);
-  const { data: cases } = await query;
+  const { data: cases, error: casesError } = await query;
+  if (casesError)
+    throw new Error("Could not load your cases. Please try again.");
 
   return (
     <PortalShell
@@ -97,7 +99,7 @@ export default async function PatientCasesPage() {
       actions={
         <PortalActionButton
           action="inquiry"
-          className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-semibold text-xs flex items-center gap-1.5 transition shadow"
+          className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-1.5 transition "
         >
           <Sparkles strokeWidth={1.35} className="w-4 h-4" />
           <span>New Medical Inquiry</span>
@@ -135,12 +137,12 @@ export default async function PatientCasesPage() {
                           {c.case_number}
                         </h3>
                         <span
-                          className={`text-xs font-semibold px-2 py-0.5 rounded-md ${stageInfo.color}`}
+                          className={`text-sm font-semibold px-2 py-0.5 rounded-md ${stageInfo.color}`}
                         >
                           Stage {stageInfo.step}/10: {stageInfo.name}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-500 font-medium">
+                      <p className="text-sm text-slate-500 font-medium">
                         {c.target_specialty} Care Pathway
                       </p>
                     </div>
@@ -149,17 +151,17 @@ export default async function PatientCasesPage() {
                   <div className="flex items-center gap-3">
                     {c.assigned_coordinator_id && (
                       <div className="text-right hidden sm:block">
-                        <div className="text-xs text-slate-400">
+                        <div className="text-sm text-slate-400">
                           Coordinator
                         </div>
-                        <div className="text-xs font-semibold text-[#0B1F3A]">
-                          Priya Sharma
+                        <div className="text-sm font-semibold text-[#0B1F3A]">
+                          {c.coordinator?.full_name || "Care team assigned"}
                         </div>
                       </div>
                     )}
                     <Link
                       href={`/patient/cases/${c.id}`}
-                      className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition"
+                      className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-1.5 transition"
                     >
                       <span>Open Case Portal</span>
                       <ArrowRight strokeWidth={1.35} className="w-3.5 h-3.5" />
@@ -168,7 +170,7 @@ export default async function PatientCasesPage() {
                 </div>
 
                 {/* Summary & Metrics */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
                   <div>
                     <span className="text-slate-400 block mb-0.5 font-medium">
                       Clinical Summary:
@@ -185,13 +187,17 @@ export default async function PatientCasesPage() {
                     <p className="font-semibold text-slate-800">
                       {c.preferred_cities?.join(", ") || "Delhi NCR"}
                     </p>
-                    <div className="text-slate-500 text-xs flex items-center gap-1 mt-0.5">
+                    <div className="text-slate-500 text-sm flex items-center gap-1 mt-0.5">
                       <span>Target:</span>
-                      <PriceDisplay
-                        amount={c.budget_min_usd || 4000}
-                        maxAmount={c.budget_max_usd || 7000}
-                        className="font-semibold text-slate-700"
-                      />
+                      {c.budget_min_usd != null ? (
+                        <PriceDisplay
+                          amount={c.budget_min_usd}
+                          maxAmount={c.budget_max_usd ?? undefined}
+                          className="font-semibold text-slate-700"
+                        />
+                      ) : (
+                        <span>Not provided</span>
+                      )}
                     </div>
                   </div>
 
@@ -201,11 +207,11 @@ export default async function PatientCasesPage() {
                     </span>
                     <div className="flex items-center gap-1.5 font-semibold text-[#0B5C4C]">
                       <Plane strokeWidth={1.35} className="w-3.5 h-3.5" />
-                      <span className="uppercase text-xs">
-                        {c.visa_invitation_status?.replace("_", " ")}
+                      <span className="uppercase text-sm">
+                        {c.visa_invitation_status?.replaceAll("_", " ")}
                       </span>
                     </div>
-                    <p className="text-slate-400 text-xs mt-0.5">
+                    <p className="text-slate-400 text-sm mt-0.5">
                       Timeline: {c.travel_timeline || "Pending Review"}
                     </p>
                   </div>
@@ -214,15 +220,15 @@ export default async function PatientCasesPage() {
             );
           })
         ) : (
-          <div className="bg-white rounded-2xl p-12 text-center border border-slate-200/80 text-slate-500 space-y-4">
-            <div className="w-16 h-16 rounded-2xl bg-[#f0fdfa] text-[#0B5C4C] flex items-center justify-center mx-auto">
+          <div className="bg-white rounded-xl p-12 text-center border border-slate-200/80 text-slate-500 space-y-4">
+            <div className="w-16 h-16 rounded-xl bg-[#f0fdfa] text-[#0B5C4C] flex items-center justify-center mx-auto">
               <FileText strokeWidth={1.35} className="w-8 h-8" />
             </div>
             <div className="space-y-1">
               <h4 className="font-medium text-lg text-slate-900">
                 Start Your Medical Journey
               </h4>
-              <p className="text-xs text-slate-500 max-w-md mx-auto">
+              <p className="text-sm text-slate-500 max-w-md mx-auto">
                 You do not have any active medical cases yet. Submit an inquiry
                 with our 24/7 AI Care Assistant to receive verified hospital
                 estimates and specialist matches.
@@ -230,7 +236,7 @@ export default async function PatientCasesPage() {
             </div>
             <PortalActionButton
               action="assistant"
-              className="inline-flex items-center gap-2 bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-medium text-xs transition shadow"
+              className="inline-flex items-center gap-2 bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-medium text-sm transition "
             >
               <Sparkles strokeWidth={1.35} className="w-4 h-4" />
               <span>Launch Care Assistant</span>

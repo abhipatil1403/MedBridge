@@ -27,6 +27,28 @@ export async function POST(req: NextRequest) {
     const cookieStore = await cookies();
     const actorId = actor.id;
 
+    if (actor.role !== "admin") {
+      if (hospitalId && hospitalId !== actor.affiliated_hospital_id)
+        return NextResponse.json(
+          { error: "You can only update your affiliated hospital." },
+          { status: 403 },
+        );
+      if (doctorId) {
+        const { data: existing } = await supabaseAdmin
+          .from("doctors")
+          .select("primary_hospital_id")
+          .eq("id", doctorId)
+          .maybeSingle();
+        if (
+          !existing ||
+          existing.primary_hospital_id !== actor.affiliated_hospital_id
+        )
+          return NextResponse.json(
+            { error: "This specialist is outside your hospital roster." },
+            { status: 403 },
+          );
+      }
+    }
     if (hospitalId) {
       const updateData: Record<string, any> = {};
       if (bedCount !== undefined) updateData.bed_count = Number(bedCount);
