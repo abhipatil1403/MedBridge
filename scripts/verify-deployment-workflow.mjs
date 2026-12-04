@@ -484,6 +484,16 @@ try {
   });
   assert.equal(checkin.assessment.severity_level, "REVIEW_PENDING");
   assert.equal(checkin.assessment.is_emergency, null);
+  const lifetimeCheckin = await call("patient", "/api/ai/recovery-checkin", {
+    caseId,
+    daysPostOp: 12000,
+    symptomsText: marker + " lifetime recovery follow-up",
+  });
+  assert.equal(
+    lifetimeCheckin.assessment.severity_level,
+    "REVIEW_PENDING",
+    "recovery communication has no fixed year expiry",
+  );
   assert.ok(
     (await workspaceHtml("provider", "/provider?tab=consultations")).includes(
       marker + " recovery notes",

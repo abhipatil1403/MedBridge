@@ -6,29 +6,46 @@ import { SmartMedicalImage } from "@/components/smart-image";
 import {
   HospitalCard,
   SpecialistCard,
-  ListedHospital,
+  type ListedHospital,
 } from "@/components/public-cards";
+import {
+  CareJourneyPlans,
+  SecondOpinionSection,
+  DestinationsSection,
+  ProceduresSection,
+  CarePromises,
+  LandingQuestions,
+} from "@/components/landing-sections";
+import { RecoveryStories } from "@/components/recovery-stories";
+import { LandingInquiryButton } from "@/components/landing-actions";
 import { catalogueSuggestions } from "@/lib/hero-search";
-import { Doctor } from "@/types/database";
+import type { Doctor } from "@/types/database";
 import { RealtimeAutoSync } from "@/components/realtime-auto-sync";
+import {
+  Check,
+  Video,
+  FileText,
+  HeartHandshake,
+  Plane as PlaneIcon,
+} from "lucide-react";
 export const dynamic = "force-dynamic";
 export default async function HomePage() {
-  const [hospitals, doctors, hCount, dCount, pCount, searchCatalogue] =
+  const [hospitals, doctors, hCount, dCount, catalogue, hospitalCities] =
     await Promise.all([
       supabaseAdmin
         .from("hospitals")
-        .select("*, cost_estimates(*)")
+        .select("*,cost_estimates(*)")
         .neq("compliance", "BLOCKED")
         .neq("verification", "Disputed")
-        .order("public_rating", { ascending: false })
-        .limit(3),
+        .order("public_rating", { ascending: false, nullsFirst: false })
+        .limit(6),
       supabaseAdmin
         .from("doctors")
         .select("*")
         .neq("compliance", "BLOCKED")
         .neq("verification", "Disputed")
-        .order("years_of_experience", { ascending: false })
-        .limit(3),
+        .order("years_of_experience", { ascending: false, nullsFirst: false })
+        .limit(6),
       supabaseAdmin
         .from("hospitals")
         .select("id", { count: "exact", head: true })
@@ -41,145 +58,235 @@ export default async function HomePage() {
         .neq("verification", "Disputed"),
       supabaseAdmin
         .from("cost_estimates")
-        .select("id", { count: "exact", head: true }),
+        .select(
+          "treatment_name,specialty_name,min_cost_usd,hospital:hospitals!inner(compliance,verification)",
+          { count: "exact" },
+        )
+        .neq("compliance", "BLOCKED")
+        .neq("hospital.compliance", "BLOCKED")
+        .neq("hospital.verification", "Disputed"),
       supabaseAdmin
-        .from("cost_estimates")
-        .select("treatment_name,specialty_name"),
+        .from("hospitals")
+        .select("city")
+        .neq("compliance", "BLOCKED")
+        .neq("verification", "Disputed"),
     ]);
+  if (
+    [hospitals, doctors, hCount, dCount, catalogue, hospitalCities].some(
+      (result) => result.error,
+    )
+  )
+    throw new Error("Care options could not be loaded. Please try again.");
+  const specialists = (doctors.data || []) as Doctor[];
   return (
-    <div className="bg-white text-[#0B1F3A]">
+    <div className="landing-page bg-white text-[#0B1F3A]">
       <RealtimeAutoSync tables={["hospitals", "doctors", "cost_estimates"]} />
-      <section className="border-b border-slate-200 py-14 lg:py-20">
-        <div className="container-custom grid items-center gap-12 lg:grid-cols-[1.15fr_1fr]">
+      <section className="landing-hero">
+        <div className="container-custom grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
           <div className="space-y-7">
-            <p className="text-sm font-medium tracking-wide text-[#0B5C4C]">
+            <p className="landing-eyebrow">
               Care in India. Clarity at every step.
             </p>
-            <h1 className="max-w-2xl text-4xl font-semibold leading-[1.08] tracking-[-0.035em] sm:text-5xl lg:text-6xl">
+            <h1>
               Good care starts
               <br />
               with a clear choice.
             </h1>
-            <p className="text-base text-slate-600">
-              Compare hospitals, meet your specialist, plan your care.
+            <p className="max-w-xl text-base leading-8 text-slate-600">
+              Compare hospitals, meet your specialist and plan your care in
+              India. Stay connected to your recovery, for life.
             </p>
             <HeroTriageBar
-              suggestions={catalogueSuggestions(searchCatalogue.data || [])}
+              suggestions={catalogueSuggestions(catalogue.data || [])}
             />
+            <div className="flex flex-wrap items-center gap-4">
+              <LandingInquiryButton>Start my care plan</LandingInquiryButton>
+              <Link href="/second-opinion" className="landing-text-link">
+                Get a second opinion
+              </Link>
+            </div>
             <p className="text-sm leading-7 text-slate-500">
-              {hCount.count ?? "—"} JCI/NABH hospitals · {dCount.count ?? "—"}{" "}
-              specialists · {pCount.count ?? "—"} packages · 10 currencies
+              {hCount.count ?? "—"} hospitals · {dCount.count ?? "—"}{" "}
+              specialists · {catalogue.count ?? "—"} procedure estimates
             </p>
           </div>
-          <figure className="overflow-hidden rounded-2xl">
+          <figure className="landing-hero-figure">
             <SmartMedicalImage
-              src="/images/hero-care-hub.webp"
-              alt="International patient consultation lounge"
+              src="/images/hero-consultation.webp"
+              alt="A couple discussing their care plan with a doctor in a sunlit clinic"
               entityType="scene"
-              aspectRatio="16/10"
+              aspectRatio="4/3"
               priority
               loading="eager"
             />
-            <figcaption className="border-t border-slate-100 bg-slate-50 px-5 py-4 text-sm leading-6 text-slate-600">
-              International patient desk · New Delhi, Gurgaon, Mumbai, Chennai
+            <figcaption>
+              <span>
+                <Check size={16} strokeWidth={1.5} />
+                Before travel. During treatment. Back home.
+              </span>
+              <strong>One connected care journey.</strong>
             </figcaption>
           </figure>
         </div>
       </section>
-      <ProcedureCostComparisonBand />
-      <section className="py-14 lg:py-20">
+      <nav className="landing-section-nav" aria-label="Explore care services">
         <div className="container-custom">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          {[
+            ["Care plans", "#care-plans"],
+            ["Patient journeys", "#patient-stories"],
+            ["Second opinion", "#second-opinion"],
+            ["Destinations", "#destinations"],
+            ["Online consultations", "#online-consultations"],
+            ["Procedures", "#procedures"],
+          ].map(([label, href]) => (
+            <a href={href} key={href}>
+              {label}
+            </a>
+          ))}
+        </div>
+      </nav>
+      <CareJourneyPlans />
+      <RecoveryStories />
+      <SecondOpinionSection doctors={specialists} />
+      <DestinationsSection hospitalCities={hospitalCities.data || []} />
+      <section
+        className="landing-section landing-soft-section"
+        id="online-consultations"
+        aria-labelledby="consult-heading"
+      >
+        <div className="container-custom">
+          <div className="landing-section-heading">
             <div>
-              <p className="mb-2 text-sm text-[#0B5C4C]">Find your care team</p>
-              <h2 className="text-3xl font-semibold tracking-tight">
-                Hospitals, with the details that matter.
+              <p className="landing-eyebrow">Online consultations</p>
+              <h2 id="consult-heading">
+                Meet your specialist.
+                <br />
+                Before you pack your bags.
               </h2>
+              <p className="mt-5 max-w-xl text-base leading-7 text-slate-500">
+                Ask questions, share your reports and discuss your options from
+                home. Choose a specialist to request a video appointment.
+              </p>
             </div>
-            <Link
-              href="/hospitals"
-              className="text-sm font-medium text-[#0B5C4C]"
-            >
-              Browse hospitals
+            <Link href="/video-consult" className="landing-button-secondary">
+              View all online consultations
             </Link>
           </div>
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {specialists.map((d) => (
+              <SpecialistCard key={d.id} doctor={d} />
+            ))}
+          </div>
+          <div className="landing-consult-note">
+            <Video size={20} strokeWidth={1.3} />
+            <p>
+              Consultation fees are shown per specialist. Your provider confirms
+              the appointment time; submitting a request does not guarantee a
+              slot.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section
+        className="landing-section"
+        id="hospital-network"
+        aria-labelledby="hospitals-heading"
+      >
+        <div className="container-custom">
+          <div className="landing-section-heading">
+            <div>
+              <p className="landing-eyebrow">Your hospital options</p>
+              <h2 id="hospitals-heading">
+                Real hospital details.
+                <br />A better-informed choice.
+              </h2>
+              <p className="mt-5 max-w-xl text-base leading-7 text-slate-500">
+                Explore {hCount.count ?? "our"} listed hospitals. Compare
+                locations, available accreditation details and procedure
+                estimates, then request a personalised quote.
+              </p>
+            </div>
+            <Link href="/hospitals" className="landing-button-secondary">
+              Browse all hospitals
+            </Link>
+          </div>
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {(hospitals.data || []).map((h) => (
               <HospitalCard key={h.id} hospital={h as ListedHospital} />
             ))}
           </div>
         </div>
       </section>
-      <section className="border-y border-slate-200 py-14 lg:py-20">
-        <div className="container-custom">
-          <div className="mb-9 flex flex-wrap items-end justify-between gap-5">
-            <div>
-              <p className="mb-3 text-sm text-[#0B5C4C]">Before you travel</p>
-              <h2 className="text-3xl font-semibold tracking-tight">
-                Meet the specialist behind your care.
-              </h2>
-              <p className="mt-4 max-w-xl text-base text-slate-500">
-                Find your specialist, explore their experience and arrange a
-                conversation before you travel.
-              </p>
-            </div>
-            <Link
-              href="/doctors"
-              className="rounded-full border border-slate-200 px-5 py-3 text-sm font-medium text-[#0B5C4C]"
-            >
-              Browse specialists
-            </Link>
-          </div>
-          <div className="grid gap-5 md:grid-cols-3">
-            {(doctors.data || []).map((d) => (
-              <SpecialistCard key={d.id} doctor={d as Doctor} />
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className="py-14 lg:py-20">
+      <ProceduresSection costs={catalogue.data || []} />
+      <ProcedureCostComparisonBand />
+      <CarePromises />
+      <section
+        className="landing-section landing-arrival"
+        aria-labelledby="arrival-heading"
+      >
         <div className="container-custom grid items-center gap-10 md:grid-cols-2">
           <SmartMedicalImage
-            src="/images/concierge-arrival.webp"
-            alt="Arrival and travel coordination"
+            src="/images/arrival-care-support.webp"
+            alt="An airport coordinator welcoming a couple and helping with their onward transfer"
             entityType="scene"
-            aspectRatio="16/10"
+            aspectRatio="4/3"
             wrapperClassName="rounded-2xl"
           />
           <div>
-            <p className="mb-3 text-sm text-[#0B5C4C]">
-              From arrival to recovery
-            </p>
-            <h2 className="text-3xl font-semibold tracking-tight">
-              One place for
-              <br />
-              the whole journey.
+            <p className="landing-eyebrow">From arrival to recovery</p>
+            <h2 id="arrival-heading" className="landing-title">
+              A warm welcome.
+              <br />A familiar place to turn.
             </h2>
-            <p className="mt-5 max-w-md text-base leading-7 text-slate-500">
-              Your quotes, medical visa documents and travel plans, with a
-              coordinator to keep things moving.
+            <p className="mt-6 text-base leading-8 text-slate-600">
+              Your visa documents, arrival details, hospital appointments and
+              recovery questions belong in one place. Your case workspace keeps
+              the journey together, including after you're home.
             </p>
-            <div className="mt-6 flex gap-6 text-sm font-medium text-[#0B5C4C]">
-              <Link href="/medical-visa">Visa checklist</Link>
-              <Link href="/book-flights">Flights &amp; stays</Link>
-              <Link href="/patient/cases">Case tracker</Link>
+            <ul className="landing-service-list">
+              {[
+                [PlaneIcon, "Visa and travel planning with your care team"],
+                [FileText, "Reports, quotes and messages kept together"],
+                [HeartHandshake, "Lifetime access to recovery communication"],
+              ].map(([Icon, text]: any) => (
+                <li key={text}>
+                  <Icon size={19} strokeWidth={1.3} />
+                  {text}
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap gap-4">
+              <LandingInquiryButton>Plan my journey</LandingInquiryButton>
+              <Link href="/patient/cases" className="landing-button-secondary">
+                Open my case workspace
+              </Link>
             </div>
           </div>
         </div>
       </section>
-      <section className="border-t border-slate-200 py-10">
-        <ol className="container-custom flex flex-wrap justify-between gap-x-10 gap-y-6">
-          {["Upload scans", "Compare quotes", "Medical visa", "Recovery"].map(
-            (label, i) => (
-              <li key={label} className="flex items-baseline gap-4">
-                <span className="text-sm text-slate-400">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="text-lg font-medium">{label}</span>
-              </li>
-            ),
-          )}
-        </ol>
+      <LandingQuestions />
+      <section className="landing-final-cta">
+        <div className="container-custom flex flex-wrap items-center justify-between gap-8">
+          <div>
+            <p className="landing-eyebrow">
+              Your next step can be a small one.
+            </p>
+            <h2>
+              Tell us what you need.
+              <br />
+              Let's make a plan.
+            </h2>
+            <p>Start with a question or the reports you already have.</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <LandingInquiryButton procedure="Care inquiry and report review">
+              Share reports & start a case
+            </LandingInquiryButton>
+            <Link href="/second-opinion" className="landing-button-secondary">
+              Request a second opinion
+            </Link>
+          </div>
+        </div>
       </section>
     </div>
   );

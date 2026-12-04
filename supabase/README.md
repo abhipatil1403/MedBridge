@@ -133,3 +133,11 @@ Admin opens actual hospital workspaces by selecting a hospital, sees registered 
 The assistant keeps up to 20 conversations on the current browser, separated by account and case. Closing the drawer preserves the active conversation; New chat retains earlier conversations in History. Each conversation can be deleted from History.
 
 `scripts/verify-deployment-workflow.mjs` exercises these handoffs through the real APIs with disposable fixtures, including assignment restrictions, profile revisions, recovery replies, feedback and account-request decisions. `scripts/search-history.test.ts` covers catalogue suggestions and conversation persistence.
+
+### Expanded landing page and lifetime recovery
+
+The landing page describes planning, treatment and lifetime recovery communication. The recovery endpoint accepts safe nonnegative day counts without a fixed ten-year expiry; the patient form also has no week-based upper limit. Closed cases remain available for check-ins, with the existing case ownership and treatment-stage checks. Clinical consultations and other provider services remain separately arranged and quoted.
+
+The patient-journey examples in `src/data/landing-page.ts` are seeded editorial fixtures, visibly marked illustrative, and do not create patient accounts or medical records. Hospital counts, specialist cards and indicative procedure prices come from the visible public catalogue. There is no search-frequency ranking or invented patient review score.
+
+Run `node scripts/verify-landing.mjs` for read-only section, catalogue-link and WebP checks. Set `VERIFY_BASE_URL` for production. The image filenames, ratios and prompts are documented in `public/images/ASSET-GUIDE.md`; the prebuild/predev asset scan picks up newly supplied destination and procedure artwork automatically.

@@ -21,9 +21,8 @@ export async function POST(request: NextRequest) {
       typeof text !== "string" ||
       !text.trim() ||
       text.length > 10000 ||
-      !Number.isInteger(days) ||
-      days < 0 ||
-      days > 3650
+      !Number.isSafeInteger(days) ||
+      days < 0
     )
       throw Error("Enter the day after treatment and your check-in notes.");
     const c = await accessibleCase(b.caseId ?? b.case_id);

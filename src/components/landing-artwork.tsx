@@ -1,0 +1,98 @@
+"use client";
+import { useState, type ComponentType } from "react";
+import {
+  Activity,
+  Accessibility,
+  Baby,
+  Bone,
+  HeartPulse,
+  PersonStanding,
+  Ribbon,
+  ShieldPlus,
+} from "lucide-react";
+import available from "@/data/landing-assets.json";
+const availableAssets: readonly string[] = available;
+const icons: Record<
+  string,
+  ComponentType<{ size?: number; strokeWidth?: number }>
+> = {
+  Activity,
+  Accessibility,
+  Baby,
+  Bone,
+  HeartPulse,
+  PersonStanding,
+  Ribbon,
+  ShieldPlus,
+};
+export function ProcedureArtwork({
+  slug,
+  icon,
+}: {
+  slug: string;
+  icon: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  const src = `/images/procedures/${slug}.webp`;
+  const Icon = icons[icon] || Activity;
+  return (
+    <span className="landing-procedure-icon" aria-hidden="true">
+      {availableAssets.includes(src) && !failed ? (
+        <img
+          src={src}
+          alt=""
+          width={48}
+          height={48}
+          loading="lazy"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <Icon size={30} strokeWidth={1.3} />
+      )}
+    </span>
+  );
+}
+export function DestinationArtwork({
+  slug,
+  name,
+}: {
+  slug: string;
+  name: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  const src = `/images/destinations/${slug}.webp`;
+  return (
+    <div
+      className={`landing-destination-art landing-destination-${slug}`}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 480 360" preserveAspectRatio="xMidYMid slice">
+        <circle cx="375" cy="75" r="42" fill="currentColor" opacity=".08" />
+        <path
+          d="M0 300H480M38 300V199H102V300M125 300V169H171V300M195 300V115H278V300M305 300V188H359V300M382 300V146H443V300M212 115V90H261V115M218 300V239A18 18 0 0 1 254 239V300"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          opacity=".4"
+        />
+        <path
+          d="M48 218H91M48 241H91M139 191H158M139 216H158M317 208H346M395 169H430M395 193H430M395 217H430"
+          stroke="currentColor"
+          strokeWidth="2"
+          opacity=".25"
+        />
+      </svg>
+      <span>{name}</span>
+      {availableAssets.includes(src) && !failed && (
+        <img
+          src={src}
+          alt=""
+          width={1200}
+          height={900}
+          loading="lazy"
+          onError={() => setFailed(true)}
+        />
+      )}
+    </div>
+  );
+}

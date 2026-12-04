@@ -1,5 +1,7 @@
 # Photo delivery assets
 
+The landing page now uses the user-supplied `hero-consultation.webp` and `arrival-care-support.webp`, renamed from “Collaborative Consultation in a Sunlit Clinic.webp” and “Warm Airport Welcome and Assistance.webp”. These depict illustrative care/travel scenarios. The prior photographs below remain as compatibility fallbacks. See [ASSET-GUIDE.md](ASSET-GUIDE.md) for the new destination and procedure artwork requirements.
+
 The four `.webp` files in this directory are optimized delivery encodings of the existing repository photographs with matching `.jpg` basenames. The photography and JPEG originals are retained. Encodings use Sharp, WebP quality 80, a maximum width of 1200 pixels, no enlargement, and the original aspect ratio.
 
 - `hero-care-hub.webp` ← `hero-care-hub.jpg`

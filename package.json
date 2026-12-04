@@ -11,7 +11,9 @@
     "start": "next start",
     "lint": "next lint",
     "seed": "tsx scripts/seed-from-csv.ts",
-    "accounts:provision": "node scripts/provision-role-accounts.mjs"
+    "accounts:provision": "node scripts/provision-role-accounts.mjs",
+    "prebuild": "node scripts/sync-landing-assets.mjs",
+    "predev": "node scripts/sync-landing-assets.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",
