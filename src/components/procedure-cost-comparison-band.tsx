@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 import { ArrowRight, Scale, ShieldCheck } from "lucide-react";
 import { PriceDisplay } from "@/components/price-display";
 

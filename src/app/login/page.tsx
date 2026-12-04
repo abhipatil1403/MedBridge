@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, Suspense } from "react";
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, LoaderCircle } from "lucide-react";
 const roles = [

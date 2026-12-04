@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { HeroTriageBar } from "@/components/hero-triage-bar";
 import { ProcedureCostComparisonBand } from "@/components/procedure-cost-comparison-band";

@@ -124,7 +124,18 @@ try {
   assert.equal(tracker.status, 200);
   assert.ok(!html.includes("Knee_MRI_Bilateral_2026.pdf"));
   assert.ok(!html.includes("Official_Hospital_Visa_Invitation_BLK.pdf"));
-  console.log("PASS real case creation without seeded documents");
+  assert.ok(html.includes("All cases"));
+  assert.ok(html.includes("Your cases"));
+  assert.ok(html.includes(`/patient/cases/${caseId}`));
+  for (const [role, path] of [["ops", `/ops/cases/${caseId}`], ["admin", `/admin/operations/${caseId}`]]) {
+    const response = await fetch(base + path, {headers:{Cookie:sessions[role]},redirect:"manual"});
+    const content=await response.text();
+    assert.equal(response.status,200,"Case detail remains in its workspace");
+    assert.ok(content.includes("All cases"));
+    assert.ok(content.includes("Your cases"));
+    assert.ok(!content.includes('"digest":'));
+  }
+  console.log("PASS real case creation, persistent case navigation and admin case detail");
   await call("ops", "/api/cases/request-visa-letter", { caseId }, 400);
   await call(
     "patient",

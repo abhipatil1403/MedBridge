@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 import { X } from "lucide-react";
 import { useCompareItems, saveCompareItems } from "@/lib/compare-store";
 import { SmartMedicalImage } from "@/components/smart-image";

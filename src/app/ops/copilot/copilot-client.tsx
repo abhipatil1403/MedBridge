@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 import { PriceDisplay } from "@/components/price-display";
 import {
   PhoneCall,
@@ -87,7 +87,7 @@ export function OpsCopilotClient() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-      {/* Left Column (50%): Live Call / WhatsApp Transcript Input */}
+      {/* Left Column (50%): Call notes Input */}
       <div className="rounded-xl border border-slate-200/80 bg-white p-5 space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2">
@@ -95,11 +95,9 @@ export function OpsCopilotClient() {
               <PhoneCall strokeWidth={1.35} className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-medium text-sm text-[#0B1F3A]">
-                Live Call / WhatsApp Transcript
-              </h3>
+              <h3 className="font-medium text-sm text-[#0B1F3A]">Call notes</h3>
               <p className="text-sm text-slate-400">
-                Groq 20B Sub-2s Intake Parser
+                Turn your call notes into a case summary.
               </p>
             </div>
           </div>
@@ -135,12 +133,12 @@ export function OpsCopilotClient() {
           {loading ? (
             <>
               <RefreshCw strokeWidth={1.35} className="w-4 h-4 animate-spin" />
-              <span>Synthesizing Clinical Brief...</span>
+              <span>Synthesizing Overview...</span>
             </>
           ) : (
             <>
               <Sparkles strokeWidth={1.35} className="w-4 h-4" />
-              <span>Synthesize Structured Brief</span>
+              <span>Prepare case summary</span>
             </>
           )}
         </button>
@@ -284,7 +282,8 @@ export function OpsCopilotClient() {
               <span className="text-sm text-slate-500">
                 Action:{" "}
                 <strong className="text-[#0B1F3A]">
-                  {brief.suggested_action || "Stage RFQs & request scans"}
+                  {brief.suggested_action ||
+                    "Stage quote requests & request scans"}
                 </strong>
               </span>
 
@@ -314,7 +313,9 @@ export function OpsCopilotClient() {
                   className="bg-[#0B1F3A] hover:bg-[#0B5C4C] text-white px-4 py-2 rounded-lg font-semibold text-sm inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <span>
-                    {creatingCase ? "Staging..." : "Create Case & Stage RFQs"}
+                    {creatingCase
+                      ? "Staging..."
+                      : "Create Case & Stage quote requests"}
                   </span>
                   <ArrowRight strokeWidth={1.35} className="w-3.5 h-3.5" />
                 </button>

@@ -1,8 +1,9 @@
 "use client";
 import { EditorialDialog } from "@/components/editorial-dialog";
 
+import { useWorkspaceTab } from "@/hooks/use-workspace-tab";
 import { useState, useEffect } from "react";
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 import {
   Building2,
   CheckCircle2,
@@ -47,9 +48,10 @@ export function ProviderClient({
   claimedHospitals?: any[];
 }) {
   const [feedback, setFeedback] = useState("");
-  const [activeTab, setActiveTab] = useState<
-    "rfps" | "doctors" | "consultations" | "visa" | "facilities"
-  >("rfps");
+  const [activeTab, setActiveTab] = useWorkspaceTab(
+    ["rfps", "doctors", "consultations", "visa", "facilities"] as const,
+    "rfps",
+  );
 
   // Live Supabase Realtime synchronization across teleconsultations, quote requests, and doctors
   useRealtimeSync([
@@ -80,13 +82,13 @@ export function ProviderClient({
 
   // Edit Doctor Modal State
   const [editingDoctor, setEditingDoctor] = useState<any>(null);
-  const [editFee, setEditFee] = useState("60");
-  const [editExp, setEditExp] = useState("18");
+  const [editFee, setEditFee] = useState("");
+  const [editExp, setEditExp] = useState("");
   const [editQualifications, setEditQualifications] = useState("");
   const [editIsActive, setEditIsActive] = useState(true);
   const [savingDoctorEdit, setSavingDoctorEdit] = useState(false);
 
-  // 2. Quote Requests (RFQs) State
+  // 2. Quote Requests (quote requests) State
   const [quoteRequests, setQuoteRequests] =
     useState<any[]>(initialQuoteRequests);
   const [selectedRfq, setSelectedRfq] = useState<any>(null);
@@ -322,7 +324,7 @@ export function ProviderClient({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to submit quote");
 
-      // Update local RFQ status
+      // Update local quote request status
       setQuoteRequests((prev) =>
         prev.map((r) =>
           r.id === selectedRfq.id ? { ...r, status: "quote_submitted" } : r,
@@ -533,7 +535,8 @@ export function ProviderClient({
                 {hospital.name}
               </h2>
               <span className="bg-[#D99B26]/10 text-[#0B1F3A] text-sm font-semibold px-2 py-0.5 rounded-md border border-[#D99B26]/30">
-                {hospital.accreditation?.join(" + ") || "JCI + NABH"}
+                {hospital.accreditations?.join(" · ") ||
+                  "Accreditations not provided"}
               </span>
             </div>
             <p className="text-sm text-slate-500 mt-0.5">
@@ -541,11 +544,10 @@ export function ProviderClient({
               <strong className="text-[#0B1F3A] font-semibold">
                 {hospital.city}, India
               </strong>{" "}
-              · Operational Beds:{" "}
+              · Beds:{" "}
               <strong className="text-[#0B1F3A] font-semibold tabular-nums">
                 {hospital.bed_count ?? "Not provided"} Beds
               </strong>{" "}
-              · IPD Care Hub
             </p>
           </div>
         </div>
@@ -554,7 +556,7 @@ export function ProviderClient({
         <div className="flex items-center gap-2.5 text-sm">
           <div className="px-3 py-1.5 text-center border-t border-slate-200/80">
             <span className="text-sm text-slate-500 block font-medium">
-              Pending RFQs
+              Awaiting response
             </span>
             <span className="font-medium text-[#D99B26] text-sm tabular-nums">
               {
@@ -583,8 +585,10 @@ export function ProviderClient({
       </div>
 
       {/* 5 Dedicated Hairline Tabs Navigation */}
-      <div className="flex items-center gap-1 border-b border-slate-200/80 overflow-x-auto text-sm font-medium">
+      <div className="workspace-tabs">
         <button
+          aria-selected={activeTab === "rfps"}
+          role="tab"
           onClick={() => setActiveTab("rfps")}
           className={`py-2.5 px-3.5 rounded-t-lg transition border-b-2 flex-shrink-0 flex items-center gap-1.5 ${
             activeTab === "rfps"
@@ -593,10 +597,12 @@ export function ProviderClient({
           }`}
         >
           <Send className="w-3.5 h-3.5 text-[#0B5C4C]" strokeWidth={1.35} />
-          <span>Incoming RFQs ({quoteRequests.length})</span>
+          <span>Quote requests ({quoteRequests.length})</span>
         </button>
 
         <button
+          aria-selected={activeTab === "doctors"}
+          role="tab"
           onClick={() => setActiveTab("doctors")}
           className={`py-2.5 px-3.5 rounded-t-lg transition border-b-2 flex-shrink-0 flex items-center gap-1.5 ${
             activeTab === "doctors"
@@ -608,10 +614,12 @@ export function ProviderClient({
             className="w-3.5 h-3.5 text-[#0B5C4C]"
             strokeWidth={1.35}
           />
-          <span>Doctor Roster ({doctors.length})</span>
+          <span>Specialists ({doctors.length})</span>
         </button>
 
         <button
+          aria-selected={activeTab === "consultations"}
+          role="tab"
           onClick={() => setActiveTab("consultations")}
           className={`py-2.5 px-3.5 rounded-t-lg transition border-b-2 flex-shrink-0 flex items-center gap-1.5 ${
             activeTab === "consultations"
@@ -624,6 +632,8 @@ export function ProviderClient({
         </button>
 
         <button
+          aria-selected={activeTab === "visa"}
+          role="tab"
           onClick={() => setActiveTab("visa")}
           className={`py-2.5 px-3.5 rounded-t-lg transition border-b-2 flex-shrink-0 flex items-center gap-1.5 ${
             activeTab === "visa"
@@ -639,6 +649,8 @@ export function ProviderClient({
         </button>
 
         <button
+          aria-selected={activeTab === "facilities"}
+          role="tab"
           onClick={() => setActiveTab("facilities")}
           className={`py-2.5 px-3.5 rounded-t-lg transition border-b-2 flex-shrink-0 flex items-center gap-1.5 ${
             activeTab === "facilities"
@@ -782,16 +794,16 @@ export function ProviderClient({
         </div>
       )}
 
-      {/* TAB 2: INCOMING RFQs & QUOTE SUBMISSION */}
+      {/* TAB 2: INCOMING quote requests & QUOTE SUBMISSION */}
       {activeTab === "rfps" && (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="font-medium text-base text-slate-900">
-                Hospital IPD Inquiries & RFQs ({quoteRequests.length})
+                Hospital quote requests ({quoteRequests.length})
               </h3>
               <p className="text-sm text-slate-500">
-                Review RFQs and submit quotes.
+                Review quote requests and submit quotes.
               </p>
             </div>
           </div>
@@ -824,8 +836,10 @@ export function ProviderClient({
                             }`}
                           >
                             {isPending
-                              ? "Action Required: Submit Quote"
-                              : "✓ Quote Submitted"}
+                              ? "Awaiting quote"
+                              : rfq.status === "quote_submitted"
+                                ? "Quote submitted"
+                                : rfq.status?.replaceAll("_", " ")}
                           </span>
                         </div>
                         <p className="text-sm text-slate-600 mt-0.5">
@@ -866,7 +880,7 @@ export function ProviderClient({
                         </span>
                         <p className="text-slate-800 leading-relaxed">
                           {c?.condition_summary ||
-                            "Diagnostic scans available."}
+                            "No clinical summary provided."}
                         </p>
                       </div>
 
@@ -876,7 +890,7 @@ export function ProviderClient({
                         </span>
                         <p className="text-slate-800 leading-relaxed">
                           {rfq.clinical_notes_for_hospital ||
-                            "Please evaluate surgical suitability."}
+                            "No additional notes provided."}
                         </p>
                       </div>
                     </div>
@@ -891,7 +905,7 @@ export function ProviderClient({
                 className="w-10 h-10 text-gray-300 mx-auto"
               />
               <h4 className="font-medium text-base text-slate-800">
-                No Pending RFQs
+                No quote requests yet
               </h4>
               <p className="text-sm max-w-sm mx-auto">
                 No quote requests have been sent to {hospital.name} yet.
@@ -1339,7 +1353,7 @@ export function ProviderClient({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Target Specialty
+                    Specialty
                   </label>
                   <input
                     type="text"
@@ -1592,12 +1606,12 @@ export function ProviderClient({
         </EditorialDialog>
       )}
 
-      {/* MODAL 3: Submit Itemized Treatment Quote for RFQ */}
+      {/* MODAL 3: Submit Itemized Treatment Quote for quote request */}
       {selectedRfq && (
         <EditorialDialog
           open={true}
           hideHeader
-          title="Submit Itemized Surgical Quote (RFQ:    )"
+          title="Submit Itemized Surgical Quote (quote request:    )"
           onClose={() => {
             setSelectedRfq(null);
             setAutoDraftRationale(null);
@@ -1609,7 +1623,7 @@ export function ProviderClient({
               <div className="flex items-center gap-2">
                 <Send strokeWidth={1.35} className="w-5 h-5 text-[#0B5C4C]" />
                 <h3 className="font-medium text-base text-slate-900">
-                  Submit Itemized Surgical Quote (RFQ:{" "}
+                  Submit Itemized Surgical Quote (quote request:{" "}
                   {selectedRfq.case?.case_number})
                 </h3>
               </div>
@@ -1644,7 +1658,7 @@ export function ProviderClient({
                     strokeWidth={1.35}
                     className="w-3.5 h-3.5 text-[#0B5C4C]"
                   />
-                  <span>AI Package Matcher</span>
+                  <span>Prepare a quote draft</span>
                 </div>
                 <p className="text-sm text-slate-600">
                   Pre-fill specialist, USD cost, stay days & exclusions from{" "}

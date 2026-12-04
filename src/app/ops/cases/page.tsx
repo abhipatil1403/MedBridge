@@ -3,37 +3,41 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { OpsCasesClient } from "./cases-client";
 import { Case, QuoteRequest } from "@/types/database";
 import { PortalShell } from "@/components/portal-shell";
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 import { PhoneCall } from "lucide-react";
 
 export const revalidate = 0; // Dynamic ops pipeline
 
 export default async function OpsCasesPage() {
   await requireRole(["coordinator", "case_manager", "admin"]);
-  const [{ data: cases }, { data: quoteRequests }, { data: logisticsTasks }] =
-    await Promise.all([
-      supabaseAdmin
-        .from("cases")
-        .select(
-          "*, patient:user_profiles!cases_patient_id_fkey(*), coordinator:user_profiles!cases_assigned_coordinator_id_fkey(*)",
-        )
-        .order("created_at", { ascending: false }),
-      supabaseAdmin
-        .from("quote_requests")
-        .select(
-          "*, hospital:hospitals(id, name, city), case:cases(id, case_number, target_specialty)",
-        )
-        .order("created_at", { ascending: true }),
-      supabaseAdmin
-        .from("logistics_tasks")
-        .select("id, case_id, task_type, status"),
-    ]);
+  const [casesResult, requestsResult, tasksResult] = await Promise.all([
+    supabaseAdmin
+      .from("cases")
+      .select(
+        "*, patient:user_profiles!cases_patient_id_fkey(*), coordinator:user_profiles!cases_assigned_coordinator_id_fkey(*)",
+      )
+      .order("created_at", { ascending: false }),
+    supabaseAdmin
+      .from("quote_requests")
+      .select(
+        "*, hospital:hospitals(id, name, city), case:cases(id, case_number, target_specialty)",
+      )
+      .order("created_at", { ascending: true }),
+    supabaseAdmin
+      .from("logistics_tasks")
+      .select("id, case_id, task_type, status"),
+  ]);
 
+  if (casesResult.error || requestsResult.error || tasksResult.error)
+    throw new Error("Could not load the case queue. Please try again.");
+  const cases = casesResult.data,
+    quoteRequests = requestsResult.data,
+    logisticsTasks = tasksResult.data;
   return (
     <PortalShell
       role="coordinator"
-      title="International Care Operations Pipeline"
-      subtitle="10-stage case pipeline"
+      title="Care operations"
+      subtitle="Review new inquiries, coordinate hospital quotes and plan each next step."
       actions={
         <div className="flex items-center gap-2">
           <Link
@@ -41,7 +45,7 @@ export default async function OpsCasesPage() {
             className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition "
           >
             <PhoneCall strokeWidth={1.35} className="w-4 h-4" />
-            <span>Launch Phone Copilot</span>
+            <span>Call intake</span>
           </Link>
         </div>
       }

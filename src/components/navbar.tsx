@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, X, LogOut, LayoutDashboard } from "lucide-react";
 import { CurrencySelector } from "@/components/currency-selector";

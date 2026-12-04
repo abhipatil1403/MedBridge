@@ -1,5 +1,6 @@
 "use client";
 
+import { useWorkspaceTab } from "@/hooks/use-workspace-tab";
 import { useState, useEffect } from "react";
 import { ComplianceReview } from "@/types/database";
 import {
@@ -23,9 +24,16 @@ export function ComplianceClient({
   initialOutcomeStats?: any[];
 }) {
   const [feedback, setFeedback] = useState("");
-  const [activeTab, setActiveTab] = useState<
-    "superlatives" | "outcomes" | "dedupe"
-  >("superlatives");
+  const [reviewSearch, setReviewSearch] = useState("");
+  const [selectedReviewId, setSelectedReviewId] = useState(
+    initialReviews.find((r) => r.status === "pending")?.id || "",
+  );
+  const [revisedText, setRevisedText] = useState("");
+  const [suggesting, setSuggesting] = useState(false);
+  const [activeTab, setActiveTab] = useWorkspaceTab(
+    ["superlatives", "outcomes", "dedupe"] as const,
+    "superlatives",
+  );
   const [reviews, setReviews] = useState<ComplianceReview[]>(initialReviews);
   useRealtimeSync([
     "compliance_reviews",
@@ -48,28 +56,18 @@ export function ComplianceClient({
     action: "approved" | "reworded" | "rejected",
     flaggedText: string,
   ) => {
+    if (processingId) return;
+    setActionError("");
     setProcessingId(reviewId);
     try {
       let resolutionNote = `Compliance officer resolved status to ${action}`;
       let sanitizedText: string | null = null;
 
       if (action === "reworded") {
-        const scanRes = await fetch("/api/ai/compliance-scan", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: flaggedText }),
-        });
-        const scanData = await scanRes.json();
-        if (!scanRes.ok)
-          throw new Error(
-            scanData.error || "The wording review failed. Please try again.",
-          );
-        sanitizedText = scanData.analysis?.reworded_compliant_text;
-        if (!sanitizedText?.trim())
-          throw new Error(
-            "The wording review returned no usable text. Review the original manually.",
-          );
-        resolutionNote = `AI sanitized text: "${sanitizedText}"`;
+        sanitizedText = revisedText.trim();
+        if (!sanitizedText)
+          throw new Error("Enter revised wording before saving.");
+        resolutionNote = "Reviewer approved revised wording.";
       }
 
       const res = await fetch("/api/compliance/action", {
@@ -99,16 +97,6 @@ export function ComplianceClient({
             : r,
         ),
       );
-      setAuditLogs((prev) => [
-        {
-          id: `log-${Date.now()}`,
-          action: `COMPLIANCE_${action.toUpperCase()}`,
-          entity_type: "compliance_review",
-          entity_id: reviewId,
-          created_at: new Date().toISOString(),
-        },
-        ...prev,
-      ]);
     } catch (e: any) {
       setFeedback("Error updating compliance review: " + e.message);
     } finally {
@@ -164,6 +152,39 @@ export function ComplianceClient({
   };
 
   const pendingReviews = reviews.filter((r) => r.status === "pending");
+  const visibleReviews = pendingReviews.filter((r) =>
+    `${(r as any).entity_name || ""} ${r.review_reason} ${r.flagged_text}`
+      .toLowerCase()
+      .includes(reviewSearch.toLowerCase()),
+  );
+  const selectedReview =
+    visibleReviews.find((r) => r.id === selectedReviewId) || visibleReviews[0];
+  useEffect(() => setRevisedText(""), [selectedReview?.id]);
+  async function suggestWording() {
+    if (!selectedReview || suggesting) return;
+    setSuggesting(true);
+    setActionError("");
+    try {
+      const response = await fetch("/api/ai/compliance-scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: selectedReview.flagged_text }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw Error(data.error || "Could not suggest wording.");
+      const text = data.analysis?.reworded_compliant_text;
+      if (!text?.trim())
+        throw Error("No wording was suggested. Please edit manually.");
+      setRevisedText(text);
+    } catch (e) {
+      setActionError(
+        e instanceof Error ? e.message : "Could not suggest wording.",
+      );
+    } finally {
+      setSuggesting(false);
+    }
+  }
+
   const resolvedReviews = reviews.filter((r) => r.status !== "pending");
 
   useEffect(() => setReviews(initialReviews), [initialReviews]);
@@ -188,19 +209,37 @@ export function ComplianceClient({
           {actionError}
         </p>
       )}
-      <div className="flex items-center gap-1.5 border-b border-slate-200/80 overflow-x-auto text-sm font-semibold">
+      <div className="workspace-stats">
+        <div>
+          <p>Awaiting review</p>
+          <strong>{pendingReviews.length}</strong>
+        </div>
+        <div>
+          <p>Resolved reviews</p>
+          <strong>{resolvedReviews.length}</strong>
+        </div>
+        <div>
+          <p>Outcome claims</p>
+          <strong>{outcomeStats.length}</strong>
+        </div>
+        <div>
+          <p>Claims awaiting approval</p>
+          <strong>{outcomeStats.filter((s) => !s.is_approved).length}</strong>
+        </div>
+      </div>
+      <div className="workspace-tabs">
         {[
           {
             key: "superlatives",
-            label: `Redline Diff Queue (${pendingReviews.length})`,
+            label: `Profile reviews (${pendingReviews.length})`,
             icon: ShieldCheck,
           },
           {
             key: "outcomes",
-            label: `Outcome Statistics (${outcomeStats.length})`,
+            label: `Outcome claims (${outcomeStats.length})`,
             icon: TrendingUp,
           },
-          { key: "dedupe", label: "Catalog Deduplication", icon: CopyCheck },
+          { key: "dedupe", label: "Duplicate profiles", icon: CopyCheck },
         ].map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.key;
@@ -208,6 +247,8 @@ export function ComplianceClient({
             <button
               key={tab.key}
               type="button"
+              aria-selected={active}
+              role="tab"
               onClick={() => setActiveTab(tab.key as any)}
               className={`px-3.5 py-2.5 border-b-2 inline-flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer ${
                 active
@@ -222,136 +263,172 @@ export function ComplianceClient({
         })}
       </div>
 
-      {/* Tab 1: Side-by-Side Redline Diff Panel */}
       {activeTab === "superlatives" && (
-        <div className="space-y-4">
-          {pendingReviews.length > 0 ? (
-            pendingReviews.map((rev) => (
+        <section>
+          <div className="flex flex-wrap justify-between gap-4 mb-6">
+            <div>
+              <h2 className="text-xl font-medium">Review queue</h2>
+              <p className="text-sm text-slate-500 mt-1">
+                Choose a profile, review the flagged wording, then record a
+                decision.
+              </p>
+            </div>
+            <input
+              aria-label="Search profile reviews"
+              value={reviewSearch}
+              onChange={(e) => setReviewSearch(e.target.value)}
+              placeholder="Search reviews"
+              className="editorial-field !w-auto max-w-full"
+            />
+          </div>
+          {visibleReviews.length ? (
+            <div className="workspace-review-grid">
               <div
-                key={rev.id}
-                className="rounded-xl border border-slate-200/80 bg-white overflow-hidden"
+                className="workspace-review-list"
+                aria-label="Reviews awaiting a decision"
               >
-                <div className="px-4 py-2.5 bg-[#FAFAF9] border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-sm">
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-md border border-[#D99B26]/35 bg-[#D99B26]/10 text-[#9A6B11] px-2 py-0.5 text-sm font-medium uppercase">
-                      {rev.review_reason}
+                {visibleReviews.map((rev) => (
+                  <button
+                    key={rev.id}
+                    aria-pressed={selectedReview?.id === rev.id}
+                    onClick={() => setSelectedReviewId(rev.id)}
+                  >
+                    <span className="block font-medium text-sm">
+                      {(rev as any).entity_name ||
+                        `${rev.entity_type} · ${rev.entity_id?.slice(0, 8)}`}
                     </span>
-                    <span className="font-semibold text-[#0B1F3A] capitalize">
-                      {rev.entity_type} #{rev.entity_id?.slice(0, 8)}
+                    <span className="block text-xs text-slate-500 mt-1 capitalize">
+                      {rev.review_reason?.replaceAll("_", " ").toLowerCase()}
                     </span>
-                  </div>
-                  <span className="text-sm font-mono text-slate-400">
-                    {new Date(rev.created_at).toLocaleDateString()}
-                  </span>
-                </div>
-
-                {/* Side-by-Side Redline Diff */}
-                <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200/80 text-sm">
-                  <div className="p-4 bg-rose-50/30 space-y-1.5">
-                    <div className="text-sm font-medium uppercase tracking-wider text-rose-700 flex items-center gap-1">
-                      <AlertTriangle
-                        strokeWidth={1.35}
-                        className="w-3.5 h-3.5"
-                      />
-                      <span>Original Profile Text (Redline)</span>
-                    </div>
-                    <div className="rounded-lg border border-rose-200/80 bg-white p-3 font-mono text-sm text-rose-900 line-through decoration-rose-400">
+                    <span className="block text-sm text-slate-600 line-clamp-2 mt-3">
                       {rev.flagged_text}
-                    </div>
-                  </div>
-
-                  <div className="p-4 bg-[#0B5C4C]/[0.03] space-y-1.5">
-                    <div className="text-sm font-medium uppercase tracking-wider text-[#0B5C4C] flex items-center gap-1">
-                      <Sparkles strokeWidth={1.35} className="w-3.5 h-3.5" />
-                      <span>NMC Clause 6.1 Compliant Rewrite</span>
-                    </div>
-                    <div className="rounded-lg border border-[#0B5C4C]/25 bg-white p-3 text-sm text-[#0B1F3A]">
-                      {rev.resolution_notes ||
-                        rev.reviewer_notes ||
-                        "Senior specialist with verified clinical accreditations and peer-reviewed procedural experience."}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Instant Approve / Mark Disputed / Block Controls */}
-                <div className="px-4 py-2.5 bg-[#FAFAF9] border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-sm">
-                  <span className="text-sm text-slate-500">
-                    NMC Ethics Code Clause 6.1 &amp; 6.2
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={processingId === rev.id}
-                      onClick={() =>
-                        handleAction(rev.id, "approved", rev.flagged_text)
-                      }
-                      className="px-3 py-1.5 rounded-lg bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white text-sm font-semibold inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      <CheckCircle2
-                        strokeWidth={1.35}
-                        className="w-3.5 h-3.5"
-                      />
-                      <span>Approve</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={processingId === rev.id}
-                      onClick={() =>
-                        handleAction(rev.id, "reworded", rev.flagged_text)
-                      }
-                      className="px-3 py-1.5 rounded-lg border border-[#D99B26]/40 bg-[#D99B26]/10 text-[#9A6B11] hover:bg-[#D99B26]/20 text-sm font-semibold inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      <Sparkles strokeWidth={1.35} className="w-3.5 h-3.5" />
-                      <span>
-                        {processingId === rev.id
-                          ? "Processing..."
-                          : "Mark Disputed"}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={processingId === rev.id}
-                      onClick={() =>
-                        handleAction(rev.id, "rejected", rev.flagged_text)
-                      }
-                      className="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 text-sm font-semibold inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      <XCircle strokeWidth={1.35} className="w-3.5 h-3.5" />
-                      <span>Block</span>
-                    </button>
-                  </div>
-                </div>
+                    </span>
+                  </button>
+                ))}
               </div>
-            ))
+              {selectedReview && (
+                <article className="workspace-review-detail">
+                  <div className="flex flex-wrap justify-between gap-3 border-b border-slate-200 pb-5">
+                    <div>
+                      <p className="text-xs text-slate-500 uppercase tracking-wider mb-2">
+                        Profile wording
+                      </p>
+                      <h3>
+                        {(selectedReview as any).entity_name ||
+                          selectedReview.entity_type}
+                      </h3>
+                    </div>
+                    <time className="text-sm text-slate-500">
+                      {new Date(selectedReview.created_at).toLocaleDateString()}
+                    </time>
+                  </div>
+                  <label>Flagged wording</label>
+                  <p className="p-4 bg-[#f7f9f8] rounded-lg text-base leading-relaxed whitespace-pre-wrap">
+                    {selectedReview.flagged_text}
+                  </p>
+                  {selectedReview.reviewer_notes && (
+                    <p className="text-sm text-slate-500 mt-3">
+                      Review note: {selectedReview.reviewer_notes}
+                    </p>
+                  )}
+                  <label htmlFor="revised-profile-wording">
+                    Revised wording
+                  </label>
+                  <textarea
+                    id="revised-profile-wording"
+                    className="editorial-field min-h-36"
+                    value={revisedText}
+                    onChange={(e) => setRevisedText(e.target.value)}
+                    placeholder="Enter a factual revision, or request a suggestion to review."
+                  />
+                  <button
+                    onClick={suggestWording}
+                    disabled={suggesting || !!processingId}
+                    className="text-sm text-[#0B5C4C] mt-3"
+                  >
+                    {suggesting ? "Preparing suggestion…" : "Suggest wording"}
+                  </button>
+                  <p className="mt-2 text-xs text-slate-500">
+                    Suggestions need your review before publication.
+                  </p>
+                  <div className="border-t border-slate-200 mt-6 pt-5 flex flex-wrap gap-3">
+                    <button
+                      className="editorial-button"
+                      disabled={
+                        !!processingId || suggesting || !revisedText.trim()
+                      }
+                      onClick={() =>
+                        handleAction(
+                          selectedReview.id,
+                          "reworded",
+                          selectedReview.flagged_text,
+                        )
+                      }
+                    >
+                      {processingId === selectedReview.id
+                        ? "Saving…"
+                        : "Save revised wording"}
+                    </button>
+                    <button
+                      className="rounded-full border border-slate-200 px-4 py-2 text-sm"
+                      disabled={!!processingId || suggesting}
+                      onClick={() =>
+                        handleAction(
+                          selectedReview.id,
+                          "approved",
+                          selectedReview.flagged_text,
+                        )
+                      }
+                    >
+                      Approve original
+                    </button>
+                    <button
+                      className="rounded-full border border-rose-200 text-rose-700 px-4 py-2 text-sm"
+                      disabled={!!processingId || suggesting}
+                      onClick={() =>
+                        handleAction(
+                          selectedReview.id,
+                          "rejected",
+                          selectedReview.flagged_text,
+                        )
+                      }
+                    >
+                      Block profile
+                    </button>
+                  </div>
+                </article>
+              )}
+            </div>
           ) : (
-            <div className="rounded-xl border border-slate-200/80 bg-white p-10 text-center text-sm text-slate-500">
-              All profiles comply with NMC Clause 6.1 regulations.
+            <div className="workspace-empty">
+              {reviewSearch
+                ? "No reviews match your search."
+                : "No profile reviews are waiting for a decision."}
             </div>
           )}
-
           {resolvedReviews.length > 0 && (
-            <div className="rounded-xl border border-slate-200/80 bg-white overflow-hidden">
-              <div className="px-4 py-2.5 bg-[#FAFAF9] border-b border-slate-200/80 text-sm font-medium text-[#0B1F3A]">
-                Resolved Audit History ({resolvedReviews.length})
-              </div>
-              <div className="divide-y divide-slate-100 text-sm">
-                {resolvedReviews.slice(0, 6).map((r) => (
+            <details className="mt-8 border-t border-slate-200 pt-5">
+              <summary className="cursor-pointer text-sm font-medium">
+                Resolved reviews ({resolvedReviews.length})
+              </summary>
+              <div className="divide-y divide-slate-100 mt-4">
+                {resolvedReviews.map((r) => (
                   <div
                     key={r.id}
-                    className="px-4 py-2.5 flex items-center justify-between gap-4"
+                    className="py-4 flex flex-wrap gap-4 justify-between"
                   >
-                    <span className="text-slate-700 truncate max-w-xl">
-                      {r.flagged_text}
-                    </span>
-                    <span className="rounded-md bg-[#0B5C4C]/10 text-[#0B5C4C] px-2 py-0.5 text-sm font-medium uppercase shrink-0">
+                    <p className="text-sm max-w-xl">
+                      {(r as any).entity_name || r.flagged_text}
+                    </p>
+                    <span className="text-sm text-[#0B5C4C] capitalize">
                       {r.status}
                     </span>
                   </div>
                 ))}
               </div>
-            </div>
+            </details>
           )}
-        </div>
+        </section>
       )}
 
       {/* Tab 2: Outcome Statistics */}
@@ -374,7 +451,7 @@ export function ComplianceClient({
                   <td className="p-3.5 font-semibold text-[#0B1F3A]">
                     {stat.hospital?.name ||
                       stat.doctor?.full_name ||
-                      "Accredited Center"}
+                      "Provider not specified"}
                   </td>
                   <td className="p-3.5 text-slate-600">{stat.metric_label}</td>
                   <td className="p-3.5 font-mono font-medium text-[#0B5C4C]">
@@ -421,7 +498,7 @@ export function ComplianceClient({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="font-medium text-sm text-[#0B1F3A]">
-                Catalog Deduplication Scanner
+                Find duplicate profiles
               </h3>
               <p className="text-slate-500 text-sm">
                 Detect duplicate profiles or conflicting accreditation counts.

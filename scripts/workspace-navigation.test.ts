@@ -1,0 +1,83 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  workspaceHref,
+  navIsActive,
+  WORKSPACE_ROOTS,
+} from "../src/lib/workspace-navigation";
+
+test("shared tools and detail links stay inside all six workspaces", () => {
+  for (const role of WORKSPACE_ROOTS) {
+    assert.equal(
+      workspaceHref(`/${role}`, "/hospitals?city=Delhi#results"),
+      `/${role}/tools/hospitals?city=Delhi#results`,
+    );
+    assert.equal(
+      workspaceHref(`/${role}/tools/hospitals`, "/hospital/actual-hospital"),
+      `/${role}/tools/hospitals/actual-hospital`,
+    );
+    assert.equal(
+      workspaceHref(`/${role}/tools/doctors`, "/doctor/actual-specialist"),
+      `/${role}/tools/doctors/actual-specialist`,
+    );
+    assert.equal(
+      workspaceHref(`/${role}`, "/profile"),
+      `/${role}/tools/profile`,
+    );
+  }
+});
+
+test("admin cases, reviews, intake and transport retain admin routes and detail context", () => {
+  assert.equal(workspaceHref("/admin", "/ops/cases"), "/admin/operations");
+  assert.equal(
+    workspaceHref("/admin/operations", "/ops/cases/case-id?tab=messages"),
+    "/admin/operations/case-id?tab=messages",
+  );
+  assert.equal(
+    workspaceHref("/admin", "/compliance?tab=outcomes"),
+    "/admin/reviews?tab=outcomes",
+  );
+  assert.equal(workspaceHref("/admin", "/partner"), "/admin/transport");
+  assert.equal(workspaceHref("/admin", "/ops/copilot"), "/admin/intake");
+});
+
+test("public links, external links and existing scoped routes keep their original destination", () => {
+  for (const href of [
+    "/hospitals",
+    "/doctor/surgeon",
+    "/login",
+    "https://hospital.example/report",
+    "//hospital.example",
+    "#documents",
+  ]) {
+    assert.equal(workspaceHref("/hospitals", href), href);
+  }
+  assert.equal(
+    workspaceHref("/patient/cases", "/patient/tools/hospitals"),
+    "/patient/tools/hospitals",
+  );
+  assert.equal(
+    workspaceHref("/provider", "/api/vault/download"),
+    "/api/vault/download",
+  );
+  assert.equal(
+    workspaceHref("/patient/cases", "/portal/visa"),
+    "/patient/tools/visa",
+  );
+});
+
+test("only the selected provider section is active and case detail keeps its parent active", () => {
+  assert.equal(
+    navIsActive("/provider", "tab=doctors", "/provider?tab=doctors"),
+    true,
+  );
+  assert.equal(
+    navIsActive("/provider", "tab=doctors", "/provider?tab=visa"),
+    false,
+  );
+  assert.equal(navIsActive("/ops/cases/id", "", "/ops/cases"), true);
+  assert.equal(
+    navIsActive("/provider/tools/hospitals", "", "/provider?tab=doctors"),
+    false,
+  );
+});

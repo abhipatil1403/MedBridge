@@ -2,7 +2,7 @@
 import { EditorialDialog } from "@/components/editorial-dialog";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 import { Hospital } from "@/types/database";
 import {
   ArrowRight,

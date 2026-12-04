@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 import { SmartMedicalImage } from "@/components/smart-image";
 import { QuoteButton } from "@/components/provider-detail";
 export const metadata = { title: "Travel concierge | MedBridge India" };

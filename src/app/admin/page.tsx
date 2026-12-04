@@ -18,41 +18,46 @@ export default async function AdminPage() {
     { data: sources },
     { data: auditLogs },
     { data: partnerApps },
-  ] = await Promise.all([
-    supabaseAdmin.from("hospitals").select("*", { count: "exact", head: true }),
-    supabaseAdmin.from("doctors").select("*", { count: "exact", head: true }),
-    supabaseAdmin
-      .from("cost_estimates")
-      .select("*", { count: "exact", head: true }),
-    supabaseAdmin
-      .from("compliance_reviews")
-      .select("*", { count: "exact", head: true }),
-    supabaseAdmin.from("cases").select("*", { count: "exact", head: true }),
-    supabaseAdmin.from("specialties").select("*").order("name"),
-    supabaseAdmin.from("source_registry").select("*"),
-    supabaseAdmin
-      .from("audit_logs")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(40),
-    supabaseAdmin
-      .from("partner_applications")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(25),
-  ]);
+  ] = await loadAdminData();
+
+  async function loadAdminData() {
+    const results = await Promise.all([
+      supabaseAdmin
+        .from("hospitals")
+        .select("*", { count: "exact", head: true }),
+      supabaseAdmin.from("doctors").select("*", { count: "exact", head: true }),
+      supabaseAdmin
+        .from("cost_estimates")
+        .select("*", { count: "exact", head: true }),
+      supabaseAdmin
+        .from("compliance_reviews")
+        .select("*", { count: "exact", head: true }),
+      supabaseAdmin.from("cases").select("*", { count: "exact", head: true }),
+      supabaseAdmin.from("specialties").select("*").order("name"),
+      supabaseAdmin.from("source_registry").select("*"),
+      supabaseAdmin
+        .from("audit_logs")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(40),
+      supabaseAdmin
+        .from("partner_applications")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(25),
+    ]);
+    if (results.some((r) => r.error))
+      throw new Error(
+        "Could not load administration information. Please try again.",
+      );
+    return results;
+  }
 
   return (
     <PortalShell
       role="admin"
-      title="System Administration & Governance"
-      subtitle="Sources, taxonomy and audit"
-      actions={
-        <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 px-3 py-1.5 text-sm text-[#0B5C4C] font-semibold">
-          <ShieldCheck strokeWidth={1.35} className="w-4 h-4" />
-          <span>Commercial Firewall Active</span>
-        </div>
-      }
+      title="Administration"
+      subtitle="Manage directories, partner applications and account activity."
     >
       <AdminClient
         hospitalCount={hospitalCount ?? 0}

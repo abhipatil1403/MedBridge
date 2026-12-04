@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 import { PriceDisplay } from "@/components/price-display";
 export function CarePackagesClient() {
   return (

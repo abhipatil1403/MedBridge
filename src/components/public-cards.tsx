@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 import { Hospital, Doctor, CostEstimate } from "@/types/database";
 import { SmartMedicalImage } from "@/components/smart-image";
 import { PriceDisplay } from "@/components/price-display";

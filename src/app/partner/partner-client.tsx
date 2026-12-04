@@ -62,33 +62,33 @@ export function PartnerClient({
           {feedback}
         </p>
       )}
-      {/* Prominent DPDP Privacy Shield Header */}
-      <div className="rounded-xl border border-slate-200/80 bg-white text-[#0B1F3A] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-start sm:items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-[#0B5C4C] text-white flex items-center justify-center shrink-0">
-            <Lock strokeWidth={1.35} className="w-4 h-4" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2 text-sm font-medium text-[#0B5C4C]">
-              <span>DPDP Privacy Shield Active</span>
-              <span className="rounded-md border border-emerald-400/30 bg-emerald-500/15 px-2 py-0.5 text-sm">
-                Medical PHI Stripped
-              </span>
-            </div>
-            <p className="text-sm text-slate-500 mt-0.5">
-              Flight, terminal, hotel and language only.
-            </p>
-          </div>
+      <div className="workspace-stats">
+        <div>
+          <p>Assigned</p>
+          <strong>{tasks.filter((t) => t.status === "assigned").length}</strong>
+        </div>
+        <div>
+          <p>En route</p>
+          <strong>{tasks.filter((t) => t.status === "en_route").length}</strong>
+        </div>
+        <div>
+          <p>Completed</p>
+          <strong>
+            {tasks.filter((t) => t.status === "completed").length}
+          </strong>
+        </div>
+        <div>
+          <p>Delayed</p>
+          <strong>{tasks.filter((t) => t.status === "delayed").length}</strong>
         </div>
       </div>
-
       {/* High-Density Dispatch Table */}
       <div className="rounded-xl border border-slate-200/80 bg-white overflow-hidden">
         <div className="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 text-sm">
           <div className="font-medium text-[#0B1F3A]">
-            Assigned Ground Dispatches ({filteredTasks.length})
+            Assignments ({filteredTasks.length})
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {(
               ["all", "assigned", "en_route", "completed", "delayed"] as const
             ).map((filter) => (
@@ -110,7 +110,7 @@ export function PartnerClient({
 
         {filteredTasks.length > 0 ? (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="transport-table w-full text-left text-sm">
               <thead className="bg-[#FAFAF9] border-b border-slate-200/80 text-sm font-medium uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="p-3.5">Task Type</th>
@@ -129,7 +129,7 @@ export function PartnerClient({
                   const isInProgress = task.status === "en_route";
                   return (
                     <tr key={task.id} className="hover:bg-[#FAFAF9]">
-                      <td className="p-3.5">
+                      <td data-label="Task" className="p-3.5">
                         <span className="inline-flex items-center gap-1.5 font-semibold text-[#0B1F3A] capitalize">
                           {task.task_type === "airport_pickup" ? (
                             <Truck
@@ -145,29 +145,43 @@ export function PartnerClient({
                           {task.task_type.replace("_", " ")}
                         </span>
                       </td>
-                      <td className="p-3.5 font-medium text-[#0B1F3A]">
+                      <td
+                        data-label="Traveler"
+                        className="p-3.5 font-medium text-[#0B1F3A]"
+                      >
                         {task.patient_display_name}
                       </td>
-                      <td className="p-3.5 text-slate-600">
+                      <td
+                        data-label="Location"
+                        className="p-3.5 text-slate-600"
+                      >
                         <div>{task.city}</div>
                         <div className="text-sm text-slate-400">
                           {task.language_required || "English"}
                         </div>
                       </td>
-                      <td className="p-3.5 font-mono text-sm text-slate-500 whitespace-nowrap">
-                        {new Date(task.scheduled_at).toLocaleString()}
+                      <td
+                        data-label="Schedule"
+                        className="p-3.5 font-mono text-sm text-slate-500 whitespace-nowrap"
+                      >
+                        {task.scheduled_at
+                          ? new Date(task.scheduled_at).toLocaleString()
+                          : "Not scheduled"}
                       </td>
-                      <td className="p-3.5 text-slate-700 max-w-xs">
+                      <td
+                        data-label="Travel details"
+                        className="p-3.5 text-slate-700 max-w-xs"
+                      >
                         {task.pickup_or_venue_details}
                       </td>
-                      <td className="p-3.5">
+                      <td data-label="Payout" className="p-3.5">
                         <PriceDisplay
                           amount={task.payout_amount_usd}
                           size="xs"
                           className="text-[#0B5C4C]"
                         />
                       </td>
-                      <td className="p-3.5">
+                      <td data-label="Status" className="p-3.5">
                         <span
                           className={`rounded-md px-2 py-0.5 text-sm font-medium uppercase ${
                             isCompleted
@@ -180,8 +194,11 @@ export function PartnerClient({
                           {task.status.replace("_", " ")}
                         </span>
                       </td>
-                      <td className="p-3.5 whitespace-nowrap">
-                        <div className="flex items-center gap-1.5">
+                      <td
+                        data-label="Actions"
+                        className="p-3.5 whitespace-nowrap"
+                      >
+                        <div className="flex flex-wrap items-center gap-1.5">
                           {!isCompleted && !isInProgress && (
                             <button
                               type="button"

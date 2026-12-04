@@ -35,7 +35,7 @@ export default async function OpsCaseDetailPage({
     .eq("case_id", id)
     .order("created_at", { ascending: false });
 
-  // Query quote requests (RFQs sent to hospitals)
+  // Query quote requests (quote requests sent to hospitals)
   const { data: quoteRequests } = await supabaseAdmin
     .from("quote_requests")
     .select("*, hospital:hospitals(*), preferred_doctor:doctors(*)")
@@ -56,7 +56,7 @@ export default async function OpsCaseDetailPage({
     .eq("case_id", id)
     .order("scheduled_at", { ascending: true });
 
-  // Query hospitals list for quote generator / RFQ dispatcher
+  // Query hospitals list for quote generator / quote request dispatcher
   const { data: topHospitals } = await supabaseAdmin
     .from("hospitals")
     .select("id, name, city, state, country, accreditations")
@@ -79,11 +79,18 @@ export default async function OpsCaseDetailPage({
     .eq("case_id", id)
     .order("created_at", { ascending: false });
 
+  const { data: caseList, error: caseListError } = await supabaseAdmin
+    .from("cases")
+    .select("id,case_number,target_specialty")
+    .order("updated_at", { ascending: false })
+    .limit(40);
+  if (caseListError) throw new Error("Could not load the case list.");
   return (
     <PortalShell
       role="coordinator"
-      title={`Coordinator Workspace: ${currentCase.case_number}`}
-      subtitle={`Patient: ${(currentCase.patient as any)?.full_name || "International Patient"} · Specialty: ${currentCase.target_specialty} · Preferred City: ${currentCase.preferred_cities?.join(", ") || "Delhi NCR"}`}
+      cases={caseList || []}
+      title={(currentCase.patient as any)?.full_name || currentCase.case_number}
+      subtitle={`${currentCase.target_specialty} · ${currentCase.preferred_cities?.join(", ") || "Destination not provided"}`}
       caseNumber={currentCase.case_number}
       stage={`Stage: ${currentCase.stage?.replaceAll("_", " ")}`}
     >

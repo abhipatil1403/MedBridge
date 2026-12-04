@@ -3,7 +3,7 @@ import { uploadReport } from "@/lib/report-upload";
 import { EditorialDialog } from "@/components/editorial-dialog";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 import {
   Case,
   Quote,
@@ -117,7 +117,7 @@ export function CaseWorkspaceClient({
   const [stayDays, setStayDays] = useState("");
   const [submittingQuote, setSubmittingQuote] = useState(false);
 
-  // RFQ Dispatch to Hospital IPD modal
+  // quote request Dispatch to Hospital IPD modal
   const [showRfqModal, setShowRfqModal] = useState(false);
   const [rfqHospitalId, setRfqHospitalId] = useState(hospitals[0]?.id || "");
   const [rfqDoctorId, setRfqDoctorId] = useState("");
@@ -221,7 +221,7 @@ export function CaseWorkspaceClient({
     }
   };
 
-  // Dispatch RFQ to Hospital IPD
+  // Request hospital quote
   const handleSendRfq = async (e: React.FormEvent) => {
     e.preventDefault();
     if (dispatchingRfq) return;
@@ -241,7 +241,7 @@ export function CaseWorkspaceClient({
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || "Failed to dispatch RFQ");
+        throw new Error(data.error || "Failed to dispatch quote request");
       }
 
       const hospObj = hospitals.find((h) => h.id === rfqHospitalId);
@@ -265,10 +265,10 @@ export function CaseWorkspaceClient({
       setCurrentCase((prev) => ({ ...prev, stage: "4_quote_requested" }));
       setShowRfqModal(false);
       setFeedback(
-        `Quote Request (RFQ) successfully dispatched to ${hospObj?.name || "hospital"} IPD desk!`,
+        `Quote Request (quote request) successfully dispatched to ${hospObj?.name || "hospital"} IPD desk!`,
       );
     } catch (err: any) {
-      setFeedback("Error dispatching RFQ: " + err.message);
+      setFeedback("Error dispatching quote request: " + err.message);
     } finally {
       setDispatchingRfq(false);
     }
@@ -366,7 +366,7 @@ export function CaseWorkspaceClient({
       }
       setPartnerDispatched(data);
       setFeedback(
-        "Ground partner successfully dispatched! Airport pickup & interpreter tasks created under DPDP privacy shield.",
+        "Transport tasks created. Review the assignments and schedule.",
       );
     } catch (err: any) {
       setFeedback("Dispatch error: " + err.message);
@@ -538,7 +538,7 @@ export function CaseWorkspaceClient({
     }
   };
 
-  // Autonomous Case Orchestrator: Step 1 & 2 (Clinical Synthesis + 3 Tailored RFQs)
+  // Autonomous Case Orchestrator: Step 1 & 2 (Clinical Synthesis + 3 Tailored quote requests)
   const handleRunAutonomousOrchestrator = async () => {
     if (orchestrating) return;
     setOrchestrating(true);
@@ -549,7 +549,7 @@ export function CaseWorkspaceClient({
 
     const stepTimer = setTimeout(() => {
       setOrchestratorStep(
-        "Step 2: Matching top 3 JCI/NABH hospitals & drafting tailored RFQs...",
+        "Step 2: Matching top 3 JCI/NABH hospitals & drafting tailored quote requests...",
       );
     }, 900);
 
@@ -572,7 +572,7 @@ export function CaseWorkspaceClient({
       setEditableRfqNotes(notesMap);
       setOrchestratorStep("Step 3: Human-in-the-Loop Gate Ready for Approval");
     } catch (err: any) {
-      setFeedback("Autonomous Orchestrator Error: " + err.message);
+      setFeedback("Hospital matching failed: " + err.message);
       setShowOrchestratorDrawer(false);
     } finally {
       clearTimeout(stepTimer);
@@ -580,7 +580,7 @@ export function CaseWorkspaceClient({
     }
   };
 
-  // Autonomous Case Orchestrator: Step 3 (Approve & Dispatch All Selected RFQs)
+  // Autonomous Case Orchestrator: Step 3 (Approve & Dispatch All Selected quote requests)
   const handleApproveAndDispatchAllRfqs = async () => {
     if (!orchestrationResult?.staged_rfqs || dispatchingAllRfqs) return;
     const selected = orchestrationResult.staged_rfqs
@@ -596,7 +596,9 @@ export function CaseWorkspaceClient({
       .filter(Boolean);
 
     if (selected.length === 0) {
-      setFeedback("Please select at least 1 hospital RFQ to dispatch.");
+      setFeedback(
+        "Please select at least 1 hospital quote request to dispatch.",
+      );
       return;
     }
 
@@ -626,7 +628,7 @@ export function CaseWorkspaceClient({
       setCurrentCase((prev) => ({ ...prev, stage: "4_quote_requested" }));
       setShowOrchestratorDrawer(false);
     } catch (err: any) {
-      setFeedback("Error dispatching RFQs: " + err.message);
+      setFeedback("Error dispatching quote requests: " + err.message);
     } finally {
       setDispatchingAllRfqs(false);
     }
@@ -741,7 +743,7 @@ export function CaseWorkspaceClient({
               </strong>{" "}
               · Preferred City:{" "}
               <strong className="text-slate-700">
-                {currentCase.preferred_cities?.join(", ") || "Delhi NCR"}
+                {currentCase.preferred_cities?.join(", ") || "Not provided"}
               </strong>
             </p>
           </div>
@@ -755,7 +757,7 @@ export function CaseWorkspaceClient({
             className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition"
           >
             <Send strokeWidth={1.35} className="w-3.5 h-3.5" />
-            <span>Dispatch RFQ to Hospital IPD</span>
+            <span>Request hospital quote</span>
           </button>
 
           <button
@@ -764,20 +766,18 @@ export function CaseWorkspaceClient({
             className="bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-800 px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 transition"
           >
             <Plus strokeWidth={1.35} className="w-3.5 h-3.5 text-[#0B5C4C]" />
-            <span>Direct Binding Quote</span>
+            <span>Create quote</span>
           </button>
 
           <button
             type="button"
             onClick={handle1ClickDispatchLogistics}
             disabled={dispatchingPartner}
-            className="bg-purple-600 hover:bg-purple-700 text-white px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition"
+            className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition"
           >
             <Truck strokeWidth={1.35} className="w-3.5 h-3.5" />
             <span>
-              {dispatchingPartner
-                ? "Dispatching..."
-                : "1-Click Ground Dispatch"}
+              {dispatchingPartner ? "Dispatching..." : "Arrange transport"}
             </span>
           </button>
 
@@ -795,7 +795,7 @@ export function CaseWorkspaceClient({
       </div>
 
       {/* AUTONOMOUS CASE ORCHESTRATOR ACTION BAR */}
-      <div className="bg-gradient-to-r from-[#0B1F3A] via-[#13253e] to-[#163344] rounded-xl p-4 sm:p-5 border border-[#0B5C4C]/40 text-white  flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-[#f1f7f3] rounded-xl p-4 sm:p-5 border border-[#dce8df] text-[#0B1F3A]  flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-[#0B5C4C] flex items-center justify-center shrink-0 ">
             <Bot strokeWidth={1.35} className="w-6 h-6 text-white" />
@@ -803,14 +803,11 @@ export function CaseWorkspaceClient({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-sm sm:text-base font-medium tracking-tight">
-                Autonomous Case Orchestrator Agent
+                Find suitable hospitals
               </h3>
-              <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-sm font-medium px-2.5 py-0.5 rounded-full">
-                Groq Multi-Step Workflow
-              </span>
             </div>
-            <p className="text-sm text-gray-300 mt-0.5">
-              Review matched hospitals and approve RFQs.
+            <p className="text-sm text-slate-600 mt-0.5">
+              Review matched hospitals and approve quote requests.
             </p>
           </div>
         </div>
@@ -827,24 +824,19 @@ export function CaseWorkspaceClient({
             <Sparkles strokeWidth={1.35} className="w-4 h-4" />
           )}
           <span>
-            {orchestrating
-              ? "Orchestrating Case..."
-              : "Run Autonomous Case Agent"}
+            {orchestrating ? "Finding matches…" : "Review hospital matches"}
           </span>
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-7">
         {/* COLUMN 1: Case Details & Journey Controls (4 Cols) */}
-        <div className="lg:col-span-4 space-y-5">
+        <div className="space-y-6">
           {/* Clinical Case Profile */}
           <div className="bg-white rounded-xl p-5 border border-slate-200/80 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200/80">
               <span className="text-sm font-medium uppercase tracking-wider text-[#0B5C4C]">
                 Clinical Summary
-              </span>
-              <span className="text-sm font-medium text-slate-400">
-                Intake Engine
               </span>
             </div>
 
@@ -856,7 +848,7 @@ export function CaseWorkspaceClient({
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <div className="p-2.5 border-t border-slate-200/80">
                   <span className="text-slate-400 block text-sm">
-                    Target Specialty
+                    Specialty
                   </span>
                   <span className="font-medium text-slate-800">
                     {currentCase.target_specialty}
@@ -864,7 +856,7 @@ export function CaseWorkspaceClient({
                 </div>
                 <div className="p-2.5 border-t border-slate-200/80">
                   <span className="text-slate-400 block text-sm">
-                    Preferred Hub
+                    Preferred city
                   </span>
                   <span className="font-medium text-slate-800">
                     {currentCase.preferred_cities?.join(", ") || "Delhi"}
@@ -890,9 +882,7 @@ export function CaseWorkspaceClient({
           {/* 10-Stage Workflow Control */}
           <div className="bg-white rounded-xl p-5 border border-slate-200/80 space-y-3 text-sm">
             <div className="flex items-center justify-between">
-              <h4 className="font-medium text-sm text-slate-900">
-                Journey Stage Control
-              </h4>
+              <h4 className="font-medium text-sm text-slate-900">Care stage</h4>
               <span className="text-sm text-slate-400">Active Stage</span>
             </div>
             <select
@@ -1011,7 +1001,7 @@ export function CaseWorkspaceClient({
                   className="w-4 h-4 text-[#0B5C4C]"
                 />
                 <h4 className="font-medium text-sm text-slate-900">
-                  Case Documents Vault ({documents.length})
+                  Documents ({documents.length})
                 </h4>
               </div>
               <label
@@ -1075,9 +1065,9 @@ export function CaseWorkspaceClient({
           </div>
         </div>
 
-        {/* COLUMN 2: RFQs, Verified Quotes & Patient Chat (5 Cols) */}
-        <div className="lg:col-span-5 space-y-5">
-          {/* Section 1: Dispatched Quote Requests (RFQs to Hospital IPD) */}
+        {/* COLUMN 2: quote requests, Verified Quotes & Patient Chat (5 Cols) */}
+        <div className="space-y-6">
+          {/* Section 1: Dispatched Quote Requests (quote requests to Hospital IPD) */}
           <div className="bg-white rounded-xl p-5 border border-slate-200/80 space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-slate-200/80">
               <div className="flex items-center gap-2">
@@ -1086,7 +1076,7 @@ export function CaseWorkspaceClient({
                   className="w-4 h-4 text-[#0B5C4C]"
                 />
                 <h4 className="font-medium text-sm text-slate-900">
-                  Hospital RFQ Dispatches ({quoteRequests.length})
+                  Hospital requests ({quoteRequests.length})
                 </h4>
               </div>
               <button
@@ -1095,7 +1085,7 @@ export function CaseWorkspaceClient({
                 className="text-sm text-[#0B5C4C] font-medium hover:underline flex items-center gap-1"
               >
                 <Plus strokeWidth={1.35} className="w-3.5 h-3.5" />
-                <span>New RFQ</span>
+                <span>New quote request</span>
               </button>
             </div>
 
@@ -1141,14 +1131,14 @@ export function CaseWorkspaceClient({
               </div>
             ) : (
               <div className="p-4 text-center text-sm text-slate-500 border-t border-slate-200/80">
-                No RFQs dispatched yet. Click{" "}
-                <strong>"Dispatch RFQ to Hospital IPD"</strong> above to send
-                clinical summary to BLK-Max or Medanta.
+                No quote requests dispatched yet. Click{" "}
+                <strong>"Request hospital quote"</strong> above to send clinical
+                summary to BLK-Max or Medanta.
               </div>
             )}
           </div>
 
-          {/* Section 2: Hospital Quotes & Human Verification Flow */}
+          {/* Section 2: Hospital quotes & Human Verification Flow */}
           <div className="bg-white rounded-xl p-5 border border-slate-200/80 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
               <div className="flex items-center gap-2">
@@ -1157,7 +1147,7 @@ export function CaseWorkspaceClient({
                   className="w-4 h-4 text-[#0B5C4C]"
                 />
                 <h4 className="font-medium text-sm text-slate-900">
-                  Hospital Quotes ({quotes.length})
+                  Hospital quotes ({quotes.length})
                 </h4>
               </div>
               <div className="flex items-center gap-2">
@@ -1176,10 +1166,10 @@ export function CaseWorkspaceClient({
                     ) : (
                       <Scale
                         strokeWidth={1.35}
-                        className="w-3.5 h-3.5 text-emerald-400"
+                        className="w-3.5 h-3.5 text-[#0B5C4C]"
                       />
                     )}
-                    <span>Audit & Compare Quotes with AI</span>
+                    <span>Review quote differences</span>
                   </button>
                 )}
                 <button
@@ -1247,7 +1237,7 @@ export function CaseWorkspaceClient({
                       </span>
                       {q.verified_at && (
                         <span className="text-emerald-700 font-semibold">
-                          ✓ Human Verified
+                          ✓ Reviewed
                         </span>
                       )}
                     </div>
@@ -1291,9 +1281,6 @@ export function CaseWorkspaceClient({
                     Active Ground Logistics ({logisticsTasks.length})
                   </h4>
                 </div>
-                <span className="bg-purple-100 text-purple-800 text-sm font-medium px-2 py-0.5 rounded-full">
-                  DPDP Shielded
-                </span>
               </div>
 
               <div className="space-y-2">
@@ -1329,10 +1316,7 @@ export function CaseWorkspaceClient({
           {/* Section 4: Messaging Box */}
           <div className="bg-white rounded-xl border border-slate-200/80 flex flex-col h-[350px] overflow-hidden">
             <div className="p-3.5 bg-slate-50 border-b border-slate-200/80 text-sm font-medium text-slate-800 flex items-center justify-between">
-              <span>Encrypted Patient Conversation</span>
-              <span className="text-sm text-slate-400 font-normal">
-                Real-Time Chat
-              </span>
+              <span>Case messages</span>
             </div>
             <div className="flex-1 overflow-y-auto p-4 space-y-2.5 text-sm bg-[#FAFAF9]">
               {messages.map((m) => (
@@ -1376,19 +1360,16 @@ export function CaseWorkspaceClient({
         </div>
 
         {/* COLUMN 3: Stage-Aware AI Copilot & Next-Best-Questions (3 Cols) */}
-        <div className="lg:col-span-3 space-y-5">
-          <div className="bg-gradient-to-br from-[#0B1F3A] to-[#0B1F3A] rounded-xl p-5 text-white  space-y-4 text-sm">
+        <div className="xl:col-span-2 space-y-6">
+          <div className="bg-[#f7f9f8] border border-slate-200 rounded-xl p-6 text-[#0B1F3A]  space-y-4 text-sm">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 font-medium text-emerald-400">
+              <div className="flex items-center gap-1.5 font-medium text-[#0B5C4C]">
                 <Sparkles strokeWidth={1.35} className="w-4 h-4" />
-                <span>Ops Clinical Copilot</span>
+                <span>Intake review</span>
               </div>
-              <span className="text-sm bg-white/10 px-2 py-0.5 rounded-full font-mono">
-                Fast 20B
-              </span>
             </div>
 
-            <p className="text-gray-300 text-sm leading-relaxed">
+            <p className="text-slate-600 text-sm leading-relaxed">
               Find missing intake details.
             </p>
 
@@ -1399,18 +1380,18 @@ export function CaseWorkspaceClient({
               className="w-full bg-[#0B5C4C] hover:bg-[#094A3D] text-white py-2 rounded-xl font-medium flex items-center justify-center gap-1.5 transition "
             >
               {generatingQuestions
-                ? "Synthesizing..."
-                : "Generate Next-Best-Questions"}
+                ? "Preparing…"
+                : "Suggest follow-up questions"}
               <Sparkles strokeWidth={1.35} className="w-3.5 h-3.5" />
             </button>
 
             {nextQuestions && (
-              <div className="space-y-3 pt-2 border-t border-white/10">
+              <div className="space-y-3 pt-2 border-t border-slate-200">
                 <div className="space-y-1.5">
-                  <span className="font-medium text-emerald-300 text-sm block">
+                  <span className="font-medium text-[#0B5C4C] text-sm block">
                     Questions to Ask Patient:
                   </span>
-                  <ul className="space-y-1.5 text-gray-200 pl-4 list-disc text-sm">
+                  <ul className="space-y-1.5 text-slate-700 pl-4 list-disc text-sm">
                     {nextQuestions.next_best_questions?.map(
                       (q: string, i: number) => (
                         <li key={i}>{q}</li>
@@ -1420,11 +1401,11 @@ export function CaseWorkspaceClient({
                 </div>
 
                 {nextQuestions.missing_clinical_checklist && (
-                  <div className="space-y-1 pt-1 border-t border-white/10">
-                    <span className="font-medium text-amber-300 text-sm block">
+                  <div className="space-y-1 pt-1 border-t border-slate-200">
+                    <span className="font-medium text-amber-800 text-sm block">
                       Missing Clinical Checklist:
                     </span>
-                    <ul className="space-y-1 text-gray-300 pl-4 list-disc text-sm">
+                    <ul className="space-y-1 text-slate-600 pl-4 list-disc text-sm">
                       {nextQuestions.missing_clinical_checklist.map(
                         (c: string, i: number) => (
                           <li key={i}>{c}</li>
@@ -1439,7 +1420,7 @@ export function CaseWorkspaceClient({
         </div>
       </div>
 
-      {/* MODAL 1: RFQ Dispatch to Hospital IPD */}
+      {/* MODAL 1: quote request Dispatch to Hospital IPD */}
       {showRfqModal && (
         <EditorialDialog
           open={true}
@@ -1539,7 +1520,7 @@ export function CaseWorkspaceClient({
                 >
                   {dispatchingRfq
                     ? "Dispatching..."
-                    : "Send RFQ to Hospital IPD"}
+                    : "Send quote request to Hospital IPD"}
                 </button>
               </div>
             </form>
@@ -1973,7 +1954,7 @@ export function CaseWorkspaceClient({
                     {orchestratorStep}
                   </p>
                   <p className="text-slate-500 max-w-md mx-auto">
-                    Matching hospitals and drafting RFQs…
+                    Matching hospitals and drafting quote requests…
                   </p>
                 </div>
               ) : orchestrationResult ? (
@@ -2009,11 +1990,12 @@ export function CaseWorkspaceClient({
                     )}
                   </div>
 
-                  {/* Step 2 & 3: Staged RFQs (Editable Human Review Gate) */}
+                  {/* Step 2 & 3: Staged quote requests (Editable Human Review Gate) */}
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="font-medium text-sm text-[#0B1F3A] uppercase tracking-wider">
-                        Step 2 & 3 · Review & Approve Top 3 Staged RFQs
+                        Step 2 & 3 · Review & Approve Top 3 Staged quote
+                        requests
                       </span>
                       <span className="text-sm text-slate-500">
                         {selectedRfqIndices.length} of{" "}
@@ -2081,8 +2063,8 @@ export function CaseWorkspaceClient({
 
                             <div>
                               <label className="block text-sm font-medium text-slate-500 uppercase mb-1">
-                                Tailored Clinical RFQ Brief (Editable before
-                                dispatch):
+                                Tailored Clinical quote request Brief (Editable
+                                before dispatch):
                               </label>
                               <textarea
                                 rows={3}
@@ -2134,7 +2116,7 @@ export function CaseWorkspaceClient({
                     <span>
                       {dispatchingAllRfqs
                         ? "Dispatching..."
-                        : `Approve & Dispatch All ${selectedRfqIndices.length} RFQs`}
+                        : `Approve & Dispatch All ${selectedRfqIndices.length} quote requests`}
                     </span>
                   </button>
                 </div>
@@ -2158,7 +2140,7 @@ export function CaseWorkspaceClient({
             <div className="space-y-5">
               <div className="flex items-center justify-between border-b border-slate-200/80 pb-4">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#0B1F3A] text-emerald-400 flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-[#0B1F3A] text-[#0B5C4C] flex items-center justify-center">
                     <Scale strokeWidth={1.35} className="w-5 h-5" />
                   </div>
                   <div>

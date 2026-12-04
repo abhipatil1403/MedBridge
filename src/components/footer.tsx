@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 import { usePathname } from "next/navigation";
 import { ShieldCheck, Lock } from "lucide-react";
 import { PortalActionButton } from "./portal-action-button";

@@ -33,20 +33,41 @@ export default async function CompliancePage() {
   if (outcomeStatsError)
     throw new Error("Could not load workspace information. Please try again.");
 
+  const [{ data: doctors }, { data: hospitals }] = await Promise.all([
+    supabaseAdmin
+      .from("doctors")
+      .select("id,full_name")
+      .in(
+        "id",
+        (reviews || [])
+          .filter((r) => r.entity_type === "doctor")
+          .map((r) => r.entity_id),
+      ),
+    supabaseAdmin
+      .from("hospitals")
+      .select("id,name")
+      .in(
+        "id",
+        (reviews || [])
+          .filter((r) => r.entity_type === "hospital")
+          .map((r) => r.entity_id),
+      ),
+  ]);
+  const names = new Map([
+    ...(doctors || []).map((d) => [d.id, d.full_name] as const),
+    ...(hospitals || []).map((h) => [h.id, h.name] as const),
+  ]);
   return (
     <PortalShell
       role="compliance_reviewer"
-      title="Regulatory Ethics & Compliance Workbench"
-      subtitle="Catalog reviews and approvals"
-      actions={
-        <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl text-sm text-amber-900 font-medium">
-          <ShieldCheck strokeWidth={1.35} className="w-4 h-4 text-amber-700" />
-          <span>Clause 6.1 Active</span>
-        </div>
-      }
+      title="Profile reviews"
+      subtitle="Review flagged wording and approve published information."
     >
       <ComplianceClient
-        initialReviews={reviews || []}
+        initialReviews={(reviews || []).map((r) => ({
+          ...r,
+          entity_name: names.get(r.entity_id) || null,
+        }))}
         initialAuditLogs={auditLogs || []}
         initialOutcomeStats={outcomeStats || []}
       />

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 import {
   Download,
   LayoutDashboard,
@@ -297,7 +297,7 @@ export function ProfileSettings({
               </h2>
               <p className="mt-3 text-base leading-relaxed text-slate-500">
                 Companion requests are managed for each case. Open a case and
-                choose Family Access to ask your care team to review your
+                choose Companion support to ask your care team to review your
                 companion’s details and consent.
               </p>
               <Link

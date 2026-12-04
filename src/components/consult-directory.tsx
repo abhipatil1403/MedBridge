@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 import type { Doctor } from "@/types/database";
 import { SpecialistRow } from "./public-cards";
 import { ConsultBookingModal } from "./consult-booking-modal";

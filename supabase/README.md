@@ -97,3 +97,18 @@ Authenticated accounts have a role-aware Dashboard shortcut between Compare and 
 Patient export and deletion-review routes resolve the account through verified session identity. They do not accept a user ID from demo cookies or fall back to another patient. Exports scope records to the account's own cases, exclude guest access tokens and unreleased quotes, and use private/no-store responses. A deletion review is confirmed only after its real audit entry is saved; submitting the request does not erase records or promise a completion deadline.
 
 Account regression checks: `npx tsx --test scripts/profile-settings.test.tsx` (included alongside the existing portal test suite).
+
+
+### Workspace navigation and review UX
+
+All six role workspaces share the same responsive navigation, header, forms and type hierarchy. Sidebar directories and planning tools render as components under `/<workspace>/tools/*`; hospital and specialist detail links stay in that route. Admin case management, call intake, profile reviews and transport run under `/admin/*`, using the existing role checks and APIs. Patient and Operations case details include a scoped case list and an explicit “All cases” link.
+
+Operations starts with the searchable case queue; stage grouping is optional. Follow-up tasks use actual quote requests and transport records. Duplicate inquiry checks require choosing a real case. Compliance uses a selectable review queue with editable, reviewer-approved wording; suggested text is previewed before it can be saved. Provider sections are addressable tabs backed by their existing hospital-scoped data and update APIs. Partner assignments use cards on narrower screens.
+
+Run read-only workspace/session checks with `MEDBRIDGE_ROLE_PASSWORD` in the environment:
+
+```powershell
+node scripts/verify-workspaces.mjs
+```
+
+Set `VERIFY_BASE_URL` for a deployed environment. `scripts/workspace-navigation.test.ts` covers scoped destinations, admin detail routes and selected navigation. The existing deployment workflow verifier also checks case switching and admin case detail with disposable fixtures.

@@ -1,6 +1,7 @@
 "use client";
 import { EditorialDialog } from "@/components/editorial-dialog";
 
+import { useWorkspaceTab } from "@/hooks/use-workspace-tab";
 import { useState, useEffect } from "react";
 import {
   Globe2,
@@ -39,9 +40,10 @@ export function AdminClient({
   partnerApplications?: any[];
 }) {
   const [feedback, setFeedback] = useState("");
-  const [activeTab, setActiveTab] = useState<
-    "sources" | "taxonomy" | "partners" | "audit"
-  >("sources");
+  const [activeTab, setActiveTab] = useWorkspaceTab(
+    ["sources", "taxonomy", "partners", "audit"] as const,
+    "sources",
+  );
   const [auditSearch, setAuditSearch] = useState("");
 
   useRealtimeSync([
@@ -152,7 +154,7 @@ export function AdminClient({
             {hospitalCount}
           </div>
           <span className="text-sm font-semibold text-[#0B5C4C]">
-            JCI &amp; NABH Registry
+            Hospital directory
           </span>
         </div>
         <div className="p-4 space-y-0.5">
@@ -163,7 +165,7 @@ export function AdminClient({
             {doctorCount}
           </div>
           <span className="text-sm font-semibold text-[#0B5C4C]">
-            Credentialed Roster
+            Specialist directory
           </span>
         </div>
         <div className="p-4 space-y-0.5">
@@ -173,51 +175,51 @@ export function AdminClient({
           <div className="text-2xl font-medium text-[#0B5C4C] tabular-nums">
             {costCount}
           </div>
-          <span className="text-sm text-slate-500">Fixed-Scope Estimates</span>
+          <span className="text-sm text-slate-500">Treatment estimates</span>
         </div>
         <div className="p-4 space-y-0.5">
           <span className="text-sm font-medium uppercase tracking-wider text-slate-400">
-            Clause 6.1 Queue
+            Profile reviews
           </span>
           <div className="text-2xl font-medium text-[#D99B26] tabular-nums">
             {complianceCount}
           </div>
           <span className="text-sm text-[#9A6B11] font-medium">
-            Superlative Audits
+            Content decisions
           </span>
         </div>
         <div className="p-4 space-y-0.5">
           <span className="text-sm font-medium uppercase tracking-wider text-slate-400">
-            Active Cases
+            Cases
           </span>
           <div className="text-2xl font-medium text-[#0B1F3A] tabular-nums">
             {caseCount}
           </div>
-          <span className="text-sm text-slate-500">10-Stage Live Funnel</span>
+          <span className="text-sm text-slate-500">Care requests</span>
         </div>
       </div>
 
       {/* Tabbed Governance Navigation */}
-      <div className="flex items-center gap-1.5 border-b border-slate-200/80 overflow-x-auto text-sm font-semibold">
+      <div className="workspace-tabs">
         {[
           {
             key: "sources",
-            label: `Data Source Registry (${sources.length})`,
+            label: `Data sources (${sources.length})`,
             icon: Globe2,
           },
           {
             key: "taxonomy",
-            label: `Specialties Taxonomy (${specialties.length})`,
+            label: `Specialties (${specialties.length})`,
             icon: Layers,
           },
           {
             key: "partners",
-            label: `CCP Partner Applications (${partnerApps.length})`,
+            label: `Partner applications (${partnerApps.length})`,
             icon: Users,
           },
           {
             key: "audit",
-            label: `Immutable Audit Log (${auditLogs.length})`,
+            label: `Activity log (${auditLogs.length})`,
             icon: History,
           },
         ].map((tab) => {
@@ -227,6 +229,8 @@ export function AdminClient({
             <button
               key={tab.key}
               type="button"
+              aria-selected={active}
+              role="tab"
               onClick={() => setActiveTab(tab.key as any)}
               className={`px-3.5 py-2.5 border-b-2 inline-flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer ${
                 active
@@ -241,12 +245,12 @@ export function AdminClient({
         })}
       </div>
 
-      {/* Tab 1: Data Source Registry */}
+      {/* Tab 1: Data sources */}
       {activeTab === "sources" && (
         <div className="rounded-xl border border-slate-200/80 bg-white overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between text-sm">
             <span className="font-medium text-[#0B1F3A]">
-              Authoritative Data Sources (robots.txt Enforced)
+              Directory sources
             </span>
             <span className="text-slate-400">Tier 1 &amp; Tier 2</span>
           </div>
@@ -257,7 +261,7 @@ export function AdminClient({
                   <th className="p-3.5">Source</th>
                   <th className="p-3.5">Tier</th>
                   <th className="p-3.5">Base URL</th>
-                  <th className="p-3.5">Cadence</th>
+                  <th className="p-3.5">Update schedule</th>
                   <th className="p-3.5">Status</th>
                 </tr>
               </thead>
@@ -305,12 +309,12 @@ export function AdminClient({
         </div>
       )}
 
-      {/* Tab 2: Specialties Taxonomy */}
+      {/* Tab 2: Specialties */}
       {activeTab === "taxonomy" && (
         <div className="rounded-xl border border-slate-200/80 bg-white overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between text-sm">
             <span className="font-medium text-[#0B1F3A]">
-              Medical Specialties Taxonomy
+              Medical Specialties
             </span>
             <button
               type="button"
@@ -356,7 +360,7 @@ export function AdminClient({
         </div>
       )}
 
-      {/* Tab 3: CCP Partner Applications */}
+      {/* Tab 3: Partner applications */}
       {activeTab === "partners" && (
         <div className="rounded-xl border border-slate-200/80 bg-white overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between text-sm">
@@ -415,13 +419,11 @@ export function AdminClient({
         </div>
       )}
 
-      {/* Tab 4: Immutable Audit Log */}
+      {/* Tab 4: Activity log */}
       {activeTab === "audit" && (
         <div className="rounded-xl border border-slate-200/80 bg-white overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
-            <span className="font-medium text-[#0B1F3A]">
-              Immutable Audit &amp; AI Action Log
-            </span>
+            <span className="font-medium text-[#0B1F3A]">Activity log</span>
             <div className="relative w-full sm:w-64">
               <Search
                 strokeWidth={1.35}

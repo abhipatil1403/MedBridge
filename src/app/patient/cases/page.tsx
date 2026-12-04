@@ -1,5 +1,5 @@
 import { patientScope } from "@/lib/workflow";
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import {
   FileText,
@@ -94,15 +94,15 @@ export default async function PatientCasesPage() {
   return (
     <PortalShell
       role="patient"
-      title="My Medical Travel Cases"
-      subtitle="Quotes, appointments and travel"
+      title="My cases"
+      subtitle="All your care requests, hospital quotes and next steps in one place."
       actions={
         <PortalActionButton
           action="inquiry"
           className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-1.5 transition "
         >
           <Sparkles strokeWidth={1.35} className="w-4 h-4" />
-          <span>New Medical Inquiry</span>
+          <span>New inquiry</span>
         </PortalActionButton>
       }
     >
@@ -163,7 +163,7 @@ export default async function PatientCasesPage() {
                       href={`/patient/cases/${c.id}`}
                       className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-1.5 transition"
                     >
-                      <span>Open Case Portal</span>
+                      <span>View case</span>
                       <ArrowRight strokeWidth={1.35} className="w-3.5 h-3.5" />
                     </Link>
                   </div>
@@ -185,7 +185,7 @@ export default async function PatientCasesPage() {
                       Destination & Budget:
                     </span>
                     <p className="font-semibold text-slate-800">
-                      {c.preferred_cities?.join(", ") || "Delhi NCR"}
+                      {c.preferred_cities?.join(", ") || "Not provided"}
                     </p>
                     <div className="text-slate-500 text-sm flex items-center gap-1 mt-0.5">
                       <span>Target:</span>
@@ -230,8 +230,8 @@ export default async function PatientCasesPage() {
               </h4>
               <p className="text-sm text-slate-500 max-w-md mx-auto">
                 You do not have any active medical cases yet. Submit an inquiry
-                with our 24/7 AI Care Assistant to receive verified hospital
-                estimates and specialist matches.
+                to our care team to request hospital estimates and specialist
+                matches.
               </p>
             </div>
             <PortalActionButton
@@ -239,7 +239,7 @@ export default async function PatientCasesPage() {
               className="inline-flex items-center gap-2 bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-medium text-sm transition "
             >
               <Sparkles strokeWidth={1.35} className="w-4 h-4" />
-              <span>Launch Care Assistant</span>
+              <span>Ask for help</span>
             </PortalActionButton>
           </div>
         )}

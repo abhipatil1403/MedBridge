@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 import {
   AlertCircle,
   ShieldAlert,
@@ -106,10 +106,10 @@ export default function MedicalDisclaimerPage() {
               <span>AI Care Assistant & Automated Triage Limitations</span>
             </h2>
             <p>
-              Our Groq-powered AI Care Assistant and cost estimation calculators
-              are designed to assist international patients in exploring
-              procedure packages, understanding typical hospital stay durations,
-              and formulating questions for clinical specialists.
+              Our care assistant and cost estimation calculators are designed to
+              assist international patients in exploring procedure packages,
+              understanding typical hospital stay durations, and formulating
+              questions for clinical specialists.
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-xs text-slate-600">
               <li>

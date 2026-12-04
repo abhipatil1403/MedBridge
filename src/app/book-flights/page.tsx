@@ -1,5 +1,5 @@
 import { TravelBookingEngine } from "@/components/travel-booking-engine";
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 export const metadata = { title: "Flights & stays | MedBridge India" };
 export default function Page() {
   return (

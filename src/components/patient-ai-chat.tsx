@@ -1,9 +1,10 @@
 "use client";
+import { workspaceHref } from "@/lib/workspace-navigation";
 import { ConsultBookingModal } from "@/components/consult-booking-modal";
 
 import { useState, useRef, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { useRouter, usePathname } from "next/navigation";
+import Link from "@/components/workspace-link";
 import {
   Send,
   Bot,
@@ -46,6 +47,7 @@ export function PatientAIChat({
   initialPrompt?: string;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [bookingDoctor, setBookingDoctor] = useState<any>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -139,9 +141,9 @@ export function PatientAIChat({
         JSON.stringify(compareItems),
       );
       window.dispatchEvent(new Event("medbridge_compare_updated"));
-      router.push("/compare");
+      router.push(workspaceHref(pathname, "/compare"));
     } catch {
-      router.push("/compare");
+      router.push(workspaceHref(pathname, "/compare"));
     }
   };
 

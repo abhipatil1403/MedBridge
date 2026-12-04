@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 import { submitInquiry } from "@/lib/report-upload";
 import {
   Building2,
@@ -451,7 +451,7 @@ export function TreatmentDetailClient({
                 Direct Hospital Board Review
               </span>
               <h3 className="font-medium text-lg text-[#0B1F3A] leading-snug">
-                Get Itemized Hospital Quotes
+                Get Itemized Hospital quotes
               </h3>
               <p className="text-xs text-slate-500 leading-relaxed">
                 Receive non-binding treatment estimates from top JCI Indian
@@ -581,7 +581,7 @@ export function TreatmentDetailClient({
                   ) : (
                     <>
                       <Sparkles strokeWidth={1.35} className="w-3.5 h-3.5" />
-                      <span>Request 24-48h Hospital Quotes</span>
+                      <span>Request 24-48h Hospital quotes</span>
                     </>
                   )}
                 </button>

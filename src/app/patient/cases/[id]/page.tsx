@@ -1,4 +1,4 @@
-import { accessibleCase } from "@/lib/workflow";
+import { accessibleCase, patientScope } from "@/lib/workflow";
 import { notFound } from "next/navigation";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { CaseDetailClient } from "./case-detail-client";
@@ -98,10 +98,21 @@ export default async function PatientCaseDetailPage({
   if (documentsError)
     throw new Error("Could not load workspace information. Please try again.");
 
+  const scope = await patientScope();
+  let otherCasesQuery = supabaseAdmin
+    .from("cases")
+    .select("id,case_number,target_specialty")
+    .order("created_at", { ascending: false });
+  otherCasesQuery = scope.patientId
+    ? otherCasesQuery.eq("patient_id", scope.patientId)
+    : otherCasesQuery.eq("guest_session_token", scope.guestToken!);
+  const { data: caseList, error: caseListError } = await otherCasesQuery;
+  if (caseListError) throw new Error("Could not load your case list.");
   return (
     <PortalShell
       role="patient"
-      title={`${currentCase.case_number} · ${currentCase.target_specialty} Journey`}
+      cases={caseList || []}
+      title={currentCase.target_specialty || "Your case"}
       subtitle={currentCase.preferred_cities?.join(", ") || "Care journey"}
       caseNumber={currentCase.case_number}
       stage={`Stage: ${currentCase.stage?.replaceAll("_", " ")}`}

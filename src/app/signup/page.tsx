@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 export default function Page() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

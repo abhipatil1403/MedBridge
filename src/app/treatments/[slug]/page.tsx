@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import {
   getTreatmentBySlug,

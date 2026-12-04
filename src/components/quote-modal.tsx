@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 import { submitInquiry } from "@/lib/report-upload";
 import { EditorialDialog } from "./editorial-dialog";
 import { usePathname } from "next/navigation";

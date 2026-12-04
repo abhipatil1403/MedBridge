@@ -1,9 +1,10 @@
 "use client";
+import { useWorkspaceTab } from "@/hooks/use-workspace-tab";
 import { uploadReport, responseJson } from "@/lib/report-upload";
 import { EditorialDialog } from "@/components/editorial-dialog";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
+import Link from "@/components/workspace-link";
 import {
   Case,
   Quote,
@@ -113,16 +114,19 @@ export function CaseDetailClient({
   initialDocuments?: any[];
 }) {
   const [feedback, setFeedback] = useState("");
-  const [activeTab, setActiveTab] = useState<
-    | "overview"
-    | "quotes"
-    | "consultations"
-    | "documents"
-    | "logistics"
-    | "recovery"
-    | "review"
-    | "messages"
-  >("overview");
+  const [activeTab, setActiveTab] = useWorkspaceTab(
+    [
+      "overview",
+      "quotes",
+      "consultations",
+      "documents",
+      "logistics",
+      "recovery",
+      "review",
+      "messages",
+    ] as const,
+    "overview",
+  );
   const [currentCase, setCurrentCase] = useState<Case>(initialCase);
   const [quotes, setQuotes] = useState<Quote[]>(initialQuotes);
   const [teleconsultations, setTeleconsultations] = useState<
@@ -184,7 +188,7 @@ export function CaseDetailClient({
   const [docResult, setDocResult] = useState<any>(null);
   const [downloadingDocId, setDownloadingDocId] = useState<string | null>(null);
 
-  // Family Co-Decider Modal State (AUTH-4)
+  // Family Co-Decider Modal State
   const [showFamilyModal, setShowFamilyModal] = useState(false);
   const [familyEmail, setFamilyEmail] = useState("");
   const [familyName, setFamilyName] = useState("");
@@ -199,7 +203,7 @@ export function CaseDetailClient({
   const [checkingRecovery, setCheckingRecovery] = useState(false);
   const [recoveryResult, setRecoveryResult] = useState<any>(null);
 
-  // Review Submission State (TRUST-3)
+  // Review Submission State
   const [reviewHospital, setReviewHospital] = useState(
     initialQuotes[0]?.hospital?.name || "",
   );
@@ -219,10 +223,10 @@ export function CaseDetailClient({
       case "2_qualification":
       case "3_options_shared":
         return {
-          title: "Clinical Qualification & Specialist Matching in Progress",
+          title: "Your care team is reviewing your request",
           description:
             "Your inquiry is saved. Your assigned care team will review the information you provide and contact you about missing records and hospital options.",
-          ctaText: "Chat with Coordinator",
+          ctaText: "Message care team",
           action: () => setActiveTab("messages"),
           badge: "Stage 1-3 Review",
           color: "bg-blue-50 border-blue-200 text-blue-900",
@@ -533,7 +537,7 @@ export function CaseDetailClient({
           specialty: currentCase.target_specialty,
         }),
       });
-      const data = await res.json();
+      const data = await responseJson(res);
       setRecoveryResult(data.assessment);
     } catch (e: any) {
       setFeedback("Error in recovery check-in: " + e.message);
@@ -559,7 +563,7 @@ export function CaseDetailClient({
           reviewText,
         }),
       });
-      const data = await res.json();
+      const data = await responseJson(res);
       setReviewResult(data.moderation);
       if (data.moderation?.approved) {
         setFeedback("Thank you! Your verified review has been published.");
@@ -613,7 +617,7 @@ export function CaseDetailClient({
           <h2 className="text-sm sm:text-base font-medium text-[#0B1F3A]">
             {nextStep.title}
           </h2>
-          <p className="text-sm text-slate-500 max-w-2xl line-clamp-1">
+          <p className="text-sm text-slate-500 max-w-2xl">
             {nextStep.description}
           </p>
         </div>
@@ -633,7 +637,7 @@ export function CaseDetailClient({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <h3 className="font-medium text-sm uppercase tracking-wider text-[#0B1F3A]">
-              10-Stage Care Journey
+              Your care progress
             </h3>
             <span className="rounded-md border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 text-[#0B5C4C] text-sm font-medium px-2 py-0.5">
               Stage {currentStageIndex + 1} / 10
@@ -657,7 +661,7 @@ export function CaseDetailClient({
                 className="rounded-lg bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-2.5 py-1 text-sm font-semibold inline-flex items-center gap-1 cursor-pointer"
               >
                 <Sparkles strokeWidth={1.35} className="w-3.5 h-3.5" />
-                <span>Upgrade Tier ($99)</span>
+                <span>Care support options</span>
               </button>
             )}
 
@@ -670,59 +674,66 @@ export function CaseDetailClient({
                 strokeWidth={1.35}
                 className="w-3.5 h-3.5 text-[#0B5C4C]"
               />
-              <span>Family Access</span>
+              <span>Companion support</span>
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-5 lg:grid-cols-10 gap-1.5">
-          {STAGES.map((s, idx) => {
-            const isCompleted = idx < currentStageIndex;
-            const isCurrent = idx === currentStageIndex;
-            return (
-              <div
-                key={s.key}
-                className={`rounded-lg border px-2 py-2 text-center transition ${
-                  isCurrent
-                    ? "bg-[#0B5C4C] text-white border-[#0B5C4C]"
-                    : isCompleted
-                      ? "bg-[#0B5C4C]/8 text-[#0B5C4C] border-[#0B5C4C]/25"
-                      : "bg-[#FAFAF9] text-slate-400 border-slate-200/60"
-                }`}
-                title={s.desc}
-              >
-                <div className="text-sm font-mono font-medium">
-                  {isCompleted ? "✓" : idx + 1}
+        <details className="care-progress">
+          <summary className="cursor-pointer text-sm text-slate-500">
+            View all care stages
+          </summary>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-4">
+            {STAGES.map((s, idx) => {
+              const isCompleted = idx < currentStageIndex;
+              const isCurrent = idx === currentStageIndex;
+              return (
+                <div
+                  key={s.key}
+                  className={`rounded-lg border px-2 py-2 text-center transition ${
+                    isCurrent
+                      ? "bg-[#0B5C4C] text-white border-[#0B5C4C]"
+                      : isCompleted
+                        ? "bg-[#0B5C4C]/8 text-[#0B5C4C] border-[#0B5C4C]/25"
+                        : "bg-[#FAFAF9] text-slate-400 border-slate-200/60"
+                  }`}
+                  title={s.desc}
+                >
+                  <div className="text-sm font-mono font-medium">
+                    {isCompleted ? "✓" : idx + 1}
+                  </div>
+                  <div className="text-sm font-semibold truncate mt-0.5">
+                    {s.label.replace(/^\d+\.\s*/, "")}
+                  </div>
                 </div>
-                <div className="text-sm font-semibold truncate mt-0.5">
-                  {s.label.replace(/^\d+\.\s*/, "")}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        </details>
       </div>
 
-      {/* 3. 2-COLUMN SPLIT WORKSPACE (Left 65% Tabbed Panels | Right 35% Unified Timeline & Action Checklist) */}
+      {/* 3. 2-COLUMN SPLIT WORKSPACE (Left 65% Tabbed Panels | Right 35% Unified Timeline & Next steps) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div className="lg:col-span-8 min-w-0 space-y-4">
           {/* TABS NAVIGATION */}
-          <div className="flex items-center gap-1.5 border-b border-slate-200/80 overflow-x-auto text-sm font-semibold">
+          <div className="workspace-tabs">
             {[
-              { key: "overview", label: "Clinical Brief" },
+              { key: "overview", label: "Overview" },
               { key: "quotes", label: `Quotes (${quotes.length})` },
               {
                 key: "consultations",
-                label: `Consults (${teleconsultations.length})`,
+                label: `Appointments (${teleconsultations.length})`,
               },
               { key: "documents", label: `Documents (${documents.length})` },
               { key: "logistics", label: `Visa & Travel (${tasks.length})` },
               { key: "recovery", label: "Recovery" },
               { key: "review", label: "Review" },
-              { key: "messages", label: `Chat (${messages.length})` },
+              { key: "messages", label: `Messages (${messages.length})` },
             ].map((tab) => (
               <button
                 key={tab.key}
+                role="tab"
+                aria-selected={activeTab === tab.key}
                 onClick={() => setActiveTab(tab.key as any)}
                 className={`py-2.5 px-3 rounded-t-lg transition border-b-2 flex-shrink-0 cursor-pointer ${
                   activeTab === tab.key
@@ -737,11 +748,11 @@ export function CaseDetailClient({
 
           {/* TAB 1: OVERVIEW */}
           {activeTab === "overview" && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-8 bg-white p-6 rounded-xl border border-slate-200/80  space-y-5">
+            <div className="grid grid-cols-1 gap-6">
+              <div className="bg-white p-6 rounded-xl border border-slate-200/80  space-y-5">
                 <div>
                   <h3 className="font-medium text-base text-slate-900">
-                    Clinical Intake Summary
+                    Care request
                   </h3>
                   <p className="text-sm text-slate-500">
                     Case intake information
@@ -752,10 +763,10 @@ export function CaseDetailClient({
                   {currentCase.condition_summary}
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm pt-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm pt-1">
                   <div className="p-3.5 border-t border-slate-200/80">
                     <span className="text-slate-400 block mb-0.5 font-medium">
-                      Target Specialty
+                      Specialty
                     </span>
                     <span className="font-medium text-slate-900">
                       {currentCase.target_specialty}
@@ -763,19 +774,20 @@ export function CaseDetailClient({
                   </div>
                   <div className="p-3.5 border-t border-slate-200/80">
                     <span className="text-slate-400 block mb-0.5 font-medium">
-                      Preferred Hub
+                      Preferred city
                     </span>
                     <span className="font-medium text-slate-900">
-                      {currentCase.preferred_cities?.join(", ") || "Delhi NCR"}
+                      {currentCase.preferred_cities?.join(", ") ||
+                        "Not provided"}
                     </span>
                   </div>
                   <div className="p-3.5 border-t border-slate-200/80">
                     <span className="text-slate-400 block mb-0.5 font-medium">
                       Review priority
                     </span>
-                    <span className="font-medium text-emerald-700 uppercase">
+                    <span className="font-medium text-slate-700">
                       {currentCase.urgency_level === "routine"
-                        ? "Standard queue / not clinically triaged"
+                        ? "Awaiting clinical review"
                         : currentCase.urgency_level}
                     </span>
                   </div>
@@ -805,9 +817,9 @@ export function CaseDetailClient({
                     <span className="text-slate-400 block mb-0.5 font-medium">
                       Medical Visa Status
                     </span>
-                    <span className="font-medium text-[#0B5C4C] uppercase">
+                    <span className="font-medium text-[#0B5C4C]">
                       {currentCase.visa_invitation_status === "not_requested"
-                        ? "Not requested / available after booking"
+                        ? "Not requested"
                         : currentCase.visa_invitation_status?.replaceAll(
                             "_",
                             " ",
@@ -817,10 +829,10 @@ export function CaseDetailClient({
                 </div>
               </div>
 
-              <div className="lg:col-span-4 space-y-4">
+              <div className="space-y-4">
                 <div className="bg-white p-6 rounded-xl border border-slate-200/80  space-y-4">
                   <h3 className="font-medium text-sm text-slate-900">
-                    Dedicated Care Coordinator
+                    Your care team
                   </h3>
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-xl bg-[#f0fdfa] text-[#0B5C4C] flex items-center justify-center font-medium">
@@ -848,19 +860,6 @@ export function CaseDetailClient({
                       <span>Message care team</span>
                     </button>
                   </div>
-                </div>
-
-                <div className="bg-emerald-50/70 p-5 rounded-xl border border-emerald-200/80 space-y-2 text-sm">
-                  <div className="flex items-center gap-1.5 font-medium text-emerald-900">
-                    <ShieldCheck
-                      strokeWidth={1.35}
-                      className="w-4 h-4 text-[#0B5C4C]"
-                    />
-                    <span>Commercial Firewall Active</span>
-                  </div>
-                  <p className="text-emerald-800 text-sm leading-relaxed">
-                    Review credentials and accreditations.
-                  </p>
                 </div>
               </div>
             </div>
@@ -927,7 +926,7 @@ export function CaseDetailClient({
                                   className="w-3 h-3 text-slate-400"
                                 />
                                 <span>
-                                  {q.hospital?.city || "Delhi NCR"}, India
+                                  {q.hospital?.city || "Not provided"}, India
                                 </span>
                                 <span className="text-emerald-700 font-medium ml-1">
                                   · JCI / NABH
@@ -1629,7 +1628,7 @@ export function CaseDetailClient({
                   <p>
                     {currentCase.stage >= "6_booking_confirmed"
                       ? "The hospital IPD desk is drafting your official visa invitation letter. It will appear here for 1-click download as soon as issued."
-                      : 'Please confirm a hospital quote in the "Hospital Quotes" tab to instruct the hospital to issue your visa invitation letter.'}
+                      : 'Please confirm a hospital quote in the "Hospital quotes" tab to instruct the hospital to issue your visa invitation letter.'}
                   </p>
                 </div>
               )}
@@ -1715,7 +1714,7 @@ export function CaseDetailClient({
                       Ground Mobility & Airport Transit ({tasks.length})
                     </h3>
                     <p className="text-sm text-slate-500">
-                      Coordinated under DPDP non-medical privacy shield
+                      Your care team coordinates these arrangements.
                     </p>
                   </div>
                   <span className="text-sm bg-emerald-50 text-[#0B5C4C] px-3 py-1 rounded-full font-medium border border-emerald-200">
@@ -1882,7 +1881,7 @@ export function CaseDetailClient({
                   className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-medium text-sm flex items-center gap-1.5  cursor-pointer"
                 >
                   {checkingRecovery
-                    ? "Evaluating with Safety AI..."
+                    ? "Saving check-in…"
                     : "Submit Daily Recovery Check-in"}
                   <HeartPulse strokeWidth={1.35} className="w-4 h-4" />
                 </button>
@@ -1890,7 +1889,7 @@ export function CaseDetailClient({
             </div>
           )}
 
-          {/* TAB 7: WRITE REVIEW & AI MODERATION (TRUST-3) */}
+          {/* TAB 7: WRITE REVIEW & AI MODERATION */}
           {activeTab === "review" && (
             <div className="bg-white rounded-xl p-6 sm:p-8 border border-slate-200/80  space-y-5">
               <div>
@@ -1899,7 +1898,7 @@ export function CaseDetailClient({
                     strokeWidth={1.35}
                     className="w-5 h-5 text-amber-500 fill-amber-500"
                   />
-                  <span>Submit Verified Post-Treatment Review (TRUST-3)</span>
+                  <span>Submit Verified Post-Treatment Review</span>
                 </h3>
                 <p className="text-sm text-slate-500 mt-0.5">
                   Share your care experience.
@@ -1983,7 +1982,7 @@ export function CaseDetailClient({
                   className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-medium text-sm flex items-center gap-1.5  cursor-pointer"
                 >
                   {submittingReview
-                    ? "Screening with Ethics AI..."
+                    ? "Submitting review…"
                     : "Submit Patient Review"}
                   <Send strokeWidth={1.35} className="w-3.5 h-3.5" />
                 </button>
@@ -2100,15 +2099,12 @@ export function CaseDetailClient({
           )}
         </div>
 
-        {/* Right 35% (4 Cols): Unified Timeline & Action Checklist */}
+        {/* Right 35% (4 Cols): Unified Timeline & Next steps */}
         <aside className="lg:col-span-4 space-y-4">
           <div className="rounded-xl border border-slate-200/80 bg-white p-4 space-y-3">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2">
               <span className="text-sm font-medium text-[#0B1F3A]">
-                Action Checklist
-              </span>
-              <span className="text-sm font-semibold text-[#0B5C4C]">
-                Live Sync
+                Next steps
               </span>
             </div>
             <div className="space-y-2 text-sm">
@@ -2160,7 +2156,7 @@ export function CaseDetailClient({
 
           <div className="rounded-xl border border-slate-200/80 bg-white p-4 space-y-2.5">
             <div className="text-sm font-medium text-[#0B1F3A] border-b border-slate-100 pb-2">
-              Unified Activity Timeline ({messages.length})
+              Recent activity ({messages.length})
             </div>
             <div className="space-y-2 max-h-72 overflow-y-auto pr-1 text-sm">
               {messages
@@ -2171,7 +2167,7 @@ export function CaseDetailClient({
                     key={m.id}
                     className="p-2.5 space-y-0.5 border-t border-slate-200/80"
                   >
-                    <div className="flex items-center justify-between text-sm font-medium text-[#0B5C4C] uppercase">
+                    <div className="flex items-center justify-between text-sm font-medium text-[#0B5C4C]">
                       <span>{m.sender_type.replace("_", " ")}</span>
                       <span className="font-mono text-slate-400 font-normal">
                         {new Date(m.created_at).toLocaleDateString()}
@@ -2192,7 +2188,7 @@ export function CaseDetailClient({
         </aside>
       </div>
 
-      {/* Family Co-Decider Modal (AUTH-4) */}
+      {/* Family Co-Decider Modal */}
       {showFamilyModal && (
         <EditorialDialog
           open={true}

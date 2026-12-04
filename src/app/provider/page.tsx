@@ -28,7 +28,7 @@ export default async function ProviderPortalPage() {
   if (doctorsError)
     throw new Error("Could not load workspace information. Please try again.");
 
-  // 4. Query quote requests (RFQs from coordinators)
+  // 4. Query quote requests (quote requests from coordinators)
   const { data: quoteRequests, error: quoteRequestsError } = await supabaseAdmin
     .from("quote_requests")
     .select(
@@ -70,14 +70,8 @@ export default async function ProviderPortalPage() {
   return (
     <PortalShell
       role="provider_owner"
-      title={`${primaryHospital.name} · Provider Command Portal`}
-      subtitle="Quotes, consultations and visa letters"
-      actions={
-        <div className="flex items-center gap-2 bg-[#f0fdfa] border border-[#0B5C4C]/30 px-3 py-1.5 rounded-xl text-sm text-[#0B5C4C] font-medium">
-          <ShieldCheck strokeWidth={1.35} className="w-4 h-4" />
-          <span>Accredited Hospital IPD Desk</span>
-        </div>
-      }
+      title="Hospital workspace"
+      subtitle="Manage quote requests, appointments and hospital information."
     >
       <ProviderClient
         hospital={primaryHospital}

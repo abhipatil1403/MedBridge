@@ -1,8 +1,9 @@
 "use client";
+import { workspaceHref } from "@/lib/workspace-navigation";
 
 import { useState, useEffect, useRef } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/workspace-link";
+import { usePathname, useRouter } from "next/navigation";
 import { Bell, CheckCheck, Clock, ExternalLink } from "lucide-react";
 import { InAppNotification } from "@/types/database";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
@@ -16,6 +17,7 @@ export function NotificationBell() {
   const [error, setError] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const pathname = usePathname();
 
   // Instant live update on Supabase notifications & cases events
   useRealtimeSync(["notifications"], () => {
@@ -123,7 +125,7 @@ export function NotificationBell() {
     setOpen(false);
 
     if (notif.link_url) {
-      router.push(notif.link_url);
+      router.push(workspaceHref(pathname, notif.link_url));
     }
   };
 
