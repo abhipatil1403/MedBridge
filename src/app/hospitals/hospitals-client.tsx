@@ -1,4 +1,5 @@
 "use client";
+import { TranslatedText, LocalizedInput } from "@/components/translated-text";
 import { useMemo, useState } from "react";
 import { HospitalCard, ListedHospital } from "@/components/public-cards";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
@@ -65,8 +66,8 @@ export function HospitalsDirectoryClient({
         className="divide-y divide-slate-200/80 border-t border-slate-200/80 lg:sticky lg:top-24"
       >
         <label className="block py-5 text-sm">
-          Find a hospital
-          <input
+          <TranslatedText text={"Find a hospital"} />
+          <LocalizedInput
             className="editorial-field mt-3"
             placeholder="Name or procedure"
             value={search}
@@ -89,13 +90,23 @@ export function HospitalsDirectoryClient({
           },
         ].map((f) => (
           <label key={f.label} className="block py-5 text-sm">
-            {f.label}
+            <TranslatedText text={f.label || ""} />
             <select
               className="editorial-field mt-3"
               value={f.value}
               onChange={(e) => f.set(e.target.value)}
             >
-              <option value="">All {f.label.toLowerCase()}</option>
+              <option value="">
+                <TranslatedText
+                  text={
+                    f.label === "City"
+                      ? "All cities"
+                      : f.label === "Accreditation"
+                        ? "All accreditations"
+                        : "All specialties"
+                  }
+                />
+              </option>
               {f.options.map((v) => (
                 <option key={v}>{v}</option>
               ))}
@@ -103,13 +114,15 @@ export function HospitalsDirectoryClient({
           </label>
         ))}
         <label className="block py-5 text-sm">
-          Max package budget
+          <TranslatedText text={"Max package budget"} />
           <select
             className="editorial-field mt-3"
             value={budget}
             onChange={(e) => setBudget(e.target.value)}
           >
-            <option value="">Any budget</option>
+            <option value="">
+              <TranslatedText text={"Any budget"} />
+            </option>
             {[5000, 10000, 20000, 50000].map((n) => (
               <option key={n} value={n}>
                 USD {n.toLocaleString()}
@@ -118,7 +131,7 @@ export function HospitalsDirectoryClient({
           </select>
           {budget && (
             <span className="mt-2 block text-xs text-slate-500">
-              Equivalent to{" "}
+              <TranslatedText text={"Equivalent to"} />{" "}
               <PriceDisplay amountUsd={Number(budget)} size="sm" />
             </span>
           )}
@@ -134,12 +147,12 @@ export function HospitalsDirectoryClient({
             setBudget("");
           }}
         >
-          Reset filters
+          <TranslatedText text={"Reset filters"} />
         </button>
       </form>
       <section>
         <p className="mb-5 text-sm text-slate-500" aria-live="polite">
-          {filtered.length} hospitals
+          {filtered.length} <TranslatedText text={"hospitals"} />
         </p>
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((h) => (
@@ -148,7 +161,9 @@ export function HospitalsDirectoryClient({
         </div>
         {!filtered.length && (
           <p className="border-t border-slate-200 py-16 text-slate-500">
-            No matching hospitals. Adjust your filters.
+            <TranslatedText
+              text={"No matching hospitals. Adjust your filters."}
+            />
           </p>
         )}
       </section>

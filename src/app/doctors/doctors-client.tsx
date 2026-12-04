@@ -1,4 +1,5 @@
 "use client";
+import { TranslatedText, LocalizedInput } from "@/components/translated-text";
 import { useMemo, useState } from "react";
 import { Doctor } from "@/types/database";
 import { SpecialistRow } from "@/components/public-cards";
@@ -44,8 +45,8 @@ export function DoctorsDirectoryClient({
     <div className="space-y-7">
       <aside className="grid items-end gap-4 border-y border-slate-200/80 py-5 sm:grid-cols-2 lg:grid-cols-5">
         <label className="block text-sm font-medium text-[#0B1F3A]">
-          Search
-          <input
+          <TranslatedText text={"Search"} />
+          <LocalizedInput
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Name or hospital"
@@ -82,13 +83,15 @@ export function DoctorsDirectoryClient({
             key={f.label}
             className="block text-sm font-medium text-[#0B1F3A]"
           >
-            {f.label}
+            <TranslatedText text={f.label || ""} />
             <select
               value={f.value}
               onChange={(e) => f.set(e.target.value)}
               className="mt-2 w-full rounded-lg border border-slate-200/80 bg-white px-3 py-3 text-base"
             >
-              <option value="">All</option>
+              <option value="">
+                <TranslatedText text={"All"} />
+              </option>
               {f.options.map((o) => (
                 <option key={o}>{o}</option>
               ))}
@@ -105,20 +108,22 @@ export function DoctorsDirectoryClient({
             }}
             className="text-sm text-[#0B5C4C]"
           >
-            Clear filters
+            <TranslatedText text={"Clear filters"} />
           </button>
         )}
       </aside>
       <div className="min-w-0">
         <p className="text-sm text-slate-500" aria-live="polite">
-          {filtered.length} specialists
+          {filtered.length} <TranslatedText text={"specialists"} />
         </p>
         {filtered.map((d) => (
           <SpecialistRow key={d.id} doctor={d} />
         ))}
         {!filtered.length && (
           <p className="py-16 text-base text-slate-500">
-            No matching specialists. Adjust your filters.
+            <TranslatedText
+              text={"No matching specialists. Adjust your filters."}
+            />
           </p>
         )}
       </div>

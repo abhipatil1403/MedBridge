@@ -1,4 +1,6 @@
+import { TranslatedText } from "@/components/translated-text";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getPublicTreatments } from "@/lib/public-catalogue";
 import { TreatmentsClient } from "./treatments-client";
 export const dynamic = "force-dynamic";
 export default async function Page() {
@@ -6,24 +8,37 @@ export default async function Page() {
     .from("cost_estimates")
     .select("*,hospital:hospitals!inner(*)")
     .neq("compliance", "BLOCKED")
+    .eq("is_active", true)
+    .is("deleted_at", null)
     .neq("hospital.compliance", "BLOCKED")
+    .eq("hospital.is_active", true)
+    .is("hospital.deleted_at", null)
     .neq("hospital.verification", "Disputed")
     .order("min_cost_usd");
   if (error) throw new Error("Treatment catalog unavailable");
+  const directory = await getPublicTreatments();
+  if (directory.error) throw Error("Treatment directory unavailable");
   return (
     <div className="editorial-page">
-      <header className="mb-10 max-w-3xl">
-        <p className="editorial-eyebrow">Treatments & pricing</p>
+      <header className="public-page-heading">
+        <p className="editorial-eyebrow">
+          <TranslatedText text={"Treatments & pricing"} />
+        </p>
         <h1 className="editorial-title">
-          Know your options.
-          <br />
-          Understand the cost.
+          <TranslatedText text={"Explore treatments"} />
         </h1>
         <p className="mt-5 text-slate-500">
-          Compare hospital estimates, inclusions and inpatient stays.
+          <TranslatedText
+            text={
+              "Find a procedure, explore hospital options and request an itemised estimate."
+            }
+          />
         </p>
       </header>
-      <TreatmentsClient initialCosts={data || []} />
+      <TreatmentsClient
+        initialCosts={data || []}
+        directory={directory.data || []}
+      />
     </div>
   );
 }

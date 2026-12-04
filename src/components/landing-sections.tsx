@@ -1,3 +1,4 @@
+import { TranslatedText } from "@/components/translated-text";
 import Link from "@/components/workspace-link";
 import {
   Check,
@@ -34,7 +35,7 @@ export function CareJourneyPlans() {
       ],
       action: (
         <Link href="/second-opinion" className="landing-plan-link">
-          Start with a second opinion
+          <TranslatedText text={"Start with a second opinion"} />
         </Link>
       ),
     },
@@ -50,7 +51,9 @@ export function CareJourneyPlans() {
         "Case messages, quotes and treatment documents",
       ],
       action: (
-        <LandingInquiryButton>Plan my care in India</LandingInquiryButton>
+        <LandingInquiryButton>
+          <TranslatedText text={"Plan my care in India"} />
+        </LandingInquiryButton>
       ),
     },
     {
@@ -66,7 +69,7 @@ export function CareJourneyPlans() {
       ],
       action: (
         <Link href="/patient/cases" className="landing-plan-link">
-          Open your recovery workspace
+          <TranslatedText text={"Open your recovery workspace"} />
         </Link>
       ),
       highlight: true,
@@ -82,17 +85,24 @@ export function CareJourneyPlans() {
         <div className="landing-section-heading">
           <div>
             <p className="landing-eyebrow">
-              Your care, from start to lifelong support
+              <TranslatedText
+                text={"Your care, from start to lifelong support"}
+              />
             </p>
             <h2 id="plans-heading">
-              Plan with confidence.
+              <TranslatedText text={"Plan with confidence."} />
               <br />
-              Treat with clarity. Recover with support.
+              <TranslatedText
+                text={"Treat with clarity. Recover with support."}
+              />
             </h2>
           </div>
           <p className="max-w-md text-base text-slate-500 leading-7">
-            One connected journey, with support that continues after you return
-            home.
+            <TranslatedText
+              text={
+                "One connected journey, with support that continues after you return home."
+              }
+            />
           </p>
         </div>
         <div className="landing-plans-grid">
@@ -116,18 +126,26 @@ export function CareJourneyPlans() {
                   <Icon size={25} strokeWidth={1.25} />
                   {highlight && (
                     <span className="landing-lifetime-badge">
-                      Lifetime recovery
+                      <TranslatedText text={"Lifetime recovery"} />
                     </span>
                   )}
                 </div>
-                <p className="mt-6 text-sm text-slate-500">{when}</p>
-                <h3>{title}</h3>
-                <p className="text-base leading-7 text-slate-600">{intro}</p>
+                <p className="mt-6 text-sm text-slate-500">
+                  <TranslatedText text={when || ""} />{" "}
+                </p>
+                <h3>
+                  <TranslatedText text={title || ""} />{" "}
+                </h3>
+                <p className="text-base leading-7 text-slate-600">
+                  <TranslatedText text={intro || ""} />{" "}
+                </p>
                 <ul>
                   {features.map((f) => (
                     <li key={f}>
                       <Check size={16} strokeWidth={1.5} />
-                      <span>{f}</span>
+                      <span>
+                        <TranslatedText text={f || ""} />{" "}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -138,18 +156,21 @@ export function CareJourneyPlans() {
         </div>
         <div className="landing-plan-scope">
           <p>
-            Lifetime support covers your workspace, records and recovery
-            communication. Clinical reviews, rehabilitation, travel services and
-            new consultations are arranged with the relevant provider and quoted
-            separately.
+            <TranslatedText
+              text={
+                "Lifetime support covers your workspace, records and recovery communication. Clinical reviews, rehabilitation, travel services and new consultations are arranged with the relevant provider and quoted separately."
+              }
+            />
           </p>
           <div>
-            <span>Need more coordination?</span>
+            <span>
+              <TranslatedText text={"Need more coordination?"} />
+            </span>
             <LandingInquiryButton tier="Assisted" secondary>
-              Ask about Assisted care
+              <TranslatedText text={"Ask about Assisted care"} />
             </LandingInquiryButton>
             <LandingInquiryButton tier="Concierge" secondary>
-              Ask about Concierge care
+              <TranslatedText text={"Ask about Concierge care"} />
             </LandingInquiryButton>
           </div>
         </div>
@@ -167,17 +188,19 @@ export function SecondOpinionSection({ doctors }: { doctors: Doctor[] }) {
       <div className="container-custom grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
         <div>
           <p className="landing-eyebrow">
-            A second opinion. A clearer next step.
+            <TranslatedText text={"A second opinion. A clearer next step."} />
           </p>
           <h2 className="landing-title" id="opinion-heading">
-            Before a big decision,
+            <TranslatedText text={"Before a big decision,"} />
             <br />
-            make room for another perspective.
+            <TranslatedText text={"make room for another perspective."} />
           </h2>
           <p className="mt-6 max-w-xl text-base leading-8 text-slate-600">
-            Share your existing medical reports with a specialist. Request a
-            written opinion to help you understand the questions to discuss with
-            your treating doctor before deciding whether to travel.
+            <TranslatedText
+              text={
+                "Share your existing medical reports with a specialist. Request a written opinion to help you understand the questions to discuss with your treating doctor before deciding whether to travel."
+              }
+            />
           </p>
           <ul className="landing-service-list">
             {[
@@ -190,16 +213,19 @@ export function SecondOpinionSection({ doctors }: { doctors: Doctor[] }) {
             ].map(([Icon, text]: any) => (
               <li key={text}>
                 <Icon size={19} strokeWidth={1.3} />
-                {text}
+                <TranslatedText text={text || ""} />
               </li>
             ))}
           </ul>
           <Link href="/second-opinion" className="landing-button">
-            Request a written second opinion
+            <TranslatedText text={"Request a written second opinion"} />
           </Link>
           <p className="mt-4 text-sm text-slate-500">
-            The reviewing specialist confirms what can be assessed from your
-            records.
+            <TranslatedText
+              text={
+                "The reviewing specialist confirms what can be assessed from your records."
+              }
+            />
           </p>
         </div>
         <WrittenOpinionPreview doctors={doctors} />
@@ -221,15 +247,17 @@ export function DestinationsSection({
       <div className="container-custom">
         <div className="landing-section-heading">
           <div>
-            <p className="landing-eyebrow">Popular destinations in India</p>
+            <p className="landing-eyebrow">
+              <TranslatedText text={"Popular destinations in India"} />
+            </p>
             <h2 id="destinations-heading">
-              Find the right place
+              <TranslatedText text={"Find the right place"} />
               <br />
-              for your next step.
+              <TranslatedText text={"for your next step."} />
             </h2>
           </div>
           <Link href="/hospitals" className="landing-button-secondary">
-            Explore all hospitals
+            <TranslatedText text={"Explore all hospitals"} />
           </Link>
         </div>
         <div className="landing-destinations-grid">
@@ -246,13 +274,15 @@ export function DestinationsSection({
                 <DestinationArtwork slug={d.slug} name={d.name} />
                 <div className="p-5">
                   <div className="flex items-baseline justify-between gap-3">
-                    <h3 className="text-xl font-medium">{d.name}</h3>
+                    <h3 className="text-xl font-medium">
+                      <TranslatedText text={d.name || ""} />{" "}
+                    </h3>
                     <span className="text-sm text-[#0B5C4C]">
                       {count ? `${count} hospitals` : "Explore care"}
                     </span>
                   </div>
                   <p className="mt-3 text-sm leading-6 text-slate-500">
-                    {d.caption}
+                    <TranslatedText text={d.caption || ""} />
                   </p>
                 </div>
               </Link>
@@ -263,7 +293,13 @@ export function DestinationsSection({
     </section>
   );
 }
-export function ProceduresSection({ costs }: { costs: CatalogueCost[] }) {
+export function ProceduresSection({
+  costs,
+  activeSlugs,
+}: {
+  costs: CatalogueCost[];
+  activeSlugs?: string[];
+}) {
   return (
     <section
       className="landing-section landing-soft-section"
@@ -273,42 +309,58 @@ export function ProceduresSection({ costs }: { costs: CatalogueCost[] }) {
       <div className="container-custom">
         <div className="landing-section-heading">
           <div>
-            <p className="landing-eyebrow">Frequently explored procedures</p>
+            <p className="landing-eyebrow">
+              <TranslatedText text={"Frequently explored procedures"} />
+            </p>
             <h2 id="procedures-heading">
-              Start with the care
+              <TranslatedText text={"Start with the care"} />
               <br />
-              you're looking for.
+              <TranslatedText text={"you're looking for."} />
             </h2>
             <p className="mt-4 text-base text-slate-500">
-              Explore procedures and compare the estimates in our hospital
-              catalogue.
+              <TranslatedText
+                text={
+                  "Explore procedures and compare the estimates in our hospital catalogue."
+                }
+              />
             </p>
           </div>
           <Link href="/treatments" className="landing-button-secondary">
-            Explore all procedures
+            <TranslatedText text={"Explore all procedures"} />
           </Link>
         </div>
         <div className="landing-procedures-grid">
-          {procedureHighlights(costs).map((p) => (
-            <Link key={p.slug} href={p.href} className="landing-procedure-card">
-              <ProcedureArtwork slug={p.slug} icon={p.icon} />
-              <h3>{p.name}</h3>
-              <p>
-                {p.fromUsd != null ? (
-                  <>
-                    Estimates from{" "}
-                    <PriceDisplay amountUsd={p.fromUsd} size="sm" />
-                  </>
-                ) : (
-                  "Request an estimate"
-                )}
-              </p>
-            </Link>
-          ))}
+          {procedureHighlights(costs)
+            .filter((p) => !activeSlugs || activeSlugs.includes(p.slug))
+            .map((p) => (
+              <Link
+                key={p.slug}
+                href={p.href}
+                className="landing-procedure-card"
+              >
+                <ProcedureArtwork slug={p.slug} icon={p.icon} />
+                <h3>
+                  <TranslatedText text={p.name || ""} />{" "}
+                </h3>
+                <p>
+                  {p.fromUsd != null ? (
+                    <>
+                      <TranslatedText text={"Estimates from"} />{" "}
+                      <PriceDisplay amountUsd={p.fromUsd} size="sm" />
+                    </>
+                  ) : (
+                    "Request an estimate"
+                  )}
+                </p>
+              </Link>
+            ))}
         </div>
         <p className="mt-5 text-sm text-slate-500">
-          Catalogue estimates are indicative, with different inclusions. Your
-          hospital confirms eligibility, treatment and the final quote.
+          <TranslatedText
+            text={
+              "Catalogue estimates are indicative, with different inclusions. Your hospital confirms eligibility, treatment and the final quote."
+            }
+          />
         </p>
       </div>
     </section>
@@ -318,11 +370,13 @@ export function CarePromises() {
   return (
     <section className="landing-section" aria-labelledby="promises-heading">
       <div className="container-custom">
-        <p className="landing-eyebrow">The details behind your decision</p>
+        <p className="landing-eyebrow">
+          <TranslatedText text={"The details behind your decision"} />
+        </p>
         <h2 id="promises-heading" className="landing-title mb-9">
-          Care should come
+          <TranslatedText text={"Care should come"} />
           <br />
-          with clarity.
+          <TranslatedText text={"with clarity."} />
         </h2>
         <div className="landing-promises-grid">
           {[
@@ -349,8 +403,12 @@ export function CarePromises() {
           ].map(({ icon: Icon, title, text }) => (
             <article key={title}>
               <Icon size={24} strokeWidth={1.25} />
-              <h3>{title}</h3>
-              <p>{text}</p>
+              <h3>
+                <TranslatedText text={title || ""} />{" "}
+              </h3>
+              <p>
+                <TranslatedText text={text || ""} />{" "}
+              </p>
             </article>
           ))}
         </div>
@@ -388,24 +446,28 @@ export function LandingQuestions() {
     >
       <div className="container-custom grid gap-10 lg:grid-cols-[.8fr_1.2fr]">
         <div>
-          <p className="landing-eyebrow">Before you begin</p>
+          <p className="landing-eyebrow">
+            <TranslatedText text={"Before you begin"} />
+          </p>
           <h2 id="questions-heading" className="landing-title">
-            A few questions,
+            <TranslatedText text={"A few questions,"} />
             <br />
-            answered.
+            <TranslatedText text={"answered."} />
           </h2>
           <LandingInquiryButton secondary>
-            Ask the care team
+            <TranslatedText text={"Ask the care team"} />
           </LandingInquiryButton>
         </div>
         <div className="landing-faq">
           {questions.map((item) => (
             <details key={item.q}>
               <summary>
-                {item.q}
+                <TranslatedText text={item.q} />
                 <span aria-hidden="true">+</span>
               </summary>
-              <p>{item.a}</p>
+              <p>
+                <TranslatedText text={item.a} />
+              </p>
             </details>
           ))}
         </div>

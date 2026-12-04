@@ -1,4 +1,9 @@
 "use client";
+import {
+  TranslatedText,
+  LocalizedInput,
+  LocalizedTextarea,
+} from "@/components/translated-text";
 import { useState } from "react";
 export function PartnerApplicationForm() {
   const [busy, setBusy] = useState(false);
@@ -6,14 +11,18 @@ export function PartnerApplicationForm() {
   const [reference, setReference] = useState("");
   return reference ? (
     <div role="status" className="border-t border-slate-200/80 pt-6">
-      <h2 className="text-2xl font-medium">Application received.</h2>
-      <p className="mt-4 text-slate-500">Your application is pending review.</p>
+      <h2 className="text-2xl font-medium">
+        <TranslatedText text={"Application received."} />
+      </h2>
+      <p className="mt-4 text-slate-500">
+        <TranslatedText text={"Your application is pending review."} />
+      </p>
       <p className="mt-5 font-mono text-sm">{reference}</p>
       <button
         className="mt-6 text-sm text-[#0B5C4C] underline"
         onClick={() => setReference("")}
       >
-        Submit another application
+        <TranslatedText text={"Submit another application"} />
       </button>
     </div>
   ) : (
@@ -53,7 +62,7 @@ export function PartnerApplicationForm() {
         ].map(([name, label, type]) => (
           <label key={name} className="text-sm">
             {label}
-            <input
+            <LocalizedInput
               name={name}
               type={type}
               required
@@ -64,7 +73,7 @@ export function PartnerApplicationForm() {
         ))}
       </div>
       <label className="block text-sm">
-        Partner type
+        <TranslatedText text={"Partner type"} />
         <select name="partner_type" required className="editorial-field mt-2">
           {[
             "Transport",
@@ -78,8 +87,8 @@ export function PartnerApplicationForm() {
         </select>
       </label>
       <label className="block text-sm">
-        Services & credentials
-        <textarea
+        <TranslatedText text={"Services & credentials"} />
+        <LocalizedTextarea
           name="services"
           required
           minLength={20}
@@ -89,15 +98,18 @@ export function PartnerApplicationForm() {
         />
       </label>
       <label className="flex items-start gap-3 text-sm text-slate-500">
-        <input
+        <LocalizedInput
           type="checkbox"
           name="consent"
           value="yes"
           required
           className="mt-1"
         />
-        I consent to credential verification and processing these details for
-        this application.
+        <TranslatedText
+          text={
+            "I consent to credential verification and processing these details for this application."
+          }
+        />
       </label>
       {error && (
         <p role="alert" className="text-sm text-red-700">

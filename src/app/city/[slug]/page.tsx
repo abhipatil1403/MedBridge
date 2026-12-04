@@ -27,14 +27,20 @@ export default async function Page({
       .from("hospitals")
       .select("*,cost_estimates(*)")
       .neq("cost_estimates.compliance", "BLOCKED")
+      .eq("cost_estimates.is_active", true)
+      .is("cost_estimates.deleted_at", null)
       .ilike("city", "%" + city.dbCityFilter + "%")
       .neq("compliance", "BLOCKED")
+      .eq("is_active", true)
+      .is("deleted_at", null)
       .neq("verification", "Disputed"),
     supabaseAdmin
       .from("doctors")
       .select("*")
       .ilike("city", "%" + city.dbCityFilter + "%")
       .neq("compliance", "BLOCKED")
+      .eq("is_active", true)
+      .is("deleted_at", null)
       .neq("verification", "Disputed"),
   ]);
   if (h.error || d.error) throw new Error("City catalog unavailable");

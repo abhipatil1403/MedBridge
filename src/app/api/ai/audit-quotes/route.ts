@@ -75,6 +75,9 @@ export async function POST(req: NextRequest) {
       .select(
         "treatment_name, specialty_name, min_cost_usd, max_cost_usd, hospital_stay_days, exclusions",
       )
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .neq("compliance", "BLOCKED")
       .ilike("specialty_name", `%${specialtyKeyword}%`)
       .limit(5);
 

@@ -1,3 +1,4 @@
+import { TranslatedText } from "@/components/translated-text";
 import Link from "@/components/workspace-link";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { HeroTriageBar } from "@/components/hero-triage-bar";
@@ -19,7 +20,7 @@ import {
 import { RecoveryStories } from "@/components/recovery-stories";
 import { LandingInquiryButton } from "@/components/landing-actions";
 import { catalogueSuggestions } from "@/lib/hero-search";
-import { procedureCategories } from "@/data/landing-page";
+import { getPublicTreatments } from "@/lib/public-catalogue";
 import type { Doctor } from "@/types/database";
 import { RealtimeAutoSync } from "@/components/realtime-auto-sync";
 import {
@@ -36,7 +37,11 @@ export default async function HomePage() {
         .from("hospitals")
         .select("*,cost_estimates(*)")
         .neq("cost_estimates.compliance", "BLOCKED")
+        .eq("cost_estimates.is_active", true)
+        .is("cost_estimates.deleted_at", null)
         .neq("compliance", "BLOCKED")
+        .eq("is_active", true)
+        .is("deleted_at", null)
         .neq("verification", "Disputed")
         .order("public_rating", { ascending: false, nullsFirst: false })
         .limit(6),
@@ -44,6 +49,8 @@ export default async function HomePage() {
         .from("doctors")
         .select("*")
         .neq("compliance", "BLOCKED")
+        .eq("is_active", true)
+        .is("deleted_at", null)
         .neq("verification", "Disputed")
         .order("years_of_experience", { ascending: false, nullsFirst: false })
         .limit(6),
@@ -51,11 +58,15 @@ export default async function HomePage() {
         .from("hospitals")
         .select("id", { count: "exact", head: true })
         .neq("compliance", "BLOCKED")
+        .eq("is_active", true)
+        .is("deleted_at", null)
         .neq("verification", "Disputed"),
       supabaseAdmin
         .from("doctors")
         .select("id", { count: "exact", head: true })
         .neq("compliance", "BLOCKED")
+        .eq("is_active", true)
+        .is("deleted_at", null)
         .neq("verification", "Disputed"),
       supabaseAdmin
         .from("cost_estimates")
@@ -64,12 +75,18 @@ export default async function HomePage() {
           { count: "exact" },
         )
         .neq("compliance", "BLOCKED")
+        .eq("is_active", true)
+        .is("deleted_at", null)
         .neq("hospital.compliance", "BLOCKED")
+        .eq("hospital.is_active", true)
+        .is("hospital.deleted_at", null)
         .neq("hospital.verification", "Disputed"),
       supabaseAdmin
         .from("hospitals")
         .select("city")
         .neq("compliance", "BLOCKED")
+        .eq("is_active", true)
+        .is("deleted_at", null)
         .neq("verification", "Disputed"),
     ]);
   if (
@@ -79,6 +96,8 @@ export default async function HomePage() {
   )
     throw new Error("Care options could not be loaded. Please try again.");
   const specialists = (doctors.data || []) as Doctor[];
+  const treatments = await getPublicTreatments();
+  if (treatments.error) throw Error("Treatment directory unavailable");
   return (
     <div className="landing-page bg-white text-[#0B1F3A]">
       <RealtimeAutoSync tables={["hospitals", "doctors", "cost_estimates"]} />
@@ -86,36 +105,49 @@ export default async function HomePage() {
         <div className="container-custom grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
           <div className="space-y-7">
             <p className="landing-eyebrow">
-              Care in India. Clarity at every step.
+              <TranslatedText text={"Care in India. Clarity at every step."} />
             </p>
             <h1>
-              Good care starts
+              <TranslatedText text={"Good care starts"} />
               <br />
-              with a clear choice.
+              <TranslatedText text={"with a clear choice."} />
             </h1>
             <p className="max-w-xl text-base leading-8 text-slate-600">
-              Compare hospitals, meet your specialist and plan your care in
-              India. Stay connected to your recovery, for life.
+              <TranslatedText
+                text={
+                  "Compare hospitals, meet your specialist and plan your care in India. Stay connected to your recovery, for life."
+                }
+              />
             </p>
             <HeroTriageBar
               suggestions={catalogueSuggestions([
                 ...(catalogue.data || []),
-                ...procedureCategories.map((p) => ({ treatment_name: p.name })),
+                ...(treatments.data || []).map((p) => ({
+                  treatment_name: p.name,
+                })),
                 ...specialists.map((d) => ({ specialty_name: d.specialty })),
               ])}
             />
             <div className="flex flex-wrap items-center gap-4">
-              <LandingInquiryButton>Start my care plan</LandingInquiryButton>
+              <LandingInquiryButton>
+                <TranslatedText text={"Start my care plan"} />
+              </LandingInquiryButton>
               <Link href="/second-opinion" className="landing-text-link">
-                Get a second opinion
+                <TranslatedText text={"Get a second opinion"} />
               </Link>
             </div>
             <p className="text-sm leading-7 text-slate-500">
-              {hCount.count ?? "—"} hospitals · {dCount.count ?? "—"}{" "}
-              specialists
-              {catalogue.count
-                ? ` · ${catalogue.count} procedure estimates`
-                : " · Personalised hospital quotes"}
+              {hCount.count ?? "—"} <TranslatedText text={"hospitals ·"} />
+              {dCount.count ?? "—"} <TranslatedText text={"specialists"} />
+              {" · "}
+              {catalogue.count ? (
+                <>
+                  {catalogue.count}{" "}
+                  <TranslatedText text="procedure estimates" />
+                </>
+              ) : (
+                <TranslatedText text="Personalised hospital quotes" />
+              )}
             </p>
           </div>
           <figure className="landing-hero-figure">
@@ -141,7 +173,7 @@ export default async function HomePage() {
             ["Procedures", "#procedures"],
           ].map(([label, href]) => (
             <a href={href} key={href}>
-              {label}
+              <TranslatedText text={label || ""} />
             </a>
           ))}
         </div>
@@ -158,19 +190,24 @@ export default async function HomePage() {
         <div className="container-custom">
           <div className="landing-section-heading">
             <div>
-              <p className="landing-eyebrow">Online consultations</p>
+              <p className="landing-eyebrow">
+                <TranslatedText text={"Online consultations"} />
+              </p>
               <h2 id="consult-heading">
-                Meet your specialist.
+                <TranslatedText text={"Meet your specialist."} />
                 <br />
-                Before you pack your bags.
+                <TranslatedText text={"Before you pack your bags."} />
               </h2>
               <p className="mt-5 max-w-xl text-base leading-7 text-slate-500">
-                Ask questions, share your reports and discuss your options from
-                home. Choose a specialist to request a video appointment.
+                <TranslatedText
+                  text={
+                    "Ask questions, share your reports and discuss your options from home. Choose a specialist to request a video appointment."
+                  }
+                />
               </p>
             </div>
             <Link href="/video-consult" className="landing-button-secondary">
-              View all online consultations
+              <TranslatedText text={"View all online consultations"} />
             </Link>
           </div>
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -181,9 +218,11 @@ export default async function HomePage() {
           <div className="landing-consult-note">
             <Video size={20} strokeWidth={1.3} />
             <p>
-              Consultation fees are shown per specialist. Your provider confirms
-              the appointment time; submitting a request does not guarantee a
-              slot.
+              <TranslatedText
+                text={
+                  "Consultation fees are shown per specialist. Your provider confirms the appointment time; submitting a request does not guarantee a slot."
+                }
+              />
             </p>
           </div>
         </div>
@@ -196,19 +235,26 @@ export default async function HomePage() {
         <div className="container-custom">
           <div className="landing-section-heading">
             <div>
-              <p className="landing-eyebrow">Your hospital options</p>
+              <p className="landing-eyebrow">
+                <TranslatedText text={"Your hospital options"} />
+              </p>
               <h2 id="hospitals-heading">
-                Real hospital details.
-                <br />A better-informed choice.
+                <TranslatedText text={"Real hospital details."} />
+                <br />
+                <TranslatedText text={"A better-informed choice."} />
               </h2>
               <p className="mt-5 max-w-xl text-base leading-7 text-slate-500">
-                Explore {hCount.count ?? "our"} listed hospitals. Compare
-                locations, available accreditation details and procedure
-                estimates, then request a personalised quote.
+                <TranslatedText text={"Explore"} />
+                {hCount.count ?? "our"}{" "}
+                <TranslatedText
+                  text={
+                    "listed hospitals. Compare locations, available accreditation details and procedure estimates, then request a personalised quote."
+                  }
+                />
               </p>
             </div>
             <Link href="/hospitals" className="landing-button-secondary">
-              Browse all hospitals
+              <TranslatedText text={"Browse all hospitals"} />
             </Link>
           </div>
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -218,7 +264,10 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-      <ProceduresSection costs={catalogue.data || []} />
+      <ProceduresSection
+        costs={catalogue.data || []}
+        activeSlugs={(treatments.data || []).map((p) => p.slug)}
+      />
       <ProcedureCostComparisonBand />
       <CarePromises />
       <section
@@ -234,15 +283,20 @@ export default async function HomePage() {
             wrapperClassName="rounded-2xl"
           />
           <div>
-            <p className="landing-eyebrow">From arrival to recovery</p>
+            <p className="landing-eyebrow">
+              <TranslatedText text={"From arrival to recovery"} />
+            </p>
             <h2 id="arrival-heading" className="landing-title">
-              A warm welcome.
-              <br />A familiar place to turn.
+              <TranslatedText text={"A warm welcome."} />
+              <br />
+              <TranslatedText text={"A familiar place to turn."} />
             </h2>
             <p className="mt-6 text-base leading-8 text-slate-600">
-              Your visa documents, arrival details, hospital appointments and
-              recovery questions belong in one place. Your case workspace keeps
-              the journey together, including after you're home.
+              <TranslatedText
+                text={
+                  "Your visa documents, arrival details, hospital appointments and recovery questions belong in one place. Your case workspace keeps the journey together, including after you're home."
+                }
+              />
             </p>
             <ul className="landing-service-list">
               {[
@@ -257,9 +311,11 @@ export default async function HomePage() {
               ))}
             </ul>
             <div className="flex flex-wrap gap-4">
-              <LandingInquiryButton>Plan my journey</LandingInquiryButton>
+              <LandingInquiryButton>
+                <TranslatedText text={"Plan my journey"} />
+              </LandingInquiryButton>
               <Link href="/patient/cases" className="landing-button-secondary">
-                Open my case workspace
+                <TranslatedText text={"Open my case workspace"} />
               </Link>
             </div>
           </div>
@@ -270,21 +326,25 @@ export default async function HomePage() {
         <div className="container-custom flex flex-wrap items-center justify-between gap-8">
           <div>
             <p className="landing-eyebrow">
-              Your next step can be a small one.
+              <TranslatedText text={"Your next step can be a small one."} />
             </p>
             <h2>
-              Tell us what you need.
+              <TranslatedText text={"Tell us what you need."} />
               <br />
-              Let's make a plan.
+              <TranslatedText text={"Let's make a plan."} />
             </h2>
-            <p>Start with a question or the reports you already have.</p>
+            <p>
+              <TranslatedText
+                text={"Start with a question or the reports you already have."}
+              />
+            </p>
           </div>
           <div className="flex flex-wrap gap-3">
             <LandingInquiryButton procedure="Care inquiry and report review">
-              Share reports & start a case
+              <TranslatedText text={"Share reports & start a case"} />
             </LandingInquiryButton>
             <Link href="/second-opinion" className="landing-button-secondary">
-              Request a second opinion
+              <TranslatedText text={"Request a second opinion"} />
             </Link>
           </div>
         </div>

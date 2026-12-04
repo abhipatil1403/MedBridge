@@ -1,4 +1,5 @@
 "use client";
+import { TranslatedText } from "@/components/translated-text";
 import React, { useState, useEffect } from "react";
 import Link from "@/components/workspace-link";
 import NextLink from "next/link";
@@ -22,6 +23,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
 } from "lucide-react";
+import { LanguageSelector } from "@/components/language-selector";
 import { CurrencySelector } from "./currency-selector";
 import { NotificationBell } from "./notification-bell";
 import { navIsActive } from "@/lib/workspace-navigation";
@@ -156,8 +158,22 @@ const NAV: Record<
         icon: Building2,
       },
       { label: "Accounts", href: "/admin/accounts", icon: Users },
-      { label: "Specialists", href: "/admin/tools/doctors", icon: Users },
-      { label: "Treatments", href: "/admin/tools/treatments", icon: Scale },
+      {
+        label: "Hospital catalogue",
+        href: "/admin/catalogue/hospitals",
+        icon: Building2,
+      },
+      { label: "Specialists", href: "/admin/catalogue/doctors", icon: Users },
+      {
+        label: "Treatments & prices",
+        href: "/admin/catalogue/treatments",
+        icon: Scale,
+      },
+      {
+        label: "Partner applications",
+        href: "/admin?tab=partners",
+        icon: Users,
+      },
     ],
   },
 };
@@ -264,7 +280,11 @@ export function PortalShell({
             className={active ? "active" : ""}
           >
             <item.icon size={18} />
-            {!compact && <span>{item.label}</span>}
+            {!compact && (
+              <span>
+                <TranslatedText text={item.label || ""} />{" "}
+              </span>
+            )}
           </Link>
         );
       })}
@@ -294,10 +314,11 @@ export function PortalShell({
           </NextLink>
           <span className="hidden sm:block h-5 border-l border-slate-200" />
           <span className="truncate text-sm text-slate-600">
-            {config.title}
+            <TranslatedText text={config.title || ""} />
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          <LanguageSelector />
           <CurrencySelector />
           <NotificationBell />
           <div className="relative">
@@ -328,7 +349,8 @@ export function PortalShell({
                     {profile?.email}
                   </p>
                   <Link href={`/${pathname.split("/")[1]}/tools/profile`}>
-                    <UserCircle size={17} /> Account & preferences
+                    <UserCircle size={17} />{" "}
+                    <TranslatedText text={"Account & preferences"} />
                   </Link>
                   <button onClick={logout} disabled={signingOut}>
                     <LogOut size={17} />
@@ -352,7 +374,7 @@ export function PortalShell({
           <div className="flex items-center justify-between mb-5 px-3">
             {!collapsed && (
               <span className="text-xs uppercase tracking-[.12em] text-slate-500">
-                Your workspace
+                <TranslatedText text={"Your workspace"} />
               </span>
             )}
             <button
@@ -371,9 +393,11 @@ export function PortalShell({
           {!collapsed && cases.length > 0 && (
             <section className="workspace-case-list">
               <div className="flex items-center justify-between mb-3">
-                <h2 className="text-sm font-medium">Your cases</h2>
+                <h2 className="text-sm font-medium">
+                  <TranslatedText text={"Your cases"} />
+                </h2>
                 <Link href={config.home} className="text-xs text-[#0B5C4C]">
-                  View all
+                  <TranslatedText text={"View all"} />
                 </Link>
               </div>
               {cases.map((c) => (
@@ -395,7 +419,8 @@ export function PortalShell({
           {!collapsed && (
             <div className="workspace-sidebar-bottom">
               <Link href={`/${pathname.split("/")[1]}/tools/profile`}>
-                <UserCircle size={17} /> Account & preferences
+                <UserCircle size={17} />{" "}
+                <TranslatedText text={"Account & preferences"} />
               </Link>
             </div>
           )}
@@ -406,7 +431,9 @@ export function PortalShell({
               {nav()}
               {cases.length > 0 && (
                 <div className="mt-5 border-t pt-4">
-                  <p className="text-sm text-slate-500 mb-3">Your cases</p>
+                  <p className="text-sm text-slate-500 mb-3">
+                    <TranslatedText text={"Your cases"} />
+                  </p>
                   {cases.map((c) => (
                     <Link
                       key={c.id}
@@ -431,7 +458,8 @@ export function PortalShell({
             <div className="portal-page-heading">
               {caseNumber && (
                 <Link href={config.home} className="workspace-back">
-                  <ChevronLeft size={16} /> All cases
+                  <ChevronLeft size={16} />{" "}
+                  <TranslatedText text={"All cases"} />
                 </Link>
               )}
               <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-5">
@@ -439,8 +467,14 @@ export function PortalShell({
                   <p className="workspace-eyebrow">
                     {caseNumber || config.title}
                   </p>
-                  <h1>{title}</h1>
-                  {subtitle && <p className="workspace-subtitle">{subtitle}</p>}
+                  <h1>
+                    <TranslatedText text={title || ""} />{" "}
+                  </h1>
+                  {subtitle && (
+                    <p className="workspace-subtitle">
+                      <TranslatedText text={subtitle || ""} />{" "}
+                    </p>
+                  )}
                   {stage && (
                     <p className="mt-3 text-sm text-[#0B5C4C]">
                       {stage.replace(/^Stage:\s*\d+\s*/, "")}

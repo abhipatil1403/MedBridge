@@ -1,4 +1,5 @@
 "use client";
+import { TranslatedText } from "@/components/translated-text";
 import { useState } from "react";
 import { Check, MessageCircle } from "lucide-react";
 import { recoveryStories } from "@/data/landing-page";
@@ -15,15 +16,21 @@ export function RecoveryStories() {
       <div className="container-custom">
         <div className="landing-section-heading">
           <div>
-            <p className="landing-eyebrow">Life beyond the hospital</p>
+            <p className="landing-eyebrow">
+              <TranslatedText text={"Life beyond the hospital"} />
+            </p>
             <h2 id="stories-heading">
-              Every recovery has
-              <br />a journey behind it.
+              <TranslatedText text={"Every recovery has"} />
+              <br />
+              <TranslatedText text={"a journey behind it."} />
             </h2>
           </div>
           <p className="max-w-md text-base leading-7 text-slate-300">
-            The details that matter: feeling prepared, having someone to ask and
-            knowing where your records are when you return home.
+            <TranslatedText
+              text={
+                "The details that matter: feeling prepared, having someone to ask and knowing where your records are when you return home."
+              }
+            />
           </p>
         </div>
         <div className="landing-story-grid">
@@ -32,16 +39,18 @@ export function RecoveryStories() {
               <span className="landing-story-avatar">{story.initials}</span>
               <div>
                 <span className="block text-sm text-emerald-200">
-                  {story.care}
+                  <TranslatedText text={story.care} />
                 </span>
                 <span className="block mt-1 text-sm text-slate-300">
-                  {story.person}
+                  <TranslatedText text={story.person} />
                 </span>
               </div>
             </div>
-            <h3>{story.name}</h3>
+            <h3>
+              <TranslatedText text={story.name} />
+            </h3>
             <p className="text-base text-slate-300 leading-7">
-              {story.summary}
+              <TranslatedText text={story.summary} />
             </p>
             <ul className="mt-6 space-y-3">
               {story.milestones.map((m) => (
@@ -50,7 +59,7 @@ export function RecoveryStories() {
                   className="flex items-start gap-3 text-sm leading-6 text-slate-200"
                 >
                   <Check size={16} className="shrink-0 text-emerald-200 mt-1" />
-                  {m}
+                  <TranslatedText text={m} />
                 </li>
               ))}
             </ul>
@@ -58,7 +67,7 @@ export function RecoveryStories() {
               href="/patient/cases"
               className="mt-8 inline-flex text-sm font-medium text-emerald-200"
             >
-              Explore your care workspace
+              <TranslatedText text={"Explore your care workspace"} />
             </Link>
           </article>
           <div
@@ -74,15 +83,21 @@ export function RecoveryStories() {
               >
                 <MessageCircle size={20} strokeWidth={1.3} />
                 <span>
-                  <strong>{item.name}</strong>
-                  <small>{item.focus}</small>
+                  <strong>
+                    <TranslatedText text={item.name} />
+                  </strong>
+                  <small>
+                    <TranslatedText text={item.focus} />
+                  </small>
                 </span>
               </button>
             ))}
             <p className="text-sm text-slate-400 leading-6 pt-3">
-              Illustrative stories using fictional names. These examples explain
-              the care journey; they are not verified patient testimonials or
-              clinical outcomes.
+              <TranslatedText
+                text={
+                  "Illustrative stories using fictional names. These examples explain the care journey; they are not verified patient testimonials or clinical outcomes."
+                }
+              />
             </p>
           </div>
         </div>

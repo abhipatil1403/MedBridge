@@ -28,6 +28,10 @@ export async function GET(req: NextRequest) {
           .select(
             "id, name, slug, city, accreditations, public_rating, image_url",
           )
+          .eq("is_active", true)
+          .is("deleted_at", null)
+          .neq("compliance", "BLOCKED")
+          .neq("verification", "Disputed")
           .or(
             `name.ilike.${pattern},city.ilike.${pattern},summary.ilike.${pattern}`,
           )
@@ -38,6 +42,10 @@ export async function GET(req: NextRequest) {
           .select(
             "id, full_name, slug, specialty, city, hospital_affiliation_name, teleconsult_fee_usd, image_url, public_rating",
           )
+          .eq("is_active", true)
+          .is("deleted_at", null)
+          .neq("compliance", "BLOCKED")
+          .neq("verification", "Disputed")
           .or(
             `full_name.ilike.${pattern},specialty.ilike.${pattern},city.ilike.${pattern}`,
           )
@@ -46,9 +54,15 @@ export async function GET(req: NextRequest) {
         supabaseAdmin
           .from("cost_estimates")
           .select(
-            "id, treatment_name, specialty_name, min_cost_usd, max_cost_usd, hospital_stay_days, hospital:hospitals(name, city, slug)",
+            "id, treatment_name, specialty_name, min_cost_usd, max_cost_usd, hospital_stay_days, hospital:hospitals!inner(name, city, slug)",
           )
           .neq("compliance", "BLOCKED")
+          .eq("is_active", true)
+          .is("deleted_at", null)
+          .eq("hospital.is_active", true)
+          .is("hospital.deleted_at", null)
+          .neq("hospital.compliance", "BLOCKED")
+          .neq("hospital.verification", "Disputed")
           .or(`treatment_name.ilike.${pattern},specialty_name.ilike.${pattern}`)
           .limit(5),
 

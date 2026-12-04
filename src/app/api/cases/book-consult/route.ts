@@ -16,6 +16,8 @@ export async function POST(req: NextRequest) {
       .select("*")
       .eq("id", b.doctorId)
       .neq("compliance", "BLOCKED")
+      .eq("is_active", true)
+      .is("deleted_at", null)
       .neq("verification", "Disputed")
       .single();
     if (error || !doctor) throw new Error("Specialist unavailable");

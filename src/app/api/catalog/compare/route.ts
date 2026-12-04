@@ -15,6 +15,8 @@ export async function GET(req: NextRequest) {
       )
       .in("id", ids)
       .neq("compliance", "BLOCKED")
+      .eq("is_active", true)
+      .is("deleted_at", null)
       .neq("verification", "Disputed"),
     supabaseAdmin
       .from("doctors")
@@ -23,6 +25,8 @@ export async function GET(req: NextRequest) {
       )
       .in("id", ids)
       .neq("compliance", "BLOCKED")
+      .eq("is_active", true)
+      .is("deleted_at", null)
       .neq("verification", "Disputed"),
   ]);
   if (h.error || d.error)

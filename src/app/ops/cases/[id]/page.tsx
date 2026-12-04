@@ -56,6 +56,10 @@ export default async function OpsCaseDetailPage({
     supabaseAdmin
       .from("hospitals")
       .select("id, name, city, state, country, accreditations")
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .neq("compliance", "BLOCKED")
+      .neq("verification", "Disputed")
       .order("name", { ascending: true })
       .limit(100),
     supabaseAdmin
@@ -63,6 +67,10 @@ export default async function OpsCaseDetailPage({
       .select(
         "id, full_name, specialty, primary_hospital_id, hospital_affiliation_name",
       )
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .neq("compliance", "BLOCKED")
+      .neq("verification", "Disputed")
       .order("full_name", { ascending: true })
       .limit(100),
     supabaseAdmin

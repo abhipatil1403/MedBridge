@@ -1,4 +1,5 @@
 "use client";
+import { TranslatedText } from "@/components/translated-text";
 import { useState } from "react";
 import Link from "@/components/workspace-link";
 import type { Hospital, Doctor, CostEstimate } from "@/types/database";
@@ -69,7 +70,8 @@ export function PackageRows({
                 <PriceDisplay amountUsd={c.min_cost_usd} size="sm" />
                 {c.max_cost_usd > c.min_cost_usd && (
                   <span className="block text-xs text-slate-500">
-                    to <PriceDisplay amountUsd={c.max_cost_usd} size="sm" />
+                    <TranslatedText text={"to"} />
+                    <PriceDisplay amountUsd={c.max_cost_usd} size="sm" />
                   </span>
                 )}
               </span>
@@ -83,7 +85,9 @@ export function PackageRows({
           </summary>
           <div className="mt-6 grid gap-6 border-t border-slate-200/70 pt-5 sm:grid-cols-2">
             <div>
-              <h4 className="text-sm font-medium">Inclusions</h4>
+              <h4 className="text-sm font-medium">
+                <TranslatedText text={"Inclusions"} />
+              </h4>
               <ul className="mt-2 space-y-1 text-sm text-slate-500">
                 {(c.inclusions?.length
                   ? c.inclusions
@@ -94,7 +98,9 @@ export function PackageRows({
               </ul>
             </div>
             <div>
-              <h4 className="text-sm font-medium">Exclusions</h4>
+              <h4 className="text-sm font-medium">
+                <TranslatedText text={"Exclusions"} />
+              </h4>
               <ul className="mt-2 space-y-1 text-sm text-slate-500">
                 {(c.exclusions?.length
                   ? c.exclusions
@@ -105,15 +111,17 @@ export function PackageRows({
               </ul>
             </div>
             <p className="text-xs text-slate-500">
-              {c.is_estimate ? "Catalog estimate" : "Published package"}. Final
-              treatment and price follow clinical review.
+              {c.is_estimate ? "Catalog estimate" : "Published package"}
+              <TranslatedText
+                text={". Final treatment and price follow clinical review."}
+              />
             </p>
             <div className="sm:text-right">
               <QuoteButton
                 hospital={hospital || c.hospital}
                 procedure={c.treatment_name}
               >
-                Get custom hospital quote →
+                <TranslatedText text={"Get custom hospital quote →"} />
               </QuoteButton>
             </div>
           </div>
@@ -136,7 +144,10 @@ export function HospitalDetail({
   return (
     <div className="editorial-page">
       <nav aria-label="Breadcrumb" className="mb-8 text-sm text-slate-500">
-        <Link href="/hospitals">Hospitals</Link> / {h.city}
+        <Link href="/hospitals">
+          <TranslatedText text={"Hospitals"} />
+        </Link>{" "}
+        / {h.city}
       </nav>
       <header className="grid items-center gap-10 lg:grid-cols-2">
         <div>
@@ -232,7 +243,11 @@ export function HospitalDetail({
                 <PackageRows costs={costs} hospital={h} />
               ) : (
                 <p className="py-8 text-slate-500">
-                  Request an itemized quote for current package pricing.
+                  <TranslatedText
+                    text={
+                      "Request an itemized quote for current package pricing."
+                    }
+                  />
                 </p>
               )
             ) : tab === "specialists" ? (
@@ -240,7 +255,11 @@ export function HospitalDetail({
                 doctors.map((d) => <SpecialistRow key={d.id} doctor={d} />)
               ) : (
                 <p className="py-8 text-slate-500">
-                  Ask the hospital to recommend a specialist for your case.
+                  <TranslatedText
+                    text={
+                      "Ask the hospital to recommend a specialist for your case."
+                    }
+                  />
                 </p>
               )
             ) : (
@@ -275,17 +294,22 @@ export function HospitalDetail({
           </div>
         </section>
         <aside className="border-t border-slate-200/80 pt-6 lg:sticky lg:top-24">
-          <h2 className="text-xl font-medium">Your treatment, itemized.</h2>
+          <h2 className="text-xl font-medium">
+            <TranslatedText text={"Your treatment, itemized."} />
+          </h2>
           <p className="my-4 text-sm leading-relaxed text-slate-500">
-            Share your reports for a hospital-reviewed plan, inclusions and next
-            steps.
+            <TranslatedText
+              text={
+                "Share your reports for a hospital-reviewed plan, inclusions and next steps."
+              }
+            />
           </p>
           <QuoteButton hospital={h} />
           <Link
             href="/patient/cases"
             className="mt-5 block text-sm text-slate-500 underline"
           >
-            Track an existing request
+            <TranslatedText text={"Track an existing request"} />
           </Link>
         </aside>
       </div>
@@ -298,7 +322,10 @@ export function DoctorDetail({ doctor: d }: { doctor: Doctor }) {
   return (
     <div className="editorial-page">
       <nav className="mb-10 text-sm text-slate-500" aria-label="Breadcrumb">
-        <Link href="/doctors">Specialists</Link> / {d.specialty}
+        <Link href="/doctors">
+          <TranslatedText text={"Specialists"} />
+        </Link>{" "}
+        / {d.specialty}
       </nav>
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
         <section>
@@ -366,14 +393,17 @@ export function DoctorDetail({ doctor: d }: { doctor: Doctor }) {
               href={"/hospitals/" + d.hospital.slug}
               className="mt-8 inline-block text-[#0B5C4C]"
             >
-              Explore {d.hospital.name} →
+              <TranslatedText text={"Explore"} />
+              {d.hospital.name} →
             </Link>
           )}
         </section>
         <aside className="self-start border-t border-slate-200/80 pt-6 lg:sticky lg:top-24">
-          <h2 className="text-xl font-medium">Start with a conversation.</h2>
+          <h2 className="text-xl font-medium">
+            <TranslatedText text={"Start with a conversation."} />
+          </h2>
           <div className="my-5 text-sm text-slate-500">
-            Video consultation{" "}
+            <TranslatedText text={"Video consultation"} />{" "}
             <div className="mt-2">
               {d.teleconsult_fee_usd != null ? (
                 <PriceDisplay amountUsd={d.teleconsult_fee_usd} />
@@ -383,13 +413,18 @@ export function DoctorDetail({ doctor: d }: { doctor: Doctor }) {
             </div>
           </div>
           <button onClick={() => setBooking(true)} className="editorial-button">
-            Book video consult →
+            <TranslatedText text={"Book video consult →"} />
           </button>
           <p className="my-4 text-xs leading-relaxed text-slate-500">
-            Choose a preferred time. Your appointment is confirmed by the care
-            team.
+            <TranslatedText
+              text={
+                "Choose a preferred time. Your appointment is confirmed by the care team."
+              }
+            />
           </p>
-          <QuoteButton doctor={d}>Request treatment quote</QuoteButton>
+          <QuoteButton doctor={d}>
+            <TranslatedText text={"Request treatment quote"} />
+          </QuoteButton>
         </aside>
       </div>
       <ConsultBookingModal

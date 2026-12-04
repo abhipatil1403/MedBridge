@@ -95,6 +95,10 @@ export async function POST(req: NextRequest) {
       .select(
         "id, name, city, accreditations, bed_count, public_rating, summary",
       )
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .neq("compliance", "BLOCKED")
+      .neq("verification", "Disputed")
       .ilike("city", `%${preferredCity}%`)
       .order("public_rating", { ascending: false })
       .limit(10);
@@ -105,6 +109,10 @@ export async function POST(req: NextRequest) {
         .select(
           "id, name, city, accreditations, bed_count, public_rating, summary",
         )
+        .eq("is_active", true)
+        .is("deleted_at", null)
+        .neq("compliance", "BLOCKED")
+        .neq("verification", "Disputed")
         .order("public_rating", { ascending: false })
         .limit(10);
       candidateHospitals = fallbackHospitals || [];
@@ -120,6 +128,8 @@ export async function POST(req: NextRequest) {
             "hospital_id, treatment_name, specialty_name, min_cost_usd, max_cost_usd, hospital_stay_days",
           )
           .neq("compliance", "BLOCKED")
+          .eq("is_active", true)
+          .is("deleted_at", null)
           .not("treatment_name", "ilike", "%Video Consultation%")
           .gte("min_cost_usd", 300)
           .in("hospital_id", hospIds),
@@ -128,6 +138,10 @@ export async function POST(req: NextRequest) {
           .select(
             "id, full_name, specialty, primary_hospital_id, hospital_affiliation_name, years_of_experience",
           )
+          .eq("is_active", true)
+          .is("deleted_at", null)
+          .neq("compliance", "BLOCKED")
+          .neq("verification", "Disputed")
           .limit(40),
       ]);
 

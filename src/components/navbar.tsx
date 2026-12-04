@@ -1,9 +1,11 @@
 "use client";
+import { TranslatedText } from "@/components/translated-text";
 import { useEffect, useRef, useState } from "react";
 import Link from "@/components/workspace-link";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, X, LogOut, LayoutDashboard } from "lucide-react";
+import { LanguageSelector } from "@/components/language-selector";
 import { CurrencySelector } from "@/components/currency-selector";
 import { ROLE_HOMES, canOpenWorkspace } from "@/lib/auth-navigation";
 const WORKSPACES = [
@@ -110,13 +112,13 @@ function PublicNavbar() {
           className="flex shrink-0 items-center gap-2 text-base font-semibold tracking-tight text-[#0B1F3A]"
         >
           <img src="/medbridge-logo.webp" alt="" width="28" height="28" />
-          <span className="hidden min-[420px]:inline">
+          <span className="hidden sm:inline">
             MedBridge <span className="text-[#0B5C4C]">India</span>
           </span>
         </NextLink>
         <nav
           aria-label="Main navigation"
-          className="hidden items-center gap-5 xl:flex"
+          className="hidden min-w-0 items-center gap-3 2xl:flex"
         >
           {LINKS.map(([label, href]) => (
             <Link
@@ -130,11 +132,12 @@ function PublicNavbar() {
                   : "text-slate-600")
               }
             >
-              {label}
+              <TranslatedText text={label || ""} />
             </Link>
           ))}
         </nav>
         <div className="flex items-center gap-1.5 sm:gap-3">
+          <LanguageSelector />
           <CurrencySelector />
           <button
             onClick={() =>
@@ -142,7 +145,8 @@ function PublicNavbar() {
             }
             className="header-text-action hidden whitespace-nowrap text-sm font-medium sm:block"
           >
-            Compare ({count})
+            <TranslatedText text={"Compare ("} />
+            {count})
           </button>
           {profile && (
             <Link
@@ -158,7 +162,9 @@ function PublicNavbar() {
                 className="h-4 w-4 sm:hidden"
                 aria-hidden="true"
               />
-              <span className="hidden sm:inline">Dashboard</span>
+              <span className="hidden sm:inline">
+                <TranslatedText text={"Dashboard"} />
+              </span>
             </Link>
           )}
           <div ref={ref} className="relative">
@@ -170,7 +176,7 @@ function PublicNavbar() {
               aria-label="Account menu"
             >
               <span className="max-w-[52px] truncate sm:max-w-none">
-                {profile ? workspace.label : "Account"}
+                <TranslatedText text={profile ? workspace.label : "Account"} />
               </span>
               <ChevronDown strokeWidth={1.35} className="h-3.5 w-3.5" />
             </button>
@@ -188,23 +194,25 @@ function PublicNavbar() {
                       href="/profile"
                       className="mt-1 inline-block text-sm text-slate-500 transition hover:text-[#0B5C4C]"
                     >
-                      Account settings
+                      <TranslatedText text={"Account settings"} />
                     </Link>
                   </div>
                 ) : (
                   <div className="mb-2 flex gap-4 border-b border-slate-200/70 px-3 pb-3 text-sm">
                     <Link href="/login" className="font-medium text-[#0B5C4C]">
-                      Sign in
+                      <TranslatedText text={"Sign in"} />
                     </Link>
                     <Link
                       href="/signup"
                       className="text-slate-600 transition hover:text-[#0B5C4C]"
                     >
-                      Create account
+                      <TranslatedText text={"Create account"} />
                     </Link>
                   </div>
                 )}
-                <p className="px-3 py-2 text-xs text-slate-400">Workspaces</p>
+                <p className="px-3 py-2 text-xs text-slate-400">
+                  <TranslatedText text={"Workspaces"} />
+                </p>
                 {WORKSPACES.filter(
                   (w) => !profile || canOpenWorkspace(profile.role, w.href),
                 ).map((w) => (
@@ -213,7 +221,7 @@ function PublicNavbar() {
                     href={w.href}
                     className="block rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-[#0B5C4C]"
                   >
-                    {w.label}
+                    <TranslatedText text={w.label || ""} />
                   </Link>
                 ))}
                 {profile && (
@@ -259,7 +267,7 @@ function PublicNavbar() {
             onClick={() => setMobile(!mobile)}
             aria-label={mobile ? "Close navigation" : "Open navigation"}
             aria-expanded={mobile}
-            className="xl:hidden"
+            className="2xl:hidden"
           >
             {mobile ? (
               <X strokeWidth={1.35} className="h-5 w-5" />
@@ -280,7 +288,7 @@ function PublicNavbar() {
               href={href}
               className="py-2 text-base text-slate-600 transition hover:text-[#0B5C4C]"
             >
-              {label}
+              <TranslatedText text={label || ""} />
             </Link>
           ))}
           <button
@@ -290,14 +298,15 @@ function PublicNavbar() {
             }}
             className="py-2 text-left text-base text-[#0B5C4C]"
           >
-            Compare ({count})
+            <TranslatedText text={"Compare ("} />
+            {count})
           </button>
           {profile && (
             <Link
               href={ROLE_HOMES[profile.role] || "/profile"}
               className="py-2 text-base font-medium text-[#0B5C4C]"
             >
-              Dashboard
+              <TranslatedText text={"Dashboard"} />
             </Link>
           )}
         </nav>

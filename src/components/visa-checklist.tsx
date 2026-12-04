@@ -1,4 +1,5 @@
 "use client";
+import { TranslatedText, LocalizedInput } from "@/components/translated-text";
 import { useEffect, useState } from "react";
 import { QuoteButton } from "./provider-detail";
 const countries = [
@@ -80,7 +81,7 @@ export function VisaChecklist() {
     <div className="grid gap-12 lg:grid-cols-[300px_1fr]">
       <aside className="space-y-6">
         <label className="block text-sm">
-          Passport country
+          <TranslatedText text={"Passport country"} />
           <select
             className="editorial-field mt-2"
             value={country}
@@ -95,7 +96,7 @@ export function VisaChecklist() {
           </select>
         </label>
         <label className="block text-sm">
-          Medical visa category
+          <TranslatedText text={"Medical visa category"} />
           <select
             value={category}
             onChange={(e) => {
@@ -104,21 +105,28 @@ export function VisaChecklist() {
             }}
             className="editorial-field mt-2"
           >
-            <option value="e-M1 V">e-M1 V · Medical</option>
-            <option value="e-M3 V">e-M3 V · Medical</option>
+            <option value="e-M1 V">
+              <TranslatedText text={"e-M1 V · Medical"} />
+            </option>
+            <option value="e-M3 V">
+              <TranslatedText text={"e-M3 V · Medical"} />
+            </option>
           </select>
         </label>
         <p className="text-sm leading-relaxed text-slate-500">
-          Choose the category offered for your nationality and treatment plan on
-          the government portal.
+          <TranslatedText
+            text={
+              "Choose the category offered for your nationality and treatment plan on the government portal."
+            }
+          />
         </p>
         <label className="flex items-center gap-3 text-sm">
-          <input
+          <LocalizedInput
             type="checkbox"
             checked={companion}
             onChange={(e) => setCompanion(e.target.checked)}
           />
-          Travelling with an attendant
+          <TranslatedText text={"Travelling with an attendant"} />
         </label>
         <a
           href="https://indianvisaonline.gov.in/evisa/tvoa.html"
@@ -126,12 +134,14 @@ export function VisaChecklist() {
           rel="noopener noreferrer"
           className="editorial-button"
         >
-          Official visa portal ↗
+          <TranslatedText text={"Official visa portal ↗"} />
         </a>
       </aside>
       <section>
         <div className="flex justify-between border-b border-slate-200/80 pb-4">
-          <h2 className="text-xl font-medium">Your document checklist</h2>
+          <h2 className="text-xl font-medium">
+            <TranslatedText text={"Your document checklist"} />
+          </h2>
           <span className="text-sm text-slate-500" aria-live="polite">
             {docs.filter((d) => checked.includes(d.id)).length} / {docs.length}
           </span>
@@ -142,7 +152,7 @@ export function VisaChecklist() {
               key={d.id}
               className="flex cursor-pointer items-start gap-4 py-6"
             >
-              <input
+              <LocalizedInput
                 type="checkbox"
                 checked={checked.includes(d.id)}
                 onChange={(e) =>
@@ -164,18 +174,22 @@ export function VisaChecklist() {
           ))}
         </div>
         <div className="mt-5 border-t border-slate-200/80 pt-6">
-          <QuoteButton>Request hospital invitation support →</QuoteButton>
+          <QuoteButton>
+            <TranslatedText text={"Request hospital invitation support →"} />
+          </QuoteButton>
           <p className="mt-4 text-sm leading-relaxed text-slate-500">
-            Progress is saved on this device. This checklist does not submit a
-            visa application. Confirm requirements and obtain approval before
-            travel. Source:{" "}
+            <TranslatedText
+              text={
+                "Progress is saved on this device. This checklist does not submit a visa application. Confirm requirements and obtain approval before travel. Source:"
+              }
+            />{" "}
             <a
               href="https://indianvisaonline.gov.in/evisa/tvoa.html"
               className="underline"
               target="_blank"
               rel="noopener noreferrer"
             >
-              Government of India e-Visa guidance
+              <TranslatedText text={"Government of India e-Visa guidance"} />
             </a>
             .
           </p>

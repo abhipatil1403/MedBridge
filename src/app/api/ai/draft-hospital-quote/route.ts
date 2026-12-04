@@ -57,6 +57,10 @@ export async function POST(req: NextRequest) {
         ? supabaseAdmin
             .from("hospitals")
             .select("*")
+            .eq("is_active", true)
+            .is("deleted_at", null)
+            .neq("compliance", "BLOCKED")
+            .neq("verification", "Disputed")
             .eq("id", targetHospitalId)
             .maybeSingle()
         : Promise.resolve({ data: null }),
@@ -71,6 +75,8 @@ export async function POST(req: NextRequest) {
       .from("cost_estimates")
       .select("*")
       .neq("compliance", "BLOCKED")
+      .eq("is_active", true)
+      .is("deleted_at", null)
       .eq("hospital_id", targetHospitalId)
       .not("treatment_name", "ilike", "%Video Consultation%")
       .gte("min_cost_usd", 300)
@@ -94,6 +100,8 @@ export async function POST(req: NextRequest) {
         .from("cost_estimates")
         .select("*")
         .neq("compliance", "BLOCKED")
+        .eq("is_active", true)
+        .is("deleted_at", null)
         .not("treatment_name", "ilike", "%Video Consultation%")
         .gte("min_cost_usd", 300)
         .or(
@@ -113,6 +121,10 @@ export async function POST(req: NextRequest) {
       .select(
         "id, full_name, specialty, sub_specialty, qualifications, years_of_experience, primary_hospital_id, hospital_affiliation_name",
       )
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .neq("compliance", "BLOCKED")
+      .neq("verification", "Disputed")
       .or(
         hospFirstWord
           ? `primary_hospital_id.eq.${targetHospitalId},hospital_affiliation_name.ilike.%${hospFirstWord}%`

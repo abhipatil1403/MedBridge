@@ -1,5 +1,7 @@
 "use client";
+import { TranslatedText, LocalizedInput } from "@/components/translated-text";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useLanguage } from "@/context/language-context";
 import { useRouter } from "next/navigation";
 import { Search, MapPin, ChevronDown, LoaderCircle, Check } from "lucide-react";
 import { matchingSuggestions, type SearchSuggestion } from "@/lib/hero-search";
@@ -9,6 +11,8 @@ export function HeroTriageBar({
   suggestions?: SearchSuggestion[];
 }) {
   const router = useRouter();
+  const { t } = useLanguage();
+  const [canonicalSearch, setCanonicalSearch] = useState("");
   const [search, setSearch] = useState("");
   const [city, setCity] = useState("");
   const [open, setOpen] = useState(false);
@@ -46,9 +50,15 @@ export function HeroTriageBar({
         ?.focus();
   }, [cityOpen]);
   const id = useId();
-  const matches = matchingSuggestions(suggestions, search);
+  const matches = matchingSuggestions(
+    suggestions.map((s) => ({ ...s, label: t(s.label) })),
+    search,
+  );
   function choose(label: string) {
     setSearch(label);
+    setCanonicalSearch(
+      suggestions.find((s) => t(s.label) === label)?.label || label,
+    );
     setOpen(false);
     setActive(-1);
   }
@@ -61,7 +71,13 @@ export function HeroTriageBar({
         setOpen(false);
         setCityOpen(false);
         const params = new URLSearchParams();
-        if (search.trim()) params.set("search", search.trim());
+        const term =
+          canonicalSearch ||
+          suggestions.find(
+            (s) => t(s.label).toLowerCase() === search.trim().toLowerCase(),
+          )?.label ||
+          search.trim();
+        if (term) params.set("search", term);
         if (city) params.set("city", city);
         startTransition(() =>
           router.push("/hospitals" + (params.size ? "?" + params : "")),
@@ -77,7 +93,7 @@ export function HeroTriageBar({
     >
       <div className="hero-search-query">
         <Search size={19} strokeWidth={1.5} aria-hidden="true" />
-        <input
+        <LocalizedInput
           value={search}
           onFocus={() => {
             setOpen(true);
@@ -85,6 +101,7 @@ export function HeroTriageBar({
           }}
           onChange={(e) => {
             setSearch(e.target.value);
+            setCanonicalSearch("");
             setActive(-1);
             setOpen(true);
           }}
@@ -129,9 +146,13 @@ export function HeroTriageBar({
         {open && (
           <div className="hero-search-suggestions">
             <p>
-              {search.trim()
-                ? "Matching treatments & specialties"
-                : "Popular searches"}
+              <TranslatedText
+                text={
+                  search.trim()
+                    ? "Matching treatments & specialties"
+                    : "Popular searches"
+                }
+              />
             </p>
             <ul id={id} role="listbox" aria-label="Search suggestions">
               {matches.map((option, i) => (
@@ -148,14 +169,19 @@ export function HeroTriageBar({
                     onClick={() => choose(option.label)}
                   >
                     <span>{option.label}</span>
-                    <small>{option.kind}</small>
+                    <small>
+                      <TranslatedText text={option.kind || ""} />{" "}
+                    </small>
                   </button>
                 </li>
               ))}
             </ul>
             {!matches.length && (
               <div className="hero-search-no-results">
-                No suggestions found. You can still search for “{search}”.
+                <TranslatedText
+                  text={"No suggestions found. You can still search for “"}
+                />
+                {search}”.
               </div>
             )}
           </div>
@@ -183,7 +209,9 @@ export function HeroTriageBar({
           }}
         >
           <MapPin size={16} strokeWidth={1.5} aria-hidden="true" />
-          <span>{city || "All cities"}</span>
+          <span>
+            <TranslatedText text={city || "All cities"} />{" "}
+          </span>
           <ChevronDown size={14} aria-hidden="true" />
         </button>
         {cityOpen && (
@@ -223,7 +251,9 @@ export function HeroTriageBar({
               items[next]?.focus();
             }}
           >
-            <p>Choose your city</p>
+            <p>
+              <TranslatedText text={"Choose your city"} />
+            </p>
             {cityOptions.map((option) => (
               <button
                 key={option || "all"}
@@ -237,7 +267,9 @@ export function HeroTriageBar({
                   cityTriggerRef.current?.focus();
                 }}
               >
-                <span>{option || "All cities"}</span>
+                <span>
+                  <TranslatedText text={option || "All cities"} />{" "}
+                </span>
                 <span aria-hidden="true">
                   {city === option && <Check size={15} strokeWidth={1.7} />}
                 </span>

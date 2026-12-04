@@ -1,4 +1,9 @@
 "use client";
+import {
+  TranslatedText,
+  LocalizedInput,
+  LocalizedTextarea,
+} from "@/components/translated-text";
 import { uploadReport, responseJson } from "@/lib/report-upload";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -222,8 +227,11 @@ export function ConsultBookingModal({
       {confirmedCase ? (
         <div className="space-y-5">
           <p className="text-slate-500">
-            Your consultation request is saved. The care team will confirm
-            availability.
+            <TranslatedText
+              text={
+                "Your consultation request is saved. The care team will confirm availability."
+              }
+            />
           </p>
           <p className="text-xl font-medium">{confirmedCase.number}</p>
           <button
@@ -233,21 +241,23 @@ export function ConsultBookingModal({
               router.push("/patient/cases/" + confirmedCase.id);
             }}
           >
-            Track your case →
+            <TranslatedText text={"Track your case →"} />
           </button>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-5">
           {availableDoctors.length > 0 && (
             <label className="block text-sm">
-              Specialist
+              <TranslatedText text={"Specialist"} />
               <select
                 required
                 value={selectedDocId}
                 onChange={(e) => setSelectedDocId(e.target.value)}
                 className="editorial-field mt-2"
               >
-                <option value="">Choose specialist</option>
+                <option value="">
+                  <TranslatedText text={"Choose specialist"} />
+                </option>
                 {availableDoctors.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.full_name} · {d.specialty}
@@ -281,8 +291,8 @@ export function ConsultBookingModal({
           )}
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-sm">
-              Full name
-              <input
+              <TranslatedText text={"Full name"} />
+              <LocalizedInput
                 required
                 maxLength={160}
                 value={patientName}
@@ -292,8 +302,8 @@ export function ConsultBookingModal({
               />
             </label>
             <label className="text-sm">
-              Email
-              <input
+              <TranslatedText text={"Email"} />
+              <LocalizedInput
                 required
                 type="email"
                 value={patientEmail}
@@ -303,8 +313,8 @@ export function ConsultBookingModal({
               />
             </label>
             <label className="text-sm">
-              Phone
-              <input
+              <TranslatedText text={"Phone"} />
+              <LocalizedInput
                 required
                 type="tel"
                 value={patientPhone}
@@ -314,7 +324,7 @@ export function ConsultBookingModal({
               />
             </label>
             <label className="text-sm">
-              Country
+              <TranslatedText text={"Country"} />
               <select
                 value={patientCountry}
                 onChange={(e) => setPatientCountry(e.target.value)}
@@ -329,10 +339,12 @@ export function ConsultBookingModal({
           {isVideo && (
             <fieldset className="space-y-4 border-y border-slate-200/80 py-5">
               <legend className="text-sm">
-                Preferred time · subject to confirmation
+                <TranslatedText
+                  text={"Preferred time · subject to confirmation"}
+                />
               </legend>
               <label className="block text-sm">
-                Timezone
+                <TranslatedText text={"Timezone"} />
                 <select
                   value={selectedTimezone}
                   onChange={(e) => {
@@ -351,8 +363,8 @@ export function ConsultBookingModal({
               </label>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="text-sm">
-                  Date
-                  <input
+                  <TranslatedText text={"Date"} />
+                  <LocalizedInput
                     required
                     type="date"
                     min={new Date().toISOString().slice(0, 10)}
@@ -362,7 +374,7 @@ export function ConsultBookingModal({
                   />
                 </label>
                 <label className="text-sm">
-                  Preferred time
+                  <TranslatedText text={"Preferred time"} />
                   <select
                     value={slotTime}
                     onChange={(e) => setSlotTime(e.target.value)}
@@ -377,8 +389,8 @@ export function ConsultBookingModal({
             </fieldset>
           )}
           <label className="block text-sm">
-            Your question
-            <textarea
+            <TranslatedText text={"Your question"} />
+            <LocalizedTextarea
               required
               value={medicalQuestion}
               onChange={(e) => setMedicalQuestion(e.target.value)}
@@ -387,8 +399,8 @@ export function ConsultBookingModal({
             />
           </label>
           <label className="block text-sm">
-            Medical report (optional)
-            <input
+            <TranslatedText text={"Medical report (optional)"} />
+            <LocalizedInput
               type="file"
               accept=".pdf,.png,.jpg,.jpeg,.txt"
               onChange={(e) => {
@@ -406,15 +418,18 @@ export function ConsultBookingModal({
             />
           </label>
           <label className="flex items-start gap-3 text-sm text-slate-500">
-            <input
+            <LocalizedInput
               type="checkbox"
               checked={complianceAgreed}
               onChange={(e) => setComplianceAgreed(e.target.checked)}
               className="mt-1"
               required
             />
-            I consent to sharing these details with the care team. This service
-            is not for emergencies.
+            <TranslatedText
+              text={
+                "I consent to sharing these details with the care team. This service is not for emergencies."
+              }
+            />
           </label>
           <button
             disabled={submitting || !currentDoctor}

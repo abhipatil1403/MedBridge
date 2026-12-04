@@ -51,6 +51,10 @@ export function AdminClient({
     "overview",
   );
   const [auditSearch, setAuditSearch] = useState("");
+  const [applicationType, setApplicationType] = useState("");
+  const [applicationStatus, setApplicationStatus] = useState("");
+  const [applicationSort, setApplicationSort] = useState("newest");
+  const [applicationId, setApplicationId] = useState<string | null>(null);
 
   useRealtimeSync([
     "notifications",
@@ -160,6 +164,21 @@ export function AdminClient({
       setReviewingApplication(null);
     }
   }
+  const selectedApplication = partnerApps.find((a) => a.id === applicationId);
+  const filteredApplications = partnerApps
+    .filter(
+      (a) =>
+        (!applicationType || a.partner_type === applicationType) &&
+        (!applicationStatus || a.status === applicationStatus),
+    )
+    .sort((a, b) =>
+      applicationSort === "type"
+        ? a.partner_type.localeCompare(b.partner_type) ||
+          b.created_at.localeCompare(a.created_at)
+        : applicationSort === "oldest"
+          ? a.created_at.localeCompare(b.created_at)
+          : b.created_at.localeCompare(a.created_at),
+    );
   const filteredLogs = auditLogs.filter((log) => {
     if (!auditSearch) return true;
     const term = auditSearch.toLowerCase();
@@ -413,7 +432,49 @@ export function AdminClient({
               Applications awaiting a decision
             </span>
           </div>
-          {partnerApps.length > 0 ? (
+          <div className="grid gap-4 border-b border-slate-200 p-4 sm:grid-cols-3">
+            <label className="text-sm">
+              Partner type
+              <select
+                className="editorial-field mt-2"
+                value={applicationType}
+                onChange={(e) => setApplicationType(e.target.value)}
+              >
+                <option value="">All partner types</option>
+                {[...new Set(partnerApps.map((a) => a.partner_type))]
+                  .sort()
+                  .map((type) => (
+                    <option key={type}>{type}</option>
+                  ))}
+              </select>
+            </label>
+            <label className="text-sm">
+              Status
+              <select
+                className="editorial-field mt-2"
+                value={applicationStatus}
+                onChange={(e) => setApplicationStatus(e.target.value)}
+              >
+                <option value="">All statuses</option>
+                {["pending", "approved", "rejected"].map((status) => (
+                  <option key={status}>{status}</option>
+                ))}
+              </select>
+            </label>
+            <label className="text-sm">
+              Sort by
+              <select
+                className="editorial-field mt-2"
+                value={applicationSort}
+                onChange={(e) => setApplicationSort(e.target.value)}
+              >
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="type">Partner type</option>
+              </select>
+            </label>
+          </div>
+          {filteredApplications.length > 0 ? (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead className="bg-[#FAFAF9] border-b border-slate-200/80 text-sm font-medium uppercase tracking-wider text-slate-500">
@@ -427,18 +488,24 @@ export function AdminClient({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {partnerApps.map((app) => (
+                  {filteredApplications.map((app) => (
                     <tr key={app.id} className="hover:bg-[#FAFAF9]">
                       <td className="p-3.5 font-semibold text-[#0B1F3A]">
-                        {app.organization_name ||
-                          app.applicant_name ||
-                          "Partner Organization"}
+                        <button
+                          className="text-left text-[#0B5C4C] underline underline-offset-4"
+                          onClick={() => setApplicationId(app.id)}
+                        >
+                          {app.organization_name || app.applicant_name}
+                        </button>
+                        <span className="mt-1 block text-xs font-normal text-slate-500">
+                          {app.applicant_name}
+                        </span>
                       </td>
                       <td className="p-3.5 text-slate-600">
                         {app.partner_type || "Hospital / Mobility"}
                       </td>
                       <td className="p-3.5 text-slate-500">
-                        {app.city || "Delhi NCR"}
+                        {[app.city, app.country].filter(Boolean).join(", ")}
                       </td>
                       <td className="p-3.5">
                         <span className="rounded-md border border-[#D99B26]/35 bg-[#D99B26]/10 text-[#9A6B11] px-2 py-0.5 text-sm font-semibold uppercase">
@@ -487,6 +554,84 @@ export function AdminClient({
         </div>
       )}
 
+      <EditorialDialog
+        open={!!selectedApplication}
+        onClose={() => setApplicationId(null)}
+        title="Partner application"
+        busy={!!reviewingApplication}
+      >
+        {selectedApplication && (
+          <div className="space-y-5">
+            <dl className="grid gap-4 sm:grid-cols-2">
+              {[
+                ["Organization", selectedApplication.organization_name],
+                ["Applicant", selectedApplication.applicant_name],
+                ["Partner type", selectedApplication.partner_type],
+                ["Email", selectedApplication.email],
+                ["Phone", selectedApplication.phone],
+                [
+                  "Location",
+                  [selectedApplication.city, selectedApplication.country]
+                    .filter(Boolean)
+                    .join(", "),
+                ],
+                ["Status", selectedApplication.status],
+                [
+                  "Submitted",
+                  new Date(selectedApplication.created_at).toLocaleString(),
+                ],
+                [
+                  "Consent recorded",
+                  selectedApplication.consent_at
+                    ? new Date(selectedApplication.consent_at).toLocaleString()
+                    : "Not recorded",
+                ],
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-xs text-slate-500">{label}</dt>
+                  <dd className="mt-1 break-words text-sm text-[#0B1F3A]">
+                    {value || "Not provided"}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <div className="border-t border-slate-200 pt-4">
+              <h3 className="text-sm font-medium">
+                Services & application details
+              </h3>
+              <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-slate-600">
+                {selectedApplication.services}
+              </p>
+            </div>
+            {selectedApplication.status === "pending" && (
+              <div className="flex gap-4">
+                <button
+                  disabled={!!reviewingApplication}
+                  className="editorial-button"
+                  onClick={() =>
+                    decideApplication(selectedApplication.id, "approved")
+                  }
+                >
+                  Approve application
+                </button>
+                <button
+                  disabled={!!reviewingApplication}
+                  className="text-sm text-rose-700 underline"
+                  onClick={() =>
+                    decideApplication(selectedApplication.id, "rejected")
+                  }
+                >
+                  Reject application
+                </button>
+              </div>
+            )}
+            <p className="text-xs leading-6 text-slate-500">
+              Approval records a review decision. It does not create login
+              credentials or publish a hospital automatically.
+            </p>
+          </div>
+        )}
+      </EditorialDialog>
       {/* Tab 4: Activity log */}
       {activeTab === "audit" && (
         <div className="rounded-xl border border-slate-200/80 bg-white overflow-hidden">

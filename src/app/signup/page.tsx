@@ -1,4 +1,5 @@
 "use client";
+import { TranslatedText, LocalizedInput } from "@/components/translated-text";
 import { useState } from "react";
 import Link from "@/components/workspace-link";
 export default function Page() {
@@ -8,10 +9,14 @@ export default function Page() {
   return (
     <div className="auth-page">
       <header className="auth-heading">
-        <p className="editorial-eyebrow">Your care workspace</p>
-        <h1>Create an account</h1>
+        <p className="editorial-eyebrow">
+          <TranslatedText text={"Your care workspace"} />
+        </p>
+        <h1>
+          <TranslatedText text={"Create an account"} />
+        </h1>
         <p className="auth-description">
-          Keep your treatment planning in one place.
+          <TranslatedText text={"Keep your treatment planning in one place."} />
         </p>
       </header>
       {done ? (
@@ -19,12 +24,16 @@ export default function Page() {
           role="status"
           className="space-y-5 border-t border-slate-200/80 pt-6"
         >
-          <h2 className="text-xl font-medium">Check your email.</h2>
+          <h2 className="text-xl font-medium">
+            <TranslatedText text={"Check your email."} />
+          </h2>
           <p className="text-slate-500">
-            Follow the confirmation link if required, then sign in.
+            <TranslatedText
+              text={"Follow the confirmation link if required, then sign in."}
+            />
           </p>
           <Link href="/login" className="editorial-button">
-            Sign in →
+            <TranslatedText text={"Sign in →"} />
           </Link>
         </div>
       ) : (
@@ -70,8 +79,8 @@ export default function Page() {
                   : "block text-sm"
               }
             >
-              {label}
-              <input
+              <TranslatedText text={label || ""} />
+              <LocalizedInput
                 name={name}
                 type={type}
                 required
@@ -103,15 +112,15 @@ export default function Page() {
             </label>
           ))}
           <label className="auth-consent">
-            <input required type="checkbox" disabled={busy} />
+            <LocalizedInput required type="checkbox" disabled={busy} />
             <span>
-              I accept the{" "}
+              <TranslatedText text={"I accept the"} />{" "}
               <Link href="/terms-of-service" className="underline">
-                terms
+                <TranslatedText text={"terms"} />
               </Link>{" "}
-              and{" "}
+              <TranslatedText text={"and"} />{" "}
               <Link href="/privacy-policy" className="underline">
-                privacy policy
+                <TranslatedText text={"privacy policy"} />
               </Link>
               .
             </span>
@@ -125,16 +134,16 @@ export default function Page() {
             {busy ? "Creating account…" : "Create account →"}
           </button>
           <p className="text-sm text-slate-500">
-            Already registered?{" "}
+            <TranslatedText text={"Already registered?"} />{" "}
             <Link href="/login" className="text-[#0B5C4C]">
-              Sign in
+              <TranslatedText text={"Sign in"} />
             </Link>
           </p>
           <Link
             href="/ccp"
             className="block border-t border-slate-200/80 pt-5 text-sm text-[#0B5C4C]"
           >
-            Apply as a hospital or care partner →
+            <TranslatedText text={"Apply as a hospital or care partner →"} />
           </Link>
         </form>
       )}

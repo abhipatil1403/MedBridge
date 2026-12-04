@@ -1,4 +1,5 @@
 "use client";
+import { TranslatedText, LocalizedInput } from "@/components/translated-text";
 import { useState } from "react";
 import { PROCEDURES_DATA } from "@/lib/cost-benchmarks";
 import { CostBars } from "@/components/cost-bars";
@@ -34,17 +35,25 @@ export function CostComparisonClient({
   useRealtimeSync(["hospitals", "cost_estimates"]);
   return (
     <div className="space-y-12">
-      <header className="max-w-2xl">
-        <p className="editorial-eyebrow">Plan with clarity</p>
-        <h1 className="editorial-title">The full cost of care.</h1>
+      <header className="public-page-heading">
+        <p className="editorial-eyebrow">
+          <TranslatedText text={"Plan with clarity"} />
+        </p>
+        <h1 className="editorial-title">
+          <TranslatedText text={"The full cost of care."} />
+        </h1>
         <p className="mt-5 text-slate-500">
-          Compare treatment benchmarks and plan your travel allowance.
+          <TranslatedText
+            text={
+              "Compare treatment benchmarks and plan your travel allowance."
+            }
+          />
         </p>
       </header>
       <div className="grid gap-12 lg:grid-cols-[1fr_1.3fr]">
         <div className="space-y-6">
           <label className="block text-sm">
-            Procedure
+            <TranslatedText text={"Procedure"} />
             <select
               value={procedure}
               onChange={(e) => setProcedure(e.target.value)}
@@ -58,8 +67,8 @@ export function CostComparisonClient({
             </select>
           </label>
           <label className="block text-sm">
-            Travel & stay allowance (USD)
-            <input
+            <TranslatedText text={"Travel & stay allowance (USD)"} />
+            <LocalizedInput
               type="number"
               min="0"
               max="100000"
@@ -70,14 +79,16 @@ export function CostComparisonClient({
           </label>
           <div className="border-y border-slate-200/80 py-6">
             <p className="text-sm text-slate-500">
-              India treatment + your travel allowance
+              <TranslatedText
+                text={"India treatment + your travel allowance"}
+              />
             </p>
             <div className="mt-3 text-2xl">
               <PriceDisplay amountUsd={india + travel} />
             </div>
           </div>
           <QuoteButton procedure={p.name}>
-            Get custom hospital quotes →
+            <TranslatedText text={"Get custom hospital quotes →"} />
           </QuoteButton>
         </div>
         <CostBars
@@ -88,7 +99,7 @@ export function CostComparisonClient({
       {matching.length > 0 && (
         <section>
           <h2 className="border-b border-slate-200/80 pb-5 text-2xl font-medium">
-            Hospital package details
+            <TranslatedText text={"Hospital package details"} />
           </h2>
           <PackageRows costs={matching} />
         </section>

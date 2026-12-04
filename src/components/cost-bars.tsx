@@ -1,4 +1,5 @@
 "use client";
+import { TranslatedText } from "@/components/translated-text";
 import { PriceDisplay } from "./price-display";
 import { PROCEDURES_DATA } from "@/lib/cost-benchmarks";
 export function CostBars({
@@ -27,15 +28,20 @@ export function CostBars({
                 {index === 0 && indiaUsd != null ? (
                   <PriceDisplay amountUsd={indiaUsd} size="sm" />
                 ) : (
-                  <span className="text-slate-400">Quote required</span>
+                  <span className="text-slate-400">
+                    <TranslatedText text={"Quote required"} />
+                  </span>
                 )}
               </div>
             ),
           )}
         </div>
         <p className="mt-4 text-xs text-slate-500">
-          Comparable international benchmarks are unavailable for this
-          procedure.
+          <TranslatedText
+            text={
+              "Comparable international benchmarks are unavailable for this procedure."
+            }
+          />
         </p>
       </section>
     );
@@ -82,8 +88,11 @@ export function CostBars({
         {indiaUsd != null
           ? "India uses the lowest matching catalog estimate. "
           : "Illustrative planning benchmarks. "}
-        Overseas amounts are planning benchmarks, not live provider quotes.
-        Travel and clinical complexity may change totals.
+        <TranslatedText
+          text={
+            "Overseas amounts are planning benchmarks, not live provider quotes. Travel and clinical complexity may change totals."
+          }
+        />
       </p>
     </section>
   );

@@ -1,3 +1,4 @@
+import { TranslatedText } from "@/components/translated-text";
 import { PartnerApplicationForm } from "./partner-application-form";
 export const metadata = {
   title: "Certified Care Partner application | MedBridge India",
@@ -7,15 +8,20 @@ export default function Page() {
     <div className="editorial-page">
       <div className="grid gap-12 lg:grid-cols-[1fr_1.2fr]">
         <header>
-          <p className="editorial-eyebrow">Certified Care Partners</p>
+          <p className="editorial-eyebrow">
+            <TranslatedText text={"Certified Care Partners"} />
+          </p>
           <h1 className="editorial-title">
-            Be part of
+            <TranslatedText text={"Be part of"} />
             <br />
-            better journeys.
+            <TranslatedText text={"better journeys."} />
           </h1>
           <p className="mt-6 max-w-md text-slate-500">
-            Apply to support patients with transport, interpretation, stays or
-            hospital care.
+            <TranslatedText
+              text={
+                "Apply to support patients with transport, interpretation, stays or hospital care."
+              }
+            />
           </p>
           <ol className="mt-10 divide-y divide-slate-200/80 border-y border-slate-200/80 text-sm">
             {[

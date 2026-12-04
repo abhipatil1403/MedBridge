@@ -1,4 +1,9 @@
-export const publicTables = ["hospitals", "doctors", "cost_estimates"];
+export const publicTables = [
+  "hospitals",
+  "doctors",
+  "cost_estimates",
+  "treatment_directory",
+];
 const workflow = [
   "cases",
   "quotes",

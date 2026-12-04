@@ -1,4 +1,5 @@
 "use client";
+import { TranslatedText } from "@/components/translated-text";
 import { useState, type ReactNode } from "react";
 import Link from "@/components/workspace-link";
 import { ConsultBookingModal } from "./consult-booking-modal";
@@ -35,8 +36,12 @@ export function WrittenOpinionPreview({ doctors }: { doctors: Doctor[] }) {
   return (
     <div className="landing-opinion-panel">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <h3 className="text-lg font-medium">A specialist's perspective</h3>
-        <span className="text-sm text-slate-500">Written review</span>
+        <h3 className="text-lg font-medium">
+          <TranslatedText text={"A specialist's perspective"} />
+        </h3>
+        <span className="text-sm text-slate-500">
+          <TranslatedText text={"Written review"} />
+        </span>
       </div>
       <div className="space-y-2">
         {doctors.slice(0, 3).map((d) => (
@@ -68,11 +73,14 @@ export function WrittenOpinionPreview({ doctors }: { doctors: Doctor[] }) {
         ))}
       </div>
       <p className="mt-5 text-sm leading-6 text-slate-500">
-        Choose a specialist and share your reports. Your care team confirms
-        review scope, fees and delivery.
+        <TranslatedText
+          text={
+            "Choose a specialist and share your reports. Your care team confirms review scope, fees and delivery."
+          }
+        />
       </p>
       <Link href="/second-opinion" className="landing-button mt-5 w-full">
-        Choose your specialist
+        <TranslatedText text={"Choose your specialist"} />
       </Link>
       <ConsultBookingModal
         isOpen={open}

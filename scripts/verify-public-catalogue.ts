@@ -13,13 +13,22 @@ async function main() {
       .from("hospitals")
       .select("*")
       .neq("compliance", "BLOCKED")
+      .eq("is_active", true)
+      .is("deleted_at", null)
       .neq("verification", "Disputed"),
     db
       .from("doctors")
       .select("*")
       .neq("compliance", "BLOCKED")
+      .eq("is_active", true)
+      .is("deleted_at", null)
       .neq("verification", "Disputed"),
-    db.from("cost_estimates").select("*").neq("compliance", "BLOCKED"),
+    db
+      .from("cost_estimates")
+      .select("*")
+      .neq("compliance", "BLOCKED")
+      .eq("is_active", true)
+      .is("deleted_at", null),
   ]);
   for (const result of [hospitals, doctors, costs])
     assert.ifError(result.error);

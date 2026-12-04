@@ -1,3 +1,8 @@
+import { cookies } from "next/headers";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { languageCode } from "@/lib/languages";
+import { LanguageProvider } from "@/context/language-context";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -36,13 +41,29 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const language = languageCode(
+    (await cookies()).get("medbridge_language")?.value,
+  );
+  const messages =
+    language === "en"
+      ? {}
+      : JSON.parse(
+          await readFile(
+            path.join(process.cwd(), "public/locales", language + ".json"),
+            "utf8",
+          ),
+        );
   return (
-    <html lang="en" className={`${dmSans.variable} ${inter.variable}`}>
+    <html
+      lang={language}
+      dir={language === "ar" ? "rtl" : "ltr"}
+      className={`${dmSans.variable} ${inter.variable}`}
+    >
       <body className="min-h-screen flex flex-col bg-white text-[#0B1F3A] antialiased">
         {/* Skip to main content accessibility link */}
         <a
@@ -52,27 +73,29 @@ export default function RootLayout({
           Skip to main content
         </a>
 
-        <CurrencyProvider>
-          {/* Top Main Navigation (Sticky at top-0 flush) */}
-          <Navbar />
+        <LanguageProvider initialLanguage={language} initialMessages={messages}>
+          <CurrencyProvider>
+            {/* Top Main Navigation (Sticky at top-0 flush) */}
+            <Navbar />
 
-          {/* Main Content Area */}
-          <main id="main-content" className="flex-1">
-            {children}
-          </main>
+            {/* Main Content Area */}
+            <main id="main-content" className="flex-1">
+              {children}
+            </main>
 
-          {/* Floating Side-by-Side Comparison Tray */}
-          <CompareTray />
+            {/* Floating Side-by-Side Comparison Tray */}
+            <CompareTray />
 
-          {/* Floating Bottom-Right AI Care Assistant Launcher */}
-          <FloatingAILauncher />
+            {/* Floating Bottom-Right AI Care Assistant Launcher */}
+            <FloatingAILauncher />
 
-          {/* Universal Medical Report & Itemized Quote Modal */}
-          <QuoteModal />
+            {/* Universal Medical Report & Itemized Quote Modal */}
+            <QuoteModal />
 
-          {/* Global Footer */}
-          <Footer />
-        </CurrencyProvider>
+            {/* Global Footer */}
+            <Footer />
+          </CurrencyProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

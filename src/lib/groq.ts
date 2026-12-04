@@ -242,6 +242,10 @@ export async function executeTool(
         .select(
           "id, name, slug, city, accreditations, bed_count, public_rating, public_review_count, image_url, verification",
         )
+        .eq("is_active", true)
+        .is("deleted_at", null)
+        .neq("compliance", "BLOCKED")
+        .neq("verification", "Disputed")
         .order("public_rating", { ascending: false })
         .limit(12);
 
@@ -256,6 +260,10 @@ export async function executeTool(
           .select(
             "id, name, slug, city, accreditations, bed_count, public_rating, public_review_count, image_url, verification",
           )
+          .eq("is_active", true)
+          .is("deleted_at", null)
+          .neq("compliance", "BLOCKED")
+          .neq("verification", "Disputed")
           .order("public_rating", { ascending: false })
           .limit(6);
         hospitals = fallbackHosp || [];
@@ -267,6 +275,9 @@ export async function executeTool(
         .select(
           "id, hospital_id, treatment_name, specialty_name, min_cost_usd, max_cost_usd, hospital_stay_days, inclusions, exclusions",
         )
+        .eq("is_active", true)
+        .is("deleted_at", null)
+        .neq("compliance", "BLOCKED")
         .not("treatment_name", "ilike", "%Video Consultation%")
         .gte("min_cost_usd", 300)
         .limit(30);
@@ -287,6 +298,9 @@ export async function executeTool(
           .select(
             "id, hospital_id, treatment_name, specialty_name, min_cost_usd, max_cost_usd, hospital_stay_days, inclusions, exclusions",
           )
+          .eq("is_active", true)
+          .is("deleted_at", null)
+          .neq("compliance", "BLOCKED")
           .not("treatment_name", "ilike", "%Video Consultation%")
           .gte("min_cost_usd", 300)
           .or(
@@ -391,6 +405,8 @@ export async function executeTool(
         .from("hospitals")
         .select("id,name,city,accreditations")
         .neq("compliance", "BLOCKED")
+        .eq("is_active", true)
+        .is("deleted_at", null)
         .neq("verification", "Disputed")
         .ilike("city", "%" + city + "%")
         .order("public_rating", { ascending: false })
@@ -449,6 +465,8 @@ export async function executeTool(
         .from("doctors")
         .select("*")
         .neq("compliance", "BLOCKED")
+        .eq("is_active", true)
+        .is("deleted_at", null)
         .neq("verification", "Disputed")
         .ilike("full_name", "%" + term + "%")
         .limit(1)
@@ -515,6 +533,8 @@ export async function executeTool(
           "id, full_name, slug, specialty, sub_specialty, qualifications, years_of_experience, hospital_affiliation_name, city, teleconsult_fee_usd, languages_spoken, verification, public_rating",
         )
         .neq("compliance", "BLOCKED")
+        .eq("is_active", true)
+        .is("deleted_at", null)
         .neq("verification", "Disputed")
         .limit(6);
 
@@ -542,8 +562,15 @@ export async function executeTool(
       let query = supabaseAdmin
         .from("cost_estimates")
         .select(
-          "id, treatment_name, specialty_name, min_cost_usd, max_cost_usd, hospital_stay_days, inclusions, exclusions, is_estimate, hospitals(name, city)",
+          "id, treatment_name, specialty_name, min_cost_usd, max_cost_usd, hospital_stay_days, inclusions, exclusions, is_estimate, hospitals!inner(name, city)",
         )
+        .eq("is_active", true)
+        .is("deleted_at", null)
+        .neq("compliance", "BLOCKED")
+        .eq("hospitals.is_active", true)
+        .is("hospitals.deleted_at", null)
+        .neq("hospitals.compliance", "BLOCKED")
+        .neq("hospitals.verification", "Disputed")
         .limit(6);
 
       if (args.treatment_name) {

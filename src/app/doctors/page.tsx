@@ -1,8 +1,9 @@
-import { supabaseAdmin } from '@/lib/supabase/admin';
-import { DoctorsDirectoryClient } from './doctors-client';
-import { ShieldCheck } from 'lucide-react';
+import { TranslatedText } from "@/components/translated-text";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { DoctorsDirectoryClient } from "./doctors-client";
+import { ShieldCheck } from "lucide-react";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export default async function DoctorsPage({
   searchParams,
@@ -10,25 +11,44 @@ export default async function DoctorsPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const resolvedParams = await searchParams;
-  const initialSpecialty = typeof resolvedParams.specialty === 'string' ? resolvedParams.specialty : '';
-  const initialCity = typeof resolvedParams.city === 'string' ? resolvedParams.city : '';
+  const initialSpecialty =
+    typeof resolvedParams.specialty === "string"
+      ? resolvedParams.specialty
+      : "";
+  const initialCity =
+    typeof resolvedParams.city === "string" ? resolvedParams.city : "";
   const initialSearch =
-    typeof resolvedParams.search === 'string'
+    typeof resolvedParams.search === "string"
       ? resolvedParams.search
-      : typeof resolvedParams.q === 'string'
-      ? resolvedParams.q
-      : '';
+      : typeof resolvedParams.q === "string"
+        ? resolvedParams.q
+        : "";
 
   const { data: doctors } = await supabaseAdmin
-    .from('doctors')
-    .select('*')
-    .neq('compliance', 'BLOCKED').neq('verification', 'Disputed')
-    .order('years_of_experience', { ascending: false });
+    .from("doctors")
+    .select("*")
+    .neq("compliance", "BLOCKED")
+    .eq("is_active", true)
+    .is("deleted_at", null)
+    .neq("verification", "Disputed")
+    .order("years_of_experience", { ascending: false });
 
   return (
-    <div className="bg-white min-h-screen py-6">
-      <div className="container-custom space-y-5">
-        <header className="py-8 sm:py-12"><p className="mb-3 text-sm text-[#0B5C4C]">Find your specialist</p><h1 className="text-4xl font-semibold tracking-tight text-[#0B1F3A]">A specialist you can speak to.</h1><p className="mt-4 text-base text-slate-500">Compare experience, credentials and consultation fees.</p></header>
+    <div className="editorial-page">
+      <div>
+        <header className="public-page-heading">
+          <p className="editorial-eyebrow">
+            <TranslatedText text={"Find your specialist"} />
+          </p>
+          <h1 className="editorial-title">
+            <TranslatedText text={"A specialist you can speak to."} />
+          </h1>
+          <p>
+            <TranslatedText
+              text={"Compare experience, credentials and consultation fees."}
+            />
+          </p>
+        </header>
 
         <DoctorsDirectoryClient
           initialDoctors={doctors || []}

@@ -1,3 +1,4 @@
+import { TranslatedText } from "@/components/translated-text";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { HospitalsDirectoryClient } from "./hospitals-client";
 import { hospitalProcedure } from "@/lib/catalogue-integrity";
@@ -23,20 +24,30 @@ export default async function HospitalsPage({
     .from("hospitals")
     .select("*, cost_estimates(*)")
     .neq("cost_estimates.compliance", "BLOCKED")
+    .eq("cost_estimates.is_active", true)
+    .is("cost_estimates.deleted_at", null)
     .neq("compliance", "BLOCKED")
+    .eq("is_active", true)
+    .is("deleted_at", null)
     .neq("verification", "Disputed")
     .order("public_rating", { ascending: false });
 
   return (
-    <div className="bg-white min-h-screen py-6">
-      <div className="container-custom space-y-5">
-        <header className="py-8 sm:py-12">
-          <p className="mb-3 text-sm text-[#0B5C4C]">Choose your hospital</p>
-          <h1 className="text-4xl font-semibold tracking-tight text-[#0B1F3A]">
-            Care, in the right place.
+    <div className="editorial-page">
+      <div>
+        <header className="public-page-heading">
+          <p className="editorial-eyebrow">
+            <TranslatedText text={"Choose your hospital"} />
+          </p>
+          <h1 className="editorial-title">
+            <TranslatedText text={"Care, in the right place."} />
           </h1>
-          <p className="mt-4 text-base text-slate-500">
-            Explore hospitals, accreditations and procedure estimates.
+          <p>
+            <TranslatedText
+              text={
+                "Explore hospitals, accreditations and procedure estimates."
+              }
+            />
           </p>
         </header>
 

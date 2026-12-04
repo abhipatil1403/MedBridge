@@ -7,6 +7,9 @@ import ReviewsPage from "@/app/compliance/page";
 import ProviderPage from "@/app/provider/page";
 import { AdminAccounts } from "@/components/admin-accounts";
 import TransportPage from "@/app/partner/page";
+import { AdminCatalogue } from "@/components/admin-catalogue";
+import { catalogueKind } from "@/lib/catalogue-admin";
+import { PortalShell } from "@/components/portal-shell";
 export const dynamic = "force-dynamic";
 export default async function Page({
   params,
@@ -18,6 +21,16 @@ export default async function Page({
   await requireRole(["admin"]);
   const [screen, id, extra] = (await params).section;
   if (extra) notFound();
+  if (screen === "catalogue" && catalogueKind(id))
+    return (
+      <PortalShell
+        role="admin"
+        title="Catalogue management"
+        subtitle="Edit directories and control what patients can see."
+      >
+        <AdminCatalogue kind={id} />
+      </PortalShell>
+    );
   if (screen === "operations")
     return id ? (
       <CasePage params={Promise.resolve({ id })} />

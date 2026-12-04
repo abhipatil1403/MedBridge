@@ -1,4 +1,9 @@
 "use client";
+import {
+  TranslatedText,
+  LocalizedInput,
+  LocalizedTextarea,
+} from "@/components/translated-text";
 import { useEffect, useRef, useState } from "react";
 import Link from "@/components/workspace-link";
 import { submitInquiry } from "@/lib/report-upload";
@@ -146,14 +151,18 @@ export function QuoteModal(props: QuoteModalProps) {
             </p>
           )}
           <p className="text-base text-slate-500">
-            Follow quotes, documents and appointments in your case tracker.
+            <TranslatedText
+              text={
+                "Follow quotes, documents and appointments in your case tracker."
+              }
+            />
           </p>
           <Link
             href={"/patient/cases/" + created.caseId}
             onClick={close}
             className="inline-block rounded-full bg-[#0B5C4C] px-6 py-3 text-base font-medium text-white"
           >
-            Open case tracker
+            <TranslatedText text={"Open case tracker"} />
           </Link>
         </div>
       ) : (
@@ -216,8 +225,8 @@ export function QuoteModal(props: QuoteModalProps) {
               key={f.name}
               className="inquiry-half block text-sm font-medium text-slate-700"
             >
-              {f.label}
-              <input
+              <TranslatedText text={f.label || ""} />
+              <LocalizedInput
                 name={f.name}
                 type={f.type}
                 autoComplete={f.auto}
@@ -227,8 +236,8 @@ export function QuoteModal(props: QuoteModalProps) {
             </label>
           ))}
           <label className="inquiry-half block text-sm font-medium text-slate-700">
-            Country
-            <input
+            <TranslatedText text={"Country"} />
+            <LocalizedInput
               name="patientCountry"
               autoComplete="country-name"
               required
@@ -236,8 +245,8 @@ export function QuoteModal(props: QuoteModalProps) {
             />
           </label>
           <label className="block text-sm font-medium text-slate-700">
-            Treatment or question
-            <textarea
+            <TranslatedText text={"Treatment or question"} />
+            <LocalizedTextarea
               name="notes"
               rows={3}
               required
@@ -246,11 +255,11 @@ export function QuoteModal(props: QuoteModalProps) {
             />
           </label>
           <label className="block text-sm font-medium text-slate-700">
-            Reports{" "}
+            <TranslatedText text={"Reports"} />{" "}
             <span className="font-normal text-slate-400">
-              (optional, up to 20 MB)
+              <TranslatedText text={"(optional, up to 20 MB)"} />
             </span>
-            <input
+            <LocalizedInput
               type="file"
               name="file"
               accept=".pdf,.png,.jpg,.jpeg,.txt"

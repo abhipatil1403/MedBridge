@@ -1,4 +1,5 @@
 "use client";
+import { TranslatedText, LocalizedInput } from "@/components/translated-text";
 import { useEffect, useRef, useState } from "react";
 import Link from "@/components/workspace-link";
 import { LoaderCircle } from "lucide-react";
@@ -80,8 +81,12 @@ export default function LoginForm({
   return (
     <div className="auth-page">
       <header className="auth-heading">
-        <p className="editorial-eyebrow">Welcome back</p>
-        <h1>Sign in</h1>
+        <p className="editorial-eyebrow">
+          <TranslatedText text={"Welcome back"} />
+        </p>
+        <h1>
+          <TranslatedText text={"Sign in"} />
+        </h1>
       </header>
       <form
         className="auth-form"
@@ -97,8 +102,8 @@ export default function LoginForm({
         }}
       >
         <label className="block text-sm">
-          Email
-          <input
+          <TranslatedText text={"Email"} />
+          <LocalizedInput
             name="email"
             type="email"
             autoComplete="email"
@@ -109,8 +114,8 @@ export default function LoginForm({
           />
         </label>
         <label className="block text-sm">
-          Password
-          <input
+          <TranslatedText text={"Password"} />
+          <LocalizedInput
             name="password"
             type="password"
             autoComplete="current-password"
@@ -133,7 +138,7 @@ export default function LoginForm({
                 aria-hidden="true"
                 className="h-4 w-4 animate-spin"
               />
-              Signing in…
+              <TranslatedText text={"Signing in…"} />
             </>
           ) : (
             "Sign in →"
@@ -141,9 +146,9 @@ export default function LoginForm({
         </button>
       </form>
       <p className="auth-links">
-        New to MedBridge?{" "}
+        <TranslatedText text={"New to MedBridge?"} />{" "}
         <Link href="/signup" className="text-[#0B5C4C]">
-          Create an account
+          <TranslatedText text={"Create an account"} />
         </Link>
       </p>
       <div className="auth-more">
@@ -153,7 +158,8 @@ export default function LoginForm({
           onClick={() => setDemo(!demo)}
           className="text-sm text-slate-500"
         >
-          Explore demo workspaces {demo ? "−" : "+"}
+          <TranslatedText text={"Explore demo workspaces"} />
+          {demo ? "−" : "+"}
         </button>
         {demo && (
           <div className="mt-4 divide-y divide-slate-200/70">
@@ -167,7 +173,9 @@ export default function LoginForm({
                 }
               >
                 {r.label}
-                <span className="text-[#0B5C4C]">Open →</span>
+                <span className="text-[#0B5C4C]">
+                  <TranslatedText text={"Open →"} />
+                </span>
               </button>
             ))}
           </div>

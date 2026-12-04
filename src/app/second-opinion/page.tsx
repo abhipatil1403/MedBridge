@@ -9,6 +9,8 @@ export default async function SecondOpinionPage() {
     .from("doctors")
     .select("*, hospital:hospitals(*)")
     .neq("compliance", "BLOCKED")
+    .eq("is_active", true)
+    .is("deleted_at", null)
     .neq("verification", "Disputed")
     .order("years_of_experience", { ascending: false })
     .limit(30);

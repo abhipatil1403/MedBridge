@@ -1,4 +1,5 @@
 "use client";
+import { TranslatedText } from "@/components/translated-text";
 
 import { useState } from "react";
 import Link from "@/components/workspace-link";
@@ -90,21 +91,27 @@ export function ProcedureCostComparisonBand() {
     <section className="border-b border-slate-200 bg-slate-50/60 py-14">
       <div className="container-custom grid gap-10 lg:grid-cols-[1fr_1.4fr]">
         <div>
-          <p className="mb-3 text-sm text-[#0B5C4C]">Know the cost</p>
+          <p className="mb-3 text-sm text-[#0B5C4C]">
+            <TranslatedText text={"Know the cost"} />
+          </p>
           <h2 className="text-3xl font-semibold tracking-tight text-[#0B1F3A]">
-            A clearer view
+            <TranslatedText text={"A clearer view"} />
             <br />
-            of treatment costs.
+            <TranslatedText text={"of treatment costs."} />
           </h2>
           <p className="mt-4 text-base text-slate-500">{spec.procedure}</p>
           <p className="mt-2 text-sm text-slate-500">
-            Indicative benchmarks. Your hospital confirms the final quote.
+            <TranslatedText
+              text={
+                "Indicative benchmarks. Your hospital confirms the final quote."
+              }
+            />
           </p>
           <Link
             href="/cost-comparison"
             className="mt-6 inline-block text-sm font-medium text-[#0B5C4C]"
           >
-            Compare total costs
+            <TranslatedText text={"Compare total costs"} />
           </Link>
         </div>
         <div>

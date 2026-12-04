@@ -44,7 +44,7 @@ export default async function AdminPage() {
         .from("partner_applications")
         .select("*")
         .order("created_at", { ascending: false })
-        .limit(25),
+        .limit(1000),
     ]);
     if (results.some((r) => r.error))
       throw new Error(

@@ -156,6 +156,14 @@ test("comparison requests include actual package details and public visibility f
         return builder;
       },
       in: () => builder,
+      eq: (field: string, value: unknown) => {
+        call.filters.push([field, value]);
+        return builder;
+      },
+      is: (field: string, value: unknown) => {
+        call.filters.push([field, value]);
+        return builder;
+      },
       neq: (field: string, value: string) => {
         call.filters.push([field, value]);
         return builder;
@@ -178,6 +186,8 @@ test("comparison requests include actual package details and public visibility f
   for (const call of calls)
     assert.deepEqual(call.filters, [
       ["compliance", "BLOCKED"],
+      ["is_active", true],
+      ["deleted_at", null],
       ["verification", "Disputed"],
     ]);
 });

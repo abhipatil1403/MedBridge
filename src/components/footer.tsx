@@ -1,4 +1,5 @@
 "use client";
+import { TranslatedText } from "@/components/translated-text";
 import Link from "@/components/workspace-link";
 import { usePathname } from "next/navigation";
 import { PortalActionButton } from "./portal-action-button";
@@ -51,13 +52,13 @@ export function Footer() {
               MedBridge India
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-6">
-              A clearer path to care in India.
+              <TranslatedText text={"A clearer path to care in India."} />
             </p>
           </div>
           {COLUMNS.map((c) => (
             <div key={c.title} className="lg:px-8">
               <h2 className="text-sm font-semibold text-[#0B1F3A]">
-                {c.title}
+                <TranslatedText text={c.title || ""} />
               </h2>
               <ul className="mt-4 space-y-3">
                 {c.links.map(([label, href]) => (
@@ -67,14 +68,14 @@ export function Footer() {
                         action="assistant"
                         className="text-sm hover:text-[#0B5C4C]"
                       >
-                        {label}
+                        <TranslatedText text={label || ""} />
                       </PortalActionButton>
                     ) : (
                       <Link
                         href={href}
                         className="text-sm hover:text-[#0B5C4C]"
                       >
-                        {label}
+                        <TranslatedText text={label || ""} />
                       </Link>
                     )}
                   </li>
@@ -85,14 +86,23 @@ export function Footer() {
         </div>
         <div className="mt-10 flex flex-wrap items-start justify-between gap-5 border-t border-slate-200/80 pt-6 text-xs leading-6 text-slate-500">
           <p className="max-w-xl">
-            Care coordination by MedBridge. Clinical advice and final quotes
-            come from your hospital.
+            <TranslatedText
+              text={
+                "Care coordination by MedBridge. Clinical advice and final quotes come from your hospital."
+              }
+            />
           </p>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             <span>© {new Date().getFullYear()} MedBridge India</span>
-            <Link href="/privacy-policy">Privacy</Link>
-            <Link href="/terms-of-service">Terms</Link>
-            <Link href="/medical-disclaimer">Medical disclaimer</Link>
+            <Link href="/privacy-policy">
+              <TranslatedText text={"Privacy"} />
+            </Link>
+            <Link href="/terms-of-service">
+              <TranslatedText text={"Terms"} />
+            </Link>
+            <Link href="/medical-disclaimer">
+              <TranslatedText text={"Medical disclaimer"} />
+            </Link>
           </div>
         </div>
       </div>

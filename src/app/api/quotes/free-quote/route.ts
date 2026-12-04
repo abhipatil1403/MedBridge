@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import {
   resolveInquiryPatient,
   setGuestSession,
@@ -14,6 +15,25 @@ export async function POST(req: NextRequest) {
     const text = (key: string) => String(form.get(key) || "").trim();
     if (!text("notes") && !text("procedureName"))
       throw new Error("Describe your treatment or medical question.");
+    for (const [field, table] of [
+      ["hospitalId", "hospitals"],
+      ["doctorId", "doctors"],
+    ] as const) {
+      if (!text(field)) continue;
+      const r = await supabaseAdmin
+        .from(table)
+        .select("id")
+        .eq("id", text(field))
+        .eq("is_active", true)
+        .is("deleted_at", null)
+        .neq("compliance", "BLOCKED")
+        .neq("verification", "Disputed")
+        .maybeSingle();
+      if (r.error || !r.data)
+        throw Error(
+          "This provider is no longer available for new enquiries. Please choose another provider.",
+        );
+    }
     const patient = await resolveInquiryPatient({
       name: text("patientName"),
       email: text("patientEmail"),

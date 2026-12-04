@@ -1,4 +1,5 @@
 "use client";
+import { TranslatedText } from "@/components/translated-text";
 
 import { useState, useRef, useEffect, useLayoutEffect, useId } from "react";
 import { useCurrency, CURRENCIES } from "@/context/currency-context";
@@ -19,7 +20,10 @@ export function CurrencySelector({ className = "" }: { className?: string }) {
       const rect = menuRef.current?.getBoundingClientRect();
       const anchor = containerRef.current?.getBoundingClientRect();
       if (!rect || !anchor) return;
-      const naturalLeft = anchor.right - rect.width;
+      const naturalLeft =
+        document.documentElement.dir === "rtl"
+          ? anchor.left
+          : anchor.right - rect.width;
       const left = Math.max(
         12,
         Math.min(naturalLeft, window.innerWidth - 12 - rect.width),
@@ -133,8 +137,12 @@ export function CurrencySelector({ className = "" }: { className?: string }) {
             aria-label="Display currency"
           >
             <div className="currency-menu-heading" role="presentation">
-              <span>Currency</span>
-              <span>1 USD equals</span>
+              <span>
+                <TranslatedText text={"Currency"} />
+              </span>
+              <span>
+                <TranslatedText text={"1 USD equals"} />
+              </span>
             </div>
             {CURRENCIES.map((curr) => {
               const selected = curr.code === selectedCurrency;

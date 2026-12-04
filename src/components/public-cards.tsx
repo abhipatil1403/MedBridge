@@ -1,4 +1,5 @@
 "use client";
+import { TranslatedText } from "@/components/translated-text";
 import { useState } from "react";
 import Link from "@/components/workspace-link";
 import { Hospital, Doctor, CostEstimate } from "@/types/database";
@@ -33,7 +34,8 @@ export function SpecialistCard({ doctor: d }: { doctor: Doctor }) {
         {d.qualifications || "Qualifications available on profile"}
         {d.years_of_experience != null && (
           <span className="block mt-1">
-            {d.years_of_experience} years of experience
+            {d.years_of_experience}{" "}
+            <TranslatedText text={"years of experience"} />
           </span>
         )}
       </p>
@@ -43,7 +45,9 @@ export function SpecialistCard({ doctor: d }: { doctor: Doctor }) {
       <div className="specialist-card-footer">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-sm text-slate-500 mb-1">Video consultation</p>
+            <p className="text-sm text-slate-500 mb-1">
+              <TranslatedText text={"Video consultation"} />
+            </p>
             <div className="text-lg font-medium">
               {d.teleconsult_fee_usd != null ? (
                 <PriceDisplay amountUsd={d.teleconsult_fee_usd} size="sm" />
@@ -56,7 +60,7 @@ export function SpecialistCard({ doctor: d }: { doctor: Doctor }) {
             onClick={() => setBooking(true)}
             className="rounded-full bg-[#0B5C4C] px-4 py-2.5 text-sm font-medium text-white"
           >
-            Book consult
+            <TranslatedText text={"Book consult"} />
           </button>
         </div>
         <div className="mt-5 border-t border-slate-100 pt-4">
@@ -126,7 +130,7 @@ export function HospitalCard({ hospital: h }: { hospital: ListedHospital }) {
                 {/cabg|bypass/i.test(estimate.treatment_name)
                   ? "CABG"
                   : estimate.treatment_name}{" "}
-                from{" "}
+                <TranslatedText text={"from"} />{" "}
               </span>
               <PriceDisplay amountUsd={estimate.min_cost_usd} size="sm" />
             </>
@@ -190,12 +194,14 @@ export function SpecialistRow({ doctor: d }: { doctor: Doctor }) {
               "Fee on request"
             )}
           </p>
-          <p className="text-sm text-slate-500">Video consult</p>
+          <p className="text-sm text-slate-500">
+            <TranslatedText text={"Video consult"} />
+          </p>
           <button
             onClick={() => setBooking(true)}
             className="mt-2 text-sm font-semibold text-[#0B5C4C] underline underline-offset-4"
           >
-            Book
+            <TranslatedText text={"Book"} />
           </button>
         </div>
         <div className="w-full sm:w-auto">

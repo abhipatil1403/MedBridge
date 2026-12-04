@@ -70,6 +70,10 @@ Do not include any markdown backticks or extra text outside the JSON object.`;
     const { data: matchedHospitals } = await supabaseAdmin
       .from("hospitals")
       .select("id, name, city, accreditations, public_rating")
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .neq("compliance", "BLOCKED")
+      .neq("verification", "Disputed")
       .ilike("city", `%${brief.preferred_city || "Delhi"}%`)
       .limit(3);
 
@@ -78,6 +82,10 @@ Do not include any markdown backticks or extra text outside the JSON object.`;
       .select(
         "id, full_name, specialty, hospital_affiliation_name, teleconsult_fee_usd",
       )
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .neq("compliance", "BLOCKED")
+      .neq("verification", "Disputed")
       .ilike("specialty", `%${brief.target_specialty || "Cardiology"}%`)
       .limit(3);
 

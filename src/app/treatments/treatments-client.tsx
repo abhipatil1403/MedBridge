@@ -1,5 +1,7 @@
 "use client";
+import { TranslatedText, LocalizedInput } from "@/components/translated-text";
 import { useState } from "react";
+import { useLanguage } from "@/context/language-context";
 import Link from "@/components/workspace-link";
 import type { CostEstimate } from "@/types/database";
 import { PackageRows, QuoteButton } from "@/components/provider-detail";
@@ -9,14 +11,23 @@ import { slugifyTreatment } from "@/lib/treatment-benchmarks";
 export function TreatmentsClient({
   initialCosts,
   procedureName,
+  directory,
 }: {
   initialCosts: CostEstimate[];
   procedureName?: string;
+  directory?: {
+    id: string;
+    name: string;
+    slug: string;
+    specialty: string;
+    description: string | null;
+  }[];
 }) {
+  const { t } = useLanguage();
   const [search, setSearch] = useState("");
   const [specialty, setSpecialty] = useState("");
   const [procedure, setProcedure] = useState("");
-  useRealtimeSync(["cost_estimates", "hospitals"]);
+  useRealtimeSync(["cost_estimates", "hospitals", "treatment_directory"]);
   const specialties = [...new Set(initialCosts.map((c) => c.specialty_name))]
     .filter(Boolean)
     .sort();
@@ -33,27 +44,119 @@ export function TreatmentsClient({
   const selected = names.includes(procedure) ? procedure : names[0];
   const costs = filtered.filter((c) => c.treatment_name === selected);
   const key = benchmarkKey(selected || "");
+  if (directory) {
+    const specialties = [...new Set(directory.map((p) => p.specialty))].sort();
+    const procedures = directory.filter(
+      (p) =>
+        (!specialty || p.specialty === specialty) &&
+        [p.name, p.specialty, p.description, t(p.name), t(p.specialty)]
+          .join(" ")
+          .toLowerCase()
+          .includes(search.toLowerCase()),
+    );
+    return (
+      <div className="space-y-6">
+        <div className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2">
+          <label className="text-sm">
+            <TranslatedText text={"Find a procedure"} />
+            <LocalizedInput
+              className="editorial-field mt-2"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Treatment or specialty"
+            />
+          </label>
+          <label className="text-sm">
+            <TranslatedText text={"Specialty"} />
+            <select
+              className="editorial-field mt-2"
+              value={specialty}
+              onChange={(e) => setSpecialty(e.target.value)}
+            >
+              <option value="">
+                <TranslatedText text={"All specialties"} />
+              </option>
+              {specialties.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <p className="text-sm text-slate-500">
+          {procedures.length}{" "}
+          <TranslatedText
+            text={
+              "procedures · Hospital prices are confirmed after reviewing your reports."
+            }
+          />
+        </p>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {procedures.map((p) => (
+            <article
+              key={p.id}
+              className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6"
+            >
+              <p className="text-sm text-[#0B5C4C]">
+                <TranslatedText text={p.specialty || ""} />{" "}
+              </p>
+              <h2 className="mt-2 text-xl font-medium text-[#0B1F3A]">
+                <TranslatedText text={p.name || ""} />
+              </h2>
+              <p className="mt-3 mb-5 text-sm leading-7 text-slate-500">
+                <TranslatedText text={p.description || ""} />
+              </p>
+              <div className="mt-auto flex flex-wrap items-center gap-4">
+                <QuoteButton procedure={p.name}>
+                  <TranslatedText text={"Request quote"} />
+                </QuoteButton>
+                <Link
+                  href={"/treatments/" + p.slug}
+                  className="text-sm text-[#0B5C4C]"
+                >
+                  <TranslatedText text={"View details →"} />
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+        {!procedures.length && (
+          <p className="py-8 text-slate-500">
+            <TranslatedText
+              text={
+                "No matching procedures. Try another specialty or ask the care team."
+              }
+            />
+          </p>
+        )}
+      </div>
+    );
+  }
   if (!initialCosts.length) {
     return (
       <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
         <h2 className="text-2xl font-medium tracking-tight text-[#0B1F3A]">
-          Get a personalised hospital estimate.
+          <TranslatedText text={"Get a personalised hospital estimate."} />
         </h2>
         <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-500">
-          Published hospital packages are not available
-          {procedureName ? ` for ${procedureName}` : " yet"}. Share your
-          requirements so the care team can request an itemised quote from a
-          suitable hospital.
+          <TranslatedText
+            text={"Published hospital packages are not available"}
+          />
+          {procedureName ? ` for ${procedureName}` : " yet"}
+          <TranslatedText
+            text={
+              ". Share your requirements so the care team can request an itemised quote from a suitable hospital."
+            }
+          />
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-5">
           <QuoteButton procedure={procedureName}>
-            Request hospital quotes →
+            <TranslatedText text={"Request hospital quotes →"} />
           </QuoteButton>
           <Link
             href="/hospitals"
             className="text-sm font-medium text-[#0B5C4C]"
           >
-            Explore hospitals →
+            <TranslatedText text={"Explore hospitals →"} />
           </Link>
         </div>
       </section>
@@ -63,8 +166,8 @@ export function TreatmentsClient({
     <div className="space-y-10">
       <div className="grid gap-4 border-y border-slate-200/80 py-5 sm:grid-cols-3">
         <label className="text-sm">
-          Find a procedure
-          <input
+          <TranslatedText text={"Find a procedure"} />
+          <LocalizedInput
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="editorial-field mt-2"
@@ -72,20 +175,22 @@ export function TreatmentsClient({
           />
         </label>
         <label className="text-sm">
-          Specialty
+          <TranslatedText text={"Specialty"} />
           <select
             value={specialty}
             onChange={(e) => setSpecialty(e.target.value)}
             className="editorial-field mt-2"
           >
-            <option value="">All specialties</option>
+            <option value="">
+              <TranslatedText text={"All specialties"} />
+            </option>
             {specialties.map((s) => (
               <option key={s}>{s}</option>
             ))}
           </select>
         </label>
         <label className="text-sm">
-          Procedure
+          <TranslatedText text={"Procedure"} />
           <select
             value={selected || ""}
             onChange={(e) => setProcedure(e.target.value)}
@@ -101,21 +206,27 @@ export function TreatmentsClient({
         <>
           <div className="grid gap-10 lg:grid-cols-2">
             <div>
-              <p className="editorial-eyebrow">Compare the cost</p>
+              <p className="editorial-eyebrow">
+                <TranslatedText text={"Compare the cost"} />
+              </p>
               <h2 className="text-3xl font-medium tracking-tight">
                 {selected}
               </h2>
               <p className="mt-4 mb-6 text-slate-500">
-                Explore hospital packages and the details behind each estimate.
+                <TranslatedText
+                  text={
+                    "Explore hospital packages and the details behind each estimate."
+                  }
+                />
               </p>
               <QuoteButton procedure={selected}>
-                Get custom hospital quotes →
+                <TranslatedText text={"Get custom hospital quotes →"} />
               </QuoteButton>
               <Link
                 href={"/treatments/" + slugifyTreatment(selected)}
                 className="mt-4 block text-sm text-[#0B5C4C]"
               >
-                View procedure →
+                <TranslatedText text={"View procedure →"} />
               </Link>
             </div>
             {selected && (
@@ -131,7 +242,9 @@ export function TreatmentsClient({
         </>
       ) : (
         <p className="py-12 text-slate-500">
-          No matching packages. Try another specialty.
+          <TranslatedText
+            text={"No matching packages. Try another specialty."}
+          />
         </p>
       )}
     </div>

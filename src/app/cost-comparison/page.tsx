@@ -23,6 +23,8 @@ export default async function CostComparisonPage({
     .from("hospitals")
     .select("id, name, city, accreditations, image_url, public_rating")
     .neq("compliance", "BLOCKED")
+    .eq("is_active", true)
+    .is("deleted_at", null)
     .neq("verification", "Disputed")
     .order("public_rating", { ascending: false })
     .limit(12);
@@ -31,7 +33,11 @@ export default async function CostComparisonPage({
     .from("cost_estimates")
     .select("*,hospital:hospitals!inner(*)")
     .neq("compliance", "BLOCKED")
+    .eq("is_active", true)
+    .is("deleted_at", null)
     .neq("hospital.compliance", "BLOCKED")
+    .eq("hospital.is_active", true)
+    .is("hospital.deleted_at", null)
     .neq("hospital.verification", "Disputed");
   return (
     <div className="container-custom py-12">

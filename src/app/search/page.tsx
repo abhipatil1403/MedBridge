@@ -14,18 +14,28 @@ export default async function Page({
       .from("hospitals")
       .select("*,cost_estimates(*)")
       .neq("cost_estimates.compliance", "BLOCKED")
+      .eq("cost_estimates.is_active", true)
+      .is("cost_estimates.deleted_at", null)
       .neq("compliance", "BLOCKED")
+      .eq("is_active", true)
+      .is("deleted_at", null)
       .neq("verification", "Disputed"),
     supabaseAdmin
       .from("doctors")
       .select("*")
       .neq("compliance", "BLOCKED")
+      .eq("is_active", true)
+      .is("deleted_at", null)
       .neq("verification", "Disputed"),
     supabaseAdmin
       .from("cost_estimates")
       .select("*,hospital:hospitals!inner(*)")
       .neq("compliance", "BLOCKED")
+      .eq("is_active", true)
+      .is("deleted_at", null)
       .neq("hospital.compliance", "BLOCKED")
+      .eq("hospital.is_active", true)
+      .is("hospital.deleted_at", null)
       .neq("hospital.verification", "Disputed"),
   ]);
   if (h.error || d.error || c.error) throw new Error("Search unavailable");
