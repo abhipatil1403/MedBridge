@@ -51,7 +51,7 @@ const STAGES: { key: CaseStage; label: string; desc: string }[] = [
   {
     key: "2_qualification",
     label: "2. Review",
-    desc: "Doctors examining clinical notes",
+    desc: "Care-team intake review",
   },
   {
     key: "3_options_shared",
@@ -744,7 +744,7 @@ export function CaseDetailClient({
                     Clinical Intake Summary
                   </h3>
                   <p className="text-sm text-slate-500">
-                    Verified by MedBridge AI Triage Engine
+                    Case intake information
                   </p>
                 </div>
 
@@ -1329,7 +1329,7 @@ export function CaseDetailClient({
                 <EditorialDialog
                   open={true}
                   hideHeader
-                  title="Review medical document"
+                  title="Upload a medical report"
                   onClose={() => setShowDocModal(false)}
                   widthClass="max-w-2xl"
                 >
@@ -1342,11 +1342,11 @@ export function CaseDetailClient({
                         />
                         <div>
                           <h3 className="font-medium text-base text-slate-900">
-                            Review medical document
+                            Upload a medical report
                           </h3>
                           <p className="text-sm text-slate-500">
-                            Encrypted upload to Supabase case-vault with
-                            automatic clinical data extraction.
+                            Save the original report for hospital review. AI
+                            organization is optional.
                           </p>
                         </div>
                       </div>
@@ -1562,8 +1562,10 @@ export function CaseDetailClient({
                             className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-medium flex items-center gap-1.5  cursor-pointer"
                           >
                             {analyzingDoc
-                              ? "Parsing & Organizing..."
-                              : "Upload & Pre-Organize"}
+                              ? "Saving your report…"
+                              : docUploadMode === "text" || organizeWithAi
+                                ? "Save and organize report"
+                                : "Save report"}
                             <Sparkles
                               strokeWidth={1.35}
                               className="w-3.5 h-3.5"

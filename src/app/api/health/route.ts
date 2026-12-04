@@ -1,38 +1,39 @@
-import { NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { NextResponse } from "next/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   const startTime = Date.now();
-  let dbStatus = 'healthy';
+  let dbStatus = "healthy";
   let hospitalCount = 0;
   let errorMessage: string | null = null;
 
   try {
     const { count, error } = await supabaseAdmin
-      .from('hospitals')
-      .select('id', { count: 'exact', head: true });
+      .from("hospitals")
+      .select("id", { count: "exact", head: true });
 
     if (error) {
-      dbStatus = 'degraded';
+      dbStatus = "degraded";
       errorMessage = error.message;
     } else {
       hospitalCount = count || 0;
     }
   } catch (err: any) {
-    dbStatus = 'unreachable';
-    errorMessage = err?.message || 'Database connection error';
+    dbStatus = "unreachable";
+    errorMessage = err?.message || "Database connection error";
   }
 
   const latencyMs = Date.now() - startTime;
 
   return NextResponse.json({
-    status: dbStatus === 'healthy' ? 'ok' : 'degraded',
-    version: '2.0.0',
-    service: 'MedBridge India Core API',
+    status: dbStatus === "healthy" ? "ok" : "degraded",
+    version: "2.0.0",
+    revision: process.env.VERCEL_GIT_COMMIT_SHA || null,
+    service: "MedBridge India Core API",
     timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'production',
+    environment: process.env.NODE_ENV || "production",
     uptime: process.uptime ? Math.floor(process.uptime()) : 0,
     services: {
       database: {
@@ -42,15 +43,15 @@ export async function GET() {
         error: errorMessage,
       },
       groq_ai: {
-        status: process.env.GROQ_API_KEY ? 'configured' : 'missing_key',
-        model: 'llama-3.3-70b-versatile',
+        status: process.env.GROQ_API_KEY ? "configured" : "missing_key",
+        model: "llama-3.3-70b-versatile",
       },
       realtime_notifications: {
-        status: 'active',
+        status: "active",
       },
       whatsapp_inbound_webhook: {
-        status: 'active',
-        endpoint: '/api/webhooks/whatsapp',
+        status: "active",
+        endpoint: "/api/webhooks/whatsapp",
       },
     },
   });
