@@ -1,80 +1,122 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { groq, GROQ_MODELS } from '@/lib/groq';
-import { supabaseAdmin } from '@/lib/supabase/admin';
-
-export async function POST(req: NextRequest) {
+import { NextRequest, NextResponse } from "next/server";
+import { getActor, accessibleCase } from "@/lib/workflow";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+export async function POST(request: NextRequest) {
+  const actor = await getActor();
+  if (!actor?.is_active)
+    return NextResponse.json(
+      { error: "Sign in to submit feedback." },
+      { status: 401 },
+    );
+  if (actor.role !== "patient")
+    return NextResponse.json(
+      { error: "Patient access required." },
+      { status: 403 },
+    );
   try {
-    const { review_text, rating, hospital_name, doctor_name, patient_name, entity_id } = await req.json();
-
-    if (!review_text || typeof review_text !== 'string') {
-      return NextResponse.json({ error: 'review_text string is required' }, { status: 400 });
-    }
-
-    const systemPrompt = `You are the MedBridge Review Moderation & Authenticity Inspector (PRD TRUST-3).
-You enforce Indian Medical Council (Professional Conduct, Etiquette and Ethics) Regulations 2002:
-1. Medical Ethics: Prohibit unverified guarantees of 100% cure ("cured my incurable cancer completely with zero chance of return", "miracle hands").
-2. No commercial superlatives: "no. 1 in world", "best surgeon in entire universe".
-3. Prohibit profanity, harassment, or competitor defamation.
-4. Allow honest, factual feedback on waiting times, coordinator support, hospital cleanliness, and bedside manners.
-
-Return ONLY a valid JSON object matching:
-{
-  "approved": boolean,
-  "moderation_status": "APPROVED" | "FLAGGED_SUPERLATIVE" | "REJECTED_SPAM",
-  "has_violations": boolean,
-  "violations": ["string"],
-  "suggested_clean_text": "string with superlatives or unrealistic cure guarantees moderated to neutral, honest patient reflection",
-  "authenticity_score": number (0 to 100)
-}
-
-Do not include any markdown backticks or commentary outside the JSON object.`;
-
-    const completion = await groq.chat.completions.create({
-      model: GROQ_MODELS.FAST_COPILOT,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        {
-          role: 'user',
-          content: `Review for: ${hospital_name || doctor_name || 'Hospital'}\nRating: ${rating || 5}/5\nPatient: ${patient_name || 'International Patient'}\nReview Text:\n"""\n${review_text}\n"""`,
-        },
-      ],
-      temperature: 0.1,
-      response_format: { type: 'json_object' },
-    });
-
-    const responseText = completion.choices[0]?.message?.content || '{}';
-    let moderation: any = {};
-    try {
-      moderation = JSON.parse(responseText);
-    } catch {
-      moderation = {
-        approved: true,
-        moderation_status: 'APPROVED',
-        has_violations: false,
-        violations: [],
-        suggested_clean_text: review_text,
-        authenticity_score: 85,
-      };
-    }
-
-    // If flagged and entity_id provided, enqueue into compliance_reviews
-    if (!moderation.approved && entity_id) {
-      await supabaseAdmin.from('compliance_reviews').insert({
-        entity_type: doctor_name ? 'doctor' : 'hospital',
-        entity_id: entity_id,
-        review_reason: moderation.moderation_status,
-        flagged_text: review_text,
-        status: 'pending',
-        reviewer_notes: `AI suggested clean text: ${moderation.suggested_clean_text}`,
-      });
-    }
-
+    const b = await request.json();
+    const text = (b.reviewText ?? b.review_text)?.trim();
+    const rating = Number(b.rating);
+    if (
+      typeof text !== "string" ||
+      text.length < 10 ||
+      text.length > 10000 ||
+      !Number.isInteger(rating) ||
+      rating < 1 ||
+      rating > 5
+    )
+      throw Error("Enter your review and a rating from 1 to 5.");
+    const c = await accessibleCase(b.caseId ?? b.case_id);
+    if (
+      !["8_in_treatment", "9_post_treatment_followup", "10_closed"].includes(
+        c.stage,
+      )
+    )
+      throw Error("You can review your care after treatment has started.");
+    const { data: quote, error: quoteError } = await supabaseAdmin
+      .from("quotes")
+      .select("id,hospital_id,hospital:hospitals(name)")
+      .eq("case_id", c.id)
+      .eq("status", "accepted")
+      .limit(1)
+      .maybeSingle();
+    if (quoteError || !quote)
+      throw Error("An accepted hospital plan is required to review your care.");
+    const metadata = {
+      kind: "patient_feedback",
+      quote_id: quote.id,
+      case_id: c.id,
+      case_number: c.case_number,
+      hospital_id: quote.hospital_id,
+      hospital_name: (quote.hospital as any)?.name,
+      rating,
+    };
+    const { data: pending, error: pendingError } = await supabaseAdmin
+      .from("compliance_reviews")
+      .select("id")
+      .eq("entity_type", "hospital")
+      .eq("entity_id", quote.hospital_id)
+      .eq("submitted_by", actor.id)
+      .contains("submission_metadata", {
+        kind: "patient_feedback",
+        case_id: c.id,
+      })
+      .eq("status", "pending")
+      .limit(1)
+      .maybeSingle();
+    if (pendingError) throw pendingError;
+    const payload = {
+      entity_type: "hospital",
+      entity_id: quote.hospital_id,
+      review_reason: "Patient feedback",
+      flagged_text: text,
+      submitted_by: actor.id,
+      status: "pending",
+      submission_metadata: metadata,
+    };
+    const query = supabaseAdmin.from("compliance_reviews");
+    const { data: review, error } = pending
+      ? await query
+          .update(payload)
+          .eq("id", pending.id)
+          .eq("status", "pending")
+          .select("id")
+          .single()
+      : await query.insert(payload).select("id").single();
+    if (error) throw error;
+    const { data: reviewers, error: reviewersError } = await supabaseAdmin
+      .from("user_profiles")
+      .select("id,role")
+      .in("role", ["admin", "compliance_reviewer"])
+      .eq("is_active", true);
+    if (!reviewersError && reviewers?.length)
+      await supabaseAdmin.from("notifications").insert(
+        reviewers.map((r) => ({
+          user_id: r.id,
+          title: "Patient feedback awaiting review",
+          body: "A patient submitted feedback for " + c.case_number,
+          link_url: r.role === "admin" ? "/admin/reviews" : "/compliance",
+        })),
+      );
     return NextResponse.json({
       success: true,
-      moderation,
+      reviewId: review.id,
+      moderation: {
+        approved: false,
+        moderation_status: "PENDING_REVIEW",
+        has_violations: false,
+        violations: [],
+        suggested_clean_text: null,
+      },
     });
-  } catch (error: any) {
-    console.error('Review Moderation Error:', error);
-    return NextResponse.json({ error: error.message || 'Failed to moderate patient review' }, { status: 500 });
+  } catch (e) {
+    console.error(
+      "Patient feedback persistence failed",
+      (e as any)?.code || "validation",
+    );
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : "Feedback was not saved." },
+      { status: 400 },
+    );
   }
 }

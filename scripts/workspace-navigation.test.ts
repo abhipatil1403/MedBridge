@@ -4,7 +4,47 @@ import {
   workspaceHref,
   navIsActive,
   WORKSPACE_ROOTS,
+  localTabDestination,
 } from "../src/lib/workspace-navigation";
+
+test("loaded workspace tabs switch locally while data filters and destinations navigate", () => {
+  assert.equal(
+    localTabDestination(
+      "https://medbridge.test/provider?tab=rfps",
+      "/provider?tab=doctors",
+    ),
+    "/provider?tab=doctors",
+  );
+  assert.equal(
+    localTabDestination(
+      "https://medbridge.test/admin/providers?hospital=a&tab=rfps",
+      "/admin/providers?tab=doctors&hospital=a",
+    ),
+    "/admin/providers?tab=doctors&hospital=a",
+  );
+  for (const destination of [
+    "/admin/providers?hospital=b&tab=doctors",
+    "/admin/providers?tab=doctors",
+    "https://other.test/admin/providers?hospital=a&tab=doctors",
+    "/admin/accounts",
+    "/admin/providers?hospital=a&tab=doctors#other",
+  ]) {
+    assert.equal(
+      localTabDestination(
+        "https://medbridge.test/admin/providers?hospital=a&tab=rfps",
+        destination,
+      ),
+      null,
+    );
+  }
+  assert.equal(
+    localTabDestination(
+      "https://medbridge.test/hospitals",
+      "/hospitals?tab=map",
+    ),
+    null,
+  );
+});
 
 test("shared tools and detail links stay inside all six workspaces", () => {
   for (const role of WORKSPACE_ROOTS) {

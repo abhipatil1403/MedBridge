@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 export async function POST(req: NextRequest) {
   try {
     const actor = await getActor();
-    if (!actor)
+    if (!actor?.is_active)
       return NextResponse.json(
         { error: "Sign in to request a review of your account." },
         { status: 401 },
@@ -40,24 +40,30 @@ export async function POST(req: NextRequest) {
       .select("id")
       .single();
     if (error || !request) throw new Error("Request was not saved");
-    const { data: reviewer } = await supabaseAdmin
+    const { data: reviewers, error: reviewersError } = await supabaseAdmin
       .from("user_profiles")
-      .select("id")
-      .eq("role", "compliance_reviewer")
-      .eq("is_active", true)
-      .limit(1)
-      .maybeSingle();
-    if (reviewer) {
+      .select("id,role")
+      .in("role", ["admin", "compliance_reviewer"])
+      .eq("is_active", true);
+    if (!reviewersError && reviewers?.length) {
       const { error: notificationError } = await supabaseAdmin
         .from("notifications")
-        .insert({
-          user_id: reviewer.id,
-          title: "Account deletion review requested",
-          body: `An account holder requested deletion review. Audit reference: ${request.id}.`,
-          link_url: "/compliance",
-        });
+        .insert(
+          reviewers.map((r) => ({
+            user_id: r.id,
+            title: "Account review requested",
+            body: "Review account request " + request.id,
+            link_url:
+              r.role === "admin"
+                ? "/admin/reviews?tab=privacy"
+                : "/compliance?tab=privacy",
+          })),
+        );
       if (notificationError)
-        console.warn("Deletion review notification could not be delivered.");
+        console.error(
+          "Account request notification failed",
+          notificationError.code,
+        );
     }
     return NextResponse.json({
       success: true,

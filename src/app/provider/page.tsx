@@ -4,19 +4,45 @@ import { ProviderClient } from "./provider-client";
 import { PortalShell } from "@/components/portal-shell";
 import { ShieldCheck, Building2 } from "lucide-react";
 import { cookies } from "next/headers";
+import { HospitalSelector } from "@/components/hospital-selector";
 import { syncProviderAffiliation } from "@/lib/provider-sync";
 
 export const revalidate = 0; // Dynamic provider portal
 
-export default async function ProviderPortalPage() {
+export default async function ProviderPortalPage({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const userProfile = await requireRole(["provider_owner", "admin"]);
 
-  // 2. Automatically resolve provider's hospital and doctors on the fly
-  const {
-    hospital: primaryHospital,
-    doctor,
-    doctorIds,
-  } = await syncProviderAffiliation(userProfile);
+  let hospitalOptions: any[] = [];
+  let effectiveProfile = userProfile;
+  if (userProfile.role === "admin") {
+    const { data: options, error } = await supabaseAdmin
+      .from("hospitals")
+      .select("id,name,city")
+      .order("name");
+    if (error) throw error;
+    hospitalOptions = options || [];
+    const chosen = (await searchParams)?.hospital;
+    if (
+      typeof chosen !== "string" ||
+      !hospitalOptions.some((h) => h.id === chosen)
+    )
+      return (
+        <PortalShell
+          role="admin"
+          title="Hospital management"
+          subtitle="Choose a hospital to manage its requests, appointments, specialists and visa letters."
+        >
+          <HospitalSelector hospitals={hospitalOptions} />
+        </PortalShell>
+      );
+    effectiveProfile = { ...userProfile, affiliated_hospital_id: chosen };
+  }
+  const { hospital: primaryHospital } =
+    await syncProviderAffiliation(effectiveProfile);
   const hospId = primaryHospital.id;
 
   const [
@@ -25,6 +51,8 @@ export default async function ProviderPortalPage() {
     { data: teleconsultations, error: teleconsultationsError },
     { data: visaCases, error: visaCasesError },
     { data: claimedHospitals, error: claimedHospitalsError },
+    { data: acceptedPlans, error: plansError },
+    { data: pendingReviews, error: reviewsError },
   ] = await Promise.all([
     supabaseAdmin
       .from("doctors")
@@ -50,22 +78,50 @@ export default async function ProviderPortalPage() {
       .in("visa_invitation_status", ["requested", "issued", "granted"])
       .order("created_at", { ascending: false }),
     supabaseAdmin.from("hospitals").select("*").eq("id", hospId),
+    supabaseAdmin
+      .from("quotes")
+      .select("case_id")
+      .eq("hospital_id", hospId)
+      .eq("status", "accepted"),
+    supabaseAdmin
+      .from("compliance_reviews")
+      .select("entity_id")
+      .eq("status", "pending")
+      .contains("submission_metadata", { hospital_id: hospId }),
   ]);
   if (
     doctorsError ||
     quoteRequestsError ||
     teleconsultationsError ||
     visaCasesError ||
-    claimedHospitalsError
+    claimedHospitalsError ||
+    plansError ||
+    reviewsError
   )
     throw new Error("Could not load hospital information. Please try again.");
+  const caseIds = [...new Set((acceptedPlans || []).map((q) => q.case_id))];
+  const { data: checkins, error: checkinError } = caseIds.length
+    ? await supabaseAdmin
+        .from("case_messages")
+        .select("id,case_id,message_text,created_at,case:cases(case_number)")
+        .in("case_id", caseIds)
+        .like("message_text", "Recovery check-in%: %")
+        .order("created_at", { ascending: false })
+        .limit(40)
+    : { data: [], error: null };
+  if (checkinError) throw new Error("Could not load patient check-ins.");
   return (
     <PortalShell
       role="provider_owner"
       title="Hospital workspace"
       subtitle="Manage quote requests, appointments and hospital information."
     >
+      {userProfile.role === "admin" && (
+        <HospitalSelector hospitals={hospitalOptions} selected={hospId} />
+      )}
       <ProviderClient
+        checkins={checkins || []}
+        pendingReviewIds={(pendingReviews || []).map((r) => r.entity_id)}
         hospital={primaryHospital}
         initialDoctors={doctors || []}
         initialQuoteRequests={withoutGuestTokens(quoteRequests || [])}

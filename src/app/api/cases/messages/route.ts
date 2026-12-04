@@ -16,13 +16,27 @@ export async function POST(req: NextRequest) {
         sender_type:
           actor && ["coordinator", "case_manager", "admin"].includes(actor.role)
             ? "coordinator"
-            : "patient",
+            : actor?.role === "provider_owner"
+              ? "doctor"
+              : "patient",
         channel: "web_chatbot",
         message_text: b.text.trim(),
       })
       .select("*")
       .single();
     if (error) throw error;
+    if (actor && actor.id !== c.patient_id) {
+      const { error: noticeError } = await supabaseAdmin
+        .from("notifications")
+        .insert({
+          user_id: c.patient_id,
+          title: "New care team message",
+          body: "You have a new message for " + c.case_number,
+          link_url: "/patient/cases/" + c.id + "?tab=messages",
+        });
+      if (noticeError)
+        console.error("Case message notification failed", noticeError.code);
+    }
     return NextResponse.json({ success: true, message });
   } catch (e) {
     return NextResponse.json(

@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
   let role: string | undefined;
   if (requested.some((t) => !publicTables.includes(t))) {
     const actor = await getActor();
-    if (actor) role = actor.role;
+    if (actor?.is_active) role = actor.role;
     else {
       try {
         await patientScope();

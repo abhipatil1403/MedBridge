@@ -3,7 +3,7 @@ import NextLink, { useLinkStatus } from "next/link";
 import { LoaderCircle } from "lucide-react";
 import { usePathname } from "next/navigation";
 import type { ComponentProps } from "react";
-import { workspaceHref } from "@/lib/workspace-navigation";
+import { workspaceHref, localTabDestination } from "@/lib/workspace-navigation";
 
 export default function WorkspaceLink(props: ComponentProps<typeof NextLink>) {
   const pathname = usePathname() || "/";
@@ -12,7 +12,32 @@ export default function WorkspaceLink(props: ComponentProps<typeof NextLink>) {
       ? workspaceHref(pathname, props.href)
       : props.href;
   return (
-    <NextLink {...props} href={href}>
+    <NextLink
+      {...props}
+      href={href}
+      prefetch={
+        typeof href === "string" &&
+        href.split("?")[0] === pathname &&
+        href.includes("tab=")
+          ? false
+          : props.prefetch
+      }
+      onNavigate={(event) => {
+        let prevented = false;
+        props.onNavigate?.({
+          preventDefault: () => {
+            prevented = true;
+            event.preventDefault();
+          },
+        });
+        if (prevented || typeof href !== "string") return;
+        const local = localTabDestination(window.location.href, href);
+        if (local) {
+          event.preventDefault();
+          window.history.pushState(null, "", local);
+        }
+      }}
+    >
       {props.children}
       <LinkPending />
     </NextLink>

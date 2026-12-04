@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountRequestReviews } from "@/components/account-request-reviews";
 import { useWorkspaceTab } from "@/hooks/use-workspace-tab";
 import { useState, useEffect } from "react";
 import { ComplianceReview } from "@/types/database";
@@ -31,12 +32,13 @@ export function ComplianceClient({
   const [revisedText, setRevisedText] = useState("");
   const [suggesting, setSuggesting] = useState(false);
   const [activeTab, setActiveTab] = useWorkspaceTab(
-    ["superlatives", "outcomes", "dedupe"] as const,
+    ["superlatives", "outcomes", "dedupe", "privacy"] as const,
     "superlatives",
   );
   const [reviews, setReviews] = useState<ComplianceReview[]>(initialReviews);
   useRealtimeSync([
     "compliance_reviews",
+    "audit_logs",
     "compliance_queue",
     "doctors",
     "hospitals",
@@ -78,6 +80,7 @@ export function ComplianceClient({
           action,
           resolutionNotes: resolutionNote,
           sanitizedText,
+          expectedText: flaggedText,
         }),
       });
       if (!res.ok) {
@@ -85,20 +88,13 @@ export function ComplianceClient({
         throw new Error(errData.error || "Failed to persist compliance action");
       }
 
+      const saved = await res.json();
       setReviews((prev) =>
-        prev.map((r) =>
-          r.id === reviewId
-            ? {
-                ...r,
-                status: action,
-                resolution_notes: resolutionNote,
-                resolved_at: new Date().toISOString(),
-              }
-            : r,
-        ),
+        prev.map((r) => (r.id === reviewId ? { ...r, ...saved.review } : r)),
       );
+      setFeedback("Your decision was saved and the submitter was notified.");
     } catch (e: any) {
-      setFeedback("Error updating compliance review: " + e.message);
+      setActionError(e.message || "The decision could not be saved.");
     } finally {
       setProcessingId(null);
     }
@@ -231,7 +227,7 @@ export function ComplianceClient({
         {[
           {
             key: "superlatives",
-            label: `Profile reviews (${pendingReviews.length})`,
+            label: `Submissions (${pendingReviews.length})`,
             icon: ShieldCheck,
           },
           {
@@ -240,6 +236,7 @@ export function ComplianceClient({
             icon: TrendingUp,
           },
           { key: "dedupe", label: "Duplicate profiles", icon: CopyCheck },
+          { key: "privacy", label: "Account requests", icon: ShieldCheck },
         ].map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.key;
@@ -263,13 +260,16 @@ export function ComplianceClient({
         })}
       </div>
 
+      {activeTab === "privacy" && (
+        <AccountRequestReviews entries={initialAuditLogs} />
+      )}
       {activeTab === "superlatives" && (
         <section>
           <div className="flex flex-wrap justify-between gap-4 mb-6">
             <div>
               <h2 className="text-xl font-medium">Review queue</h2>
               <p className="text-sm text-slate-500 mt-1">
-                Choose a profile, review the flagged wording, then record a
+                Choose a submission, review its contents, then record a
                 decision.
               </p>
             </div>
@@ -311,7 +311,10 @@ export function ComplianceClient({
                   <div className="flex flex-wrap justify-between gap-3 border-b border-slate-200 pb-5">
                     <div>
                       <p className="text-xs text-slate-500 uppercase tracking-wider mb-2">
-                        Profile wording
+                        {(selectedReview as any).submission_metadata?.kind ===
+                        "patient_feedback"
+                          ? "Patient feedback"
+                          : "Profile submission"}
                       </p>
                       <h3>
                         {(selectedReview as any).entity_name ||
@@ -322,7 +325,7 @@ export function ComplianceClient({
                       {new Date(selectedReview.created_at).toLocaleDateString()}
                     </time>
                   </div>
-                  <label>Flagged wording</label>
+                  <label>Submitted text</label>
                   <p className="p-4 bg-[#f7f9f8] rounded-lg text-base leading-relaxed whitespace-pre-wrap">
                     {selectedReview.flagged_text}
                   </p>
@@ -393,7 +396,10 @@ export function ComplianceClient({
                         )
                       }
                     >
-                      Block profile
+                      {(selectedReview as any).submission_metadata?.kind ===
+                      "patient_feedback"
+                        ? "Reject feedback"
+                        : "Block profile"}
                     </button>
                   </div>
                 </article>

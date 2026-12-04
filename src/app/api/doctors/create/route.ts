@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { logAuditEvent } from "@/lib/audit";
 import { cookies } from "next/headers";
-import { groq, GROQ_MODELS } from "@/lib/groq";
+import { queueProfileReview } from "@/lib/profile-review";
 
 function slugify(text: string): string {
   return text
@@ -30,7 +30,14 @@ export async function POST(req: NextRequest) {
       hospitalId,
     } = body;
 
-    if (!fullName || !specialty || !hospitalId) {
+    if (
+      typeof fullName !== "string" ||
+      !fullName.trim() ||
+      fullName.length > 200 ||
+      typeof specialty !== "string" ||
+      !specialty.trim() ||
+      !hospitalId
+    ) {
       return NextResponse.json(
         { error: "fullName, specialty, and hospitalId are required" },
         { status: 400 },
@@ -51,43 +58,28 @@ export async function POST(req: NextRequest) {
       .eq("id", hospitalId)
       .single();
 
-    const hospitalName = hosp?.name || "Partner Hospital";
+    if (!hosp) throw new Error("Hospital not found.");
+    for (const value of [yearsOfExperience, teleconsultFeeUsd])
+      if (
+        value != null &&
+        (!Number.isFinite(Number(value)) || Number(value) < 0)
+      )
+        throw new Error("Check experience and consultation fee.");
+    const hospitalName = hosp.name;
     const city = hosp?.city || "Delhi";
     const country = hosp?.country || "India";
-
-    // 2. Groq Compliance Pre-Scan on qualifications and areas of expertise (Clause 6.1)
-    let complianceFlag: "CLEAN" | "FLAGGED_SUPERLATIVE" = "CLEAN";
-    let complianceViolationText = "";
-
-    try {
-      const textToScan = `${fullName} ${qualifications || ""} ${subSpecialty || ""} ${(areasOfExpertise || []).join(", ")}`;
-      const completion = await groq.chat.completions.create({
-        model: GROQ_MODELS.FAST_COPILOT,
-        messages: [
-          {
-            role: "system",
-            content: `You are the MedBridge Compliance Inspector. Check if this text contains forbidden medical marketing superlatives ("best", "no. 1", "top doctor", "100% cure", "guaranteed"). Return JSON: {"has_superlative": boolean, "flagged_phrase": string}`,
-          },
-          { role: "user", content: textToScan },
-        ],
-        response_format: { type: "json_object" },
-        temperature: 0.1,
-      });
-      const res = JSON.parse(completion.choices[0]?.message?.content || "{}");
-      if (res.has_superlative) {
-        complianceFlag = "FLAGGED_SUPERLATIVE";
-        complianceViolationText =
-          res.flagged_phrase || "Commercial superlative detected";
-      }
-    } catch (e: any) {
-      console.warn("Groq compliance pre-scan notice:", e.message);
-    }
 
     const baseSlug = slugify(fullName);
     const slug = `${baseSlug}-${slugify(city)}-${Date.now().toString().slice(-4)}`;
 
     const doctorPayload = {
       full_name: fullName,
+      professional_summary:
+        typeof body.bio === "string" ? body.bio.trim() : null,
+      registration_number:
+        typeof body.registrationNumber === "string"
+          ? body.registrationNumber.trim()
+          : null,
       slug,
       specialty,
       sub_specialty: subSpecialty || null,
@@ -103,7 +95,7 @@ export async function POST(req: NextRequest) {
       teleconsult_fee_usd:
         teleconsultFeeUsd == null ? null : Number(teleconsultFeeUsd),
       image_url: null,
-      verification: "Unverified (scraped)",
+      verification: "Disputed",
       is_claimed: true,
       is_sponsored: false,
       public_rating: null,
@@ -113,7 +105,7 @@ export async function POST(req: NextRequest) {
         `${process.env.NEXT_PUBLIC_SITE_URL || "https://medbridge-five-eta.vercel.app"}/provider`,
       source_tier: "Tier 3",
       retrieved_at: new Date().toISOString(),
-      compliance: complianceFlag === "CLEAN" ? "CLEAN" : "FLAGGED_SUPERLATIVE",
+      compliance: "CLEAN",
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
@@ -128,17 +120,19 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: docError.message }, { status: 500 });
     }
 
-    // 3. If flagged, automatically queue in compliance_reviews
-    if (complianceFlag !== "CLEAN") {
-      await supabaseAdmin.from("compliance_reviews").insert({
-        entity_type: "doctor",
-        entity_id: newDoc.id,
-        review_reason: "Superlative in newly added physician roster bio",
-        flagged_text: complianceViolationText,
-        status: "pending",
-      });
+    try {
+      await queueProfileReview(
+        actor.id,
+        "doctor",
+        newDoc.id,
+        body.bio?.trim() ? "professional_summary" : "qualifications",
+        body.bio?.trim() || qualifications || `${fullName} · ${specialty}`,
+        "New specialist profile",
+      );
+    } catch (error) {
+      await supabaseAdmin.from("doctors").delete().eq("id", newDoc.id);
+      throw error;
     }
-
     // 4. Audit log
     await logAuditEvent({
       actorId,
@@ -148,7 +142,7 @@ export async function POST(req: NextRequest) {
       metadata: {
         doctor_name: fullName,
         hospital_id: hospitalId,
-        compliance_status: complianceFlag,
+        review_status: "pending",
       },
     });
 
@@ -156,9 +150,7 @@ export async function POST(req: NextRequest) {
       success: true,
       doctor: newDoc,
       complianceNotice:
-        complianceFlag !== "CLEAN"
-          ? "Flagged for compliance review (Clause 6.1)"
-          : "Saved to roster; clinical credentials require review",
+        "Saved for review. The profile appears publicly after approval.",
     });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

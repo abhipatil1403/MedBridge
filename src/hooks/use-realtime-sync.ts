@@ -1,6 +1,17 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+const pendingRefreshes = new Map<object, ReturnType<typeof setTimeout>>();
+function refreshRoute(router: ReturnType<typeof useRouter>) {
+  clearTimeout(pendingRefreshes.get(router));
+  pendingRefreshes.set(
+    router,
+    setTimeout(() => {
+      pendingRefreshes.delete(router);
+      router.refresh();
+    }, 200),
+  );
+}
 export function useRealtimeSync(tables: string[], onUpdate?: () => void) {
   const router = useRouter();
   const callback = useRef(onUpdate);
@@ -9,12 +20,15 @@ export function useRealtimeSync(tables: string[], onUpdate?: () => void) {
   useEffect(() => {
     if (!key) return;
     let upstreamReady = false;
+    let hasConnected = false;
+    let lastUpdate = Date.now();
     let timer: ReturnType<typeof setTimeout>;
     const refresh = () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        router.refresh();
-        callback.current?.();
+        lastUpdate = Date.now();
+        if (callback.current) callback.current();
+        else refreshRoute(router);
       }, 200);
     };
     const events = new EventSource(
@@ -23,7 +37,8 @@ export function useRealtimeSync(tables: string[], onUpdate?: () => void) {
     events.addEventListener("invalidate", refresh);
     events.addEventListener("ready", () => {
       upstreamReady = true;
-      refresh();
+      if (hasConnected) refresh();
+      hasConnected = true;
     });
     events.addEventListener("error", () => {
       upstreamReady = false;
@@ -33,7 +48,11 @@ export function useRealtimeSync(tables: string[], onUpdate?: () => void) {
     });
     window.addEventListener("focus", refresh);
     const recovery = setInterval(() => {
-      if (document.visibilityState === "visible") refresh();
+      if (
+        document.visibilityState === "visible" &&
+        (!upstreamReady || Date.now() - lastUpdate >= 60000)
+      )
+        refresh();
     }, 30000);
     return () => {
       events.close();

@@ -1,13 +1,28 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { groq, GROQ_MODELS } from '@/lib/groq';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { NextRequest, NextResponse } from "next/server";
+import { groq, GROQ_MODELS } from "@/lib/groq";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getActor } from "@/lib/workflow";
 
 export async function POST(req: NextRequest) {
+  const actor = await getActor();
+  if (!actor?.is_active)
+    return NextResponse.json(
+      { error: "Sign in to review wording." },
+      { status: 401 },
+    );
+  if (!["admin", "compliance_reviewer", "provider_owner"].includes(actor.role))
+    return NextResponse.json(
+      { error: "Review access required." },
+      { status: 403 },
+    );
   try {
     const { text, entityType, entityId, autoQueue } = await req.json();
 
-    if (!text || typeof text !== 'string') {
-      return NextResponse.json({ error: 'Text string is required for compliance scanning' }, { status: 400 });
+    if (!text || typeof text !== "string") {
+      return NextResponse.json(
+        { error: "Text string is required for compliance scanning" },
+        { status: 400 },
+      );
     }
 
     const systemPrompt = `You are the MedBridge India Regulatory Compliance AI Inspector.
@@ -32,41 +47,34 @@ Do not include markdown codeblocks or text outside the JSON object.`;
     const completion = await groq.chat.completions.create({
       model: GROQ_MODELS.REASONING_AGENT,
       messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: `Text to inspect:\n"""\n${text}\n"""` },
+        { role: "system", content: systemPrompt },
+        { role: "user", content: `Text to inspect:\n"""\n${text}\n"""` },
       ],
       temperature: 0.1,
-      response_format: { type: 'json_object' },
+      response_format: { type: "json_object" },
     });
 
-    const rawResponse = completion.choices[0]?.message?.content || '{}';
-    let analysis: any = {};
-    try {
-      analysis = JSON.parse(rawResponse);
-    } catch (e) {
-      analysis = {
-        compliance_status: 'CLEAN',
-        has_violations: false,
-        violations: [],
-        reworded_compliant_text: text,
-      };
-    }
-
-    // If violations found and autoQueue requested, insert into compliance_reviews
-    if (analysis.has_violations && autoQueue && entityType && entityId) {
-      await supabaseAdmin.from('compliance_reviews').insert({
-        entity_type: entityType,
-        entity_id: entityId,
-        review_reason: analysis.compliance_status,
-        flagged_text: text,
-        status: 'pending',
-        resolution_notes: `AI suggested reword: ${analysis.reworded_compliant_text}`,
-      });
-    }
+    const rawResponse = completion.choices[0]?.message?.content || "{}";
+    const analysis = JSON.parse(rawResponse);
+    if (
+      typeof analysis.has_violations !== "boolean" ||
+      typeof analysis.reworded_compliant_text !== "string"
+    )
+      throw new Error(
+        "No usable wording suggestion was returned. Review the text manually.",
+      );
+    if (autoQueue)
+      return NextResponse.json(
+        { error: "Save the profile to submit it for review." },
+        { status: 400 },
+      );
 
     return NextResponse.json({ success: true, analysis });
   } catch (error: any) {
-    console.error('Compliance Scan Error:', error);
-    return NextResponse.json({ error: error.message || 'Failed to scan compliance' }, { status: 500 });
+    console.error("Compliance Scan Error:", error);
+    return NextResponse.json(
+      { error: error.message || "Failed to scan compliance" },
+      { status: 500 },
+    );
   }
 }

@@ -328,6 +328,11 @@ export function DoctorDetail({ doctor: d }: { doctor: Doctor }) {
               />
             </div>
           </header>
+          {d.professional_summary && (
+            <p className="mt-8 text-slate-600 leading-relaxed whitespace-pre-wrap">
+              {d.professional_summary}
+            </p>
+          )}
           <dl className="mt-12 divide-y divide-slate-200/70 border-y border-slate-200/70">
             {[
               [

@@ -7,7 +7,7 @@ const roles = [
   ["patient", "patient", "/patient/cases", "My cases"],
   ["operations", "ops", "/ops/cases", "Care operations"],
   ["provider", "provider", "/provider", "Hospital workspace"],
-  ["compliance", "compliance", "/compliance", "Profile reviews"],
+  ["compliance", "compliance", "/compliance", "Reviews &amp; privacy"],
   ["partner", "partner", "/partner", "Transport assignments"],
   ["admin", "admin", "/admin", "Administration"],
 ];
@@ -72,6 +72,8 @@ for (const [path, heading] of [
   ["/admin/reviews", "Review queue"],
   ["/admin/transport", "Transport assignments"],
   ["/admin/intake", "Call intake"],
+  ["/admin/providers", "Hospital management"],
+  ["/admin/accounts", "Patient &amp; staff profiles"],
 ])
   await page("admin", path, heading);
 for (const [path, heading] of [

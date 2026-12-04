@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { logAuditEvent } from "@/lib/audit";
 import { cookies } from "next/headers";
+import { queueProfileReview } from "@/lib/profile-review";
 
 export async function POST(req: NextRequest) {
   try {
@@ -51,15 +52,32 @@ export async function POST(req: NextRequest) {
     }
     if (hospitalId) {
       const updateData: Record<string, any> = {};
-      if (bedCount !== undefined) updateData.bed_count = Number(bedCount);
+      if (bedCount !== undefined) {
+        if (!Number.isInteger(Number(bedCount)) || Number(bedCount) < 0)
+          throw Error("Enter a valid bed count.");
+        updateData.bed_count = Number(bedCount);
+      }
       if (summary !== undefined) updateData.summary = summary;
 
-      const { data: hospital, error } = await supabaseAdmin
-        .from("hospitals")
-        .update(updateData)
-        .eq("id", hospitalId)
-        .select("*")
-        .single();
+      if (summary !== undefined)
+        await queueProfileReview(
+          actor.id,
+          "hospital",
+          hospitalId,
+          "summary",
+          String(summary),
+          "Hospital description updated",
+          updateData,
+        );
+      const hospitalQuery = supabaseAdmin.from("hospitals");
+      const { data: hospital, error } =
+        summary !== undefined
+          ? await hospitalQuery.select("*").eq("id", hospitalId).single()
+          : await hospitalQuery
+              .update(updateData)
+              .eq("id", hospitalId)
+              .select("*")
+              .single();
 
       if (error)
         return NextResponse.json({ error: error.message }, { status: 500 });
@@ -75,16 +93,29 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true, hospital });
     } else {
       const updateData: Record<string, any> = {};
-      if (bioText !== undefined) updateData.summary = bioText;
+      if (bioText !== undefined) updateData.professional_summary = bioText;
       if (teleconsultFeeUsd !== undefined)
         updateData.teleconsult_fee_usd = Number(teleconsultFeeUsd);
 
-      const { data: doctor, error } = await supabaseAdmin
-        .from("doctors")
-        .update(updateData)
-        .eq("id", doctorId)
-        .select("*")
-        .single();
+      if (bioText !== undefined)
+        await queueProfileReview(
+          actor.id,
+          "doctor",
+          doctorId,
+          "professional_summary",
+          String(bioText),
+          "Specialist description updated",
+          updateData,
+        );
+      const doctorQuery = supabaseAdmin.from("doctors");
+      const { data: doctor, error } =
+        bioText !== undefined
+          ? await doctorQuery.select("*").eq("id", doctorId).single()
+          : await doctorQuery
+              .update(updateData)
+              .eq("id", doctorId)
+              .select("*")
+              .single();
 
       if (error)
         return NextResponse.json({ error: error.message }, { status: 500 });

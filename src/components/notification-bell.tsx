@@ -49,10 +49,6 @@ export function NotificationBell() {
 
   useEffect(() => {
     fetchNotifications();
-
-    // Poll every 30 seconds for live updates
-    const interval = setInterval(fetchNotifications, 30000);
-    return () => clearInterval(interval);
   }, []);
 
   // Close dropdown on click outside

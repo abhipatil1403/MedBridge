@@ -1,4 +1,5 @@
 "use client";
+import { AdminOverview } from "@/components/admin-overview";
 import { EditorialDialog } from "@/components/editorial-dialog";
 
 import { useWorkspaceTab } from "@/hooks/use-workspace-tab";
@@ -19,6 +20,7 @@ import {
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 
 export function AdminClient({
+  overview,
   hospitalCount,
   doctorCount,
   costCount,
@@ -29,6 +31,7 @@ export function AdminClient({
   auditLogs: initialAuditLogs,
   partnerApplications: initialPartnerApps = [],
 }: {
+  overview: any;
   hospitalCount: number;
   doctorCount: number;
   costCount: number;
@@ -40,9 +43,12 @@ export function AdminClient({
   partnerApplications?: any[];
 }) {
   const [feedback, setFeedback] = useState("");
+  const [reviewingApplication, setReviewingApplication] = useState<
+    string | null
+  >(null);
   const [activeTab, setActiveTab] = useWorkspaceTab(
-    ["sources", "taxonomy", "partners", "audit"] as const,
-    "sources",
+    ["overview", "sources", "taxonomy", "partners", "audit"] as const,
+    "overview",
   );
   const [auditSearch, setAuditSearch] = useState("");
 
@@ -51,6 +57,13 @@ export function AdminClient({
     "audit_logs",
     "partner_applications",
     "cases",
+    "quotes",
+    "quote_requests",
+    "teleconsultations",
+    "logistics_tasks",
+    "compliance_reviews",
+    "doctors",
+    "hospitals",
   ]);
 
   const [specialties, setSpecialties] = useState<any[]>(initialSpecialties);
@@ -120,6 +133,33 @@ export function AdminClient({
     }
   };
 
+  async function decideApplication(
+    applicationId: string,
+    status: "approved" | "rejected",
+  ) {
+    if (reviewingApplication) return;
+    setReviewingApplication(applicationId);
+    setFeedback("");
+    try {
+      const r = await fetch("/api/admin/application", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ applicationId, status }),
+      });
+      const data = await r.json();
+      if (!r.ok) throw Error(data.error || "Decision was not saved.");
+      setPartnerApps((old) =>
+        old.map((a) => (a.id === applicationId ? data.application : a)),
+      );
+      setFeedback(
+        "Application decision saved. An approved application still needs an active partner account before assignments can be made.",
+      );
+    } catch (e) {
+      setFeedback(e instanceof Error ? e.message : "Decision was not saved.");
+    } finally {
+      setReviewingApplication(null);
+    }
+  }
   const filteredLogs = auditLogs.filter((log) => {
     if (!auditSearch) return true;
     const term = auditSearch.toLowerCase();
@@ -202,6 +242,7 @@ export function AdminClient({
       {/* Tabbed Governance Navigation */}
       <div className="workspace-tabs">
         {[
+          { key: "overview", label: "Overview", icon: Building2 },
           {
             key: "sources",
             label: `Data sources (${sources.length})`,
@@ -365,11 +406,11 @@ export function AdminClient({
         <div className="rounded-xl border border-slate-200/80 bg-white overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between text-sm">
             <span className="font-medium text-[#0B1F3A]">
-              CCP &amp; Hospital Onboarding Applications
+              Partner applications
             </span>
             <span className="text-sm text-[#0B5C4C] font-semibold inline-flex items-center gap-1">
               <Building2 strokeWidth={1.35} className="w-3.5 h-3.5" />
-              Live Registry Queue
+              Applications awaiting a decision
             </span>
           </div>
           {partnerApps.length > 0 ? (
@@ -382,6 +423,7 @@ export function AdminClient({
                     <th className="p-3.5">City / Country</th>
                     <th className="p-3.5">Status</th>
                     <th className="p-3.5">Submitted</th>
+                    <th className="p-3.5">Decision</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -405,6 +447,32 @@ export function AdminClient({
                       </td>
                       <td className="p-3.5 font-mono text-sm text-slate-400">
                         {new Date(app.created_at).toLocaleDateString()}
+                      </td>
+                      <td className="p-3.5">
+                        {app.status === "pending" ? (
+                          <div className="flex gap-2">
+                            <button
+                              disabled={!!reviewingApplication}
+                              className="text-[#0B5C4C] underline"
+                              onClick={() =>
+                                decideApplication(app.id, "approved")
+                              }
+                            >
+                              Approve
+                            </button>
+                            <button
+                              disabled={!!reviewingApplication}
+                              className="text-rose-700 underline"
+                              onClick={() =>
+                                decideApplication(app.id, "rejected")
+                              }
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        ) : (
+                          "Decision recorded"
+                        )}
                       </td>
                     </tr>
                   ))}

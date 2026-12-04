@@ -5,42 +5,47 @@ import { ProcedureCostComparisonBand } from "@/components/procedure-cost-compari
 import { SmartMedicalImage } from "@/components/smart-image";
 import {
   HospitalCard,
-  SpecialistRow,
+  SpecialistCard,
   ListedHospital,
 } from "@/components/public-cards";
+import { catalogueSuggestions } from "@/lib/hero-search";
 import { Doctor } from "@/types/database";
 import { RealtimeAutoSync } from "@/components/realtime-auto-sync";
 export const dynamic = "force-dynamic";
 export default async function HomePage() {
-  const [hospitals, doctors, hCount, dCount, pCount] = await Promise.all([
-    supabaseAdmin
-      .from("hospitals")
-      .select("*, cost_estimates(*)")
-      .neq("compliance", "BLOCKED")
-      .neq("verification", "Disputed")
-      .order("public_rating", { ascending: false })
-      .limit(3),
-    supabaseAdmin
-      .from("doctors")
-      .select("*")
-      .neq("compliance", "BLOCKED")
-      .neq("verification", "Disputed")
-      .order("years_of_experience", { ascending: false })
-      .limit(3),
-    supabaseAdmin
-      .from("hospitals")
-      .select("id", { count: "exact", head: true })
-      .neq("compliance", "BLOCKED")
-      .neq("verification", "Disputed"),
-    supabaseAdmin
-      .from("doctors")
-      .select("id", { count: "exact", head: true })
-      .neq("compliance", "BLOCKED")
-      .neq("verification", "Disputed"),
-    supabaseAdmin
-      .from("cost_estimates")
-      .select("id", { count: "exact", head: true }),
-  ]);
+  const [hospitals, doctors, hCount, dCount, pCount, searchCatalogue] =
+    await Promise.all([
+      supabaseAdmin
+        .from("hospitals")
+        .select("*, cost_estimates(*)")
+        .neq("compliance", "BLOCKED")
+        .neq("verification", "Disputed")
+        .order("public_rating", { ascending: false })
+        .limit(3),
+      supabaseAdmin
+        .from("doctors")
+        .select("*")
+        .neq("compliance", "BLOCKED")
+        .neq("verification", "Disputed")
+        .order("years_of_experience", { ascending: false })
+        .limit(3),
+      supabaseAdmin
+        .from("hospitals")
+        .select("id", { count: "exact", head: true })
+        .neq("compliance", "BLOCKED")
+        .neq("verification", "Disputed"),
+      supabaseAdmin
+        .from("doctors")
+        .select("id", { count: "exact", head: true })
+        .neq("compliance", "BLOCKED")
+        .neq("verification", "Disputed"),
+      supabaseAdmin
+        .from("cost_estimates")
+        .select("id", { count: "exact", head: true }),
+      supabaseAdmin
+        .from("cost_estimates")
+        .select("treatment_name,specialty_name"),
+    ]);
   return (
     <div className="bg-white text-[#0B1F3A]">
       <RealtimeAutoSync tables={["hospitals", "doctors", "cost_estimates"]} />
@@ -58,7 +63,9 @@ export default async function HomePage() {
             <p className="text-base text-slate-600">
               Compare hospitals, meet your specialist, plan your care.
             </p>
-            <HeroTriageBar />
+            <HeroTriageBar
+              suggestions={catalogueSuggestions(searchCatalogue.data || [])}
+            />
             <p className="text-sm leading-7 text-slate-500">
               {hCount.count ?? "—"} JCI/NABH hospitals · {dCount.count ?? "—"}{" "}
               specialists · {pCount.count ?? "—"} packages · 10 currencies
@@ -104,24 +111,28 @@ export default async function HomePage() {
         </div>
       </section>
       <section className="border-y border-slate-200 py-14 lg:py-20">
-        <div className="container-custom grid gap-8 lg:grid-cols-[1fr_2fr]">
-          <div>
-            <p className="mb-2 text-sm text-[#0B5C4C]">Before you travel</p>
-            <h2 className="text-3xl font-semibold tracking-tight">
-              Meet the specialist
-              <br />
-              behind your care.
-            </h2>
+        <div className="container-custom">
+          <div className="mb-9 flex flex-wrap items-end justify-between gap-5">
+            <div>
+              <p className="mb-3 text-sm text-[#0B5C4C]">Before you travel</p>
+              <h2 className="text-3xl font-semibold tracking-tight">
+                Meet the specialist behind your care.
+              </h2>
+              <p className="mt-4 max-w-xl text-base text-slate-500">
+                Find your specialist, explore their experience and arrange a
+                conversation before you travel.
+              </p>
+            </div>
             <Link
               href="/doctors"
-              className="mt-6 inline-block text-sm font-medium text-[#0B5C4C]"
+              className="rounded-full border border-slate-200 px-5 py-3 text-sm font-medium text-[#0B5C4C]"
             >
               Browse specialists
             </Link>
           </div>
-          <div>
+          <div className="grid gap-5 md:grid-cols-3">
             {(doctors.data || []).map((d) => (
-              <SpecialistRow key={d.id} doctor={d as Doctor} />
+              <SpecialistCard key={d.id} doctor={d as Doctor} />
             ))}
           </div>
         </div>

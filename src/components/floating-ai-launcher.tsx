@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Bot, RotateCcw } from "lucide-react";
+import { Bot } from "lucide-react";
 import { PatientAIChat } from "./patient-ai-chat";
 import { EditorialDialog } from "./editorial-dialog";
 import {
@@ -66,27 +66,18 @@ export function FloatingAILauncher() {
           setOpen(true);
         }}
         className="fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#0B5C4C] text-white shadow-sm"
-        aria-label="Ask MedBridge AI"
+        aria-label="Open care assistant"
       >
         <Bot size={21} strokeWidth={1.35} />
       </button>
       <EditorialDialog
         open={open}
         onClose={() => setOpen(false)}
-        title="Ask MedBridge"
+        title="Your care companion"
         drawer
+        keepMounted
       >
-        <button
-          className="mb-4 flex items-center gap-2 text-sm text-slate-500"
-          onClick={() => {
-            setPrompt(undefined);
-            setKey((k) => k + 1);
-          }}
-        >
-          <RotateCcw size={15} strokeWidth={1.35} />
-          Start a new conversation
-        </button>
-        <div className="flex h-[min(600px,65vh)] min-h-0 flex-col">
+        <div className="flex h-[min(680px,calc(100dvh-150px))] min-h-0 flex-col">
           <PatientAIChat
             key={key}
             isFloating

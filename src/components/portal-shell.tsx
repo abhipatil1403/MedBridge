@@ -67,6 +67,7 @@ const NAV: Record<
     items: [
       { label: "Cases", href: "/ops/cases", icon: FileText },
       { label: "Call intake", href: "/ops/copilot", icon: PhoneCall },
+      { label: "Transport", href: "/ops/transport", icon: Truck },
       { label: "Hospitals", href: "/ops/tools/hospitals", icon: Building2 },
       { label: "Specialists", href: "/ops/tools/doctors", icon: Users },
       { label: "Treatments", href: "/ops/tools/treatments", icon: Scale },
@@ -100,6 +101,11 @@ const NAV: Record<
     title: "Reviews",
     home: "/compliance",
     items: [
+      {
+        label: "Account requests",
+        href: "/compliance?tab=privacy",
+        icon: Users,
+      },
       {
         label: "Profile reviews",
         href: "/compliance?tab=superlatives",
@@ -143,7 +149,12 @@ const NAV: Record<
       { label: "Call intake", href: "/admin/intake", icon: PhoneCall },
       { label: "Profile reviews", href: "/admin/reviews", icon: ShieldCheck },
       { label: "Transport", href: "/admin/transport", icon: Truck },
-      { label: "Hospitals", href: "/admin/tools/hospitals", icon: Building2 },
+      {
+        label: "Hospitals & providers",
+        href: "/admin/providers",
+        icon: Building2,
+      },
+      { label: "Accounts", href: "/admin/accounts", icon: Users },
       { label: "Specialists", href: "/admin/tools/doctors", icon: Users },
       { label: "Treatments", href: "/admin/tools/treatments", icon: Scale },
     ],
@@ -385,7 +396,6 @@ export function PortalShell({
               <Link href={`/${pathname.split("/")[1]}/tools/profile`}>
                 <UserCircle size={17} /> Account & preferences
               </Link>
-              <p>Care, connected.</p>
             </div>
           )}
         </aside>

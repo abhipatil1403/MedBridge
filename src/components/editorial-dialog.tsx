@@ -14,6 +14,7 @@ export function EditorialDialog({
   busy = false,
   hideHeader = false,
   widthClass,
+  keepMounted = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -24,9 +25,12 @@ export function EditorialDialog({
   busy?: boolean;
   hideHeader?: boolean;
   widthClass?: string;
+  keepMounted?: boolean;
 }) {
   const id = useId();
   const ref = useRef<HTMLDivElement>(null);
+  const opened = useRef(false);
+  if (open) opened.current = true;
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   useEffect(() => {
@@ -81,9 +85,15 @@ export function EditorialDialog({
       previous?.focus();
     };
   }, [open, busy]);
-  if (!open || typeof document === "undefined") return null;
+  if (
+    (!open && (!keepMounted || !opened.current)) ||
+    typeof document === "undefined"
+  )
+    return null;
   return createPortal(
     <div
+      style={!open ? { display: "none" } : undefined}
+      aria-hidden={!open}
       className={
         "fixed inset-0 z-[100] flex bg-slate-950/30 p-3 sm:p-6 " +
         (drawer ? "justify-end" : "items-center justify-center")

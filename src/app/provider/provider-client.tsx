@@ -29,6 +29,7 @@ import {
   FileText,
   UserCheck,
 } from "lucide-react";
+import { ProviderCheckins } from "@/components/provider-checkins";
 import { PriceDisplay } from "@/components/price-display";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 
@@ -39,6 +40,8 @@ export function ProviderClient({
   initialTeleconsultations = [],
   initialVisaCases = [],
   claimedHospitals = [],
+  checkins = [],
+  pendingReviewIds = [],
 }: {
   hospital: any;
   initialDoctors: any[];
@@ -46,6 +49,8 @@ export function ProviderClient({
   initialTeleconsultations: any[];
   initialVisaCases: any[];
   claimedHospitals?: any[];
+  checkins?: any[];
+  pendingReviewIds?: string[];
 }) {
   const [feedback, setFeedback] = useState("");
   const [activeTab, setActiveTab] = useWorkspaceTab(
@@ -55,6 +60,8 @@ export function ProviderClient({
 
   // Live Supabase Realtime synchronization across teleconsultations, quote requests, and doctors
   useRealtimeSync([
+    "case_messages",
+    "compliance_reviews",
     "teleconsultations",
     "quote_requests",
     "quotes",
@@ -773,7 +780,13 @@ export function ProviderClient({
                   <span className="text-sm font-semibold text-emerald-700 flex items-center gap-1">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse" />
                     <span>
-                      {doc.is_claimed ? "Claimed profile" : "Not claimed"}
+                      {pendingReviewIds.includes(doc.id)
+                        ? "Awaiting review"
+                        : doc.verification === "Disputed"
+                          ? "Held from public listing"
+                          : doc.is_claimed
+                            ? "Claimed profile"
+                            : "Not claimed"}
                     </span>
                   </span>
                   <button
@@ -920,6 +933,7 @@ export function ProviderClient({
       {/* TAB 3: TELECONSULTATIONS & SECOND OPINIONS */}
       {activeTab === "consultations" && (
         <div className="space-y-4">
+          <ProviderCheckins messages={checkins} />
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="font-medium text-base text-slate-900">

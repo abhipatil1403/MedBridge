@@ -205,7 +205,8 @@ export function CaseDetailClient({
 
   // Review Submission State
   const [reviewHospital, setReviewHospital] = useState(
-    initialQuotes[0]?.hospital?.name || "",
+    initialQuotes.find((q) => q.status === "accepted")?.hospital?.name ||
+      "Hospital plan not accepted",
   );
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewText, setReviewText] = useState("");
@@ -289,7 +290,7 @@ export function CaseDetailClient({
         return {
           title: "Post-Operative Recovery Monitoring",
           description:
-            "Resting in your hotel? Submit daily recovery symptoms below. Our safety engine detects any early signs of complication for clinical escalation.",
+            "Share recovery updates with your care team. Contact your treating team directly when you need medical advice.",
           ctaText: "Daily Recovery Check-in",
           action: () => setActiveTab("recovery"),
           badge: "Stage 9 Recovery",
@@ -565,13 +566,7 @@ export function CaseDetailClient({
       });
       const data = await responseJson(res);
       setReviewResult(data.moderation);
-      if (data.moderation?.approved) {
-        setFeedback("Thank you! Your verified review has been published.");
-      } else {
-        setFeedback(
-          "Review moderated: Contains superlatives under Indian Medical Ethics. Queued for coordinator verification.",
-        );
-      }
+      setFeedback("Your feedback was saved and is awaiting review.");
     } catch (e: any) {
       setFeedback("Error submitting review: " + e.message);
     } finally {
@@ -1742,7 +1737,10 @@ export function CaseDetailClient({
                             {t.pickup_or_venue_details}
                           </p>
                           <p className="text-slate-400 text-sm">
-                            Scheduled: {new Date(t.scheduled_at).toUTCString()}{" "}
+                            Scheduled:{" "}
+                            {t.scheduled_at
+                              ? new Date(t.scheduled_at).toUTCString()
+                              : "To be scheduled"}{" "}
                             · Language: {t.language_required}
                           </p>
                         </div>
@@ -1760,8 +1758,9 @@ export function CaseDetailClient({
                   </div>
                 ) : (
                   <div className="p-4 text-center text-sm text-slate-500 border-t border-slate-200/80">
-                    Airport pickup will be dispatched automatically upon
-                    confirmation of your arrival flight schedule.
+                    Your care team will arrange pickup and assign a ground
+                    partner after your booking and arrival details are
+                    confirmed.
                   </div>
                 )}
               </div>
@@ -1787,45 +1786,21 @@ export function CaseDetailClient({
                 </p>
               </div>
 
+              {currentStageIndex < 7 && (
+                <p className="text-sm text-slate-500">
+                  Check-ins become available when treatment starts.
+                </p>
+              )}
               {recoveryResult && (
                 <div
-                  className={`p-5 rounded-xl border space-y-2 text-sm ${
-                    recoveryResult.is_emergency
-                      ? "bg-rose-50 border-rose-300 text-rose-900"
-                      : "bg-emerald-50 border-emerald-200 text-emerald-900"
-                  }`}
+                  role="status"
+                  className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm space-y-2"
                 >
-                  <div className="flex items-center justify-between font-medium">
-                    <span className="uppercase text-sm flex items-center gap-1.5">
-                      {recoveryResult.is_emergency ? (
-                        <>
-                          <AlertTriangle
-                            strokeWidth={1.35}
-                            className="w-4 h-4 text-rose-600"
-                          />
-                          <span>CRITICAL COMPLICATION ALERT TRIGGERED</span>
-                        </>
-                      ) : (
-                        <>
-                          <CheckCircle2
-                            strokeWidth={1.35}
-                            className="w-4 h-4 text-emerald-600"
-                          />
-                          <span>Routine Recovery Progress</span>
-                        </>
-                      )}
-                    </span>
-                    <span className="text-sm font-mono">
-                      {recoveryResult.severity_level}
-                    </span>
-                  </div>
-                  <p className="font-medium leading-relaxed">
-                    {recoveryResult.clinical_rationale}
-                  </p>
-                  <div className="pt-1">
-                    <strong>Patient Directive:</strong>{" "}
-                    {recoveryResult.patient_advice}
-                  </div>
+                  <h4 className="font-medium">
+                    Check-in saved · awaiting care team review
+                  </h4>
+                  <p>{recoveryResult.clinical_rationale}</p>
+                  <p>{recoveryResult.patient_advice}</p>
                 </div>
               )}
 
@@ -1877,7 +1852,7 @@ export function CaseDetailClient({
 
                 <button
                   type="submit"
-                  disabled={checkingRecovery}
+                  disabled={checkingRecovery || currentStageIndex < 7}
                   className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-medium text-sm flex items-center gap-1.5  cursor-pointer"
                 >
                   {checkingRecovery
@@ -1905,27 +1880,18 @@ export function CaseDetailClient({
                 </p>
               </div>
 
+              {currentStageIndex < 7 && (
+                <p className="text-sm text-slate-500">
+                  You can share feedback after treatment starts and a hospital
+                  plan has been accepted.
+                </p>
+              )}
               {reviewResult && (
                 <div
-                  className={`p-4 rounded-xl border text-sm space-y-1.5 ${
-                    reviewResult.approved
-                      ? "bg-emerald-50 border-emerald-200 text-emerald-900"
-                      : "bg-amber-50 border-amber-200 text-amber-900"
-                  }`}
+                  role="status"
+                  className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm"
                 >
-                  <div className="font-medium text-sm">
-                    Moderation Status: {reviewResult.moderation_status} (Score:{" "}
-                    {reviewResult.authenticity_score}/100)
-                  </div>
-                  <p>
-                    {reviewResult.approved
-                      ? "Your review complies with IMC 2002 ethics and has been published."
-                      : "Your review contained superlatives and was queued for editor sanitation."}
-                  </p>
-                  <div className="pt-1">
-                    <strong>Sanitized Version:</strong>{" "}
-                    {reviewResult.suggested_clean_text}
-                  </div>
+                  Your feedback was saved and is awaiting review.
                 </div>
               )}
 
@@ -1938,7 +1904,7 @@ export function CaseDetailClient({
                     <input
                       type="text"
                       value={reviewHospital}
-                      onChange={(e) => setReviewHospital(e.target.value)}
+                      readOnly
                       className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                     />
                   </div>
@@ -1978,7 +1944,11 @@ export function CaseDetailClient({
 
                 <button
                   type="submit"
-                  disabled={submittingReview}
+                  disabled={
+                    submittingReview ||
+                    currentStageIndex < 7 ||
+                    !quotes.some((q) => q.status === "accepted")
+                  }
                   className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-medium text-sm flex items-center gap-1.5  cursor-pointer"
                 >
                   {submittingReview

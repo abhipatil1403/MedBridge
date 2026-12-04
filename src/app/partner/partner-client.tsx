@@ -1,71 +1,188 @@
 "use client";
-
-import { useState, useEffect } from "react";
-import { LogisticsTask } from "@/types/database";
-import { Truck, Languages, CheckCircle2, Lock } from "lucide-react";
-import { PriceDisplay } from "@/components/price-display";
+import { useEffect, useState } from "react";
+import { EditorialDialog } from "@/components/editorial-dialog";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
+import { responseJson } from "@/lib/http-response";
+import { PriceDisplay } from "@/components/price-display";
 
+type Task = {
+  id: string;
+  case_id: string;
+  partner_id: string | null;
+  task_type: string;
+  patient_display_name: string;
+  city: string;
+  language_required: string | null;
+  scheduled_at: string | null;
+  flight_number?: string | null;
+  terminal?: string | null;
+  hotel?: string | null;
+  pickup_or_venue_details?: string | null;
+  payout_amount_usd: number | null;
+  status: string;
+};
+type Partner = { id: string; full_name: string; is_active: boolean };
 export function PartnerClient({
   initialTasks,
+  canManage = false,
+  partners = [],
+  bookedCases = [],
 }: {
-  initialTasks: LogisticsTask[];
+  initialTasks: Task[];
+  canManage?: boolean;
+  partners?: Partner[];
+  bookedCases?: { id: string; case_number: string }[];
 }) {
-  const [feedback, setFeedback] = useState("");
-  const [savingTaskId, setSavingTaskId] = useState<string | null>(null);
-  const [tasks, setTasks] = useState<LogisticsTask[]>(initialTasks);
-  useRealtimeSync(["logistics_tasks"]);
-  const [statusFilter, setStatusFilter] = useState<
-    "all" | "assigned" | "en_route" | "completed" | "delayed"
-  >("all");
-
-  const updateStatus = async (
-    taskId: string,
-    newStatus: "assigned" | "en_route" | "completed",
-  ) => {
-    if (savingTaskId) return;
-    setSavingTaskId(taskId);
-    setFeedback("");
-    try {
-      const response = await fetch("/api/partner/task-status", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ taskId, status: newStatus }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Task update failed");
-      setTasks((prev) =>
-        prev.map((t) =>
-          t.id === taskId ? { ...t, status: result.task.status } : t,
-        ),
-      );
-    } catch (err) {
-      setFeedback(err instanceof Error ? err.message : "Task update failed");
-    } finally {
-      setSavingTaskId(null);
-    }
-  };
-
-  const filteredTasks = tasks.filter((t) =>
-    statusFilter === "all" ? true : t.status === statusFilter,
-  );
-
+  const [tasks, setTasks] = useState(initialTasks),
+    [filter, setFilter] = useState("all"),
+    [error, setError] = useState(""),
+    [notice, setNotice] = useState(""),
+    [busy, setBusy] = useState<string | null>(null),
+    [editing, setEditing] = useState<Task | null>(null),
+    [caseId, setCaseId] = useState("");
+  const [draft, setDraft] = useState({
+    partnerId: "",
+    scheduledAt: "",
+    flightNumber: "",
+    terminal: "",
+    hotel: "",
+    instructions: "",
+    payoutUsd: "",
+  });
   useEffect(() => setTasks(initialTasks), [initialTasks]);
-
+  useRealtimeSync(["logistics_tasks"]);
+  const shown = tasks.filter((t) => {
+    if (filter === "all") return true;
+    if (filter === "unassigned") return !t.partner_id;
+    if (filter === "assigned") return !!t.partner_id && t.status === "assigned";
+    return t.status === filter;
+  });
+  const partnerName = (id: string | null) =>
+    partners.find((p) => p.id === id)?.full_name ||
+    (id ? "Assigned partner" : "Unassigned");
+  function edit(t: Task) {
+    setError("");
+    setEditing(t);
+    const d = t.scheduled_at ? new Date(t.scheduled_at) : null;
+    setDraft({
+      partnerId: t.partner_id || "",
+      scheduledAt: d
+        ? new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+            .toISOString()
+            .slice(0, 16)
+        : "",
+      flightNumber: t.flight_number || "",
+      terminal: t.terminal || "",
+      hotel: t.hotel || "",
+      instructions: t.pickup_or_venue_details || "",
+      payoutUsd: t.payout_amount_usd == null ? "" : String(t.payout_amount_usd),
+    });
+  }
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editing || busy) return;
+    setBusy(editing.id);
+    setError("");
+    try {
+      const data = await responseJson(
+        await fetch("/api/transport/assignment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...draft,
+            taskId: editing.id,
+            scheduledAt: draft.scheduledAt
+              ? new Date(draft.scheduledAt).toISOString()
+              : null,
+          }),
+        }),
+      );
+      setTasks((old) =>
+        old.map((t) => (t.id === editing.id ? { ...t, ...data.task } : t)),
+      );
+      setEditing(null);
+      setNotice(
+        data.task.partner_id
+          ? "Assignment saved and the partner notified."
+          : "Task saved without an assigned partner.",
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not save assignment.");
+    } finally {
+      setBusy(null);
+    }
+  }
+  async function update(t: Task, status: string) {
+    if (busy) return;
+    setBusy(t.id);
+    setError("");
+    try {
+      const data = await responseJson(
+        await fetch("/api/partner/task-status", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ taskId: t.id, status }),
+        }),
+      );
+      setTasks((old) =>
+        old.map((x) => (x.id === t.id ? { ...x, ...data.task } : x)),
+      );
+      setNotice("Assignment updated.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not update assignment.");
+    } finally {
+      setBusy(null);
+    }
+  }
+  async function prepare() {
+    if (!caseId || busy) return;
+    setBusy("prepare");
+    setError("");
+    try {
+      const data = await responseJson(
+        await fetch("/api/cases/dispatch-logistics", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ caseId }),
+        }),
+      );
+      setTasks((old) => [
+        ...old.filter((t) => !data.tasks.some((x: Task) => x.id === t.id)),
+        ...data.tasks,
+      ]);
+      setNotice(
+        "Travel tasks are ready. Choose a partner and confirm the schedule.",
+      );
+    } catch (e) {
+      setError(
+        e instanceof Error ? e.message : "Could not prepare travel tasks.",
+      );
+    } finally {
+      setBusy(null);
+    }
+  }
   return (
-    <div className="space-y-5">
-      {feedback && (
-        <p
-          role="status"
-          className="fixed bottom-5 left-5 right-5 z-[150] mx-auto max-w-xl rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-700 shadow-lg"
-        >
-          {feedback}
+    <div className="space-y-7">
+      {error && !editing && (
+        <p role="alert" className="rounded-lg bg-rose-50 p-4 text-rose-700">
+          {error}
+        </p>
+      )}
+      {notice && (
+        <p role="status" className="text-sm text-[#0B5C4C]">
+          {notice}
         </p>
       )}
       <div className="workspace-stats">
         <div>
-          <p>Assigned</p>
-          <strong>{tasks.filter((t) => t.status === "assigned").length}</strong>
+          <p>{canManage ? "Needs assignment" : "Assigned"}</p>
+          <strong>
+            {
+              tasks.filter((t) =>
+                canManage ? !t.partner_id : t.status === "assigned",
+              ).length
+            }
+          </strong>
         </div>
         <div>
           <p>En route</p>
@@ -82,175 +199,261 @@ export function PartnerClient({
           <strong>{tasks.filter((t) => t.status === "delayed").length}</strong>
         </div>
       </div>
-      {/* High-Density Dispatch Table */}
-      <div className="rounded-xl border border-slate-200/80 bg-white overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 text-sm">
-          <div className="font-medium text-[#0B1F3A]">
-            Assignments ({filteredTasks.length})
+      {canManage && (
+        <section className="rounded-xl border border-slate-200 p-5">
+          <h2 className="text-lg font-medium mb-2">Plan travel support</h2>
+          <p className="text-sm text-slate-500 mb-4">
+            Prepare tasks for a confirmed booking, then assign a ground partner.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <select
+              aria-label="Booking for travel support"
+              className="editorial-field flex-1 min-w-[220px]"
+              value={caseId}
+              onChange={(e) => setCaseId(e.target.value)}
+            >
+              <option value="">Choose a confirmed booking</option>
+              {bookedCases.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.case_number}
+                </option>
+              ))}
+            </select>
+            <button
+              className="editorial-button"
+              disabled={!caseId || !!busy}
+              onClick={prepare}
+            >
+              {busy === "prepare" ? "Preparing…" : "Prepare travel tasks"}
+            </button>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(
-              ["all", "assigned", "en_route", "completed", "delayed"] as const
-            ).map((filter) => (
-              <button
-                key={filter}
-                type="button"
-                onClick={() => setStatusFilter(filter)}
-                className={`px-2.5 py-1 rounded-lg text-sm font-semibold capitalize border transition cursor-pointer ${
-                  statusFilter === filter
-                    ? "bg-[#0B5C4C] text-white border-[#0B5C4C]"
-                    : "bg-[#FAFAF9] text-slate-600 border-slate-200/80 hover:border-[#0B5C4C]"
-                }`}
-              >
-                {filter === "en_route" ? "En route" : filter.replace("_", " ")}
-              </button>
-            ))}
-          </div>
+        </section>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 className="text-xl font-medium">
+          {canManage ? "All travel assignments" : "My assignments"}
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          {[
+            "all",
+            ...(canManage ? ["unassigned"] : []),
+            "assigned",
+            "en_route",
+            "completed",
+            "delayed",
+          ].map((f) => (
+            <button
+              key={f}
+              aria-pressed={filter === f}
+              onClick={() => setFilter(f)}
+              className={`rounded-full border px-3 py-2 text-sm capitalize ${filter === f ? "bg-[#e8f1ec] border-[#cddfd4] text-[#0B5C4C]" : "border-slate-200 text-slate-600"}`}
+            >
+              {f.replaceAll("_", " ")}
+            </button>
+          ))}
         </div>
-
-        {filteredTasks.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="transport-table w-full text-left text-sm">
-              <thead className="bg-[#FAFAF9] border-b border-slate-200/80 text-sm font-medium uppercase tracking-wider text-slate-500">
-                <tr>
-                  <th className="p-3.5">Task Type</th>
-                  <th className="p-3.5">Passenger</th>
-                  <th className="p-3.5">City &amp; Language</th>
-                  <th className="p-3.5">Arrival / Schedule</th>
-                  <th className="p-3.5">Flight, Terminal &amp; Drop-off</th>
-                  <th className="p-3.5">Payout</th>
-                  <th className="p-3.5">Status</th>
-                  <th className="p-3.5">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredTasks.map((task) => {
-                  const isCompleted = task.status === "completed";
-                  const isInProgress = task.status === "en_route";
-                  return (
-                    <tr key={task.id} className="hover:bg-[#FAFAF9]">
-                      <td data-label="Task" className="p-3.5">
-                        <span className="inline-flex items-center gap-1.5 font-semibold text-[#0B1F3A] capitalize">
-                          {task.task_type === "airport_pickup" ? (
-                            <Truck
-                              strokeWidth={1.35}
-                              className="w-4 h-4 text-[#0B5C4C]"
-                            />
-                          ) : (
-                            <Languages
-                              strokeWidth={1.35}
-                              className="w-4 h-4 text-[#0B5C4C]"
-                            />
-                          )}
-                          {task.task_type.replace("_", " ")}
-                        </span>
-                      </td>
-                      <td
-                        data-label="Traveler"
-                        className="p-3.5 font-medium text-[#0B1F3A]"
-                      >
-                        {task.patient_display_name}
-                      </td>
-                      <td
-                        data-label="Location"
-                        className="p-3.5 text-slate-600"
-                      >
-                        <div>{task.city}</div>
-                        <div className="text-sm text-slate-400">
-                          {task.language_required || "English"}
-                        </div>
-                      </td>
-                      <td
-                        data-label="Schedule"
-                        className="p-3.5 font-mono text-sm text-slate-500 whitespace-nowrap"
-                      >
-                        {task.scheduled_at
-                          ? new Date(task.scheduled_at).toLocaleString()
-                          : "Not scheduled"}
-                      </td>
-                      <td
-                        data-label="Travel details"
-                        className="p-3.5 text-slate-700 max-w-xs"
-                      >
-                        {task.pickup_or_venue_details}
-                      </td>
-                      <td data-label="Payout" className="p-3.5">
-                        <PriceDisplay
-                          amount={task.payout_amount_usd}
-                          size="xs"
-                          className="text-[#0B5C4C]"
-                        />
-                      </td>
-                      <td data-label="Status" className="p-3.5">
-                        <span
-                          className={`rounded-md px-2 py-0.5 text-sm font-medium uppercase ${
-                            isCompleted
-                              ? "bg-[#0B5C4C]/10 text-[#0B5C4C]"
-                              : isInProgress
-                                ? "bg-[#0B1F3A]/10 text-[#0B1F3A]"
-                                : "bg-[#D99B26]/15 text-[#9A6B11]"
-                          }`}
-                        >
-                          {task.status.replace("_", " ")}
-                        </span>
-                      </td>
-                      <td
-                        data-label="Actions"
-                        className="p-3.5 whitespace-nowrap"
-                      >
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {!isCompleted && !isInProgress && (
-                            <button
-                              type="button"
-                              disabled={savingTaskId !== null}
-                              onClick={() => updateStatus(task.id, "en_route")}
-                              className="px-2.5 py-1 rounded-lg border border-slate-200/80 bg-white hover:border-[#0B1F3A] text-[#0B1F3A] text-sm font-semibold cursor-pointer"
-                            >
-                              En Route
-                            </button>
-                          )}
-                          {!isCompleted ? (
-                            <button
-                              type="button"
-                              disabled={savingTaskId !== null || !isInProgress}
-                              onClick={() => updateStatus(task.id, "completed")}
-                              className="px-2.5 py-1 rounded-lg bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white text-sm font-semibold cursor-pointer"
-                            >
-                              Complete
-                            </button>
-                          ) : (
-                            <span className="text-[#0B5C4C] inline-flex items-center gap-1 text-sm font-semibold">
-                              <CheckCircle2
-                                strokeWidth={1.35}
-                                className="w-3.5 h-3.5"
-                              />
-                              Done
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="p-10 text-center text-sm text-slate-500">
-            {tasks.length === 0 ? (
-              <>
-                <h3 className="mb-2 text-slate-800">No assignments yet</h3>
-                <p>
-                  Your care team will add scheduled transfers and interpreter
-                  appointments here.
-                </p>
-              </>
-            ) : (
-              "No assignments match this filter."
-            )}
-          </div>
-        )}
       </div>
+      {!shown.length ? (
+        <div className="workspace-empty">
+          <h3>
+            {tasks.length
+              ? "No assignments match this filter."
+              : "No assignments yet"}
+          </h3>
+          <p className="mt-2 text-sm">
+            {canManage
+              ? "Use a confirmed booking to prepare a travel task and assign an active partner."
+              : "Your care team will add scheduled transfers and interpreter appointments here."}
+          </p>
+        </div>
+      ) : (
+        <div className="grid gap-5 xl:grid-cols-2">
+          {shown.map((t) => (
+            <article
+              key={t.id}
+              className="rounded-xl border border-slate-200 p-6 space-y-5"
+            >
+              <div className="flex flex-wrap justify-between gap-3">
+                <div>
+                  <p className="text-xs uppercase tracking-wider text-slate-500 mb-2">
+                    {t.task_type.replaceAll("_", " ")}
+                  </p>
+                  <h3>{t.patient_display_name}</h3>
+                </div>
+                <span className="text-sm text-[#0B5C4C]">
+                  {!t.partner_id
+                    ? "Needs assignment"
+                    : t.status.replaceAll("_", " ")}
+                </span>
+              </div>
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm">
+                <div>
+                  <dt className="text-slate-500">Schedule</dt>
+                  <dd className="mt-1">
+                    {t.scheduled_at
+                      ? new Date(t.scheduled_at).toLocaleString()
+                      : "To be scheduled"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500">Location & language</dt>
+                  <dd className="mt-1">
+                    {t.city} · {t.language_required || "Not specified"}
+                  </dd>
+                </div>
+                {canManage && (
+                  <div>
+                    <dt className="text-slate-500">Ground partner</dt>
+                    <dd className="mt-1">{partnerName(t.partner_id)}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt className="text-slate-500">Payout</dt>
+                  <dd className="mt-1">
+                    {t.payout_amount_usd == null ? (
+                      "To be confirmed"
+                    ) : (
+                      <PriceDisplay amount={t.payout_amount_usd} />
+                    )}
+                  </dd>
+                </div>
+              </dl>
+              <div className="border-t border-slate-100 pt-4 text-sm">
+                <p>
+                  Flight: {t.flight_number || "Not provided"} · Terminal:{" "}
+                  {t.terminal || "Not provided"}
+                </p>
+                <p className="mt-2">
+                  Stay / drop-off: {t.hotel || "Not provided"}
+                </p>
+                {t.pickup_or_venue_details && (
+                  <p className="mt-3 text-slate-600 whitespace-pre-wrap">
+                    {t.pickup_or_venue_details}
+                  </p>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-3">
+                {canManage ? (
+                  t.status !== "completed" && (
+                    <button
+                      className="editorial-button"
+                      onClick={() => edit(t)}
+                    >
+                      Manage assignment
+                    </button>
+                  )
+                ) : (
+                  <>
+                    {t.status !== "completed" && t.status !== "en_route" && (
+                      <button
+                        className="editorial-button"
+                        disabled={!!busy || !t.scheduled_at}
+                        onClick={() => update(t, "en_route")}
+                      >
+                        {busy === t.id ? "Saving…" : "Start journey"}
+                      </button>
+                    )}
+                    {["en_route", "delayed"].includes(t.status) && (
+                      <button
+                        className="editorial-button"
+                        disabled={!!busy}
+                        onClick={() => update(t, "completed")}
+                      >
+                        {busy === t.id ? "Saving…" : "Mark completed"}
+                      </button>
+                    )}
+                    {["assigned", "en_route"].includes(t.status) && (
+                      <button
+                        className="rounded-full border border-slate-200 px-4 py-2 text-sm"
+                        disabled={!!busy}
+                        onClick={() => update(t, "delayed")}
+                      >
+                        Report delay
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+      <EditorialDialog
+        open={!!editing}
+        onClose={() => setEditing(null)}
+        title="Manage travel assignment"
+        busy={!!busy}
+      >
+        <form onSubmit={save} className="space-y-4">
+          {error && (
+            <p role="alert" className="text-rose-700 text-sm">
+              {error}
+            </p>
+          )}
+          <label className="block text-sm">
+            Ground partner
+            <select
+              className="editorial-field mt-2"
+              value={draft.partnerId}
+              onChange={(e) =>
+                setDraft({ ...draft, partnerId: e.target.value })
+              }
+            >
+              <option value="">Unassigned</option>
+              {partners.map((p) => (
+                <option key={p.id} value={p.id} disabled={!p.is_active}>
+                  {p.full_name}
+                  {!p.is_active ? " (inactive)" : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-sm">
+            Scheduled time
+            <input
+              className="editorial-field mt-2"
+              type="datetime-local"
+              required={!!draft.partnerId}
+              value={draft.scheduledAt}
+              onChange={(e) =>
+                setDraft({ ...draft, scheduledAt: e.target.value })
+              }
+            />
+          </label>
+          {[
+            ["flightNumber", "Flight number"],
+            ["terminal", "Terminal"],
+            ["hotel", "Stay or drop-off"],
+            ["payoutUsd", "Agreed payout (USD)"],
+          ].map(([key, label]) => (
+            <label key={key} className="block text-sm">
+              {label}
+              <input
+                className="editorial-field mt-2"
+                type={key === "payoutUsd" ? "number" : "text"}
+                min={key === "payoutUsd" ? 0 : undefined}
+                step={key === "payoutUsd" ? "0.01" : undefined}
+                value={draft[key as keyof typeof draft]}
+                onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
+              />
+            </label>
+          ))}
+          <label className="block text-sm">
+            Pickup instructions
+            <textarea
+              className="editorial-field mt-2"
+              rows={3}
+              value={draft.instructions}
+              onChange={(e) =>
+                setDraft({ ...draft, instructions: e.target.value })
+              }
+            />
+          </label>
+          <button className="editorial-button" disabled={!!busy}>
+            {busy ? "Saving…" : "Save assignment"}
+          </button>
+        </form>
+      </EditorialDialog>
     </div>
   );
 }

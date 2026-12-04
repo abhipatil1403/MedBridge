@@ -15,11 +15,5 @@ export async function syncProviderAffiliation(
     .eq("id", profile.affiliated_hospital_id)
     .single();
   if (error || !hospital) throw new Error("Affiliated hospital not found");
-  const { data: doctors } = await supabaseAdmin
-    .from("doctors")
-    .select("*")
-    .eq("primary_hospital_id", hospital.id);
-  const doctor =
-    (doctors || []).find((d) => d.id === profile.affiliated_doctor_id) || null;
-  return { hospital, doctor, doctorIds: (doctors || []).map((d) => d.id) };
+  return { hospital, doctor: null, doctorIds: [] };
 }

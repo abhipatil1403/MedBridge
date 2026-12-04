@@ -26,11 +26,13 @@ export const getActor = cache(async function getActor() {
 });
 export async function requireRole(roles: string[]) {
   const actor = await getActor();
-  if (!actor || !roles.includes(actor.role)) throw new Error("Unauthorized");
+  if (!actor || !actor.is_active || !roles.includes(actor.role))
+    throw new Error("Unauthorized");
   return actor;
 }
 export async function patientScope() {
   const actor = await getActor();
+  if (actor && !actor.is_active) throw new Error("Unauthorized");
   if (actor?.role === "patient")
     return { patientId: actor.id, guestToken: null };
   const token = (await cookies()).get(GUEST_COOKIE)?.value;
@@ -40,7 +42,9 @@ export async function patientScope() {
 }
 export async function accessibleCase(caseId: string) {
   const actor = await getActor();
+  if (actor && !actor.is_active) throw new Error("Unauthorized");
   let query = supabaseAdmin.from("cases").select("*").eq("id", caseId);
+  if (actor && !actor.is_active) throw new Error("Unauthorized");
   if (actor?.role === "patient") query = query.eq("patient_id", actor.id);
   else if (
     !actor ||
@@ -68,6 +72,7 @@ export async function resolveInquiryPatient(input: {
   country?: string;
 }) {
   const actor = await getActor();
+  if (actor && !actor.is_active) throw new Error("Unauthorized");
   if (actor?.role === "patient")
     return { id: actor.id, guestToken: null, profile: null };
   const store = await cookies();

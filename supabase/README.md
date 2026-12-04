@@ -119,3 +119,17 @@ Route-level `loading.tsx` replacements have been removed across the app. During 
 Independent case, provider and compliance queries run concurrently after authorization, retaining the existing ownership/hospital filters. The public navigation component does not mount or fetch account state inside role workspaces.
 
 Workspace tab buttons update the URL through Next-integrated browser history because their data is already present; tab changes do not refetch the server page.
+
+### Role handoffs and review decisions
+
+Apply `migrations/202612040004_role_workflows.sql` after the earlier workflow migrations. It adds specialist descriptions and review submission metadata, and installs service-role-only actions for assignment and review. Existing assignments are preserved.
+
+Confirmed bookings create travel tasks awaiting staff assignment. Operations → Transport and Admin → Transport let staff choose an active ground partner, enter a real schedule and save travel instructions. Partner accounts see only their own assignments and can report progress. No partner, arrival date or payout is invented.
+
+New specialists and edited profile information enter the compliance queue and are held from public listings pending a decision. A reviewer can approve, revise or block; revisions update the actual profile. Patient feedback is a separate submission kind and cannot change hospital verification or profile text. Account requests retain a review history and notify the patient; recording a decision does not silently delete an account.
+
+Admin opens actual hospital workspaces by selecting a hospital, sees registered role profiles, and can decide partner applications. Application approval records a decision; a staff account still needs provisioning before it can receive assignments. Recovery check-ins are saved case messages visible to the treating hospital and care team, with provider replies returned to the patient.
+
+The assistant keeps up to 20 conversations on the current browser, separated by account and case. Closing the drawer preserves the active conversation; New chat retains earlier conversations in History. Each conversation can be deleted from History.
+
+`scripts/verify-deployment-workflow.mjs` exercises these handoffs through the real APIs with disposable fixtures, including assignment restrictions, profile revisions, recovery replies, feedback and account-request decisions. `scripts/search-history.test.ts` covers catalogue suggestions and conversation persistence.

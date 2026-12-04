@@ -60,6 +60,7 @@ export interface Hospital {
 }
 
 export interface Doctor {
+  professional_summary?: string | null;
   id: string;
   full_name: string;
   slug: string;
@@ -252,7 +253,7 @@ export interface Quote {
 export interface LogisticsTask {
   id: string;
   case_id: string;
-  partner_id: string;
+  partner_id: string | null;
   task_type:
     | "airport_pickup"
     | "interpreter"

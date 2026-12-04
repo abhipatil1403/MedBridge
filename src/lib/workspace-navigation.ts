@@ -64,3 +64,25 @@ export function navIsActive(pathname: string, search: string, href: string) {
     pathname === target.pathname || pathname.startsWith(target.pathname + "/")
   );
 }
+
+/** A loaded workspace already contains every tab's data. Other filters still navigate. */
+export function localTabDestination(current: string, destination: string) {
+  const from = new URL(current, "https://medbridge.invalid");
+  const to = new URL(destination, from);
+  if (
+    from.origin !== to.origin ||
+    from.pathname !== to.pathname ||
+    !to.searchParams.has("tab")
+  )
+    return null;
+  if (!WORKSPACE_ROOTS.includes(from.pathname.split("/")[1] as WorkspaceRoot))
+    return null;
+  const a = new URLSearchParams(from.search),
+    b = new URLSearchParams(to.search);
+  a.delete("tab");
+  b.delete("tab");
+  a.sort();
+  b.sort();
+  if (a.toString() !== b.toString() || from.hash !== to.hash) return null;
+  return to.pathname + to.search + to.hash;
+}

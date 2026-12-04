@@ -7,6 +7,81 @@ import { PriceDisplay } from "@/components/price-display";
 import { HomeCardActions } from "@/components/home-card-actions";
 import { ConsultBookingModal } from "@/components/consult-booking-modal";
 export type ListedHospital = Hospital & { cost_estimates?: CostEstimate[] };
+export function SpecialistCard({ doctor: d }: { doctor: Doctor }) {
+  const [booking, setBooking] = useState(false);
+  return (
+    <article className="specialist-card">
+      <div className="specialist-card-person">
+        <Link href={"/doctors/" + d.slug} className="shrink-0">
+          <SmartMedicalImage
+            src={d.image_url}
+            alt={d.full_name}
+            entityType="doctor"
+            aspectRatio="square"
+            wrapperClassName="h-20 w-20 rounded-2xl"
+          />
+        </Link>
+        <div className="min-w-0">
+          <p className="text-sm text-[#0B5C4C] leading-5">{d.specialty}</p>
+          <h3 className="mt-2 text-xl font-semibold leading-snug">
+            <Link href={"/doctors/" + d.slug}>{d.full_name}</Link>
+          </h3>
+        </div>
+      </div>
+      <p className="mt-5 text-sm leading-6 text-slate-600">
+        {d.qualifications || "Qualifications available on profile"}
+        {d.years_of_experience != null && (
+          <span className="block mt-1">
+            {d.years_of_experience} years of experience
+          </span>
+        )}
+      </p>
+      <p className="mt-3 text-sm leading-6 text-slate-500">
+        {[d.hospital_affiliation_name, d.city].filter(Boolean).join(" · ")}
+      </p>
+      <div className="specialist-card-footer">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-sm text-slate-500 mb-1">Video consultation</p>
+            <div className="text-lg font-medium">
+              {d.teleconsult_fee_usd != null ? (
+                <PriceDisplay amountUsd={d.teleconsult_fee_usd} size="sm" />
+              ) : (
+                "Fee on request"
+              )}
+            </div>
+          </div>
+          <button
+            onClick={() => setBooking(true)}
+            className="rounded-full bg-[#0B5C4C] px-4 py-2.5 text-sm font-medium text-white"
+          >
+            Book consult
+          </button>
+        </div>
+        <div className="mt-5 border-t border-slate-100 pt-4">
+          <HomeCardActions
+            id={d.id}
+            type="doctor"
+            name={d.full_name}
+            slug={d.slug}
+            city={d.city}
+            specialty={d.specialty}
+            imageUrl={d.image_url}
+            compact
+          />
+        </div>
+      </div>
+      {booking && (
+        <ConsultBookingModal
+          isOpen
+          onClose={() => setBooking(false)}
+          consultType="video"
+          doctor={d}
+        />
+      )}
+    </article>
+  );
+}
 export function HospitalCard({ hospital: h }: { hospital: ListedHospital }) {
   const estimates = [...(h.cost_estimates || [])]
     .filter((c) => c.min_cost_usd > 0)

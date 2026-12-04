@@ -1,6 +1,6 @@
 import { requireRole, workflowRpc } from "@/lib/workflow";
 import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
+import { getActor } from "@/lib/workflow";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { logAuditEvent } from "@/lib/audit";
 import { createNotification } from "@/lib/notifications";
@@ -67,106 +67,85 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const actor = await getActor();
+  if (!actor?.is_active)
+    return NextResponse.json(
+      { error: "Sign in to continue." },
+      { status: 401 },
+    );
+  if (!["admin", "coordinator", "case_manager"].includes(actor.role))
+    return NextResponse.json(
+      { error: "Care team access required." },
+      { status: 403 },
+    );
   try {
-    const body = await req.json();
-    const { action, quoteRequestId, caseId, hospitalId } = body;
-
-    const cookieStore = await cookies();
-    const actorId = cookieStore.get("medbridge_user_id")?.value || null;
-
-    if (action === "send_ipd_reminder") {
-      if (!quoteRequestId || !caseId) {
-        return NextResponse.json(
-          { error: "quoteRequestId and caseId are required" },
-          { status: 400 },
-        );
-      }
-
-      const [{ data: rfq }, { data: hosp }] = await Promise.all([
-        supabaseAdmin
-          .from("quote_requests")
-          .update({ updated_at: new Date().toISOString() })
-          .eq("id", quoteRequestId)
-          .select("*, case:cases(case_number, target_specialty)")
-          .single(),
-        hospitalId
-          ? supabaseAdmin
-              .from("hospitals")
-              .select("id, name")
-              .eq("id", hospitalId)
-              .maybeSingle()
-          : Promise.resolve({ data: null }),
-      ]);
-
-      const hospName = hosp?.name || "Partner Hospital";
-      const caseNum = (rfq?.case as any)?.case_number || "Active Case";
-
-      // Notify affiliated hospital provider(s)
-      if (hospitalId) {
-        const { data: providers } = await supabaseAdmin
-          .from("user_profiles")
-          .select("id")
-          .eq("affiliated_hospital_id", hospitalId);
-
-        for (const p of providers || []) {
-          await createNotification({
-            userId: p.id,
-            title: `SLA Reminder (>24h): Pending Quote for ${caseNum}`,
-            body: `MedBridge Watchdog flagged pending RFQ for ${(rfq?.case as any)?.target_specialty || "patient case"}. Please submit itemized package quote in Provider Desk.`,
-            linkUrl: "/provider",
-          });
-        }
-      }
-
-      await supabaseAdmin.from("case_messages").insert({
-        case_id: caseId,
-        sender_id: actorId,
-        sender_type: "coordinator",
-        channel: "web_chatbot",
-        message_text: `[Watchdog SLA Reminder Sent] Automated priority follow-up dispatched to ${hospName} IPD Desk regarding pending surgical quote for ${caseNum}.`,
-        ai_model_version: "watchdog-agent",
-        emergency_triggered: false,
-        clinical_refusal_triggered: false,
-      });
-
-      await logAuditEvent({
-        actorId,
-        action: "WATCHDOG_IPD_REMINDER_SENT",
-        entityType: "quote_requests",
-        entityId: quoteRequestId,
-        metadata: {
-          case_id: caseId,
-          hospital_id: hospitalId,
-          hospital_name: hospName,
-        },
-      });
-
-      return NextResponse.json({
-        success: true,
-        reminded: true,
-        hospitalName: hospName,
-      });
-    }
-
-    if (action === "stage_logistics") {
-      const actor = await requireRole(["coordinator", "case_manager", "admin"]);
+    const b = await req.json();
+    if (b.action === "stage_logistics") {
       const tasks = await workflowRpc("mb_workflow", {
         p_action: "dispatch_logistics",
         p_actor: actor.id,
-        p_payload: { caseId },
+        p_payload: { caseId: b.caseId },
       });
       return NextResponse.json({ success: true, tasks });
     }
-
-    return NextResponse.json(
-      { error: "Unknown watchdog action" },
-      { status: 400 },
+    if (b.action !== "send_ipd_reminder") throw Error("Choose a valid action.");
+    const { data: rfq, error } = await supabaseAdmin
+      .from("quote_requests")
+      .select(
+        "id,case_id,hospital_id,status,case:cases(case_number),hospital:hospitals(name)",
+      )
+      .eq("id", b.quoteRequestId)
+      .single();
+    if (
+      error ||
+      !rfq ||
+      rfq.case_id !== b.caseId ||
+      rfq.hospital_id !== b.hospitalId
+    )
+      throw Error("Hospital request not found.");
+    if (rfq.status !== "pending_hospital")
+      throw Error("This request no longer needs a hospital reply.");
+    const { data: providers, error: peopleError } = await supabaseAdmin
+      .from("user_profiles")
+      .select("id")
+      .eq("affiliated_hospital_id", rfq.hospital_id)
+      .eq("role", "provider_owner")
+      .eq("is_active", true);
+    if (peopleError) throw peopleError;
+    if (!providers?.length)
+      throw Error(
+        "This hospital has no active portal account. Contact the hospital directly or ask an administrator to link its staff account.",
+      );
+    const notices = await supabaseAdmin.from("notifications").insert(
+      providers.map((p) => ({
+        user_id: p.id,
+        title: "Hospital reply requested",
+        body:
+          "Please review the pending quote request for " +
+          (rfq.case as any)?.case_number,
+        link_url: "/provider",
+      })),
     );
-  } catch (err: any) {
-    console.error("Watchdog Action Error:", err);
+    if (notices.error) throw notices.error;
+    await logAuditEvent({
+      actorId: actor.id,
+      action: "hospital_reply_reminder_sent",
+      entityType: "quote_requests",
+      entityId: rfq.id,
+      metadata: { case_id: rfq.case_id, hospital_id: rfq.hospital_id },
+    });
+    return NextResponse.json({
+      success: true,
+      reminded: true,
+      hospitalName: (rfq.hospital as any)?.name,
+    });
+  } catch (e) {
     return NextResponse.json(
-      { error: err.message || "Watchdog action failed" },
-      { status: 500 },
+      {
+        error:
+          e instanceof Error ? e.message : "The action could not be completed.",
+      },
+      { status: 400 },
     );
   }
 }

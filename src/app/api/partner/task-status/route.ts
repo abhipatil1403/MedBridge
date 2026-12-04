@@ -36,6 +36,7 @@ export async function POST(req: NextRequest) {
       .single();
     if (
       !existing ||
+      !existing.partner_id ||
       (actor.role !== "admin" && existing.partner_id !== actor.id)
     )
       throw new Error("Unauthorized task");
@@ -51,6 +52,8 @@ export async function POST(req: NextRequest) {
       .from("logistics_tasks")
       .update({ status })
       .eq("id", taskId)
+      .eq("status", existing.status)
+      .eq("partner_id", existing.partner_id)
       .select("*")
       .single();
 

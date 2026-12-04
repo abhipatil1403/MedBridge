@@ -14,6 +14,8 @@ export const roleTables: Record<string, string[]> = {
   coordinator: workflow,
   case_manager: workflow,
   provider_owner: [
+    "case_messages",
+    "compliance_reviews",
     "cases",
     "quotes",
     "quote_requests",
@@ -24,6 +26,7 @@ export const roleTables: Record<string, string[]> = {
   ],
   local_partner: ["logistics_tasks"],
   compliance_reviewer: [
+    "audit_logs",
     "compliance_reviews",
     "compliance_queue",
     "doctors",

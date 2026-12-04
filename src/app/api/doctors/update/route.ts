@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { logAuditEvent } from "@/lib/audit";
 import { cookies } from "next/headers";
+import { queueProfileReview } from "@/lib/profile-review";
 
 export async function POST(req: NextRequest) {
   try {
@@ -28,7 +29,9 @@ export async function POST(req: NextRequest) {
 
     const { data: existing } = await supabaseAdmin
       .from("doctors")
-      .select("primary_hospital_id")
+      .select(
+        "primary_hospital_id,qualifications,professional_summary,full_name",
+      )
       .eq("id", doctorId)
       .maybeSingle();
     if (
@@ -78,17 +81,21 @@ export async function POST(req: NextRequest) {
         { status: 400 },
       );
 
+    await queueProfileReview(
+      actor.id,
+      "doctor",
+      doctorId,
+      "qualifications",
+      String(qualifications ?? existing.qualifications ?? existing.full_name),
+      "Specialist profile updated",
+      updatePayload,
+    );
     const { data: updatedDoc, error: docError } = await supabaseAdmin
       .from("doctors")
-      .update(updatePayload)
-      .eq("id", doctorId)
       .select("*")
+      .eq("id", doctorId)
       .single();
-
-    if (docError) {
-      return NextResponse.json({ error: docError.message }, { status: 500 });
-    }
-
+    if (docError) throw docError;
     await logAuditEvent({
       actorId,
       action: "DOCTOR_ROSTER_UPDATED",
