@@ -37,7 +37,10 @@ export function ConsultBookingModal({
     [saved, setSaved] = useState<any>(null);
   const request = useRef("");
   const current = availableDoctors.find((d) => d.id === docId) || doctor;
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const [zone, setZone] = useState("UTC");
+  useEffect(() => {
+    setZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  }, []);
   const video = consultType === "video";
   useEffect(() => {
     if (!isOpen) return;
