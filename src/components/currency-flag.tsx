@@ -17,6 +17,7 @@ export function CurrencyFlag({ code }: { code: string }) {
     KES: "KE",
     NGN: "NG",
     RUB: "RU",
+    SGD: "SG",
   };
   return (
     <span

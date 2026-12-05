@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "@/components/workspace-link";
 import { ArrowRight, Scale, ShieldCheck } from "lucide-react";
 import { PriceDisplay } from "@/components/price-display";
+import { CountryLabel } from "./country-label";
 
 interface BenchmarkSpec {
   key: string;
@@ -151,7 +152,7 @@ export function ProcedureCostComparisonBand() {
                       : "text-slate-600")
                   }
                 >
-                  {r.name}
+                  <CountryLabel name={r.name} />
                 </span>
                 <div className="h-5 overflow-hidden rounded-sm bg-slate-100">
                   <div

@@ -2,6 +2,7 @@
 import { TranslatedText } from "@/components/translated-text";
 import { PriceDisplay } from "./price-display";
 import { PROCEDURES_DATA } from "@/lib/cost-benchmarks";
+import { CountryLabel } from "./country-label";
 export function CostBars({
   procedureKey = "cabg",
   indiaUsd,
@@ -23,7 +24,7 @@ export function CostBars({
                 <span
                   className={index === 0 ? "text-[#0B5C4C]" : "text-slate-500"}
                 >
-                  {name}
+                  <CountryLabel name={name} />
                 </span>
                 {index === 0 && indiaUsd != null ? (
                   <PriceDisplay amountUsd={indiaUsd} size="sm" />
@@ -67,7 +68,7 @@ export function CostBars({
                 (i === 0 ? "font-medium text-[#0B5C4C]" : "text-slate-500")
               }
             >
-              {r.name}
+              <CountryLabel name={r.name} />
             </span>
             <div className="h-2 overflow-hidden rounded-full bg-slate-100">
               <div

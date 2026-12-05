@@ -46,6 +46,7 @@ const currencyCodes = [
   "kes",
   "ngn",
   "rub",
+  "sgd",
 ];
 const flagAssets = currencyCodes
   .map((code) => `/images/flags/${code}.webp`)
