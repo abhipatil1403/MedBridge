@@ -6,7 +6,13 @@ import { useCurrency, CURRENCIES } from "@/context/currency-context";
 import { CurrencyFlag } from "./currency-flag";
 import { ChevronDown, Check } from "lucide-react";
 
-export function CurrencySelector({ className = "" }: { className?: string }) {
+export function CurrencySelector({
+  className = "",
+  placement = "auto",
+}: {
+  className?: string;
+  placement?: "auto" | "up" | "down";
+}) {
   const { selectedCurrency, setCurrency, currentMeta, rates } = useCurrency();
   const [open, setOpen] = useState(false);
   const optionsId = useId();
@@ -14,12 +20,28 @@ export function CurrencySelector({ className = "" }: { className?: string }) {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const [menuOffset, setMenuOffset] = useState(0);
+  const [opensUp, setOpensUp] = useState(placement === "up");
+  const [availableHeight, setAvailableHeight] = useState(352);
   useLayoutEffect(() => {
     if (!open) return;
     const fit = () => {
       const rect = menuRef.current?.getBoundingClientRect();
       const anchor = containerRef.current?.getBoundingClientRect();
       if (!rect || !anchor) return;
+      const boundary = containerRef.current
+        ?.closest(".ai-workspace")
+        ?.getBoundingClientRect();
+      const above = anchor.top - (boundary?.top || 0);
+      const below = (boundary?.bottom || window.innerHeight) - anchor.bottom;
+      const up =
+        placement === "up" ||
+        (placement === "auto" &&
+          below < Math.min(400, rect.height) &&
+          above > below);
+      setOpensUp(up);
+      setAvailableHeight(
+        Math.max(80, Math.min(352, (up ? above : below) - 70)),
+      );
       const naturalLeft =
         document.documentElement.dir === "rtl"
           ? anchor.left
@@ -33,7 +55,7 @@ export function CurrencySelector({ className = "" }: { className?: string }) {
     fit();
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
-  }, [open]);
+  }, [open, placement]);
   useEffect(() => {
     if (open)
       containerRef.current
@@ -99,7 +121,7 @@ export function CurrencySelector({ className = "" }: { className?: string }) {
       {open && (
         <div
           ref={menuRef}
-          className="currency-menu"
+          className={"currency-menu" + (opensUp ? " opens-up" : "")}
           style={{ transform: `translateX(${menuOffset}px)` }}
           onKeyDown={(event) => {
             if (event.key === "Escape") {
@@ -141,6 +163,7 @@ export function CurrencySelector({ className = "" }: { className?: string }) {
           <div
             id={optionsId}
             className="currency-menu-options control-menu-scroll"
+            style={{ maxHeight: availableHeight }}
             role="menu"
             aria-label="Display currency"
           >

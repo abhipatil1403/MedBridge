@@ -1,6 +1,7 @@
 "use client";
 import { TranslatedText } from "@/components/translated-text";
 import { useState } from "react";
+import { Video } from "lucide-react";
 import Link from "@/components/workspace-link";
 import { Hospital, Doctor, CostEstimate } from "@/types/database";
 import { SmartMedicalImage } from "@/components/smart-image";
@@ -58,8 +59,9 @@ export function SpecialistCard({ doctor: d }: { doctor: Doctor }) {
           </div>
           <button
             onClick={() => setBooking(true)}
-            className="rounded-full bg-[#0B5C4C] px-4 py-2.5 text-sm font-medium text-white"
+            className="inline-flex items-center gap-2 rounded-full bg-[#0B5C4C] px-4 py-2.5 text-sm font-medium text-white"
           >
+            <Video size={16} strokeWidth={1.6} aria-hidden="true" />
             <TranslatedText text={"Book consult"} />
           </button>
         </div>
@@ -199,8 +201,9 @@ export function SpecialistRow({ doctor: d }: { doctor: Doctor }) {
           </p>
           <button
             onClick={() => setBooking(true)}
-            className="mt-2 text-sm font-semibold text-[#0B5C4C] underline underline-offset-4"
+            className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-[#0B5C4C] underline underline-offset-4"
           >
+            <Video size={16} strokeWidth={1.6} aria-hidden="true" />
             <TranslatedText text={"Book"} />
           </button>
         </div>

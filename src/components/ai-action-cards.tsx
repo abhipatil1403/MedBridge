@@ -5,6 +5,7 @@ import { HomeCardActions } from "./home-card-actions";
 import { PriceDisplay } from "./price-display";
 import { EditorialDialog } from "./editorial-dialog";
 import { useLanguage } from "@/context/language-context";
+import { DocumentPreviews } from "./document-previews";
 export function AiActionCards({
   cards,
   onAsk,
@@ -268,12 +269,24 @@ export function AiActionCards({
                   <p className="whitespace-pre-wrap">{c.text}</p>
                 </details>
               )}
-              <button
-                className="ai-text-button"
-                onClick={() => preview(c.storagePath)}
-              >
-                {t("Open original report")} →
-              </button>
+              {c.chatSessionId ? (
+                <DocumentPreviews
+                  files={[
+                    {
+                      id: c.id,
+                      file_name: c.name,
+                      url: `/api/ai/documents?sessionId=${c.chatSessionId}&documentId=${c.id}`,
+                    },
+                  ]}
+                />
+              ) : (
+                <button
+                  className="ai-text-button"
+                  onClick={() => preview(c.storagePath)}
+                >
+                  {t("Open original report")} →
+                </button>
+              )}
             </>
           )}
         </article>

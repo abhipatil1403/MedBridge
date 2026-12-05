@@ -2,13 +2,12 @@
 import { TranslatedText } from "@/components/translated-text";
 import { useEffect, useRef, useState } from "react";
 import Link from "@/components/workspace-link";
-import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, X, LogOut, LayoutDashboard } from "lucide-react";
 import { LanguageSelector } from "@/components/language-selector";
 import { CurrencySelector } from "@/components/currency-selector";
 import { ROLE_HOMES, canOpenWorkspace } from "@/lib/auth-navigation";
-import { usePageHeading } from "@/components/page-heading";
+import { BrandLink } from "./brand-link";
 import { bookingIdentity } from "@/lib/booking-identity";
 const WORKSPACES = [
   { role: "patient", label: "Patient", href: "/patient/cases" },
@@ -38,28 +37,6 @@ export function Navbar() {
 }
 function PublicNavbar() {
   const pathname = usePathname();
-  const { title: contentTitle } = usePageHeading();
-  const sectionTitle =
-    LINKS.find(([, href]) => pathname.startsWith(href))?.[0] ||
-    (
-      {
-        "/login": "Sign in",
-        "/signup": "Create account",
-        "/second-opinion": "Second opinion",
-        "/video-consult": "Online consultations",
-        "/travel-concierge": "Travel support",
-        "/profile": "Account",
-        "/care-packages": "Care plans",
-        "/book-flights": "Flights & stays",
-        "/ccp": "Partner application",
-        "/search": "Search",
-        "/compare": "Compare options",
-        "/privacy-policy": "Privacy policy",
-        "/terms-of-service": "Terms of service",
-        "/medical-disclaimer": "Medical disclaimer",
-      } as Record<string, string>
-    )[pathname] ||
-    contentTitle || "Your care";
   const [mobile, setMobile] = useState(false);
   const [account, setAccount] = useState(false);
   const [profile, setProfile] = useState<any>(null);
@@ -136,17 +113,7 @@ function PublicNavbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-[#FAFAF9]/90 backdrop-blur-md">
       <div className="public-navbar-inner container-custom flex h-14 items-center justify-between gap-2 sm:gap-3">
-        <NextLink
-          href="/"
-          prefetch
-          aria-label="MedBridge India"
-          className="public-navbar-brand flex shrink-0 items-center gap-2 text-base font-semibold tracking-tight text-[#0B1F3A]"
-        >
-          <img src="/medbridge-logo.webp" alt="" width="28" height="28" />
-          <span className="hidden sm:inline">
-            MedBridge <span className="text-[#0B5C4C]">India</span>
-          </span>
-        </NextLink>
+        <BrandLink />
         <nav
           aria-label="Main navigation"
           className="public-navbar-links hidden min-w-0 items-center gap-3 lg:flex"
@@ -321,24 +288,6 @@ function PublicNavbar() {
           </button>
         </div>
       </div>
-      {pathname !== "/" && (
-        <div
-          className="public-page-context container-custom"
-          aria-hidden="true"
-        >
-          <p title={contentTitle || sectionTitle}>
-            <TranslatedText
-              text={
-                /^\/(?:hospitals?|doctors?|treatments|city)\/[^/]+/.test(
-                  pathname,
-                )
-                  ? contentTitle || sectionTitle
-                  : sectionTitle
-              }
-            />
-          </p>
-        </div>
-      )}
       {mobile && (
         <nav
           aria-label="Mobile navigation"

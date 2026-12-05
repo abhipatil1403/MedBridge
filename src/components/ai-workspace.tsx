@@ -31,6 +31,7 @@ import { createClient } from "@/lib/supabase/client";
 import { careAnswer } from "@/lib/ai-answer";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 import { ROLE_HOMES } from "@/lib/auth-navigation";
+import { validateReport } from "@/lib/upload-policy";
 type Message = {
   id: string;
   role: string;
@@ -345,6 +346,7 @@ export function AiWorkspace({
     setBusy(true);
     setError("");
     try {
+      validateReport(file);
       const id = await ensure();
       const ticket = await json(
         await fetch("/api/ai/documents", {
@@ -363,7 +365,11 @@ export function AiWorkspace({
         .uploadToSignedUrl(ticket.path, ticket.token, file, {
           contentType:
             file.type ||
-            (/\.pdf$/i.test(file.name) ? "application/pdf" : "image/jpeg"),
+            (/\.pdf$/i.test(file.name)
+              ? "application/pdf"
+              : /\.txt$/i.test(file.name)
+                ? "text/plain"
+                : "image/jpeg"),
         });
       if (result.error)
         throw Error(t("Report upload failed. Please try again."));
@@ -387,11 +393,13 @@ export function AiWorkspace({
         }),
       );
       if (saved.message) setMessages((m) => [...m, saved.message]);
-      setSelectedCase(ticket.caseId);
+      if (ticket.caseId) setSelectedCase(ticket.caseId);
       await refresh();
       setPrompt(
         t(
-          "Summarise my uploaded report for hospital review and help me request quotes.",
+          actor.role === "patient"
+            ? "Summarise my uploaded report for hospital review and help me request quotes."
+            : "Summarise this report and help me organise the follow-up questions for my workspace.",
         ),
       );
     } catch (e) {
@@ -674,7 +682,6 @@ export function AiWorkspace({
             </div>
           ) : !messages.length ? (
             <div className="ai-empty">
-              <p className="ai-empty-eyebrow">{t("A clearer next step")}</p>
               <h1>{t("How can MedBridge help with your care today?")}</h1>
               <p>
                 {t(
@@ -815,8 +822,8 @@ export function AiWorkspace({
                   id={`ai-file-${compact ? "compact" : "full"}`}
                   className="sr-only"
                   type="file"
-                  accept=".pdf,.png,.jpg,.jpeg"
-                  disabled={busy || actor.role !== "patient"}
+                  accept=".pdf,.png,.jpg,.jpeg,.txt"
+                  disabled={busy || loading || !ready}
                   onChange={(e) => {
                     if (e.target.files?.[0]) void upload(e.target.files[0]);
                     e.target.value = "";
@@ -824,10 +831,10 @@ export function AiWorkspace({
                 />
               </label>
               {compact ? (
-                <CurrencySelector />
+                <CurrencySelector placement="up" />
               ) : (
                 <span className="ai-small">
-                  {t("PDF, JPG or PNG · up to 20 MB")}
+                  {t("PDF, JPG, PNG or TXT · up to 20 MB")}
                 </span>
               )}
               {busy ? (

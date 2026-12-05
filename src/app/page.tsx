@@ -24,7 +24,6 @@ import { getPublicTreatments } from "@/lib/public-catalogue";
 import type { Doctor } from "@/types/database";
 import { RealtimeAutoSync } from "@/components/realtime-auto-sync";
 import {
-  Video,
   FileText,
   HeartHandshake,
   Plane as PlaneIcon,
@@ -217,7 +216,6 @@ export default async function HomePage() {
             ))}
           </div>
           <div className="landing-consult-note">
-            <Video size={20} strokeWidth={1.3} />
             <p>
               <TranslatedText
                 text={

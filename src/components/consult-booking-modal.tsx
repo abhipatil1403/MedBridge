@@ -15,6 +15,7 @@ export function ConsultBookingModal({
   doctor,
   availableDoctors = [],
   initialActor,
+  initialNotes = "",
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -22,6 +23,7 @@ export function ConsultBookingModal({
   doctor?: Doctor | null;
   availableDoctors?: Doctor[];
   initialActor?: any;
+  initialNotes?: string;
 }) {
   const { t } = useLanguage(),
     router = useRouter();
@@ -29,7 +31,7 @@ export function ConsultBookingModal({
     [ready, setReady] = useState(!!initialActor),
     [docId, setDocId] = useState(doctor?.id || ""),
     [date, setDate] = useState(""),
-    [notes, setNotes] = useState(""),
+    [notes, setNotes] = useState(initialNotes),
     [consent, setConsent] = useState(false),
     [file, setFile] = useState<File | null>(null),
     [busy, setBusy] = useState(false),
@@ -42,6 +44,9 @@ export function ConsultBookingModal({
     setZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
   }, []);
   const video = consultType === "video";
+  useEffect(() => {
+    if (isOpen && initialNotes) setNotes(initialNotes);
+  }, [isOpen, initialNotes]);
   useEffect(() => {
     if (!isOpen) return;
     if (initialActor) {

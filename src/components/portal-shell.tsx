@@ -2,7 +2,6 @@
 import { TranslatedText } from "@/components/translated-text";
 import React, { useState, useEffect } from "react";
 import Link from "@/components/workspace-link";
-import NextLink from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   FileText,
@@ -26,7 +25,8 @@ import {
 import { LanguageSelector } from "@/components/language-selector";
 import { CurrencySelector } from "./currency-selector";
 import { NotificationBell } from "./notification-bell";
-import { navIsActive } from "@/lib/workspace-navigation";
+import { navIsActive, workspaceParent } from "@/lib/workspace-navigation";
+import { BrandLink } from "./brand-link";
 import {
   PortalHeadingContext,
   usePageHeading,
@@ -231,6 +231,7 @@ export function PortalShell({
   const { title: contentTitle } = usePageHeading();
   const search = useSearchParams();
   const role = pathname.startsWith("/admin") ? "admin" : requestedRole;
+  const parent = workspaceParent(pathname, role);
   const [doctorMode, setDoctorMode] = useState(false);
   const config = doctorMode
     ? {
@@ -364,17 +365,7 @@ export function PortalShell({
           >
             {mobile ? <X size={19} /> : <Menu size={19} />}
           </button>
-          <NextLink
-            href="/"
-            prefetch
-            aria-label="MedBridge India home"
-            className="flex items-center gap-2 shrink-0"
-          >
-            <img src="/medbridge-logo.webp" alt="" width={27} height={27} />
-            <span className="hidden sm:inline font-medium tracking-tight">
-              MedBridge <span className="text-[#0B5C4C]">India</span>
-            </span>
-          </NextLink>
+          <BrandLink />
           <span className="hidden sm:block h-5 border-l border-slate-200" />
           <h1 className="workspace-header-title" title={pageTitle}>
             <TranslatedText text={pageTitle || ""} />
@@ -517,9 +508,15 @@ export function PortalShell({
           </div>
         )}
         <main className="workspace-main">
+          {parent && (
+            <Link href={parent.href} className="workspace-return">
+              <ChevronLeft size={15} />
+              <TranslatedText text={parent.label} />
+            </Link>
+          )}
           {!hideHeading && (caseNumber || subtitle || stage || actions) && (
             <div className="workspace-page-context">
-              {caseNumber && (
+              {caseNumber && !parent && (
                 <Link href={config.home} className="workspace-back">
                   <ChevronLeft size={16} />{" "}
                   <TranslatedText text={"All cases"} />

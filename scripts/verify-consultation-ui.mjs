@@ -9,7 +9,8 @@ const base = process.env.VERIFY_BASE_URL || "http://localhost:3100",
   tag = "CONSULTCHECK" + Date.now(),
   users = [],
   cases = [],
-  files = [];
+  files = [],
+  chatFiles = [];
 const db = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY,
@@ -126,6 +127,60 @@ try {
     timezone: "Asia/Kolkata",
   });
   cases.push(first.caseId);
+  const previewBytes = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l8sAAAAASUVORK5CYII=",
+    "base64",
+  );
+  const vault = await api("/api/vault/upload-url", patient, {
+    caseId: first.caseId,
+    name: "synthetic-preview.png",
+    size: previewBytes.length,
+    category: "medical_report",
+  });
+  files.push(vault.path);
+  const uploadClient = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    { auth: { persistSession: false } },
+  );
+  assert.ifError(
+    (
+      await uploadClient.storage
+        .from("case-vault")
+        .uploadToSignedUrl(vault.path, vault.token, previewBytes, {
+          contentType: "image/png",
+        })
+    ).error,
+  );
+  const report = (
+    await api("/api/vault/upload", patient, {
+      receipt: vault.receipt,
+      analyzeWithAi: false,
+    })
+  ).document;
+  const privatePreview =
+    "/api/consultations/document?id=" +
+    first.consultationId +
+    "&documentId=" +
+    report.id;
+  const reportView = await fetch(base + privatePreview, {
+    headers: { Cookie: specialist.cookie },
+    redirect: "manual",
+  });
+  assert.equal(reportView.status, 307);
+  assert.deepEqual(
+    Buffer.from(
+      await fetch(reportView.headers.get("location")).then((r) =>
+        r.arrayBuffer(),
+      ),
+    ),
+    previewBytes,
+  );
+  await api(privatePreview, other, undefined, 404);
+  console.log(
+    "PASS actual image report upload, private preview bytes and unrelated-account denial",
+  );
+
   for (const actor of [patient, specialist, provider]) {
     const list = await api("/api/consultations", actor);
     const c = list.appointments.find((c) => c.id === first.consultationId);
@@ -185,7 +240,116 @@ try {
   console.log(
     "PASS compact header, one heading per portal, brand always links to landing, hospital list displays booking details",
   );
+
+  const brief =
+    "Second-opinion decision brief\n\nCurrent plan:\nSynthetic current plan\n\nWhat matters to me:\nDiscuss recovery\n\nQuestions for the specialist:\nSynthetic follow-up questions\n\nRecords I can share:\nImaging reports";
+  const written = await api("/api/cases/book-consult", patient, {
+    doctorId: doctor.id,
+    consultType: "written_opinion",
+    requestId: randomUUID(),
+    conditionNotes: brief,
+    timezone: "Asia/Kolkata",
+  });
+  cases.push(written.caseId);
+  const pending = (
+    await api("/api/consultations?id=" + written.consultationId, specialist)
+  ).appointment;
+  assert.equal(pending.patient_questions, brief);
+  await api("/api/consultations", specialist, {
+    id: written.consultationId,
+    action: "complete",
+    notes: "Synthetic specialist review for comparison verification.",
+  });
+  const comparison = await fetch(
+    base + "/patient/tools/appointments/" + written.consultationId,
+    { headers: { Cookie: patient.cookie } },
+  ).then((r) => r.text());
+  assert.match(comparison, /opinion-comparison/);
+  assert.match(comparison, /Synthetic current plan/);
+  assert.match(comparison, /Synthetic specialist review/);
+  assert.match(comparison, /Download decision brief/);
+  console.log(
+    "PASS persisted second-opinion brief, real specialist completion and patient comparison/export view",
+  );
+  const browserStorage = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    { auth: { persistSession: false } },
+  );
+  for (const owner of [provider, patient]) {
+    const session = (await api("/api/ai/sessions", owner, {})).session;
+    const content =
+      "Synthetic report for private attachment verification. No medical information.";
+    const ticket = await api("/api/ai/documents", owner, {
+      action: "prepare",
+      sessionId: session.id,
+      name: "synthetic-report.txt",
+      size: Buffer.byteLength(content),
+    });
+    chatFiles.push(ticket.path);
+    const upload = await browserStorage.storage
+      .from("case-documents")
+      .uploadToSignedUrl(ticket.path, ticket.token, Buffer.from(content), {
+        contentType: "text/plain",
+      });
+    assert.ifError(upload.error);
+    const payload = {
+      action: "finalize",
+      sessionId: session.id,
+      receipt: ticket.receipt,
+    };
+    const saved = await api("/api/ai/documents", owner, payload);
+    const card = saved.message.cards.find((c) => c.type === "document");
+    assert.ok(card.text.includes("Synthetic report"));
+    const history = await api("/api/ai/sessions?id=" + session.id, owner);
+    assert.ok(history.messages.some((m) => m.id === saved.message.id));
+    if (owner === provider) {
+      assert.equal(
+        ticket.caseId,
+        undefined,
+        "Staff uploads do not create patient cases",
+      );
+      const duplicate = await api("/api/ai/documents", owner, payload);
+      assert.equal(duplicate.message.id, saved.message.id);
+      const url =
+        "/api/ai/documents?sessionId=" + session.id + "&documentId=" + card.id;
+      const view = await fetch(base + url, {
+        headers: { Cookie: owner.cookie },
+        redirect: "manual",
+      });
+      assert.equal(view.status, 307);
+      assert.equal(
+        await fetch(view.headers.get("location")).then((r) => r.text()),
+        content,
+      );
+      await api(url, other, undefined, 404);
+      const otherSession = (await api("/api/ai/sessions", owner, {})).session;
+      await api(
+        "/api/ai/documents",
+        owner,
+        { ...payload, sessionId: otherSession.id },
+        403,
+      );
+    } else {
+      assert.ok(ticket.caseId);
+      const doc = await db
+        .from("case_documents")
+        .select("id,storage_bucket")
+        .eq("case_id", ticket.caseId)
+        .eq("storage_path", ticket.path)
+        .single();
+      assert.ifError(doc.error);
+      assert.equal(doc.data.storage_bucket, "case-documents");
+    }
+  }
+  console.log(
+    "PASS real signed staff/patient uploads, extracted text, retained chat history, private preview, replay ownership and duplicate safety",
+  );
 } finally {
+  if (chatFiles.length)
+    assert.ifError(
+      (await db.storage.from("case-documents").remove(chatFiles)).error,
+    );
   if (files.length)
     assert.ifError((await db.storage.from("case-vault").remove(files)).error);
   const owned = users.length

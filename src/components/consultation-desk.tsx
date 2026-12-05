@@ -18,6 +18,9 @@ import { useLanguage } from "@/context/language-context";
 import { PriceDisplay } from "./price-display";
 import { EditorialDialog } from "./editorial-dialog";
 import { ConsultBookingModal } from "./consult-booking-modal";
+import { DocumentPreviews } from "./document-previews";
+import { OpinionBriefView } from "./opinion-brief-view";
+import { parseOpinionBrief } from "@/lib/second-opinion";
 import {
   mayManageConsultation,
   roomWindow,
@@ -410,31 +413,39 @@ export function ConsultationDesk({
                     <FileText size={15} />
                     {t(patient ? "Your question" : "Patient question")}
                   </h3>
-                  <p className={detail ? "" : "consultation-question-preview"}>
-                    {c.patient_questions || t("No question provided.")}
-                  </p>
+                  {detail && parseOpinionBrief(c.patient_questions) ? (
+                    <OpinionBriefView
+                      question={c.patient_questions}
+                      summary={c.doctor_summary_notes}
+                    />
+                  ) : (
+                    <p
+                      className={detail ? "" : "consultation-question-preview"}
+                    >
+                      {parseOpinionBrief(c.patient_questions)?.questions ||
+                        c.patient_questions ||
+                        t("No question provided.")}
+                    </p>
+                  )}
                   {detail && c.case?.documents?.length > 0 && (
                     <div className="consultation-report-list">
                       <h3>{t("Medical reports")}</h3>
-                      {c.case.documents.map((doc: any) => (
-                        <a
-                          key={doc.id}
-                          href={`/api/consultations/document?id=${c.id}&documentId=${doc.id}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="ai-text-button"
-                        >
-                          {doc.file_name} ↗
-                        </a>
-                      ))}
+                      <DocumentPreviews
+                        files={c.case.documents.map((doc: any) => ({
+                          ...doc,
+                          url: `/api/consultations/document?id=${c.id}&documentId=${doc.id}`,
+                        }))}
+                      />
                     </div>
                   )}
-                  {detail && c.doctor_summary_notes && (
-                    <>
-                      <h3>{t("Specialist summary")}</h3>
-                      <p>{c.doctor_summary_notes}</p>
-                    </>
-                  )}
+                  {detail &&
+                    c.doctor_summary_notes &&
+                    !parseOpinionBrief(c.patient_questions) && (
+                      <>
+                        <h3>{t("Specialist summary")}</h3>
+                        <p>{c.doctor_summary_notes}</p>
+                      </>
+                    )}
                 </div>
                 {patient && state === "awaiting_payment" && (
                   <p className="consultation-next-step">

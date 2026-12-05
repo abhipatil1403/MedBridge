@@ -6,7 +6,6 @@ import Link from "@/components/workspace-link";
 import type { Doctor } from "@/types/database";
 import { SpecialistRow } from "./public-cards";
 import { ConsultBookingModal } from "./consult-booking-modal";
-import { PriceDisplay } from "./price-display";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 export function ConsultDirectory({
   doctors,
@@ -53,8 +52,8 @@ export function ConsultDirectory({
         <p className="text-sm text-slate-500">
           {written ? (
             <>
-              <PriceDisplay amountUsd={119} size="sm" /> per written review ·
-              delivery confirmed by your care team.
+              Written-review scope, fee and delivery date are confirmed by the
+              selected provider before you commit.
             </>
           ) : (
             "Fees shown are from the specialist catalog. Your preferred time is confirmed by the provider."

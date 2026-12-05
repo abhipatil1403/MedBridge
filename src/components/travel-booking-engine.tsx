@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useId } from "react";
+import { ServiceBrand } from "./service-brand";
 import Link from "@/components/workspace-link";
 import {
   Plane,
@@ -538,7 +539,7 @@ export function TravelBookingEngine({
                   rel="noopener noreferrer"
                   className="flex items-center justify-between border-t border-slate-200/80 py-6"
                 >
-                  <span className="text-lg font-medium">{label}</span>
+                  <ServiceBrand name={label} />
                   <span className="text-sm text-[#0B5C4C]">
                     Search flights ↗
                   </span>
@@ -710,7 +711,7 @@ export function TravelBookingEngine({
                   rel="noopener noreferrer"
                   className="flex items-center justify-between gap-4 border-t border-slate-200/80 py-6"
                 >
-                  <span className="text-lg font-medium">{label}</span>
+                  <ServiceBrand name={label} />
                   <span className="text-sm text-[#0B5C4C]">Find stays ↗</span>
                 </a>
               ))}

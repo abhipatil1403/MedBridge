@@ -8,6 +8,38 @@ export const WORKSPACE_ROOTS = [
 ] as const;
 export type WorkspaceRoot = (typeof WORKSPACE_ROOTS)[number];
 
+/** Deterministic return links work even when a detail page was opened directly. */
+export function workspaceParent(pathname: string, role: string) {
+  const appointment =
+    /^\/(?:consultations\/[^/]+|(?:patient|ops|provider|admin|compliance|partner)\/tools\/appointments\/[^/]+)$/.test(
+      pathname,
+    );
+  if (appointment) {
+    const root = pathname.split("/")[1];
+    return {
+      label: "All appointments",
+      href:
+        root === "provider" || role === "doctor"
+          ? "/provider?tab=consultations"
+          : root === "consultations"
+            ? "/consultations"
+            : `/${root}/tools/appointments`,
+    };
+  }
+  const match = pathname.match(
+    /^(\/(?:patient|ops)\/cases|\/admin\/operations|\/(?:patient|ops|provider|admin|compliance|partner)\/tools\/(?:hospitals|doctors|treatments))\/[^/]+$/,
+  );
+  if (match)
+    return {
+      label:
+        match[1].includes("cases") || match[1].includes("operations")
+          ? "All cases"
+          : "Back to directory",
+      href: match[1],
+    };
+  return null;
+}
+
 export const TOOL_NAMES: Record<string, string> = {
   appointments: "Appointments",
   hospitals: "Hospitals",

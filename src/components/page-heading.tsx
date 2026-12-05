@@ -47,6 +47,7 @@ export const usePageHeading = () => useContext(HeadingContext);
 /** Keep one semantic heading while moving its visible label into the sticky header. */
 export function PageHeading({
   children,
+  className,
 }: {
   children: ReactNode;
   className?: string;
@@ -57,5 +58,5 @@ export function PageHeading({
   useLayoutEffect(() => {
     publish(title);
   }, [publish, title]);
-  return inPortal ? null : <h1 className="sr-only">{children}</h1>;
+  return inPortal ? null : <h1 className={className}>{children}</h1>;
 }

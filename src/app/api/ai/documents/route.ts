@@ -5,18 +5,57 @@ import { signUploadTicket, readUploadTicket } from "@/lib/upload-ticket";
 import { validateReport } from "@/lib/upload-policy";
 import { extractTextFromPdf } from "@/lib/pdf-parser";
 import { redactAgentText } from "@/lib/ai-engine";
+import { staffChatDocument } from "@/lib/ai-chat-documents";
 export const maxDuration = 60;
+export async function GET(req: NextRequest) {
+  try {
+    const actor = await getAiActor();
+    const session = await ownSession(
+      actor.id,
+      req.nextUrl.searchParams.get("sessionId"),
+    );
+    const id = req.nextUrl.searchParams.get("documentId");
+    if (!id || !/^[a-f0-9-]{36}$/i.test(id))
+      throw new AiError("Report unavailable.", 404);
+    const { data, error } = await db
+      .from("ai_messages")
+      .select("cards")
+      .eq("user_id", actor.id)
+      .eq("session_id", session.id)
+      .contains("cards", JSON.stringify([{ id }]))
+      .maybeSingle();
+    const card = data?.cards?.find(
+      (c: any) => c.type === "document" && c.id === id,
+    );
+    if (
+      error ||
+      !card ||
+      !card.storagePath?.startsWith(`ai-chats/${actor.id}/${session.id}/`)
+    )
+      throw new AiError("Report unavailable.", 404);
+    const signed = await db.storage
+      .from("case-documents")
+      .createSignedUrl(card.storagePath, 60);
+    if (signed.error || !signed.data)
+      throw new AiError("Report unavailable.", 503);
+    return NextResponse.redirect(signed.data.signedUrl, {
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  } catch (e) {
+    return NextResponse.json(
+      { error: e instanceof AiError ? e.message : "Report unavailable." },
+      { status: e instanceof AiError ? e.status : 503 },
+    );
+  }
+}
 export async function POST(req: NextRequest) {
   try {
     const actor = await getAiActor(),
       b = await req.json();
-    if (actor.role !== "patient")
-      throw new AiError("Upload reports from your patient account.", 403);
     const s = await ownSession(actor.id, b.sessionId);
+    if (actor.role !== "patient") return await staffChatDocument(actor, s, b);
     if (b.action === "prepare") {
       validateReport({ name: b.name, size: b.size });
-      if (!/\.(pdf|jpe?g|png)$/i.test(b.name))
-        throw new AiError("Choose a PDF, JPG or PNG report.");
       let caseId = s.case_id;
       if (!caseId) {
         const result = await db.rpc("mb_ai_case", {
@@ -91,14 +130,16 @@ export async function POST(req: NextRequest) {
     let extracted = "",
       notice = "Report saved. Your care team can review the original file.";
     try {
-      if (/\.pdf$/i.test(ticket.name)) {
+      if (/\.(pdf|txt)$/i.test(ticket.name)) {
         const download = await db.storage
           .from("case-documents")
           .download(ticket.path);
         if (download.error || !download.data) throw Error("Report unavailable");
-        extracted = await extractTextFromPdf(
-          Buffer.from(await download.data.arrayBuffer()),
-        );
+        extracted = /\.pdf$/i.test(ticket.name)
+          ? await extractTextFromPdf(
+              Buffer.from(await download.data.arrayBuffer()),
+            )
+          : (await download.data.text()).slice(0, 12000);
       } else if (typeof b.extractedText === "string")
         extracted = b.extractedText.slice(0, 12000);
       if (
