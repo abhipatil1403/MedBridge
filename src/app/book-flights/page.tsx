@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/page-heading";
 import { TranslatedText } from "@/components/translated-text";
 import { TravelBookingEngine } from "@/components/travel-booking-engine";
 import Link from "@/components/workspace-link";
@@ -10,9 +11,9 @@ export default function Page() {
           <p className="editorial-eyebrow">
             <TranslatedText text={"Flights & stays"} />
           </p>
-          <h1 className="editorial-title">
+          <PageHeading className="editorial-title">
             <TranslatedText text={"Arrive with a plan."} />
-          </h1>
+          </PageHeading>
         </div>
         <div className="self-end">
           <p className="max-w-lg text-slate-500">

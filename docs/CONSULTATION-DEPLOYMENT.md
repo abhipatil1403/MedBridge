@@ -41,6 +41,10 @@ Tokens bind the authenticated account to the consultation and schedule version. 
 
 ## Staff and patient flow
 
+Public specialist listings are directory records, not sign-in accounts. There is no shared or default doctor password. To onboard a doctor such as Dr. Rajesh Sharma, Admin selects the exact specialist under **Appointments → Specialist accounts**, enters the doctor's own email and chooses **Invite specialist**. The invitation links that account to the specialist and hospital; the doctor sets a password and uses `/login`. Hospital providers retain their separate provider accounts. Existing doctor accounts can be linked instead of invited. The selector shows whether a profile already has a linked account.
+
+Booking opens the form immediately. A separate, private `/api/consultations/identity` check verifies the signed-in role without querying appointment history; saving still verifies the session on the server. Assigned staff see the booker's name, email, phone when supplied, question and case reference in their appointment list. Other patients and unrelated hospitals cannot access those details.
+
 1. A signed-in patient chooses a specialist, requests a preferred time and shares their question. The server creates one case and consultation request using an idempotency key. No payment is taken yet.
 2. Patient, doctor, affiliated hospital and Admin appointment views receive the request. Admin opens **Appointments → Specialist accounts** to link an existing doctor account or invite a specialist using their work email. Gmail sends a single-use invitation; the specialist sets a password and opens their workspace. An active linked specialist account is required before scheduling.
 3. The hospital or doctor offers a time. Overlapping doctor appointments are blocked transactionally. The patient reviews the time and pays; only captured, verified payment confirms the video appointment.

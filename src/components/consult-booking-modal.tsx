@@ -7,23 +7,26 @@ import { EditorialDialog } from "./editorial-dialog";
 import { PriceDisplay } from "./price-display";
 import { uploadReport, responseJson } from "@/lib/report-upload";
 import { useLanguage } from "@/context/language-context";
+import { bookingIdentity } from "@/lib/booking-identity";
 export function ConsultBookingModal({
   isOpen,
   onClose,
   consultType = "video",
   doctor,
   availableDoctors = [],
+  initialActor,
 }: {
   isOpen: boolean;
   onClose: () => void;
   consultType: "video" | "written_opinion";
   doctor?: Doctor | null;
   availableDoctors?: Doctor[];
+  initialActor?: any;
 }) {
   const { t } = useLanguage(),
     router = useRouter();
-  const [actor, setActor] = useState<any>(),
-    [ready, setReady] = useState(false),
+  const [actor, setActor] = useState<any>(initialActor),
+    [ready, setReady] = useState(!!initialActor),
     [docId, setDocId] = useState(doctor?.id || ""),
     [date, setDate] = useState(""),
     [notes, setNotes] = useState(""),
@@ -38,23 +41,35 @@ export function ConsultBookingModal({
   const video = consultType === "video";
   useEffect(() => {
     if (!isOpen) return;
+    if (initialActor) {
+      setActor(initialActor);
+      setReady(true);
+      return;
+    }
     let active = true;
     setReady(false);
-    fetch("/api/consultations", { cache: "no-store" })
-      .then(async (r) => (r.ok ? r.json() : null))
-      .then((d) => {
+    setError("");
+    bookingIdentity()
+      .then((identity) => {
         if (active) {
-          setActor(d?.actor || null);
+          setActor(identity);
           setReady(true);
         }
       })
       .catch(() => {
-        if (active) setReady(true);
+        if (active) {
+          setError(
+            t(
+              "Your sign-in could not be checked. Close this window and try again.",
+            ),
+          );
+          setReady(false);
+        }
       });
     return () => {
       active = false;
     };
-  }, [isOpen]);
+  }, [isOpen, initialActor]);
   useEffect(() => {
     if (doctor) setDocId(doctor.id);
   }, [doctor]);
@@ -135,12 +150,7 @@ export function ConsultBookingModal({
             {t("Open appointment")} →
           </button>
         </div>
-      ) : !ready ? (
-        <div
-          className="animate-pulse h-32 rounded-xl bg-slate-100"
-          aria-label={t("Loading account")}
-        />
-      ) : !actor ? (
+      ) : ready && !actor ? (
         <div className="space-y-5">
           <p>
             {t(
@@ -162,7 +172,7 @@ export function ConsultBookingModal({
             {t("Sign in to continue")} →
           </Link>
         </div>
-      ) : actor.role !== "patient" ? (
+      ) : ready && actor.role !== "patient" ? (
         <p>
           {t(
             "Use a patient account to book a consultation. Staff can manage appointments in their workspace.",
@@ -201,8 +211,14 @@ export function ConsultBookingModal({
               )}
             </div>
           )}
-          <p className="text-sm text-slate-500">
-            {t("Booking as")} <strong>{actor.full_name}</strong>.{" "}
+          <p className="text-sm text-slate-500" aria-live="polite">
+            {ready ? (
+              <>
+                {t("Booking as")} <strong>{actor?.full_name}</strong>.{" "}
+              </>
+            ) : (
+              t("You can fill in your request while we check your sign-in. ")
+            )}
             {t(
               "Emails and reminders use the email address on your signed-in account.",
             )}
@@ -269,7 +285,7 @@ export function ConsultBookingModal({
           </p>
           <button
             className="editorial-button w-full"
-            disabled={busy || !current}
+            disabled={busy || !current || !ready}
           >
             {t(busy ? "Saving request…" : "Request consultation")} →
           </button>

@@ -1,4 +1,6 @@
 "use client";
+import { PageHeading } from "@/components/page-heading";
+
 import { TranslatedText, LocalizedInput } from "@/components/translated-text";
 import { useState } from "react";
 import { PROCEDURES_DATA } from "@/lib/cost-benchmarks";
@@ -39,9 +41,9 @@ export function CostComparisonClient({
         <p className="editorial-eyebrow">
           <TranslatedText text={"Plan with clarity"} />
         </p>
-        <h1 className="editorial-title">
+        <PageHeading className="editorial-title">
           <TranslatedText text={"The full cost of care."} />
-        </h1>
+        </PageHeading>
         <p className="mt-5 text-slate-500">
           <TranslatedText
             text={

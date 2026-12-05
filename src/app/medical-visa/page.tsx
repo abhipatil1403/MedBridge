@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/page-heading";
 import { TranslatedText } from "@/components/translated-text";
 import { VisaChecklist } from "@/components/visa-checklist";
 export const metadata = { title: "Medical visa checklist | MedBridge India" };
@@ -8,9 +9,9 @@ export default function Page() {
         <p className="editorial-eyebrow">
           <TranslatedText text={"Visa & travel"} />
         </p>
-        <h1 className="editorial-title">
+        <PageHeading className="editorial-title">
           <TranslatedText text={"Prepare for your journey."} />
-        </h1>
+        </PageHeading>
         <p className="mt-5 text-slate-500">
           <TranslatedText
             text={

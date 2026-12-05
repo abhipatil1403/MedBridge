@@ -1,4 +1,6 @@
 "use client";
+import { PageHeading } from "@/components/page-heading";
+
 import { useState, useEffect, useCallback } from "react";
 import Link from "@/components/workspace-link";
 import { X } from "lucide-react";
@@ -114,7 +116,7 @@ export function CompareClient({
       {!compact && (
         <header>
           <p className="editorial-eyebrow">Your shortlist</p>
-          <h1 className="editorial-title">Make the choice clearer.</h1>
+          <PageHeading className="editorial-title">Make the choice clearer.</PageHeading>
           <p className="mt-3 text-slate-500">
             Compare up to four hospitals or specialists.
           </p>

@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/page-heading";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { HospitalCard, SpecialistRow } from "@/components/public-cards";
 import { PackageRows } from "@/components/provider-detail";
@@ -58,7 +59,7 @@ export default async function Page({
     <div className="editorial-page">
       <header className="mb-10">
         <p className="editorial-eyebrow">Find your care</p>
-        <h1 className="editorial-title">Explore the directory.</h1>
+        <PageHeading className="editorial-title">Explore the directory.</PageHeading>
       </header>
       <form className="mb-10 flex flex-wrap gap-3">
         <input

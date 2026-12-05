@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/page-heading";
 import { TranslatedText } from "@/components/translated-text";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { DoctorsDirectoryClient } from "./doctors-client";
@@ -40,9 +41,9 @@ export default async function DoctorsPage({
           <p className="editorial-eyebrow">
             <TranslatedText text={"Find your specialist"} />
           </p>
-          <h1 className="editorial-title">
+          <PageHeading className="editorial-title">
             <TranslatedText text={"A specialist you can speak to."} />
-          </h1>
+          </PageHeading>
           <p>
             <TranslatedText
               text={"Compare experience, credentials and consultation fees."}

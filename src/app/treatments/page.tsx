@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/page-heading";
 import { TranslatedText } from "@/components/translated-text";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getPublicTreatments } from "@/lib/public-catalogue";
@@ -24,9 +25,9 @@ export default async function Page() {
         <p className="editorial-eyebrow">
           <TranslatedText text={"Treatments & pricing"} />
         </p>
-        <h1 className="editorial-title">
+        <PageHeading className="editorial-title">
           <TranslatedText text={"Explore treatments"} />
-        </h1>
+        </PageHeading>
         <p className="mt-5 text-slate-500">
           <TranslatedText
             text={

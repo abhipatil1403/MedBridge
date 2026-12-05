@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/page-heading";
 import { notFound } from "next/navigation";
 import Link from "@/components/workspace-link";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -49,11 +50,11 @@ export default async function Page({
       <header className="grid items-center gap-10 lg:grid-cols-2">
         <div>
           <p className="editorial-eyebrow">India care hubs</p>
-          <h1 className="editorial-title">
+          <PageHeading className="editorial-title">
             Find your care
             <br />
             in {city.name}.
-          </h1>
+          </PageHeading>
           <p className="mt-5 text-slate-500">
             Explore hospitals, specialists and travel options in one place.
           </p>

@@ -853,11 +853,11 @@ export function ProviderClient({
       {/* TAB 3: TELECONSULTATIONS & SECOND OPINIONS */}
       {activeTab === "consultations" && (
         <div className="space-y-5">
-          <ProviderCheckins messages={checkins} />
           <ConsultationDesk
             actor={actor}
             initialAppointments={teleconsultations}
           />
+          {checkins.length > 0 && <ProviderCheckins messages={checkins} />}
         </div>
       )}
 

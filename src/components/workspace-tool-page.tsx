@@ -100,7 +100,11 @@ export async function WorkspaceToolPage({
   return (
     <PortalShell
       role={workspaceActor.role === "doctor" ? "doctor" : CONFIG[root].role}
-      title={TOOL_NAMES[tool]}
+      title={
+        tool === "appointments" && slug
+          ? "Appointment details"
+          : TOOL_NAMES[tool]
+      }
       hideHeading={!["visa", "appointments"].includes(tool)}
     >
       <div className="workspace-tool" data-tool={tool} data-detail={!!slug}>

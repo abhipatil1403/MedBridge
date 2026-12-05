@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/page-heading";
 import Link from "@/components/workspace-link";
 import { SmartMedicalImage } from "@/components/smart-image";
 import { QuoteButton } from "@/components/provider-detail";
@@ -8,10 +9,10 @@ export default function Page() {
       <header className="grid items-center gap-12 lg:grid-cols-2">
         <div>
           <p className="editorial-eyebrow">Care beyond the hospital</p>
-          <h1 className="editorial-title">
+          <PageHeading className="editorial-title">
             A simpler arrival.
             <br />A supported stay.
-          </h1>
+          </PageHeading>
           <p className="my-6 max-w-lg text-slate-500">
             Plan airport transfers, interpretation and accommodation around your
             treatment.

@@ -1,4 +1,6 @@
 "use client";
+import { PageHeading } from "@/components/page-heading";
+
 import { TranslatedText, LocalizedInput } from "@/components/translated-text";
 import { useEffect, useState } from "react";
 import Link from "@/components/workspace-link";
@@ -23,9 +25,9 @@ export default function Page() {
         <p className="editorial-eyebrow">
           <TranslatedText text={"Your care workspace"} />
         </p>
-        <h1>
+        <PageHeading>
           <TranslatedText text={"Create an account"} />
-        </h1>
+        </PageHeading>
         <p className="auth-description">
           <TranslatedText text={"Keep your treatment planning in one place."} />
         </p>

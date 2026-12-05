@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/page-heading";
 import Link from "@/components/workspace-link";
 import {
   ShieldCheck,
@@ -41,9 +42,9 @@ export default function PrivacyPolicyPage() {
             <ShieldCheck strokeWidth={1.35} className="w-3.5 h-3.5" />
             <span>DPDP Act 2023 & HIPAA Compliant</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-medium text-[#0B1F3A] tracking-tight">
+          <PageHeading className="text-3xl sm:text-4xl font-medium text-[#0B1F3A] tracking-tight">
             Patient Privacy Policy & Health Data Protection
-          </h1>
+          </PageHeading>
           <p className="text-sm text-slate-600 leading-relaxed max-w-2xl">
             Effective Date: November 20, 2026 · MedBridge India Technologies
             Pvt. Ltd., New Delhi, India.

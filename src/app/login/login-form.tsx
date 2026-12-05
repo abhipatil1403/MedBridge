@@ -1,4 +1,6 @@
 "use client";
+import { PageHeading } from "@/components/page-heading";
+
 import { TranslatedText, LocalizedInput } from "@/components/translated-text";
 import { useEffect, useRef, useState } from "react";
 import Link from "@/components/workspace-link";
@@ -84,9 +86,9 @@ export default function LoginForm({
         <p className="editorial-eyebrow">
           <TranslatedText text={"Welcome back"} />
         </p>
-        <h1>
+        <PageHeading>
           <TranslatedText text={"Sign in"} />
-        </h1>
+        </PageHeading>
       </header>
       <form
         className="auth-form"

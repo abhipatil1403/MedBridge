@@ -83,7 +83,9 @@ export default async function ProviderPortalPage({
       .order("created_at", { ascending: false }),
     supabaseAdmin
       .from("teleconsultations")
-      .select("*, doctor:doctors(*), patient:user_profiles(*), case:cases(*)")
+      .select(
+        "*, doctor:doctors(id,full_name,specialty), hospital:hospitals(id,name), patient:user_profiles!patient_id(id,full_name,email,phone,country), case:cases(id,case_number)",
+      )
       .eq("hospital_id", hospId)
       .order("created_at", { ascending: false }),
     supabaseAdmin

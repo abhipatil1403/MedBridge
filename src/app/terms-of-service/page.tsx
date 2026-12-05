@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/page-heading";
 import Link from "@/components/workspace-link";
 import {
   FileText,
@@ -39,9 +40,9 @@ export default function TermsOfServicePage() {
             <Scale strokeWidth={1.35} className="w-3.5 h-3.5" />
             <span>Facilitation Agreement</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-medium text-[#0B1F3A] tracking-tight">
+          <PageHeading className="text-3xl sm:text-4xl font-medium text-[#0B1F3A] tracking-tight">
             Terms of Service & Medical Travel Facilitation
-          </h1>
+          </PageHeading>
           <p className="text-sm text-slate-600 leading-relaxed max-w-2xl">
             Last Updated: November 20, 2026 · Governing all international
             patient inquiries, quotes, and care coordination on MedBridge India.

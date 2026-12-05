@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/page-heading";
 import { TranslatedText } from "@/components/translated-text";
 import { notFound } from "next/navigation";
 import Link from "@/components/workspace-link";
@@ -64,7 +65,7 @@ export default async function Page({
         <p className="editorial-eyebrow">
           <TranslatedText text={"Treatment planning"} />
         </p>
-        <h1 className="editorial-title">{name}</h1>
+        <PageHeading className="editorial-title">{name}</PageHeading>
         <p className="mt-5 text-slate-500">
           <TranslatedText
             text={

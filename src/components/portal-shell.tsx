@@ -27,6 +27,10 @@ import { LanguageSelector } from "@/components/language-selector";
 import { CurrencySelector } from "./currency-selector";
 import { NotificationBell } from "./notification-bell";
 import { navIsActive } from "@/lib/workspace-navigation";
+import {
+  PortalHeadingContext,
+  usePageHeading,
+} from "@/components/page-heading";
 export type PortalRole =
   | "doctor"
   | "patient"
@@ -224,6 +228,7 @@ export function PortalShell({
   }[];
 }) {
   const pathname = usePathname();
+  const { title: contentTitle } = usePageHeading();
   const search = useSearchParams();
   const role = pathname.startsWith("/admin") ? "admin" : requestedRole;
   const [doctorMode, setDoctorMode] = useState(false);
@@ -234,6 +239,32 @@ export function PortalShell({
         items: [{ label: "Appointments", href: "/provider", icon: PhoneCall }],
       }
     : NAV[role];
+  const currentTab =
+    search.get("tab") ||
+    (role === "provider_owner"
+      ? "rfps"
+      : role === "compliance_reviewer"
+        ? "superlatives"
+        : "");
+  const selectedPage = [...config.items]
+    .sort((a, b) => Number(b.href.includes("?")) - Number(a.href.includes("?")))
+    .find((item) =>
+      navIsActive(
+        pathname,
+        search.toString() || "tab=" + currentTab,
+        item.href,
+      ),
+    );
+  const pageTitle =
+    pathname === "/provider"
+      ? doctorMode || role === "doctor"
+        ? "Appointments"
+        : selectedPage?.label || "Quote requests"
+      : pathname === config.home
+        ? selectedPage?.label || title
+        : hideHeading && /\/tools\/[^/]+\/[^/]+$/.test(pathname) && contentTitle
+          ? contentTitle
+          : title;
   const [collapsed, setCollapsed] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [account, setAccount] = useState(false);
@@ -334,8 +365,9 @@ export function PortalShell({
             {mobile ? <X size={19} /> : <Menu size={19} />}
           </button>
           <NextLink
-            href={config.home}
-            aria-label="MedBridge workspace"
+            href="/"
+            prefetch
+            aria-label="MedBridge India home"
             className="flex items-center gap-2 shrink-0"
           >
             <img src="/medbridge-logo.webp" alt="" width={27} height={27} />
@@ -344,9 +376,9 @@ export function PortalShell({
             </span>
           </NextLink>
           <span className="hidden sm:block h-5 border-l border-slate-200" />
-          <span className="truncate text-sm text-slate-600">
-            <TranslatedText text={config.title || ""} />
-          </span>
+          <h1 className="workspace-header-title" title={pageTitle}>
+            <TranslatedText text={pageTitle || ""} />
+          </h1>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <LanguageSelector />
@@ -485,8 +517,8 @@ export function PortalShell({
           </div>
         )}
         <main className="workspace-main">
-          {!hideHeading && (
-            <div className="portal-page-heading">
+          {!hideHeading && (caseNumber || subtitle || stage || actions) && (
+            <div className="workspace-page-context">
               {caseNumber && (
                 <Link href={config.home} className="workspace-back">
                   <ChevronLeft size={16} />{" "}
@@ -495,12 +527,9 @@ export function PortalShell({
               )}
               <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-5">
                 <div className="min-w-0">
-                  <p className="workspace-eyebrow">
-                    {caseNumber || config.title}
-                  </p>
-                  <h1>
-                    <TranslatedText text={title || ""} />{" "}
-                  </h1>
+                  {caseNumber && (
+                    <p className="workspace-case-reference">{caseNumber}</p>
+                  )}
                   {subtitle && (
                     <p className="workspace-subtitle">
                       <TranslatedText text={subtitle || ""} />{" "}
@@ -518,7 +547,9 @@ export function PortalShell({
               </div>
             </div>
           )}
-          <div className="workspace-content">{children}</div>
+          <PortalHeadingContext.Provider value={true}>
+            <div className="workspace-content">{children}</div>
+          </PortalHeadingContext.Provider>
         </main>
       </div>
     </div>

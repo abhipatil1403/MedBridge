@@ -8,6 +8,8 @@ import { ChevronDown, Menu, X, LogOut, LayoutDashboard } from "lucide-react";
 import { LanguageSelector } from "@/components/language-selector";
 import { CurrencySelector } from "@/components/currency-selector";
 import { ROLE_HOMES, canOpenWorkspace } from "@/lib/auth-navigation";
+import { usePageHeading } from "@/components/page-heading";
+import { bookingIdentity } from "@/lib/booking-identity";
 const WORKSPACES = [
   { role: "patient", label: "Patient", href: "/patient/cases" },
   { role: "coordinator", label: "Operations", href: "/ops/cases" },
@@ -36,6 +38,26 @@ export function Navbar() {
 }
 function PublicNavbar() {
   const pathname = usePathname();
+  const { title: contentTitle } = usePageHeading();
+  const sectionTitle =
+    LINKS.find(([, href]) => pathname.startsWith(href))?.[0] ||
+    (
+      {
+        "/login": "Sign in",
+        "/signup": "Create account",
+        "/second-opinion": "Second opinion",
+        "/profile": "Account",
+        "/care-packages": "Care plans",
+        "/book-flights": "Flights & stays",
+        "/ccp": "Partner application",
+        "/search": "Search",
+        "/compare": "Compare options",
+        "/privacy-policy": "Privacy policy",
+        "/terms-of-service": "Terms of service",
+        "/medical-disclaimer": "Medical disclaimer",
+      } as Record<string, string>
+    )[pathname] ||
+    "Your care";
   const [mobile, setMobile] = useState(false);
   const [account, setAccount] = useState(false);
   const [profile, setProfile] = useState<any>(null);
@@ -45,6 +67,10 @@ function PublicNavbar() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let active = true;
+    // Warm a single lightweight booking check while the visitor browses.
+    const bookingWarmup = window.setTimeout(() => {
+      void bookingIdentity().catch(() => {});
+    }, 500);
     const auth = async () => {
       try {
         const r = await fetch("/api/auth/current-user");
@@ -70,6 +96,7 @@ function PublicNavbar() {
     window.addEventListener("medbridge_compare_updated", compare);
     window.addEventListener("storage", compare);
     return () => {
+      window.clearTimeout(bookingWarmup);
       active = false;
       window.removeEventListener("medbridge_auth_changed", auth);
       window.removeEventListener("medbridge_compare_updated", compare);
@@ -109,6 +136,7 @@ function PublicNavbar() {
       <div className="public-navbar-inner container-custom flex h-14 items-center justify-between gap-2 sm:gap-3">
         <NextLink
           href="/"
+          prefetch
           aria-label="MedBridge India"
           className="public-navbar-brand flex shrink-0 items-center gap-2 text-base font-semibold tracking-tight text-[#0B1F3A]"
         >
@@ -291,6 +319,24 @@ function PublicNavbar() {
           </button>
         </div>
       </div>
+      {pathname !== "/" && (
+        <div
+          className="public-page-context container-custom"
+          aria-hidden="true"
+        >
+          <p title={contentTitle || sectionTitle}>
+            <TranslatedText
+              text={
+                /^\/(?:hospitals?|doctors?|treatments|city)\/[^/]+/.test(
+                  pathname,
+                )
+                  ? contentTitle || sectionTitle
+                  : sectionTitle
+              }
+            />
+          </p>
+        </div>
+      )}
       {mobile && (
         <nav
           aria-label="Mobile navigation"

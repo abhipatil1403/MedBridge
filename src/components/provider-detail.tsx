@@ -1,4 +1,6 @@
 "use client";
+import { PageHeading } from "@/components/page-heading";
+
 import { TranslatedText } from "@/components/translated-text";
 import { useState } from "react";
 import Link from "@/components/workspace-link";
@@ -154,7 +156,7 @@ export function HospitalDetail({
           <p className="editorial-eyebrow">
             {h.city}, {h.country || "India"}
           </p>
-          <h1 className="editorial-title">{h.name}</h1>
+          <PageHeading className="editorial-title">{h.name}</PageHeading>
           <p className="mt-5 max-w-xl leading-relaxed text-slate-500">
             {h.summary}
           </p>
@@ -338,7 +340,7 @@ export function DoctorDetail({ doctor: d }: { doctor: Doctor }) {
             />
             <div>
               <p className="editorial-eyebrow">{d.specialty}</p>
-              <h1 className="editorial-title">{d.full_name}</h1>
+              <PageHeading className="editorial-title">{d.full_name}</PageHeading>
               <p className="mt-3 text-slate-500">{d.qualifications}</p>
               <p className="mt-2 text-sm text-slate-500">
                 {d.hospital_affiliation_name}

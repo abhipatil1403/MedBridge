@@ -2,7 +2,17 @@
 import { useEffect, useState, useCallback } from "react";
 import Link from "@/components/workspace-link";
 import { useRouter } from "next/navigation";
-import { Calendar, Video, CreditCard, Clock } from "lucide-react";
+import {
+  Calendar,
+  Video,
+  CreditCard,
+  Clock,
+  UserRound,
+  Mail,
+  Phone,
+  FileText,
+  Search,
+} from "lucide-react";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 import { useLanguage } from "@/context/language-context";
 import { PriceDisplay } from "./price-display";
@@ -28,7 +38,11 @@ function loadCheckout() {
 }
 const dateTime = (value: string, zone = "UTC") =>
   value && Number.isFinite(Date.parse(value))
-    ? new Date(value).toLocaleString("en", { timeZone: zone })
+    ? new Date(value).toLocaleString("en", {
+        timeZone: zone,
+        dateStyle: "medium",
+        timeStyle: "short",
+      })
     : value || "Not confirmed";
 export function ConsultationDesk({
   initialAppointments,
@@ -60,6 +74,34 @@ export function ConsultationDesk({
     [linkDoc, setLinkDoc] = useState(""),
     [linkAccount, setLinkAccount] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const filtered = items.filter((c) => {
+    const state = c.workflow_state || c.status;
+    return (
+      (statusFilter === "all" || state === statusFilter) &&
+      [
+        c.patient?.full_name,
+        c.patient?.email,
+        c.doctor?.full_name,
+        c.case?.case_number,
+        c.patient_questions,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(query.toLowerCase())
+    );
+  });
+  const statusLabel = (state: string) =>
+    ({
+      requested: "Needs scheduling",
+      awaiting_payment: "Awaiting payment",
+      scheduled: "Confirmed",
+      confirmed: "Confirmed",
+      completed: "Completed",
+      cancelled: "Cancelled",
+    })[state] || state.replace(/_/g, " ");
   const [viewerZone, setViewerZone] = useState("UTC");
   useEffect(
     () => setViewerZone(Intl.DateTimeFormat().resolvedOptions().timeZone),
@@ -220,6 +262,34 @@ export function ConsultationDesk({
               {t("Specialist accounts")}
             </button>
           )}
+          {items.length > 0 && (
+            <div className="consultation-filters">
+              <label className="consultation-search">
+                <Search size={16} aria-hidden="true" />
+                <input
+                  aria-label={t("Search appointments")}
+                  placeholder={t("Search patient, specialist or case")}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </label>
+              <select
+                className="editorial-field"
+                aria-label={t("Appointment status")}
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+              >
+                <option value="all">{t("All appointments")}</option>
+                {[
+                  ...new Set(items.map((c) => c.workflow_state || c.status)),
+                ].map((state) => (
+                  <option key={state} value={state}>
+                    {t(statusLabel(state))}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
       )}
       {!items.length ? (
@@ -234,32 +304,75 @@ export function ConsultationDesk({
         </div>
       ) : (
         <div className="consultation-list">
-          {items.map((c) => {
+          {!filtered.length && (
+            <p className="consultation-empty">
+              {t("No appointments match your search.")}
+            </p>
+          )}
+          {filtered.map((c) => {
             const manage = mayManageConsultation(actor, c),
               patient = actor.id === c.patient_id,
               window = roomWindow(c);
             const state = c.workflow_state || c.status;
             return (
-              <article className="consultation-card" key={c.id}>
+              <article
+                className={"consultation-card" + (detail ? " is-detail" : "")}
+                key={c.id}
+              >
                 <div className="consultation-card-top">
-                  <div>
-                    <p className="landing-eyebrow">
-                      {c.consult_type === "video_consult"
-                        ? t("Video consultation")
-                        : t("Written opinion")}
-                    </p>
-                    <h2>
-                      {c.doctor?.full_name || t("Specialist consultation")}
-                    </h2>
-                    <p>
-                      {c.hospital?.name}{" "}
-                      {c.case?.case_number ? "· " + c.case.case_number : ""}
-                    </p>
+                  <div className="consultation-person">
+                    <span
+                      className="consultation-person-icon"
+                      aria-hidden="true"
+                    >
+                      <UserRound size={22} strokeWidth={1.5} />
+                    </span>
+                    <div>
+                      <p className="consultation-kind">
+                        {c.consult_type === "video_consult"
+                          ? t("Video consultation")
+                          : t("Written opinion")}
+                      </p>
+                      <h2>
+                        {patient
+                          ? c.doctor?.full_name || t("Specialist consultation")
+                          : c.patient?.full_name ||
+                            t("Patient details unavailable")}
+                      </h2>
+                      <p>
+                        {!patient && c.doctor?.full_name
+                          ? c.doctor.full_name + " · "
+                          : ""}
+                        {c.hospital?.name}{" "}
+                        {c.case?.case_number ? "· " + c.case.case_number : ""}
+                      </p>
+                    </div>
                   </div>
                   <span className={"consultation-status is-" + state}>
-                    {t(state.replace(/_/g, " "))}
+                    {t(statusLabel(state))}
                   </span>
                 </div>
+                {(!patient || detail) && c.patient && (
+                  <div className="consultation-contact">
+                    <span className="consultation-contact-label">
+                      {t("Booked by")}
+                      {patient ? ": " + c.patient.full_name : ""}
+                    </span>
+                    {c.patient.email && (
+                      <a href={"mailto:" + c.patient.email}>
+                        <Mail size={14} />
+                        {c.patient.email}
+                      </a>
+                    )}
+                    {c.patient.phone && (
+                      <a href={"tel:" + c.patient.phone}>
+                        <Phone size={14} />
+                        {c.patient.phone}
+                      </a>
+                    )}
+                    {c.patient.country && <span>{c.patient.country}</span>}
+                  </div>
+                )}
                 <dl className="consultation-facts">
                   <div>
                     <dt>
@@ -292,34 +405,37 @@ export function ConsultationDesk({
                     </small>
                   </div>
                 </dl>
-                {detail && (
-                  <div className="consultation-details">
-                    <h3>{t("Your question")}</h3>
-                    <p>{c.patient_questions}</p>
-                    {c.case?.documents?.length > 0 && (
-                      <div className="consultation-report-list">
-                        <h3>{t("Medical reports")}</h3>
-                        {c.case.documents.map((doc: any) => (
-                          <a
-                            key={doc.id}
-                            href={`/api/consultations/document?id=${c.id}&documentId=${doc.id}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="ai-text-button"
-                          >
-                            {doc.file_name} ↗
-                          </a>
-                        ))}
-                      </div>
-                    )}
-                    {c.doctor_summary_notes && (
-                      <>
-                        <h3>{t("Specialist summary")}</h3>
-                        <p>{c.doctor_summary_notes}</p>
-                      </>
-                    )}
-                  </div>
-                )}
+                <div className="consultation-details">
+                  <h3>
+                    <FileText size={15} />
+                    {t(patient ? "Your question" : "Patient question")}
+                  </h3>
+                  <p className={detail ? "" : "consultation-question-preview"}>
+                    {c.patient_questions || t("No question provided.")}
+                  </p>
+                  {detail && c.case?.documents?.length > 0 && (
+                    <div className="consultation-report-list">
+                      <h3>{t("Medical reports")}</h3>
+                      {c.case.documents.map((doc: any) => (
+                        <a
+                          key={doc.id}
+                          href={`/api/consultations/document?id=${c.id}&documentId=${doc.id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ai-text-button"
+                        >
+                          {doc.file_name} ↗
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                  {detail && c.doctor_summary_notes && (
+                    <>
+                      <h3>{t("Specialist summary")}</h3>
+                      <p>{c.doctor_summary_notes}</p>
+                    </>
+                  )}
+                </div>
                 {patient && state === "awaiting_payment" && (
                   <p className="consultation-next-step">
                     {t(
@@ -366,7 +482,11 @@ export function ConsultationDesk({
                     c.consult_type === "video_consult" &&
                     !["completed", "cancelled"].includes(c.status) && (
                       <button
-                        className="editorial-button-outline"
+                        className={
+                          c.starts_at
+                            ? "editorial-button-outline"
+                            : "editorial-button"
+                        }
                         disabled={!!busy}
                         onClick={() => {
                           setError("");
@@ -595,7 +715,7 @@ export function ConsultationDesk({
         >
           <p className="ai-small">
             {t(
-              "Link an existing specialist sign-in account to its public profile. Only that specialist and its hospital can manage the appointment.",
+              "Directory profiles do not have a default password. Invite the specialist at their own email address to set a password, or link an existing specialist account. They sign in using the regular Sign in page.",
             )}
           </p>
           <select
@@ -607,7 +727,14 @@ export function ConsultationDesk({
             <option value="">{t("Choose specialist")}</option>
             {accounts?.doctors?.map((d: any) => (
               <option key={d.id} value={d.id}>
-                {d.full_name}
+                {d.full_name} ·{" "}
+                {t(
+                  accounts.accounts?.some(
+                    (a: any) => a.affiliated_doctor_id === d.id,
+                  )
+                    ? "Account linked"
+                    : "Invitation needed",
+                )}
               </option>
             ))}
           </select>
@@ -677,6 +804,7 @@ export function ConsultationDesk({
           isOpen={booking}
           onClose={() => setBooking(false)}
           doctor={bookingDoctor}
+          initialActor={actor}
           consultType={bookingType}
         />
       )}

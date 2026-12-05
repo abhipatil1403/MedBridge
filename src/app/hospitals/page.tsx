@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/page-heading";
 import { TranslatedText } from "@/components/translated-text";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { HospitalsDirectoryClient } from "./hospitals-client";
@@ -39,9 +40,9 @@ export default async function HospitalsPage({
           <p className="editorial-eyebrow">
             <TranslatedText text={"Choose your hospital"} />
           </p>
-          <h1 className="editorial-title">
+          <PageHeading className="editorial-title">
             <TranslatedText text={"Care, in the right place."} />
-          </h1>
+          </PageHeading>
           <p>
             <TranslatedText
               text={

@@ -1,4 +1,6 @@
 "use client";
+import { PageHeading } from "@/components/page-heading";
+
 import { useState } from "react";
 import Link from "@/components/workspace-link";
 import type { Doctor } from "@/types/database";
@@ -37,11 +39,11 @@ export function ConsultDirectory({
           <p className="editorial-eyebrow">
             {written ? "A second perspective" : "Meet your specialist"}
           </p>
-          <h1 className="editorial-title">
+          <PageHeading className="editorial-title">
             {written
               ? "Clarity before your next step."
               : "Start with a conversation."}
-          </h1>
+          </PageHeading>
           <p className="mt-5 text-slate-500">
             {written
               ? "Share your reports for a written specialist opinion."

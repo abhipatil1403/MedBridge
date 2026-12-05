@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/page-heading";
 import { TranslatedText } from "@/components/translated-text";
 import { PartnerApplicationForm } from "./partner-application-form";
 export const metadata = {
@@ -11,11 +12,11 @@ export default function Page() {
           <p className="editorial-eyebrow">
             <TranslatedText text={"Certified Care Partners"} />
           </p>
-          <h1 className="editorial-title">
+          <PageHeading className="editorial-title">
             <TranslatedText text={"Be part of"} />
             <br />
             <TranslatedText text={"better journeys."} />
-          </h1>
+          </PageHeading>
           <p className="mt-6 max-w-md text-slate-500">
             <TranslatedText
               text={

@@ -1,4 +1,6 @@
 "use client";
+import { PageHeading } from "@/components/page-heading";
+
 import { useState } from "react";
 import Link from "@/components/workspace-link";
 import {
@@ -124,7 +126,7 @@ export function ProfileSettings({
       <header className="flex flex-col justify-between gap-6 border-b border-slate-200/80 pb-10 sm:flex-row sm:items-end">
         <div className="max-w-2xl">
           <p className="editorial-eyebrow">Account & preferences</p>
-          <h1 className="editorial-title">Your account.</h1>
+          <PageHeading className="editorial-title">Your account.</PageHeading>
           <p className="mt-5 text-base text-slate-500">
             Your contact details, personal preferences and care workspace,
             together.

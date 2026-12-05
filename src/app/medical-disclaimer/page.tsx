@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/page-heading";
 import Link from "@/components/workspace-link";
 import {
   AlertCircle,
@@ -43,9 +44,9 @@ export default function MedicalDisclaimerPage() {
             />
             <span>Mandatory Healthcare Notice</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-medium text-[#0B1F3A] tracking-tight">
+          <PageHeading className="text-3xl sm:text-4xl font-medium text-[#0B1F3A] tracking-tight">
             Medical Disclaimer & Clinical Ethics Notice
-          </h1>
+          </PageHeading>
           <p className="text-sm text-slate-600 leading-relaxed max-w-2xl">
             In compliance with the Indian Medical Council Regulations 2002
             (Clause 6.1) and International Medical Tourism Guidelines.
