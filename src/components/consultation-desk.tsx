@@ -77,6 +77,7 @@ export function ConsultationDesk({
     [linkDoc, setLinkDoc] = useState(""),
     [linkAccount, setLinkAccount] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
+  const [mailNotice, setMailNotice] = useState("");
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const filtered = items.filter((c) => {
@@ -703,6 +704,42 @@ export function ConsultationDesk({
         onClose={() => setAccounts(null)}
       >
         {error && <p className="ai-inline-error">{error}</p>}
+        {mailNotice && (
+          <p className="consultation-next-step" role="status">
+            {mailNotice}
+          </p>
+        )}
+        <button
+          type="button"
+          className="editorial-button-outline mb-5"
+          disabled={!!busy}
+          onClick={async () => {
+            setBusy("email-check");
+            setError("");
+            setMailNotice("");
+            try {
+              const response = await fetch("/api/consultations/staff", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "check-email" }),
+              });
+              const result = await response.json();
+              if (!response.ok)
+                throw Error(result.error || "Email connection failed.");
+              setMailNotice(result.message);
+            } catch (e) {
+              setError((e as Error).message);
+            } finally {
+              setBusy("");
+            }
+          }}
+        >
+          {t(
+            busy === "email-check"
+              ? "Checking Gmail…"
+              : "Check email connection",
+          )}
+        </button>
         <form
           className="space-y-4"
           onSubmit={async (e) => {

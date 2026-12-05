@@ -4,6 +4,14 @@ import { baseUrl } from "@/lib/consultations";
 import { NextRequest, NextResponse } from "next/server";
 import { consultationActor, db, consultFailure } from "@/lib/consultations";
 import { ConsultationError, consultUuid } from "@/lib/consultation-policy";
+import {
+  gmailSettings,
+  gmailTransportOptions,
+  verifyGmail,
+  GmailError,
+} from "@/lib/gmail";
+export const runtime = "nodejs";
+export const maxDuration = 60;
 export async function GET() {
   try {
     const a = await consultationActor();
@@ -35,6 +43,17 @@ export async function POST(req: NextRequest) {
     if (a.role !== "admin")
       throw new ConsultationError("Admin access required.", 403);
     const b = await req.json();
+    if (b.action === "check-email") {
+      const status = await verifyGmail();
+      return NextResponse.json(
+        {
+          ...status,
+          message:
+            "Gmail connection and authentication succeeded. No test email was sent.",
+        },
+        { headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
     if (b.action === "invite") {
       if (!mailConfigured())
         throw new ConsultationError(
@@ -65,6 +84,8 @@ export async function POST(req: NextRequest) {
         throw Error(
           "This email belongs to a different account role. Use a dedicated specialist email.",
         );
+      // Verify delivery credentials before creating or changing the specialist account.
+      const delivery = await verifyGmail();
       const link = await db.auth.admin.generateLink({
         type: existing ? "magiclink" : "invite",
         email,
@@ -88,20 +109,12 @@ export async function POST(req: NextRequest) {
         type +
         "&token_hash=" +
         encodeURIComponent(link.data.properties.hashed_token);
-      const smtp = nodemailer.createTransport({
-        host: "smtp.gmail.com",
-        port: 465,
-        secure: true,
-        auth: {
-          user: process.env.SMTP_USER,
-          pass: process.env.SMTP_APP_PASSWORD?.replace(/\s/g, ""),
-        },
-        connectionTimeout: 10000,
-        socketTimeout: 15000,
-      });
+      const smtp = nodemailer.createTransport(
+        gmailTransportOptions(delivery.port),
+      );
       try {
         await smtp.sendMail({
-          from: `MedBridge India <${process.env.SMTP_USER}>`,
+          from: `MedBridge India <${gmailSettings().user}>`,
           to: email,
           subject: "Your MedBridge specialist workspace",
           text:
@@ -109,11 +122,8 @@ export async function POST(req: NextRequest) {
             url +
             "\n\nIf you did not expect this invitation, contact your hospital.",
         });
-      } catch {
-        throw new ConsultationError(
-          "The specialist account is ready, but Gmail could not send the invitation. Check SMTP settings and retry the invitation.",
-          502,
-        );
+      } catch (error) {
+        throw new GmailError(error);
       } finally {
         smtp.close();
       }
@@ -152,6 +162,17 @@ export async function POST(req: NextRequest) {
     if (error) throw error;
     return NextResponse.json({ linked: true });
   } catch (e) {
+    if (e instanceof GmailError) {
+      console.error("Specialist invitation SMTP failure", {
+        code: e.diagnostic.code,
+        smtpCode: e.diagnostic.smtpCode,
+        responseCode: e.diagnostic.responseCode,
+      });
+      return NextResponse.json(
+        { error: e.message, ...e.diagnostic },
+        { status: e.status, headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
     return consultFailure(e);
   }
 }

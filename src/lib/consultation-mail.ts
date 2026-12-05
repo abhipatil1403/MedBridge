@@ -2,6 +2,7 @@ import nodemailer from "nodemailer";
 import { supabaseAdmin as db } from "./supabase/admin";
 import { baseUrl } from "./consultations";
 import { utcCalendar } from "./consultation-policy";
+import { gmailSettings, gmailTransportOptions, mailFailure } from "./gmail";
 const escape = (s: string) =>
   s.replace(
     /[&<>"']/g,
@@ -11,7 +12,7 @@ const escape = (s: string) =>
       ]!,
   );
 export function mailConfigured() {
-  return Boolean(process.env.SMTP_USER && process.env.SMTP_APP_PASSWORD);
+  return gmailSettings().configured;
 }
 export function consultationEmail(c: any, event: string, url: string) {
   const subject = event.startsWith("reminder")
@@ -63,16 +64,10 @@ export async function processConsultationMail() {
   const { data: jobs, error } = await db.rpc("mb_consult_claim_mail");
   if (error) throw Error("The reminder queue could not be loaded.");
   const transport = nodemailer.createTransport({
+    ...gmailTransportOptions(),
     pool: true,
     maxConnections: 1,
     maxMessages: 5,
-    host: "smtp.gmail.com",
-    port: 465,
-    secure: true,
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_APP_PASSWORD },
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 15000,
   });
   let sent = 0;
   for (const job of jobs || []) {
@@ -115,7 +110,7 @@ export async function processConsultationMail() {
         baseUrl() + "/consultations/" + c.id,
       );
       const result = await transport.sendMail({
-        from: `MedBridge India <${process.env.SMTP_USER}>`,
+        from: `MedBridge India <${gmailSettings().user}>`,
         to: email,
         ...content,
         messageId: `<consultation-${job.id}@medbridge>`,
@@ -142,7 +137,7 @@ export async function processConsultationMail() {
         })
         .eq("id", job.id);
       sent++;
-    } catch {
+    } catch (error) {
       await db
         .from("consultation_email_queue")
         .update({
@@ -151,8 +146,7 @@ export async function processConsultationMail() {
             Date.now() + Math.min(60, 2 ** job.attempts) * 60_000,
           ).toISOString(),
           lease_until: null,
-          last_error:
-            "Email delivery failed. Check Gmail SMTP credentials and retry.",
+          last_error: mailFailure(error).message,
         })
         .eq("id", job.id);
     }

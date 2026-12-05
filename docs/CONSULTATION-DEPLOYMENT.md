@@ -31,6 +31,10 @@ The server creates an order from the stored consultation fee, converts USD to IN
 
 Enable Google 2-Step Verification and generate an app password for the sender mailbox. Some organisation accounts disallow app passwords. SMTP uses `smtp.gmail.com:465` with TLS. The sender is exactly `SMTP_USER`. Recipients come from verified Supabase Auth emails, not typed booking details or editable profile emails. Messages contain appointment logistics and authenticated links without medical questions or reports. Gmail sending limits apply.
 
+In **Admin → Appointments → Specialist accounts**, **Check email connection** tests Gmail authentication without sending a message. An authentication rejection identifies the sender credential problem; check that `SMTP_USER` is the full address of the same Google account that generated `SMTP_APP_PASSWORD`. Redeploy after changing Production environment variables. Whitespace and wrapping quotes are normalised for both invitations and reminders. `SMTP_PORT=587` optionally selects mandatory STARTTLS; otherwise the connection check tries 465 and falls back to 587 only on connection failures. TLS certificate checks remain enabled.
+
+The invitation route verifies the mail connection before creating or changing a specialist account, awaits delivery and reports a safe SMTP error code if it fails. Google authentication errors are not retried across ports. A successful connection check confirms connection/authentication, not receipt by a recipient's inbox.
+
 The sender mailbox does not replace recipient addresses. Patients, doctors and hospital providers must sign in with real, monitored email accounts to receive reminders. Existing demo addresses are not forwarded to your Gmail sender.
 
 ## LiveKit
