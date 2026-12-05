@@ -91,3 +91,38 @@ export function utcCalendar(c: any, base: string) {
     "END:VCALENDAR",
   ].join("\r\n");
 }
+
+/** Prefer a valid configured origin, then the actual deployment origin. Never put credentials in appointment URLs. */
+export function consultationOrigin(
+  configured?: string,
+  deployment?: string,
+  production = true,
+) {
+  for (const raw of [
+    configured,
+    deployment,
+    "https://medbridge-five-eta.vercel.app",
+  ]) {
+    if (!raw) continue;
+    try {
+      const value = raw.trim().replace(/^["']|["']$/g, "");
+      const url = new URL(
+        /^https?:\/\//i.test(value) ? value : "https://" + value,
+      );
+      if (
+        url.username ||
+        url.password ||
+        (!url.hostname.includes(".") && url.hostname !== "localhost")
+      )
+        continue;
+      if (
+        url.protocol === "https:" ||
+        (!production &&
+          url.protocol === "http:" &&
+          url.hostname === "localhost")
+      )
+        return url.origin;
+    } catch {}
+  }
+  return "https://medbridge-five-eta.vercel.app";
+}

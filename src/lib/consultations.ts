@@ -2,6 +2,7 @@ import { getAiActor } from "./ai-workspace";
 import { supabaseAdmin as db } from "./supabase/admin";
 import {
   ConsultationError,
+  consultationOrigin,
   consultUuid,
   mayReadConsultation,
   mayManageConsultation,
@@ -64,12 +65,11 @@ export function consultFailure(e: unknown) {
   );
 }
 export function baseUrl() {
-  const value =
-    process.env.NEXT_PUBLIC_APP_URL || "https://medbridge-five-eta.vercel.app";
-  const url = new URL(value);
-  if (url.protocol !== "https:" && process.env.NODE_ENV === "production")
-    throw new ConsultationError("Set the public website URL.", 503);
-  return url.origin;
+  return consultationOrigin(
+    process.env.NEXT_PUBLIC_APP_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    process.env.NODE_ENV === "production",
+  );
 }
 export async function consultAction(actor: any, action: string, payload: any) {
   const { data, error } = await db.rpc("mb_consult_action", {

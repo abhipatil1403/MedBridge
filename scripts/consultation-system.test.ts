@@ -227,3 +227,30 @@ test("checkout validates captured remote payment and rejects mismatched amounts"
     else delete process.env.RAZORPAY_KEY_SECRET;
   }
 });
+
+test("calendar and email origins tolerate invalid or host-only deployment configuration", async () => {
+  const { consultationOrigin } = await import("../src/lib/consultation-policy");
+  assert.equal(
+    consultationOrigin("medbridge-five-eta.vercel.app"),
+    "https://medbridge-five-eta.vercel.app",
+  );
+  assert.equal(
+    consultationOrigin("not-a-valid-url", "production.example.com"),
+    "https://production.example.com",
+  );
+  assert.equal(
+    consultationOrigin(
+      "https://user:password@example.com",
+      "production.example.com",
+    ),
+    "https://production.example.com",
+  );
+  assert.equal(
+    consultationOrigin("http://localhost:3000", "production.example.com"),
+    "https://production.example.com",
+  );
+  assert.equal(
+    consultationOrigin("https://care.example.com/appointments"),
+    "https://care.example.com",
+  );
+});

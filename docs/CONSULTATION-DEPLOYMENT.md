@@ -31,6 +31,8 @@ The server creates an order from the stored consultation fee, converts USD to IN
 
 Enable Google 2-Step Verification and generate an app password for the sender mailbox. Some organisation accounts disallow app passwords. SMTP uses `smtp.gmail.com:465` with TLS. The sender is exactly `SMTP_USER`. Recipients come from verified Supabase Auth emails, not typed booking details or editable profile emails. Messages contain appointment logistics and authenticated links without medical questions or reports. Gmail sending limits apply.
 
+The sender mailbox does not replace recipient addresses. Patients, doctors and hospital providers must sign in with real, monitored email accounts to receive reminders. Existing demo addresses are not forwarded to your Gmail sender.
+
 ## LiveKit
 
 Use LiveKit Cloud's available free tier or the open-source server with a public TLS WebSocket endpoint and correctly configured media/TURN ports. Free-tier availability and limits are controlled by LiveKit. Vercel hosts the website and token endpoint; the LiveKit server handles media.

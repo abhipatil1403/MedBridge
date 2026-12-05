@@ -277,8 +277,9 @@ try {
     base + "/api/consultations/calendar?id=" + first.consultationId,
     { headers: { Cookie: patient.cookie } },
   );
-  assert.equal(calendar.status, 200);
-  assert.match(await calendar.text(), /BEGIN:VCALENDAR/);
+  const calendarText = await calendar.text();
+  assert.equal(calendar.status, 200, calendarText);
+  assert.match(calendarText, /BEGIN:VCALENDAR/);
   await api(
     "/api/consultations/room",
     patient,
