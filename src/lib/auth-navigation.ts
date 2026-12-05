@@ -47,7 +47,11 @@ export function loginDestination(role: string, requested?: unknown) {
   }
   if (url.origin !== "https://medbridge.invalid") return home;
   const segment = url.pathname.split("/")[1];
-  if (segment === "ai" && Object.hasOwn(ROLE_HOMES, role)) return requested;
+  if (
+    ["ai", "consultations"].includes(segment) &&
+    Object.hasOwn(ROLE_HOMES, role)
+  )
+    return requested;
   if (segment === "profile") return requested;
   const allowedRoles = WORKSPACE_ROLES[segment];
   if (!Array.isArray(allowedRoles) || !allowedRoles.includes(role)) return home;

@@ -113,7 +113,11 @@ export function FloatingAILauncher() {
       window.removeEventListener("hashchange", fromHash);
     };
   }, [pathname]);
-  if (/^\/(ai|login|signup)(\/|$)/.test(pathname)) return null;
+  if (
+    /^\/(ai|login|signup)(\/|$)/.test(pathname) ||
+    /^\/consultations\/[^/]+\/room$/.test(pathname)
+  )
+    return null;
   return (
     <>
       {returnChat && (

@@ -1,3 +1,5 @@
+import { ConsultationDesk } from "@/components/consultation-desk";
+import { consultationList } from "@/lib/consultations";
 import { requireRole, withoutGuestTokens } from "@/lib/workflow";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ProviderClient } from "./provider-client";
@@ -14,8 +16,21 @@ export default async function ProviderPortalPage({
 }: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const userProfile = await requireRole(["provider_owner", "admin"]);
+  const userProfile = await requireRole(["provider_owner", "doctor", "admin"]);
 
+  if (userProfile.role === "doctor")
+    return (
+      <PortalShell
+        role="doctor"
+        title="Your appointments"
+        subtitle="Review consultation requests, confirm times and join your private rooms."
+      >
+        <ConsultationDesk
+          actor={userProfile}
+          initialAppointments={await consultationList(userProfile)}
+        />
+      </PortalShell>
+    );
   let hospitalOptions: any[] = [];
   let effectiveProfile = userProfile;
   if (userProfile.role === "admin") {
@@ -120,6 +135,7 @@ export default async function ProviderPortalPage({
         <HospitalSelector hospitals={hospitalOptions} selected={hospId} />
       )}
       <ProviderClient
+        actor={userProfile}
         checkins={checkins || []}
         pendingReviewIds={(pendingReviews || []).map((r) => r.entity_id)}
         hospital={primaryHospital}

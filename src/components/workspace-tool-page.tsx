@@ -1,3 +1,9 @@
+import { ConsultationDesk } from "./consultation-desk";
+import {
+  consultationActor,
+  consultationList,
+  readConsultation,
+} from "@/lib/consultations";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/workflow";
 import { PortalShell, type PortalRole } from "./portal-shell";
@@ -44,12 +50,25 @@ export async function WorkspaceToolPage({
   section: string[];
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireRole(CONFIG[root].roles);
+  const workspaceActor = await requireRole(CONFIG[root].roles);
   const [tool, slug, extra] = section;
   if (!TOOL_NAMES[tool] || extra) notFound();
   const props = { searchParams };
   let content;
-  if (tool === "hospitals")
+  if (tool === "appointments") {
+    const actor = await consultationActor();
+    content = (
+      <ConsultationDesk
+        actor={actor}
+        initialAppointments={
+          slug
+            ? [await readConsultation(actor, slug)]
+            : await consultationList(actor)
+        }
+        detail={!!slug}
+      />
+    );
+  } else if (tool === "hospitals")
     content = slug ? (
       <HospitalPage params={Promise.resolve({ slug })} />
     ) : (
@@ -80,11 +99,9 @@ export async function WorkspaceToolPage({
   }
   return (
     <PortalShell
-      role={CONFIG[root].role}
+      role={workspaceActor.role === "doctor" ? "doctor" : CONFIG[root].role}
       title={TOOL_NAMES[tool]}
-      hideHeading={
-        !!slug || !["hospitals", "doctors", "treatments", "visa"].includes(tool)
-      }
+      hideHeading={!["visa", "appointments"].includes(tool)}
     >
       <div className="workspace-tool" data-tool={tool} data-detail={!!slug}>
         {content}

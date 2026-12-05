@@ -1,0 +1,89 @@
+import { getAiActor } from "./ai-workspace";
+import { supabaseAdmin as db } from "./supabase/admin";
+import {
+  ConsultationError,
+  consultUuid,
+  mayReadConsultation,
+  mayManageConsultation,
+} from "./consultation-policy";
+import { NextResponse } from "next/server";
+export { db };
+export async function consultationActor() {
+  return await getAiActor();
+}
+export async function readConsultation(actor: any, id: unknown) {
+  if (!consultUuid(id))
+    throw new ConsultationError("Appointment unavailable.", 404);
+  const { data, error } = await db
+    .from("teleconsultations")
+    .select(
+      "*,doctor:doctors(id,full_name,specialty,primary_hospital_id),hospital:hospitals(id,name),case:cases(id,case_number)",
+    )
+    .eq("id", id)
+    .maybeSingle();
+  if (error)
+    throw new ConsultationError("Appointments could not be loaded.", 503);
+  if (!data || !mayReadConsultation(actor, data))
+    throw new ConsultationError("Appointment unavailable.", 404);
+  return data;
+}
+export async function consultationList(actor: any, caseId?: string) {
+  let query = db
+    .from("teleconsultations")
+    .select(
+      "*,doctor:doctors(id,full_name,specialty),hospital:hospitals(id,name),case:cases(id,case_number)",
+    )
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (actor.role === "patient") query = query.eq("patient_id", actor.id);
+  else if (actor.role === "doctor" && actor.affiliated_doctor_id)
+    query = query.eq("doctor_id", actor.affiliated_doctor_id);
+  else if (actor.role === "provider_owner" && actor.affiliated_hospital_id)
+    query = query.eq("hospital_id", actor.affiliated_hospital_id);
+  else if (!["admin", "coordinator", "case_manager"].includes(actor.role))
+    return [];
+  if (caseId) {
+    if (!consultUuid(caseId))
+      throw new ConsultationError("Case unavailable.", 404);
+    query = query.eq("case_id", caseId);
+  }
+  const { data, error } = await query;
+  if (error)
+    throw new ConsultationError("Appointments could not be loaded.", 503);
+  return data || [];
+}
+export function consultFailure(e: unknown) {
+  return NextResponse.json(
+    {
+      error:
+        e instanceof Error
+          ? e.message
+          : "The appointment could not be updated.",
+    },
+    { status: Number((e as any)?.status) || 400 },
+  );
+}
+export function baseUrl() {
+  const value =
+    process.env.NEXT_PUBLIC_APP_URL || "https://medbridge-five-eta.vercel.app";
+  const url = new URL(value);
+  if (url.protocol !== "https:" && process.env.NODE_ENV === "production")
+    throw new ConsultationError("Set the public website URL.", 503);
+  return url.origin;
+}
+export async function consultAction(actor: any, action: string, payload: any) {
+  const { data, error } = await db.rpc("mb_consult_action", {
+    p_actor: actor.id,
+    p_action: action,
+    p_payload: payload,
+  });
+  if (error) throw new ConsultationError(error.message);
+  return data;
+}
+export function requireManager(actor: any, c: any) {
+  if (!mayManageConsultation(actor, c))
+    throw new ConsultationError(
+      "Only the assigned specialist or hospital can manage this appointment.",
+      403,
+    );
+}

@@ -1062,153 +1062,44 @@ export function CaseDetailClient({
 
           {/* TAB 3: TELECONSULTATIONS & SECOND OPINIONS */}
           {activeTab === "consultations" && (
-            <div className="space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <h3 className="font-medium text-base text-slate-900">
-                    Specialist Teleconsultations & Written Opinions (
-                    {teleconsultations.length})
-                  </h3>
-                  <p className="text-sm text-slate-500">
-                    Join live video consults with Indian surgeons from home
-                    before traveling.
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("messages")}
-                  className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition  cursor-pointer"
-                >
-                  <Video strokeWidth={1.35} className="w-3.5 h-3.5" />
-                  <span>Request New Video Consult</span>
-                </button>
-              </div>
-
-              {teleconsultations.length > 0 ? (
-                <div className="space-y-4">
-                  {teleconsultations.map((tc) => {
-                    const isConfirmed = tc.status === "confirmed";
-                    const isCompleted = tc.status === "completed";
-
-                    return (
-                      <div
-                        key={tc.id}
-                        className="bg-white rounded-xl p-6 border border-slate-200/80  space-y-4"
-                      >
-                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-3 border-b border-slate-200/80">
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-medium text-base text-slate-900 capitalize">
-                                {tc.consult_type?.replace("_", " ") ||
-                                  "Video Consultation"}
-                              </span>
-                              <span
-                                className={`text-sm font-medium px-2 py-0.5 rounded-full ${
-                                  isCompleted
-                                    ? "bg-emerald-100 text-emerald-800"
-                                    : isConfirmed
-                                      ? "bg-blue-100 text-blue-800"
-                                      : "bg-amber-100 text-amber-800"
-                                }`}
-                              >
-                                {tc.status?.toUpperCase()}
-                              </span>
-                            </div>
-                            <p className="text-sm text-slate-600 mt-1">
-                              Doctor:{" "}
-                              <strong>
-                                {tc.doctor?.full_name || "Senior Specialist"}
-                              </strong>{" "}
-                              ({tc.doctor?.specialty}) · Hospital:{" "}
-                              <strong>
-                                {tc.hospital?.name || "Hospital not specified"}
-                              </strong>
-                            </p>
-                          </div>
-
-                          <div className="text-right">
-                            <div className="text-sm text-slate-400 uppercase font-semibold">
-                              Fee
-                            </div>
-                            <PriceDisplay
-                              amount={tc.fee_usd || 60}
-                              className="font-medium text-[#0B5C4C] text-lg"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                          <div className="p-3.5 space-y-1 border-t border-slate-200/80">
-                            <span className="text-slate-400 block text-sm">
-                              Confirmed Date & Time:
-                            </span>
-                            <strong className="text-slate-900 text-sm">
-                              {tc.confirmed_slot
-                                ? new Date(tc.confirmed_slot).toLocaleString()
-                                : "Pending confirmation"}
-                            </strong>
-                          </div>
-
-                          {tc.meeting_link && (
-                            <div className="p-3.5 flex items-center justify-between border-t border-slate-200/80">
-                              <div>
-                                <span className="text-[#0B5C4C] block text-sm font-medium">
-                                  Encrypted Video Room:
-                                </span>
-                                <span className="text-sm font-semibold text-slate-800">
-                                  Google Meet / Video Link
-                                </span>
-                              </div>
-                              <a
-                                href={tc.meeting_link}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-4 py-2 rounded-xl font-medium text-sm flex items-center gap-1.5 "
-                              >
-                                <Video
-                                  strokeWidth={1.35}
-                                  className="w-3.5 h-3.5"
-                                />
-                                <span>Join Video Call</span>
-                              </a>
-                            </div>
-                          )}
-                        </div>
-
-                        {tc.doctor_summary_notes && (
-                          <div className="bg-emerald-50/70 p-4 rounded-xl border border-emerald-100 text-sm space-y-1.5">
-                            <span className="font-medium text-emerald-900 block text-sm">
-                              Surgeon Second Opinion Notes:
-                            </span>
-                            <p className="text-slate-800 leading-relaxed">
-                              {tc.doctor_summary_notes}
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
+            <div className="space-y-4">
+              <p className="text-sm text-slate-500">
+                Manage your specialist appointments, payments and video rooms.
+              </p>
+              {teleconsultations.length ? (
+                teleconsultations.map((tc) => (
+                  <div className="consultation-card" key={tc.id}>
+                    <h3>{tc.doctor?.full_name || "Specialist consultation"}</h3>
+                    <p>
+                      {tc.confirmed_slot
+                        ? new Date(tc.confirmed_slot).toLocaleString()
+                        : "Waiting for your specialist to confirm a time"}
+                    </p>
+                    <p className="ai-small">
+                      {tc.payment_status === "paid"
+                        ? "Payment verified"
+                        : "Payment not completed"}
+                    </p>
+                    <Link
+                      href={"/consultations/" + tc.id}
+                      className="editorial-button-outline"
+                    >
+                      Open appointment →
+                    </Link>
+                  </div>
+                ))
               ) : (
-                <div className="bg-white p-12 text-center rounded-xl border border-slate-200/80 text-slate-500 space-y-2">
-                  <Video
-                    strokeWidth={1.35}
-                    className="w-10 h-10 text-gray-300 mx-auto"
-                  />
-                  <h4 className="font-medium text-base text-slate-800">
-                    No Teleconsultations Booked
-                  </h4>
-                  <p className="text-sm max-w-sm mx-auto">
-                    Request a 30-minute direct video consultation with a senior
-                    Indian surgeon before traveling.
-                  </p>
-                </div>
+                <p className="text-slate-500">
+                  No consultation requests yet. Find a specialist to request an
+                  appointment.
+                </p>
               )}
+              <Link href="/doctors" className="ai-text-button">
+                Find a specialist →
+              </Link>
             </div>
           )}
 
-          {/* TAB 4: DOCUMENT VAULT & LIVE AI PRE-ORGANIZER */}
           {activeTab === "documents" && (
             <div className="space-y-6">
               <div className="bg-white rounded-xl p-6 sm:p-8 border border-slate-200/80  space-y-5">

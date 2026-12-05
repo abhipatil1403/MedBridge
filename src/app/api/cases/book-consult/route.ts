@@ -1,68 +1,55 @@
+import { after } from "next/server";
+import { processConsultationMail } from "@/lib/consultation-mail";
 import { NextRequest, NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase/admin";
 import {
-  resolveInquiryPatient,
-  setGuestSession,
-  workflowRpc,
-} from "@/lib/workflow";
-export const dynamic = "force-dynamic";
+  consultationActor,
+  consultAction,
+  consultFailure,
+} from "@/lib/consultations";
+import { validStart, consultUuid } from "@/lib/consultation-policy";
 export async function POST(req: NextRequest) {
   try {
-    const b = await req.json();
-    if (!b.doctorId || !["video", "written_opinion"].includes(b.consultType))
-      throw new Error("Choose a specialist and consultation type");
-    const { data: doctor, error } = await supabaseAdmin
-      .from("doctors")
-      .select("*")
-      .eq("id", b.doctorId)
-      .neq("compliance", "BLOCKED")
-      .eq("is_active", true)
-      .is("deleted_at", null)
-      .neq("verification", "Disputed")
-      .single();
-    if (error || !doctor) throw new Error("Specialist unavailable");
-    const patient = await resolveInquiryPatient({
-      name: b.patientName,
-      email: b.patientEmail,
-      phone: b.patientPhone,
-      country: b.patientCountry,
+    const a = await consultationActor(),
+      b = await req.json();
+    after(async () => {
+      await processConsultationMail().catch(() => {});
     });
-    const c = await workflowRpc("mb_workflow", {
-      p_action: "inquiry",
-      p_actor: patient.id,
-      p_payload: {
-        guestToken: patient.guestToken,
-        patientProfile: patient.profile,
-        summary: b.conditionNotes || "Specialist consultation requested",
-        specialty: doctor.specialty,
-        hospitalId: doctor.primary_hospital_id,
-        doctorId: doctor.id,
-        city: doctor.city,
-        tier: "Assisted",
-        consultType:
-          b.consultType === "video"
-            ? "video_consult"
-            : "written_second_opinion",
-        slot: [b.slotDate, b.slotTime].filter(Boolean).join(" "),
-        fee: b.consultType === "video" ? doctor.teleconsult_fee_usd : 119,
-      },
+    if (
+      !consultUuid(b.doctorId) ||
+      !consultUuid(b.requestId) ||
+      !["video", "written_opinion"].includes(b.consultType)
+    )
+      throw Error("Choose a specialist and consultation type.");
+    if (
+      typeof b.conditionNotes !== "string" ||
+      !b.conditionNotes.trim() ||
+      b.conditionNotes.length > 8000
+    )
+      throw Error("Describe your question in up to 8,000 characters.");
+    const preferredStart =
+      b.consultType === "video" ? validStart(b.preferredStart) : null;
+    const timezone =
+      typeof b.timezone === "string" ? b.timezone : "Asia/Kolkata";
+    try {
+      new Intl.DateTimeFormat("en", { timeZone: timezone });
+    } catch {
+      throw Error("Choose a valid timezone.");
+    }
+    const c = await consultAction(a, "book", {
+      doctorId: b.doctorId,
+      type: b.consultType,
+      requestId: b.requestId,
+      notes: b.conditionNotes.trim(),
+      preferredStart,
+      timezone,
     });
-    await setGuestSession(patient.guestToken);
     return NextResponse.json({
       success: true,
-      caseId: c.id,
-      caseNumber: c.case_number,
-      trackerUrl: "/patient/cases/" + c.id,
+      caseId: c.case_id,
+      consultationId: c.id,
+      trackerUrl: "/consultations/" + c.id,
     });
-  } catch (error) {
-    return NextResponse.json(
-      {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Consultation request failed",
-      },
-      { status: 400 },
-    );
+  } catch (e) {
+    return consultFailure(e);
   }
 }

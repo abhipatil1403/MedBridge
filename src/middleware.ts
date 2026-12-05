@@ -3,6 +3,7 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ROLE_HOMES } from "@/lib/auth-navigation";
 const ROLE_PERMISSIONS: Record<string, string[]> = {
+  "/consultations": Object.keys(ROLE_HOMES),
   "/ai": Object.keys(ROLE_HOMES),
   "/patient": ["patient", "family_co_decider", "admin"],
   "/ops": ["coordinator", "case_manager", "admin"],
@@ -90,5 +91,6 @@ export const config = {
     "/admin/:path*",
     "/profile/:path*",
     "/ai/:path*",
+    "/consultations/:path*",
   ],
 };

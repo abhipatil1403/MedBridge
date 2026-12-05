@@ -28,6 +28,7 @@ import { CurrencySelector } from "./currency-selector";
 import { NotificationBell } from "./notification-bell";
 import { navIsActive } from "@/lib/workspace-navigation";
 export type PortalRole =
+  | "doctor"
   | "patient"
   | "coordinator"
   | "compliance_reviewer"
@@ -39,11 +40,21 @@ const NAV: Record<
   PortalRole,
   { title: string; home: string; items: NavItem[] }
 > = {
+  doctor: {
+    title: "Specialist",
+    home: "/provider",
+    items: [{ label: "Appointments", href: "/provider", icon: PhoneCall }],
+  },
   patient: {
     title: "Patient",
     home: "/patient/cases",
     items: [
       { label: "My cases", href: "/patient/cases", icon: FileText },
+      {
+        label: "Appointments",
+        href: "/patient/tools/appointments",
+        icon: PhoneCall,
+      },
       { label: "Visa & travel", href: "/patient/tools/visa", icon: Plane },
       {
         label: "Cost planner",
@@ -69,6 +80,11 @@ const NAV: Record<
     home: "/ops/cases",
     items: [
       { label: "Cases", href: "/ops/cases", icon: FileText },
+      {
+        label: "Appointments",
+        href: "/ops/tools/appointments",
+        icon: PhoneCall,
+      },
       { label: "Call intake", href: "/ops/copilot", icon: PhoneCall },
       { label: "Transport", href: "/ops/transport", icon: Truck },
       { label: "Hospitals", href: "/ops/tools/hospitals", icon: Building2 },
@@ -149,6 +165,11 @@ const NAV: Record<
     items: [
       { label: "Overview & settings", href: "/admin", icon: Settings },
       { label: "Cases", href: "/admin/operations", icon: FileText },
+      {
+        label: "Appointments",
+        href: "/admin/tools/appointments",
+        icon: PhoneCall,
+      },
       { label: "Call intake", href: "/admin/intake", icon: PhoneCall },
       { label: "Profile reviews", href: "/admin/reviews", icon: ShieldCheck },
       { label: "Transport", href: "/admin/transport", icon: Truck },
@@ -205,7 +226,14 @@ export function PortalShell({
   const pathname = usePathname();
   const search = useSearchParams();
   const role = pathname.startsWith("/admin") ? "admin" : requestedRole;
-  const config = NAV[role];
+  const [doctorMode, setDoctorMode] = useState(false);
+  const config = doctorMode
+    ? {
+        title: "Specialist",
+        home: "/provider",
+        items: [{ label: "Appointments", href: "/provider", icon: PhoneCall }],
+      }
+    : NAV[role];
   const [collapsed, setCollapsed] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [account, setAccount] = useState(false);
@@ -220,7 +248,10 @@ export function PortalShell({
     fetch("/api/auth/current-user")
       .then((r) => r.json())
       .then((d) => {
-        if (active) setProfile(d.profile || null);
+        if (active) {
+          setProfile(d.profile || null);
+          setDoctorMode(d.profile?.role === "doctor");
+        }
       })
       .catch(() => {});
     return () => {

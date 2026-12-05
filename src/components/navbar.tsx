@@ -12,6 +12,7 @@ const WORKSPACES = [
   { role: "patient", label: "Patient", href: "/patient/cases" },
   { role: "coordinator", label: "Operations", href: "/ops/cases" },
   { role: "provider_owner", label: "Provider", href: "/provider" },
+  { role: "doctor", label: "Specialist", href: "/provider" },
   { role: "compliance_reviewer", label: "Compliance", href: "/compliance" },
   { role: "local_partner", label: "Ground partner", href: "/partner" },
   { role: "admin", label: "Admin", href: "/admin" },
@@ -26,7 +27,7 @@ const LINKS = [
 export function Navbar() {
   const pathname = usePathname();
   if (
-    /^\/(ai|patient|ops|provider|compliance|partner|admin|portal)(?:\/|$)/.test(
+    /^\/(ai|consultations|patient|ops|provider|compliance|partner|admin|portal)(?:\/|$)/.test(
       pathname,
     )
   )

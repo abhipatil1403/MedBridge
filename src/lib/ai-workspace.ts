@@ -39,7 +39,9 @@ export const getAiActor = cache(async () => {
   if (!user) throw new AiError("Sign in to use your care assistant.", 401);
   const { data, error } = await db
     .from("user_profiles")
-    .select("id,full_name,role,is_active,country,preferred_language")
+    .select(
+      "id,full_name,role,is_active,country,preferred_language,affiliated_hospital_id,affiliated_doctor_id",
+    )
     .eq("id", user.id)
     .maybeSingle();
   if (error)

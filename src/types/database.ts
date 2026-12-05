@@ -11,6 +11,7 @@ export type UserRole =
   | "coordinator"
   | "case_manager"
   | "compliance_reviewer"
+  | "doctor"
   | "provider_owner"
   | "local_partner"
   | "admin";
@@ -200,7 +201,11 @@ export interface Teleconsultation {
   doctor_summary_notes?: string | null;
   fee_usd?: number | null;
   status: "requested" | "confirmed" | "completed" | "cancelled";
-  payment_status: "unpaid" | "paid" | "waived";
+  payment_status: "unpaid" | "paid" | "refunded";
+  starts_at?: string | null;
+  workflow_state?: string;
+  timezone?: string;
+  schedule_version?: number;
   invoice_number?: string | null;
   created_at: string;
   doctor?: Doctor;

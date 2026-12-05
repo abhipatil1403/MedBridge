@@ -9,6 +9,7 @@ export const WORKSPACE_ROOTS = [
 export type WorkspaceRoot = (typeof WORKSPACE_ROOTS)[number];
 
 export const TOOL_NAMES: Record<string, string> = {
+  appointments: "Appointments",
   hospitals: "Hospitals",
   doctors: "Specialists",
   treatments: "Treatments",
@@ -46,6 +47,11 @@ export function workspaceHref(pathname: string, href: string): string {
   }
   if (/^\/(hospital|doctor)\//.test(url.pathname))
     url.pathname = url.pathname.replace(/^\/(hospital|doctor)\//, "/$1s/");
+  if (
+    url.pathname === "/consultations" ||
+    /^\/consultations\/[^/]+$/.test(url.pathname)
+  )
+    return `/${root}/tools/appointments${url.pathname.slice("/consultations".length)}${url.search}${url.hash}`;
   if (url.pathname === "/portal/visa")
     return `/${root}/tools/visa${url.search}${url.hash}`;
   if (Object.hasOwn(TOOL_NAMES, url.pathname.split("/")[1]))

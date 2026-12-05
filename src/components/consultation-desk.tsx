@@ -1,0 +1,666 @@
+"use client";
+import { useEffect, useState, useCallback } from "react";
+import Link from "@/components/workspace-link";
+import { useRouter } from "next/navigation";
+import { Calendar, Video, CreditCard, Clock } from "lucide-react";
+import { useRealtimeSync } from "@/hooks/use-realtime-sync";
+import { useLanguage } from "@/context/language-context";
+import { PriceDisplay } from "./price-display";
+import { EditorialDialog } from "./editorial-dialog";
+import { ConsultBookingModal } from "./consult-booking-modal";
+import {
+  mayManageConsultation,
+  roomWindow,
+} from "@/lib/consultation-client-policy";
+let checkoutPromise: Promise<void> | null = null;
+function loadCheckout() {
+  if ((window as any).Razorpay) return Promise.resolve();
+  return (checkoutPromise ||= new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://checkout.razorpay.com/v1/checkout.js";
+    s.onload = () => resolve();
+    s.onerror = () => {
+      checkoutPromise = null;
+      reject(Error("Checkout could not load. Please try again."));
+    };
+    document.head.appendChild(s);
+  }));
+}
+const dateTime = (value: string, zone = "UTC") =>
+  value && Number.isFinite(Date.parse(value))
+    ? new Date(value).toLocaleString("en", { timeZone: zone })
+    : value || "Not confirmed";
+export function ConsultationDesk({
+  initialAppointments,
+  actor,
+  detail = false,
+  bookingDoctor,
+  bookingType = "video",
+  caseId,
+}: {
+  initialAppointments: any[];
+  actor: any;
+  detail?: boolean;
+  bookingDoctor?: any;
+  bookingType?: "video" | "written_opinion";
+  caseId?: string;
+}) {
+  const { t } = useLanguage(),
+    router = useRouter();
+  const [items, setItems] = useState(initialAppointments),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(""),
+    [schedule, setSchedule] = useState<any>(null),
+    [start, setStart] = useState(""),
+    [notes, setNotes] = useState(""),
+    [completing, setCompleting] = useState<any>(null),
+    [cancel, setCancel] = useState<any>(null),
+    [booking, setBooking] = useState(!!bookingDoctor),
+    [accounts, setAccounts] = useState<any>(null),
+    [linkDoc, setLinkDoc] = useState(""),
+    [linkAccount, setLinkAccount] = useState("");
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [viewerZone, setViewerZone] = useState("UTC");
+  useEffect(
+    () => setViewerZone(Intl.DateTimeFormat().resolvedOptions().timeZone),
+    [],
+  );
+  const displayDate = (value: string) => dateTime(value, viewerZone);
+  const refresh = useCallback(async () => {
+    const id = detail ? initialAppointments[0]?.id : null;
+    const r = await fetch(
+      "/api/consultations" +
+        (id ? "?id=" + id : caseId ? "?caseId=" + caseId : ""),
+      { cache: "no-store" },
+    );
+    const d = await r.json();
+    if (!r.ok) throw Error(d.error);
+    setItems(id ? [d.appointment] : d.appointments);
+  }, [detail, initialAppointments, caseId]);
+  useEffect(() => setItems(initialAppointments), [initialAppointments]);
+  useRealtimeSync(["teleconsultations", "notifications"], () => {
+    void refresh().catch(() => {});
+  });
+  async function action(action: string, c: any, extra: any = {}) {
+    setBusy(c.id);
+    setError("");
+    try {
+      const r = await fetch("/api/consultations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, id: c.id, ...extra }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw Error(d.error);
+      await refresh();
+      setSchedule(null);
+      setCancel(null);
+      setCompleting(null);
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : t("The appointment could not be updated."),
+      );
+    } finally {
+      setBusy("");
+    }
+  }
+  async function pay(c: any) {
+    setBusy(c.id);
+    setError("");
+    try {
+      const r = await fetch("/api/consultations/payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: c.id, action: "order" }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw Error(d.error);
+      if (d.paid || d.status === "captured") {
+        await refresh();
+        return;
+      }
+      await loadCheckout();
+      await new Promise<void>((resolve, reject) => {
+        let finished = false;
+        const checkout = new (window as any).Razorpay({
+          key: d.key,
+          order_id: d.orderId,
+          amount: d.amount,
+          currency: d.currency,
+          name: "MedBridge India",
+          description: "Specialist video consultation",
+          theme: { color: "#0b5c4c" },
+          handler: async (result: any) => {
+            finished = true;
+            try {
+              const v = await fetch("/api/consultations/payment", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  id: c.id,
+                  action: "verify",
+                  orderId: result.razorpay_order_id,
+                  paymentId: result.razorpay_payment_id,
+                  signature: result.razorpay_signature,
+                }),
+              });
+              const value = await v.json();
+              if (!v.ok) throw Error(value.error);
+              if (value.status === "refund_pending")
+                throw Error(
+                  "Payment was received after the appointment changed. Your refund is pending; please contact the care team.",
+                );
+              await refresh();
+              resolve();
+            } catch (e) {
+              reject(e);
+            }
+          },
+          modal: {
+            ondismiss: () => {
+              if (!finished) resolve();
+            },
+          },
+        });
+        checkout.on("payment.failed", () => {
+          finished = true;
+          reject(
+            Error("Payment was not completed. Your appointment remains saved."),
+          );
+        });
+        checkout.open();
+      });
+    } catch (e) {
+      setError(
+        e instanceof Error ? e.message : t("Payment could not be started."),
+      );
+    } finally {
+      setBusy("");
+    }
+  }
+  return (
+    <section className="consultation-desk">
+      {error && (
+        <p className="ai-inline-error" role="alert">
+          {error}
+          <button onClick={() => setError("")} aria-label={t("Dismiss")}>
+            ×
+          </button>
+        </p>
+      )}
+      {!detail && (
+        <div className="consultation-toolbar">
+          <p>
+            {items.length} {t("appointments")}
+          </p>
+          {actor.role === "patient" && (
+            <Link href="/doctors" className="editorial-button">
+              {t("Find a specialist")} →
+            </Link>
+          )}
+          {actor.role === "admin" && (
+            <button
+              className="editorial-button-outline"
+              onClick={async () => {
+                try {
+                  const r = await fetch("/api/consultations/staff");
+                  const d = await r.json();
+                  if (!r.ok) throw Error(d.error);
+                  setAccounts(d);
+                } catch (e) {
+                  setError((e as Error).message);
+                }
+              }}
+            >
+              {t("Specialist accounts")}
+            </button>
+          )}
+        </div>
+      )}
+      {!items.length ? (
+        <div className="consultation-empty">
+          <Calendar size={28} strokeWidth={1.35} />
+          <h2>{t("No appointments yet")}</h2>
+          <p>
+            {t(
+              "Consultation requests and confirmed appointments will appear here.",
+            )}
+          </p>
+        </div>
+      ) : (
+        <div className="consultation-list">
+          {items.map((c) => {
+            const manage = mayManageConsultation(actor, c),
+              patient = actor.id === c.patient_id,
+              window = roomWindow(c);
+            const state = c.workflow_state || c.status;
+            return (
+              <article className="consultation-card" key={c.id}>
+                <div className="consultation-card-top">
+                  <div>
+                    <p className="landing-eyebrow">
+                      {c.consult_type === "video_consult"
+                        ? t("Video consultation")
+                        : t("Written opinion")}
+                    </p>
+                    <h2>
+                      {c.doctor?.full_name || t("Specialist consultation")}
+                    </h2>
+                    <p>
+                      {c.hospital?.name}{" "}
+                      {c.case?.case_number ? "· " + c.case.case_number : ""}
+                    </p>
+                  </div>
+                  <span className={"consultation-status is-" + state}>
+                    {t(state.replace(/_/g, " "))}
+                  </span>
+                </div>
+                <dl className="consultation-facts">
+                  <div>
+                    <dt>
+                      <Clock size={15} />
+                      {t(c.starts_at ? "Appointment time" : "Preferred time")}
+                    </dt>
+                    <dd>{displayDate(c.starts_at || c.preferred_slot)}</dd>
+                    <small>{viewerZone}</small>
+                  </div>
+                  <div>
+                    <dt>
+                      <CreditCard size={15} />
+                      {t("Consultation fee")}
+                    </dt>
+                    <dd>
+                      {c.fee_usd != null ? (
+                        <PriceDisplay amountUsd={c.fee_usd} />
+                      ) : (
+                        t("Fee to be confirmed")
+                      )}
+                    </dd>
+                    <small>
+                      {t(
+                        c.payment_status === "paid"
+                          ? "Payment verified"
+                          : c.payment_status === "refunded"
+                            ? "Refunded"
+                            : "Payment not completed",
+                      )}
+                    </small>
+                  </div>
+                </dl>
+                {detail && (
+                  <div className="consultation-details">
+                    <h3>{t("Your question")}</h3>
+                    <p>{c.patient_questions}</p>
+                    {c.doctor_summary_notes && (
+                      <>
+                        <h3>{t("Specialist summary")}</h3>
+                        <p>{c.doctor_summary_notes}</p>
+                      </>
+                    )}
+                  </div>
+                )}
+                {patient && state === "awaiting_payment" && (
+                  <p className="consultation-next-step">
+                    {t(
+                      "Your provider has offered this time. Complete payment to confirm it.",
+                    )}{" "}
+                    {t("Payment window ends")}: {displayDate(c.payment_due_at)}.{" "}
+                    {t(
+                      "The final INR amount is shown in checkout before you approve payment.",
+                    )}
+                  </p>
+                )}
+                {c.status === "cancelled" && c.payment_status === "paid" && (
+                  <p className="consultation-next-step">
+                    {t(
+                      "A refund is pending. Your care team can process it from this appointment.",
+                    )}
+                  </p>
+                )}
+                <div className="consultation-actions">
+                  {!detail && (
+                    <Link
+                      className="editorial-button-outline"
+                      href={"/consultations/" + c.id}
+                    >
+                      {t("View appointment")} →
+                    </Link>
+                  )}
+                  {patient &&
+                    state === "awaiting_payment" &&
+                    c.payment_status !== "paid" && (
+                      <button
+                        className="editorial-button"
+                        disabled={!!busy}
+                        onClick={() => void pay(c)}
+                      >
+                        {t(
+                          busy === c.id
+                            ? "Preparing checkout…"
+                            : "Review and pay",
+                        )}
+                      </button>
+                    )}
+                  {manage &&
+                    c.consult_type === "video_consult" &&
+                    !["completed", "cancelled"].includes(c.status) && (
+                      <button
+                        className="editorial-button-outline"
+                        disabled={!!busy}
+                        onClick={() => {
+                          setError("");
+                          setSchedule(c);
+                          setStart(
+                            c.starts_at
+                              ? new Date(
+                                  Date.parse(c.starts_at) -
+                                    new Date(c.starts_at).getTimezoneOffset() *
+                                      60_000,
+                                )
+                                  .toISOString()
+                                  .slice(0, 16)
+                              : "",
+                          );
+                        }}
+                      >
+                        {t(c.starts_at ? "Reschedule" : "Confirm a time")}
+                      </button>
+                    )}
+                  {c.status === "confirmed" &&
+                    c.payment_status === "paid" &&
+                    c.consult_type === "video_consult" && (
+                      <>
+                        <Link
+                          className="editorial-button"
+                          href={"/consultations/" + c.id + "/room"}
+                        >
+                          <Video size={16} />
+                          {t("Open video room")}
+                        </Link>
+                        <a
+                          className="editorial-button-outline"
+                          href={"/api/consultations/calendar?id=" + c.id}
+                        >
+                          {t("Add to calendar")}
+                        </a>
+                      </>
+                    )}
+                  {manage &&
+                    ((c.status === "confirmed" &&
+                      c.payment_status === "paid") ||
+                      (c.consult_type === "written_second_opinion" &&
+                        c.status === "requested")) && (
+                      <button
+                        className="ai-text-button"
+                        onClick={() => {
+                          setCompleting(c);
+                          setNotes(c.doctor_summary_notes || "");
+                        }}
+                      >
+                        {t("Complete consultation")}
+                      </button>
+                    )}
+                  {(patient || manage) &&
+                    !["completed", "cancelled"].includes(c.status) && (
+                      <button
+                        className="ai-text-button"
+                        disabled={!!busy}
+                        onClick={() => {
+                          setError("");
+                          setCancel(c);
+                        }}
+                      >
+                        {t("Cancel appointment")}
+                      </button>
+                    )}
+                  {manage &&
+                    c.status === "cancelled" &&
+                    c.payment_status === "paid" && (
+                      <button
+                        className="editorial-button-outline"
+                        disabled={!!busy}
+                        onClick={async () => {
+                          setBusy(c.id);
+                          try {
+                            const r = await fetch("/api/consultations/refund", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ id: c.id }),
+                            });
+                            const d = await r.json();
+                            if (!r.ok) throw Error(d.error);
+                            await refresh();
+                          } catch (e) {
+                            setError((e as Error).message);
+                          } finally {
+                            setBusy("");
+                          }
+                        }}
+                      >
+                        {t("Process full refund")}
+                      </button>
+                    )}
+                </div>
+                {c.status === "confirmed" &&
+                  c.consult_type === "video_consult" &&
+                  !window.open && (
+                    <p className="ai-small">{t(window.reason)}</p>
+                  )}
+              </article>
+            );
+          })}
+        </div>
+      )}
+      <EditorialDialog
+        open={!!schedule}
+        title={t("Confirm appointment time")}
+        onClose={() => !busy && setSchedule(null)}
+        busy={!!busy}
+      >
+        {error && (
+          <p className="ai-inline-error" role="alert">
+            {error}
+          </p>
+        )}
+        <form
+          className="space-y-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void action("schedule", schedule, {
+              startsAt: new Date(start).toISOString(),
+              timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            });
+          }}
+        >
+          <label className="block text-sm">
+            {t("Date and time")}
+            <input
+              type="datetime-local"
+              required
+              className="editorial-field mt-2"
+              value={start}
+              onChange={(e) => setStart(e.target.value)}
+            />
+          </label>
+          <p className="ai-small">
+            {Intl.DateTimeFormat().resolvedOptions().timeZone}.{" "}
+            {t(
+              "The patient receives the offered time and a secure payment step. A private room is created after payment is verified.",
+            )}
+          </p>
+          <button className="editorial-button" disabled={!!busy}>
+            {t(busy ? "Saving…" : "Confirm time and notify")}
+          </button>
+        </form>
+      </EditorialDialog>
+      <EditorialDialog
+        open={!!cancel}
+        title={t("Cancel this appointment?")}
+        busy={!!busy}
+        onClose={() => !busy && setCancel(null)}
+      >
+        {error && <p className="ai-inline-error">{error}</p>}
+        <p>
+          {t(
+            "All participants will be notified. Captured payments will be marked for a full refund.",
+          )}
+        </p>
+        <button
+          className="editorial-button mt-5"
+          disabled={!!busy}
+          onClick={() =>
+            void action("cancel", cancel, {
+              reason: "Cancelled from appointment workspace",
+            })
+          }
+        >
+          {t(busy ? "Cancelling…" : "Confirm cancellation")}
+        </button>
+      </EditorialDialog>
+      <EditorialDialog
+        open={!!completing}
+        title={t("Complete consultation")}
+        busy={!!busy}
+        onClose={() => !busy && setCompleting(null)}
+      >
+        {error && <p className="ai-inline-error">{error}</p>}
+        <form
+          className="space-y-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void action("complete", completing, { notes });
+          }}
+        >
+          <textarea
+            required
+            maxLength={10000}
+            className="editorial-field"
+            rows={5}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder={t("Write the specialist summary for the patient")}
+          />
+          <button className="editorial-button" disabled={!!busy}>
+            {t("Save summary and complete")}
+          </button>
+        </form>
+      </EditorialDialog>
+      <EditorialDialog
+        open={!!accounts}
+        title={t("Link specialist accounts")}
+        onClose={() => setAccounts(null)}
+      >
+        {error && <p className="ai-inline-error">{error}</p>}
+        <form
+          className="space-y-4"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            try {
+              const r = await fetch("/api/consultations/staff", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  doctorId: linkDoc,
+                  accountId: linkAccount,
+                }),
+              });
+              const d = await r.json();
+              if (!r.ok) throw Error(d.error);
+              setAccounts(null);
+            } catch (e) {
+              setError((e as Error).message);
+            }
+          }}
+        >
+          <p className="ai-small">
+            {t(
+              "Link an existing specialist sign-in account to its public profile. Only that specialist and its hospital can manage the appointment.",
+            )}
+          </p>
+          <select
+            required
+            className="editorial-field"
+            value={linkDoc}
+            onChange={(e) => setLinkDoc(e.target.value)}
+          >
+            <option value="">{t("Choose specialist")}</option>
+            {accounts?.doctors?.map((d: any) => (
+              <option key={d.id} value={d.id}>
+                {d.full_name}
+              </option>
+            ))}
+          </select>
+          <select
+            required
+            className="editorial-field"
+            value={linkAccount}
+            onChange={(e) => setLinkAccount(e.target.value)}
+          >
+            <option value="">{t("Choose sign-in account")}</option>
+            {accounts?.accounts?.map((a: any) => (
+              <option key={a.id} value={a.id}>
+                {a.full_name} · {a.email}
+              </option>
+            ))}
+          </select>
+          <button className="editorial-button">{t("Link account")}</button>
+          <div className="border-t border-slate-200 pt-5 space-y-3">
+            <p className="ai-small">
+              {t(
+                "Or invite a specialist using their work email. Gmail sends a private account activation link.",
+              )}
+            </p>
+            <input
+              type="email"
+              className="editorial-field"
+              value={inviteEmail}
+              onChange={(e) => setInviteEmail(e.target.value)}
+              placeholder={t("Specialist email")}
+            />
+            <button
+              type="button"
+              disabled={!!busy || !linkDoc || !inviteEmail}
+              className="editorial-button-outline"
+              onClick={async () => {
+                setBusy("invite");
+                setError("");
+                try {
+                  const r = await fetch("/api/consultations/staff", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      action: "invite",
+                      doctorId: linkDoc,
+                      email: inviteEmail,
+                    }),
+                  });
+                  const d = await r.json();
+                  if (!r.ok) throw Error(d.error);
+                  setAccounts(null);
+                } catch (e) {
+                  setError((e as Error).message);
+                } finally {
+                  setBusy("");
+                }
+              }}
+            >
+              {t(
+                busy === "invite" ? "Sending invitation…" : "Invite specialist",
+              )}
+            </button>
+          </div>
+        </form>
+      </EditorialDialog>
+      {bookingDoctor && (
+        <ConsultBookingModal
+          isOpen={booking}
+          onClose={() => setBooking(false)}
+          doctor={bookingDoctor}
+          consultType={bookingType}
+        />
+      )}
+    </section>
+  );
+}

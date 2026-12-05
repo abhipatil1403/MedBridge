@@ -1,4 +1,6 @@
 "use client";
+import { ConsultationDesk } from "@/components/consultation-desk";
+
 import { EditorialDialog } from "@/components/editorial-dialog";
 
 import { useWorkspaceTab } from "@/hooks/use-workspace-tab";
@@ -34,6 +36,7 @@ import { PriceDisplay } from "@/components/price-display";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 
 export function ProviderClient({
+  actor,
   hospital,
   initialDoctors = [],
   initialQuoteRequests = [],
@@ -43,6 +46,7 @@ export function ProviderClient({
   checkins = [],
   pendingReviewIds = [],
 }: {
+  actor: any;
   hospital: any;
   initialDoctors: any[];
   initialQuoteRequests: any[];
@@ -119,18 +123,6 @@ export function ProviderClient({
   const [teleconsultations, setTeleconsultations] = useState<any[]>(
     initialTeleconsultations,
   );
-  const [confirmingConsult, setConfirmingConsult] = useState<any>(null);
-  const [confirmedSlot, setConfirmedSlot] = useState(
-    new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 16),
-  );
-  const [meetingLink, setMeetingLink] = useState("");
-  const [confirmingSlot, setConfirmingSlot] = useState(false);
-
-  // Written notes modal
-  const [notesConsult, setNotesConsult] = useState<any>(null);
-  const [doctorNotes, setDoctorNotes] = useState("");
-  const [submittingNotes, setSubmittingNotes] = useState(false);
-
   // 4. Visa Letters State
   const [visaCases, setVisaCases] = useState<any[]>(initialVisaCases);
   const [issuingVisaCase, setIssuingVisaCase] = useState<any>(null);
@@ -349,88 +341,6 @@ export function ProviderClient({
       setFeedback("Error submitting quote: " + err.message);
     } finally {
       setSubmittingQuote(false);
-    }
-  };
-
-  // Confirm Teleconsultation Slot & Link
-  const handleConfirmConsult = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!confirmingConsult || confirmingSlot) return;
-    setConfirmingSlot(true);
-
-    try {
-      const res = await fetch("/api/teleconsultations/confirm", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          teleconsultationId: confirmingConsult.id,
-          confirmedSlot,
-          meetingLink,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok)
-        throw new Error(data.error || "Failed to confirm teleconsultation");
-
-      setTeleconsultations((prev) =>
-        prev.map((c) =>
-          c.id === confirmingConsult.id
-            ? {
-                ...c,
-                status: "confirmed",
-                confirmed_slot: confirmedSlot,
-                meeting_link: meetingLink,
-              }
-            : c,
-        ),
-      );
-      setConfirmingConsult(null);
-      setFeedback(
-        "Teleconsultation confirmed. The meeting link is now available in the patient tracker.",
-      );
-    } catch (err: any) {
-      setFeedback("Error: " + err.message);
-    } finally {
-      setConfirmingSlot(false);
-    }
-  };
-
-  // Submit Doctor Clinical Notes
-  const handleSubmitClinicalNotes = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!notesConsult || submittingNotes) return;
-    setSubmittingNotes(true);
-
-    try {
-      const res = await fetch("/api/teleconsultations/submit-notes", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          teleconsultationId: notesConsult.id,
-          summaryNotes: doctorNotes,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok)
-        throw new Error(data.error || "Failed to submit clinical notes");
-
-      setTeleconsultations((prev) =>
-        prev.map((c) =>
-          c.id === notesConsult.id
-            ? { ...c, status: "completed", doctor_summary_notes: doctorNotes }
-            : c,
-        ),
-      );
-      setNotesConsult(null);
-      setFeedback(
-        "Clinical summary and second opinion notes delivered to patient portal!",
-      );
-    } catch (err: any) {
-      setFeedback("Error: " + err.message);
-    } finally {
-      setSubmittingNotes(false);
     }
   };
 
@@ -942,186 +852,15 @@ export function ProviderClient({
 
       {/* TAB 3: TELECONSULTATIONS & SECOND OPINIONS */}
       {activeTab === "consultations" && (
-        <div className="space-y-4">
+        <div className="space-y-5">
           <ProviderCheckins messages={checkins} />
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 className="font-medium text-base text-slate-900">
-                Telemedicine & Second Opinions Center (
-                {teleconsultations.length})
-              </h3>
-              <p className="text-sm text-slate-500">
-                Confirm slots and submit notes.
-              </p>
-            </div>
-          </div>
-
-          {teleconsultations.length > 0 ? (
-            <div className="space-y-3">
-              {teleconsultations.map((tc) => {
-                const isRequested = tc.status === "requested";
-                const isConfirmed = tc.status === "confirmed";
-                const isCompleted = tc.status === "completed";
-
-                return (
-                  <div
-                    key={tc.id}
-                    className="bg-white rounded-xl p-6 border border-slate-200/80 space-y-4 hover:border-slate-200/80 transition"
-                  >
-                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-slate-200/80">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-medium text-sm text-slate-900 capitalize">
-                            {tc.consult_type?.replace("_", " ") ||
-                              "Video Consultation"}
-                          </span>
-                          <span
-                            className={`text-sm font-medium px-2.5 py-0.5 rounded-full ${
-                              isCompleted
-                                ? "bg-emerald-100 text-emerald-800"
-                                : isConfirmed
-                                  ? "bg-blue-100 text-blue-800"
-                                  : "bg-amber-100 text-amber-800"
-                            }`}
-                          >
-                            {tc.status?.toUpperCase()}
-                          </span>
-                        </div>
-                        <p className="text-sm text-slate-600 mt-0.5">
-                          Patient:{" "}
-                          <strong>
-                            {(tc.patient as any)?.full_name ||
-                              "International Patient"}
-                          </strong>{" "}
-                          · Assigned Doctor:{" "}
-                          <strong>
-                            {tc.doctor?.full_name || "Senior Specialist"}
-                          </strong>
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        {isRequested && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setFeedback("");
-                              setConfirmingConsult(tc);
-                              setConfirmedSlot(
-                                tc.preferred_slot ||
-                                  new Date().toISOString().slice(0, 16),
-                              );
-                            }}
-                            className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition "
-                          >
-                            <Calendar
-                              strokeWidth={1.35}
-                              className="w-3.5 h-3.5"
-                            />
-                            <span>Confirm Slot & Link</span>
-                          </button>
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setFeedback("");
-                            setNotesConsult(tc);
-                            if (tc.doctor_summary_notes)
-                              setDoctorNotes(tc.doctor_summary_notes);
-                          }}
-                          className="bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-700 px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 transition"
-                        >
-                          <FileText
-                            strokeWidth={1.35}
-                            className="w-3.5 h-3.5 text-[#0B5C4C]"
-                          />
-                          <span>
-                            {tc.doctor_summary_notes
-                              ? "Update Notes"
-                              : "Submit Clinical Opinion"}
-                          </span>
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-                      <div className="p-3 border-t border-slate-200/80">
-                        <span className="text-slate-400 block text-sm">
-                          Preferred Timing:
-                        </span>
-                        <strong className="text-slate-800">
-                          {new Date(
-                            tc.preferred_slot || tc.created_at,
-                          ).toLocaleString()}
-                        </strong>
-                      </div>
-                      <div className="p-3 border-t border-slate-200/80">
-                        <span className="text-slate-400 block text-sm">
-                          Consultation Fee:
-                        </span>
-                        {tc.fee_usd != null ? (
-                          <PriceDisplay
-                            amount={tc.fee_usd}
-                            className="font-medium text-[#0B5C4C]"
-                          />
-                        ) : (
-                          <span>Not provided</span>
-                        )}
-                      </div>
-                      <div className="p-3 border-t border-slate-200/80">
-                        <span className="text-slate-400 block text-sm">
-                          Meeting URL:
-                        </span>
-                        {tc.meeting_link ? (
-                          <a
-                            href={tc.meeting_link}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-[#0B5C4C] font-semibold underline truncate block"
-                          >
-                            {tc.meeting_link}
-                          </a>
-                        ) : (
-                          <span className="text-slate-400 italic">
-                            Pending Confirmation
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {tc.doctor_summary_notes && (
-                      <div className="bg-emerald-50/70 p-3.5 rounded-xl border border-emerald-100 text-sm space-y-1">
-                        <span className="font-medium text-emerald-900 block text-sm">
-                          Submitted Clinical Second Opinion Notes:
-                        </span>
-                        <p className="text-slate-700 leading-relaxed">
-                          {tc.doctor_summary_notes}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="bg-white p-12 text-center rounded-xl border border-slate-200/80 text-slate-500 space-y-2">
-              <Video
-                strokeWidth={1.35}
-                className="w-10 h-10 text-gray-300 mx-auto"
-              />
-              <h4 className="font-medium text-base text-slate-800">
-                No Active Consultations
-              </h4>
-              <p className="text-sm max-w-sm mx-auto">
-                No consultation requests yet.
-              </p>
-            </div>
-          )}
+          <ConsultationDesk
+            actor={actor}
+            initialAppointments={teleconsultations}
+          />
         </div>
       )}
 
-      {/* TAB 4: VISA INVITATION LETTERS */}
       {activeTab === "visa" && (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1842,138 +1581,6 @@ export function ProviderClient({
                   {submittingQuote
                     ? "Submitting..."
                     : "Submit Quote to Coordinator"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </EditorialDialog>
-      )}
-
-      {/* MODAL 4: Confirm Teleconsult Slot & Meeting Link */}
-      {confirmingConsult && (
-        <EditorialDialog
-          open={true}
-          hideHeader
-          title="Confirm Teleconsultation Slot"
-          onClose={() => setConfirmingConsult(null)}
-          widthClass="max-w-md"
-        >
-          <div className="bg-white rounded-xl max-w-md w-full p-6  space-y-4 text-sm">
-            <div className="flex items-center justify-between border-b pb-3">
-              <h3 className="font-medium text-base text-slate-900">
-                Confirm Teleconsultation Slot
-              </h3>
-              <button
-                onClick={() => setConfirmingConsult(null)}
-                className="text-slate-400 p-1"
-              >
-                <X strokeWidth={1.35} className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleConfirmConsult} className="space-y-3">
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">
-                  Confirmed Date & Time
-                </label>
-                <input
-                  type="datetime-local"
-                  required
-                  value={confirmedSlot}
-                  onChange={(e) => setConfirmedSlot(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">
-                  Encrypted Video Meeting URL (Google Meet / Zoom)
-                </label>
-                <input
-                  type="url"
-                  required
-                  value={meetingLink}
-                  onChange={(e) => setMeetingLink(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
-                />
-              </div>
-
-              <div className="pt-2 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setConfirmingConsult(null)}
-                  className="px-4 py-2 border rounded-xl text-slate-600 font-semibold"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={confirmingSlot}
-                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium "
-                >
-                  {confirmingSlot
-                    ? "Confirming..."
-                    : "Confirm & Notify Patient"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </EditorialDialog>
-      )}
-
-      {/* MODAL 5: Submit Doctor Clinical Notes */}
-      {notesConsult && (
-        <EditorialDialog
-          open={true}
-          hideHeader
-          title="Record specialist opinion"
-          onClose={() => setNotesConsult(null)}
-          widthClass="max-w-lg"
-        >
-          <div className="bg-white rounded-xl max-w-lg w-full p-6  space-y-4 text-sm">
-            <div className="flex items-center justify-between border-b pb-3">
-              <h3 className="font-medium text-base text-slate-900">
-                Record specialist opinion
-              </h3>
-              <button
-                onClick={() => setNotesConsult(null)}
-                className="text-slate-400 p-1"
-              >
-                <X strokeWidth={1.35} className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmitClinicalNotes} className="space-y-3">
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">
-                  Clinical Findings, Treatment Recommendation & Travel
-                  Suitability
-                </label>
-                <textarea
-                  rows={6}
-                  required
-                  value={doctorNotes}
-                  onChange={(e) => setDoctorNotes(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none leading-relaxed"
-                />
-              </div>
-
-              <div className="pt-2 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setNotesConsult(null)}
-                  className="px-4 py-2 border rounded-xl text-slate-600 font-semibold"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submittingNotes}
-                  className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium "
-                >
-                  {submittingNotes
-                    ? "Submitting..."
-                    : "Deliver Opinion to Patient"}
                 </button>
               </div>
             </form>

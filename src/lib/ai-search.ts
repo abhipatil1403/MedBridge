@@ -71,6 +71,12 @@ export function readIntent(message: string) {
   )
     return null;
   if (/\b(my|our)\s+(?:care\s+)?cases\b/i.test(message)) return "list_my_cases";
+  if (
+    /\b(my|our)\b.{0,20}\b(appointments?|consultations?|meetings?)\b/i.test(
+      message,
+    )
+  )
+    return "list_my_appointments";
   if (/\b(go|open|take me|navigate)\b/i.test(message)) return null;
   if (
     /\b(cost|costs|price|prices|budget)\b/i.test(message) &&
