@@ -4,6 +4,7 @@ import { baseUrl } from "@/lib/consultations";
 import { NextRequest, NextResponse } from "next/server";
 import { consultationActor, db, consultFailure } from "@/lib/consultations";
 import { ConsultationError, consultUuid } from "@/lib/consultation-policy";
+import { specialistInvitationEmail } from "@/lib/consultation-email-content";
 import {
   gmailSettings,
   gmailTransportOptions,
@@ -116,11 +117,7 @@ export async function POST(req: NextRequest) {
         await smtp.sendMail({
           from: `MedBridge India <${gmailSettings().user}>`,
           to: email,
-          subject: "Your MedBridge specialist workspace",
-          text:
-            "You have been invited to the MedBridge specialist workspace. Open this private single-use link to set your password and access your appointments: " +
-            url +
-            "\n\nIf you did not expect this invitation, contact your hospital.",
+          ...specialistInvitationEmail(doctor.full_name, url),
         });
       } catch (error) {
         throw new GmailError(error);
