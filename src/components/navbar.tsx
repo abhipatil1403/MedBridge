@@ -46,6 +46,8 @@ function PublicNavbar() {
         "/login": "Sign in",
         "/signup": "Create account",
         "/second-opinion": "Second opinion",
+        "/video-consult": "Online consultations",
+        "/travel-concierge": "Travel support",
         "/profile": "Account",
         "/care-packages": "Care plans",
         "/book-flights": "Flights & stays",
@@ -57,7 +59,7 @@ function PublicNavbar() {
         "/medical-disclaimer": "Medical disclaimer",
       } as Record<string, string>
     )[pathname] ||
-    "Your care";
+    contentTitle || "Your care";
   const [mobile, setMobile] = useState(false);
   const [account, setAccount] = useState(false);
   const [profile, setProfile] = useState<any>(null);
