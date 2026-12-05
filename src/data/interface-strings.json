@@ -787,5 +787,6 @@
   "scheduled",
   "requested",
   "completed",
-  "cancelled"
+  "cancelled",
+  "Medical reports"
 ]

@@ -787,5 +787,6 @@
   "scheduled": "prévu",
   "requested": "reçu",
   "completed": "terminé",
-  "cancelled": "annulé"
+  "cancelled": "annulé",
+  "Medical reports": "Rapports médicaux"
 }

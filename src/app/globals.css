@@ -4127,3 +4127,13 @@ html {
     font-size: 26px;
   }
 }
+
+.consultation-report-list {
+  display: grid;
+  gap: 8px;
+  margin-block: 18px;
+}
+.consultation-report-list .ai-text-button {
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}

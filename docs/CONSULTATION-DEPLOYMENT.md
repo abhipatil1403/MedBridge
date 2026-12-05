@@ -37,7 +37,7 @@ The sender mailbox does not replace recipient addresses. Patients, doctors and h
 
 Use LiveKit Cloud's available free tier or the open-source server with a public TLS WebSocket endpoint and correctly configured media/TURN ports. Free-tier availability and limits are controlled by LiveKit. Vercel hosts the website and token endpoint; the LiveKit server handles media.
 
-Tokens bind the authenticated account to the consultation and schedule version. The patient enters a waiting room without publish/subscribe/chat privileges. An assigned doctor or hospital host admits the patient. The interface supports camera/mic controls, screen sharing, participants, meeting chat, reconnect and leave. There is no recording feature or claim of end-to-end encryption.
+Tokens bind the authenticated account to the consultation and schedule version. Attached reports are available through short-lived signed links to the authorised appointment participants; unrelated accounts cannot preview them. The patient enters a waiting room without publish/subscribe/chat privileges. An assigned doctor or hospital host admits the patient. The interface supports camera/mic controls, screen sharing, participants, meeting chat, reconnect and leave. There is no recording feature or claim of end-to-end encryption.
 
 ## Staff and patient flow
 

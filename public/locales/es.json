@@ -787,5 +787,6 @@
   "scheduled": "programada",
   "requested": "solicitada",
   "completed": "completada",
-  "cancelled": "cancelada"
+  "cancelled": "cancelada",
+  "Medical reports": "Informes médicos"
 }

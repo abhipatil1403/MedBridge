@@ -78,9 +78,12 @@ export function ConsultationDesk({
     setItems(id ? [d.appointment] : d.appointments);
   }, [detail, initialAppointments, caseId]);
   useEffect(() => setItems(initialAppointments), [initialAppointments]);
-  useRealtimeSync(["teleconsultations", "notifications"], () => {
-    void refresh().catch(() => {});
-  });
+  useRealtimeSync(
+    ["teleconsultations", "notifications", "case_documents"],
+    () => {
+      void refresh().catch(() => {});
+    },
+  );
   async function action(action: string, c: any, extra: any = {}) {
     setBusy(c.id);
     setError("");
@@ -293,6 +296,22 @@ export function ConsultationDesk({
                   <div className="consultation-details">
                     <h3>{t("Your question")}</h3>
                     <p>{c.patient_questions}</p>
+                    {c.case?.documents?.length > 0 && (
+                      <div className="consultation-report-list">
+                        <h3>{t("Medical reports")}</h3>
+                        {c.case.documents.map((doc: any) => (
+                          <a
+                            key={doc.id}
+                            href={`/api/consultations/document?id=${c.id}&documentId=${doc.id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="ai-text-button"
+                          >
+                            {doc.file_name} ↗
+                          </a>
+                        ))}
+                      </div>
+                    )}
                     {c.doctor_summary_notes && (
                       <>
                         <h3>{t("Specialist summary")}</h3>

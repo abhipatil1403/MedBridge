@@ -787,5 +787,6 @@
   "scheduled": "planerad",
   "requested": "begärd",
   "completed": "avslutad",
-  "cancelled": "avbokad"
+  "cancelled": "avbokad",
+  "Medical reports": "Medicinska rapporter"
 }

@@ -787,5 +787,6 @@
   "scheduled": "запланировано",
   "requested": "запрошено",
   "completed": "завершено",
-  "cancelled": "отменено"
+  "cancelled": "отменено",
+  "Medical reports": "Медицинские отчёты"
 }

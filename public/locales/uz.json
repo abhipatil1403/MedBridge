@@ -787,5 +787,6 @@
   "scheduled": "rejalashtirilgan",
   "requested": "so‘ralgan",
   "completed": "bajarilgan",
-  "cancelled": "bekor qilingan"
+  "cancelled": "bekor qilingan",
+  "Medical reports": "Tibbiy hisobotlar"
 }

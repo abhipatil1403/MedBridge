@@ -33,7 +33,7 @@ export const roleTables: Record<string, string[]> = {
     "doctors",
     "hospitals",
   ],
-  doctor: ["teleconsultations", "case_messages"],
+  doctor: ["teleconsultations", "case_messages", "case_documents"],
   local_partner: ["logistics_tasks"],
   compliance_reviewer: [
     "audit_logs",

@@ -8,7 +8,8 @@ const base = process.env.VERIFY_BASE_URL || "http://localhost:3100",
   password = randomUUID() + "Aa1!",
   tag = "CONSULTCHECK" + Date.now(),
   users = [],
-  cases = [];
+  cases = [],
+  files = [];
 const db = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY,
@@ -125,6 +126,48 @@ try {
     foreignProvider,
     undefined,
     404,
+  );
+  const reportPath = `cases/${first.caseId}/${randomUUID()}-synthetic-consultation-report.txt`;
+  const upload = await db.storage
+    .from("case-vault")
+    .upload(
+      reportPath,
+      Buffer.from("Synthetic report for consultation verification"),
+      { contentType: "text/plain" },
+    );
+  assert.ifError(upload.error);
+  files.push(reportPath);
+  const report = await db
+    .from("case_documents")
+    .insert({
+      case_id: first.caseId,
+      file_name: "synthetic-consultation-report.txt",
+      storage_path: reportPath,
+      storage_bucket: "case-vault",
+      uploaded_by: patient.id,
+      doc_category: "medical_report",
+    })
+    .select("id")
+    .single();
+  assert.ifError(report.error);
+  const previewPath =
+    "/api/consultations/document?id=" +
+    first.consultationId +
+    "&documentId=" +
+    report.data.id;
+  await api(previewPath, other, undefined, 404);
+  const preview = await fetch(base + previewPath, {
+    headers: { Cookie: specialist.cookie },
+    redirect: "manual",
+  });
+  assert.equal(preview.status, 307);
+  const originalReport = await fetch(preview.headers.get("location"));
+  assert.equal(
+    await originalReport.text(),
+    "Synthetic report for consultation verification",
+  );
+  console.log(
+    "PASS assigned specialist can preview the genuine private report; unrelated patients cannot",
   );
   for (const actor of [patient, specialist, provider])
     assert.ok(
@@ -391,6 +434,8 @@ try {
     "Consultation integration complete. External Razorpay checkout, Gmail delivery and LiveKit media require the user configuration.",
   );
 } finally {
+  if (files.length)
+    assert.ifError((await db.storage.from("case-vault").remove(files)).error);
   const owned = users.length
     ? await db.from("cases").select("id").in("patient_id", users)
     : { data: [] };
