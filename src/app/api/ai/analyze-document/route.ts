@@ -1,3 +1,4 @@
+import { getAiActor, AiError, ownCase } from "@/lib/ai-workspace";
 import { accessibleCase, storeReport } from "@/lib/workflow";
 import { NextRequest, NextResponse } from "next/server";
 import { groq, GROQ_MODELS } from "@/lib/groq";
@@ -7,6 +8,7 @@ export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
+    const actor = await getAiActor();
     const { documentText, fileName, caseId, uploadedBy } = await req.json();
 
     if (
@@ -20,7 +22,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const c = caseId ? await accessibleCase(caseId) : null;
+    const c = caseId
+      ? actor.role === "patient"
+        ? await ownCase(actor.id, caseId)
+        : await accessibleCase(caseId)
+      : null;
     const systemPrompt = `You are the MedBridge India Document Pre-Organizer Agent (PRD BOT-8).
 Your task is to parse unstructured clinical notes, discharge summaries, imaging reports, or pathology lab results uploaded by an international patient or coordinator.
 Extract structured clinical and administrative data to accelerate hospital quote issuance.
@@ -93,6 +99,11 @@ Do not include any markdown backticks or commentary outside the JSON object.`;
       signedUrl,
     });
   } catch (error: any) {
+    if (error instanceof AiError)
+      return NextResponse.json(
+        { error: error.message },
+        { status: error.status },
+      );
     console.error("Analyze Document Error:", error);
     return NextResponse.json(
       { error: error.message || "Failed to analyze medical document" },

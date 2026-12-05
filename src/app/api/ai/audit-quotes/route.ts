@@ -1,3 +1,4 @@
+import { withAiSession } from "@/lib/ai-session-gate";
 import { requireRole, workflowRpc } from "@/lib/workflow";
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
@@ -8,7 +9,7 @@ import { createNotification } from "@/lib/notifications";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   try {
     const actor = await requireRole(["coordinator", "case_manager", "admin"]);
     const body = await req.json();
@@ -222,3 +223,5 @@ ${JSON.stringify(
     );
   }
 }
+
+export const POST = withAiSession(handlePOST);

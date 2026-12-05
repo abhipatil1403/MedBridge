@@ -130,20 +130,20 @@ export function CurrencySelector({ className = "" }: { className?: string }) {
             items[next]?.focus();
           }}
         >
+          <div className="currency-menu-heading" role="presentation">
+            <span>
+              <TranslatedText text={"Currency"} />
+            </span>
+            <span>
+              <TranslatedText text={"1 USD equals"} />
+            </span>
+          </div>
           <div
             id={optionsId}
             className="currency-menu-options control-menu-scroll"
             role="menu"
             aria-label="Display currency"
           >
-            <div className="currency-menu-heading" role="presentation">
-              <span>
-                <TranslatedText text={"Currency"} />
-              </span>
-              <span>
-                <TranslatedText text={"1 USD equals"} />
-              </span>
-            </div>
             {CURRENCIES.map((curr) => {
               const selected = curr.code === selectedCurrency;
               const rate = curr.code === "USD" ? 1 : rates[curr.code];

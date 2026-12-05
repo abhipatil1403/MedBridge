@@ -1,3 +1,4 @@
+import { EscalationDesk } from "@/components/escalation-desk";
 import { requireRole } from "@/lib/workflow";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { OpsCasesClient } from "./cases-client";
@@ -50,6 +51,7 @@ export default async function OpsCasesPage() {
         </div>
       }
     >
+      <EscalationDesk />
       <OpsCasesClient
         initialCases={(cases || []) as Case[]}
         initialQuoteRequests={(quoteRequests || []) as QuoteRequest[]}

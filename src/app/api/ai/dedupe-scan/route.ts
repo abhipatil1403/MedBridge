@@ -1,16 +1,17 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { groq, GROQ_MODELS } from '@/lib/groq';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { withAiSession } from "@/lib/ai-session-gate";
+import { NextRequest, NextResponse } from "next/server";
+import { groq, GROQ_MODELS } from "@/lib/groq";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   try {
     const { entity_type } = await req.json();
-    const type = entity_type === 'doctor' ? 'doctor' : 'hospital';
+    const type = entity_type === "doctor" ? "doctor" : "hospital";
 
-    if (type === 'hospital') {
+    if (type === "hospital") {
       const { data: hospitals } = await supabaseAdmin
-        .from('hospitals')
-        .select('id, name, city, accreditations, bed_count, source_url')
+        .from("hospitals")
+        .select("id, name, city, accreditations, bed_count, source_url")
         .limit(20);
 
       const candidateSummary = (hospitals || []).map((h) => ({
@@ -45,33 +46,43 @@ Do not include any markdown backticks or commentary outside the JSON object.`;
       const completion = await groq.chat.completions.create({
         model: GROQ_MODELS.FAST_COPILOT,
         messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: `Hospital Catalog Sample:\n${JSON.stringify(candidateSummary, null, 2)}` },
+          { role: "system", content: systemPrompt },
+          {
+            role: "user",
+            content: `Hospital Catalog Sample:\n${JSON.stringify(candidateSummary, null, 2)}`,
+          },
         ],
         temperature: 0.1,
-        response_format: { type: 'json_object' },
+        response_format: { type: "json_object" },
       });
 
-      const responseText = completion.choices[0]?.message?.content || '{}';
+      const responseText = completion.choices[0]?.message?.content || "{}";
       let analysis: any = {};
       try {
         analysis = JSON.parse(responseText);
       } catch {
-        analysis = { scanned_count: candidateSummary.length, duplicate_pairs_found: [], recommendations: 'All records distinct.' };
+        analysis = {
+          scanned_count: candidateSummary.length,
+          duplicate_pairs_found: [],
+          recommendations: "All records distinct.",
+        };
       }
 
       // If duplicate pairs found, enqueue into compliance_reviews
       const enqueued = [];
-      if (analysis.duplicate_pairs_found && analysis.duplicate_pairs_found.length > 0) {
+      if (
+        analysis.duplicate_pairs_found &&
+        analysis.duplicate_pairs_found.length > 0
+      ) {
         for (const pair of analysis.duplicate_pairs_found) {
           const { data: rev } = await supabaseAdmin
-            .from('compliance_reviews')
+            .from("compliance_reviews")
             .insert({
-              entity_type: 'hospital',
+              entity_type: "hospital",
               entity_id: pair.entity_a_id,
-              review_reason: 'ENTITY_DUPLICATION_CONFLICT',
+              review_reason: "ENTITY_DUPLICATION_CONFLICT",
               flagged_text: `Potential duplicate of "${pair.entity_b_name}" (ID: ${pair.entity_b_id}). Similarity: ${pair.similarity_score}%. Note: ${pair.conflict_summary}`,
-              status: 'pending',
+              status: "pending",
               reviewer_notes: analysis.recommendations,
             })
             .select()
@@ -90,8 +101,10 @@ Do not include any markdown backticks or commentary outside the JSON object.`;
     } else {
       // Doctor dedupe
       const { data: doctors } = await supabaseAdmin
-        .from('doctors')
-        .select('id, full_name, specialty, city, hospital_affiliation_name, qualifications')
+        .from("doctors")
+        .select(
+          "id, full_name, specialty, city, hospital_affiliation_name, qualifications",
+        )
         .limit(20);
 
       const candidateSummary = (doctors || []).map((d) => ({
@@ -127,19 +140,26 @@ Do not include any markdown backticks or commentary outside the JSON object.`;
       const completion = await groq.chat.completions.create({
         model: GROQ_MODELS.FAST_COPILOT,
         messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: `Doctor Catalog Sample:\n${JSON.stringify(candidateSummary, null, 2)}` },
+          { role: "system", content: systemPrompt },
+          {
+            role: "user",
+            content: `Doctor Catalog Sample:\n${JSON.stringify(candidateSummary, null, 2)}`,
+          },
         ],
         temperature: 0.1,
-        response_format: { type: 'json_object' },
+        response_format: { type: "json_object" },
       });
 
-      const responseText = completion.choices[0]?.message?.content || '{}';
+      const responseText = completion.choices[0]?.message?.content || "{}";
       let analysis: any = {};
       try {
         analysis = JSON.parse(responseText);
       } catch {
-        analysis = { scanned_count: candidateSummary.length, duplicate_pairs_found: [], recommendations: 'All specialist records distinct.' };
+        analysis = {
+          scanned_count: candidateSummary.length,
+          duplicate_pairs_found: [],
+          recommendations: "All specialist records distinct.",
+        };
       }
 
       return NextResponse.json({
@@ -149,7 +169,12 @@ Do not include any markdown backticks or commentary outside the JSON object.`;
       });
     }
   } catch (error: any) {
-    console.error('Dedupe Scan Error:', error);
-    return NextResponse.json({ error: error.message || 'Failed to execute deduplication scan' }, { status: 500 });
+    console.error("Dedupe Scan Error:", error);
+    return NextResponse.json(
+      { error: error.message || "Failed to execute deduplication scan" },
+      { status: 500 },
+    );
   }
 }
+
+export const POST = withAiSession(handlePOST);

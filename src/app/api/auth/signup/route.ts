@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { signupErrorResponse } from "@/lib/signup-errors";
+import { loginDestination } from "@/lib/auth-navigation";
 export async function POST(req: NextRequest) {
   try {
     const b = await req.json();
@@ -34,7 +35,11 @@ export async function POST(req: NextRequest) {
       password,
       options: {
         data: { full_name: name, phone, country },
-        emailRedirectTo: new URL("/auth/callback", req.url).toString(),
+        emailRedirectTo: new URL(
+          "/auth/callback?next=" +
+            encodeURIComponent(loginDestination("patient", b.next)),
+          req.url,
+        ).toString(),
       },
     });
     if (error) {
@@ -70,7 +75,12 @@ export async function POST(req: NextRequest) {
           { status: 503 },
         );
     }
-    return NextResponse.json({ success: true });
+    return NextResponse.json({
+      success: true,
+      ...(data.session
+        ? { redirectUrl: loginDestination("patient", b.next) }
+        : {}),
+    });
   } catch {
     return NextResponse.json(
       { error: "Account registration unavailable. Please try again." },

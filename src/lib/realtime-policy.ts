@@ -5,6 +5,10 @@ export const publicTables = [
   "treatment_directory",
 ];
 const workflow = [
+  "escalations",
+  "ai_sessions",
+  "ai_messages",
+  "recovery_checkins",
   "cases",
   "quotes",
   "quote_requests",
@@ -55,6 +59,8 @@ export function permittedRealtimeTables(requested: string[], role?: string) {
     ...(role
       ? [
           "notifications",
+          "ai_sessions",
+          "ai_messages",
           ...(role === "admin"
             ? Object.values(roleTables).flat()
             : roleTables[role] || []),

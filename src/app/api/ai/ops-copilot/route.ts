@@ -1,3 +1,4 @@
+import { withAiSession } from "@/lib/ai-session-gate";
 import {
   requireRole,
   resolveInquiryPatient,
@@ -7,7 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { groq, GROQ_MODELS } from "@/lib/groq";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   try {
     const actor = await requireRole(["coordinator", "case_manager", "admin"]);
     const { rawNotes, createCase, patientName, patientEmail, patientPhone } =
@@ -135,3 +136,5 @@ Do not include any markdown backticks or extra text outside the JSON object.`;
     );
   }
 }
+
+export const POST = withAiSession(handlePOST);

@@ -1,3 +1,4 @@
+import { EscalationDesk } from "@/components/escalation-desk";
 import { requireRole } from "@/lib/workflow";
 import { notFound } from "next/navigation";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -106,6 +107,7 @@ export default async function OpsCaseDetailPage({
       caseNumber={currentCase.case_number}
       stage={`Stage: ${currentCase.stage?.replaceAll("_", " ")}`}
     >
+      <EscalationDesk caseId={id} />
       <CaseWorkspaceClient
         initialCase={currentCase as Case}
         initialQuotes={(quotes || []) as Quote[]}

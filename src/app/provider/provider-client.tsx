@@ -281,17 +281,20 @@ export function ProviderClient({
       const d = data.draft;
       if (d.doctor_id) setQuoteDoctorId(d.doctor_id);
       if (d.treatment_plan_summary) setQuoteProcedure(d.treatment_plan_summary);
-      if (d.total_amount_usd) setQuoteAmount(String(d.total_amount_usd));
-      if (d.estimated_stay_days)
-        setQuoteStayDays(String(d.estimated_stay_days));
-      if (d.icu_days !== undefined) setQuoteIcuDays(String(d.icu_days));
+      setQuoteAmount(
+        d.total_amount_usd == null ? "" : String(d.total_amount_usd),
+      );
+      setQuoteStayDays(
+        d.estimated_stay_days == null ? "" : String(d.estimated_stay_days),
+      );
+      if (d.icu_days != null) setQuoteIcuDays(String(d.icu_days));
       if (Array.isArray(d.inclusions))
         setQuoteInclusions(d.inclusions.join(", "));
       if (Array.isArray(d.exclusions))
         setQuoteExclusions(d.exclusions.join(", "));
       if (d.match_rationale) setAutoDraftRationale(d.match_rationale);
     } catch (err: any) {
-      setFeedback("Auto-Draft Error: " + err.message);
+      setFeedback("" + err.message);
     } finally {
       setAutoDraftingQuote(false);
     }
@@ -876,6 +879,13 @@ export function ProviderClient({
                           onClick={() => {
                             setFeedback("");
                             setSelectedRfq(rfq);
+                            setQuoteAmount("");
+                            setQuoteStayDays("");
+                            setQuoteIcuDays("");
+                            setQuoteDoctorId("");
+                            setQuoteInclusions("");
+                            setQuoteExclusions("");
+                            setAutoDraftRationale(null);
                             setQuoteProcedure(c?.condition_summary || "");
                           }}
                           className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition "
@@ -1626,7 +1636,9 @@ export function ProviderClient({
           open={true}
           hideHeader
           title="Submit Itemized Surgical Quote (quote request:    )"
+          busy={submittingQuote || autoDraftingQuote}
           onClose={() => {
+            if (submittingQuote || autoDraftingQuote) return;
             setSelectedRfq(null);
             setAutoDraftRationale(null);
           }}
@@ -1644,6 +1656,7 @@ export function ProviderClient({
               <button
                 type="button"
                 onClick={() => {
+                  if (submittingQuote || autoDraftingQuote) return;
                   setFeedback("");
                   setSelectedRfq(null);
                   setAutoDraftRationale(null);
@@ -1691,8 +1704,8 @@ export function ProviderClient({
                 />
                 <span>
                   {autoDraftingQuote
-                    ? "Auto-Drafting..."
-                    : "✨ Auto-Draft Quote from Hospital Packages"}
+                    ? "Preparing…"
+                    : "Prepare from hospital catalogue"}
                 </span>
               </button>
             </div>
@@ -1812,7 +1825,11 @@ export function ProviderClient({
               <div className="pt-2 flex justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setSelectedRfq(null)}
+                  onClick={() =>
+                    !submittingQuote &&
+                    !autoDraftingQuote &&
+                    setSelectedRfq(null)
+                  }
                   className="px-4 py-2 border rounded-xl text-slate-600 font-semibold"
                 >
                   Cancel

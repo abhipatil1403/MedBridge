@@ -1,7 +1,8 @@
+import { withAiSession } from "@/lib/ai-session-gate";
 import { NextRequest, NextResponse } from "next/server";
 import { getActor, accessibleCase } from "@/lib/workflow";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   const actor = await getActor();
   if (!actor?.is_active)
     return NextResponse.json(
@@ -103,3 +104,5 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const POST = withAiSession(handlePOST);

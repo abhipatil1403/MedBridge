@@ -1,6 +1,7 @@
+import { withAiSession } from "@/lib/ai-session-gate";
 import { NextRequest, NextResponse } from "next/server";
 import { requireRole, workflowRpc } from "@/lib/workflow";
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   try {
     const actor = await requireRole(["coordinator", "case_manager", "admin"]);
     const b = await req.json();
@@ -23,3 +24,5 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export const POST = withAiSession(handlePOST);

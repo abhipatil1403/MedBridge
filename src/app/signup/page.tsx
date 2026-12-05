@@ -1,8 +1,19 @@
 "use client";
 import { TranslatedText, LocalizedInput } from "@/components/translated-text";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "@/components/workspace-link";
 export default function Page() {
+  const [next, setNext] = useState("");
+  useEffect(() => {
+    const value = new URLSearchParams(window.location.search).get("next");
+    if (
+      value &&
+      value.startsWith("/") &&
+      !value.startsWith("//") &&
+      !/[\\\u0000-\u0020]/.test(value)
+    )
+      setNext(value);
+  }, []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
@@ -32,7 +43,10 @@ export default function Page() {
               text={"Follow the confirmation link if required, then sign in."}
             />
           </p>
-          <Link href="/login" className="editorial-button">
+          <Link
+            href={"/login" + (next ? "?next=" + encodeURIComponent(next) : "")}
+            className="editorial-button"
+          >
             <TranslatedText text={"Sign in →"} />
           </Link>
         </div>
@@ -49,13 +63,18 @@ export default function Page() {
               const response = await fetch("/api/auth/signup", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(
-                  Object.fromEntries(new FormData(e.currentTarget)),
-                ),
+                body: JSON.stringify({
+                  ...Object.fromEntries(new FormData(e.currentTarget)),
+                  next,
+                }),
               });
               const data = await response.json();
               if (!response.ok)
                 throw new Error(data.error || "Could not create account");
+              if (data.redirectUrl) {
+                window.location.replace(data.redirectUrl);
+                return;
+              }
               setDone(true);
             } catch (e) {
               setError(e instanceof Error ? e.message : "Try again");
@@ -135,7 +154,12 @@ export default function Page() {
           </button>
           <p className="text-sm text-slate-500">
             <TranslatedText text={"Already registered?"} />{" "}
-            <Link href="/login" className="text-[#0B5C4C]">
+            <Link
+              href={
+                "/login" + (next ? "?next=" + encodeURIComponent(next) : "")
+              }
+              className="text-[#0B5C4C]"
+            >
               <TranslatedText text={"Sign in"} />
             </Link>
           </p>

@@ -3,7 +3,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Mic, X, Check } from "lucide-react";
 import { useLanguage } from "@/context/language-context";
 import { EditorialDialog } from "./editorial-dialog";
-import { AssistantMark } from "./assistant-mark";
 import { browserCapturePlatform, VoiceCapture } from "@/lib/voice-capture";
 import {
   audioExtension,
@@ -165,12 +164,6 @@ export function VoiceSearchDialog({
         >
           <X size={22} />
         </button>
-        <div className="voice-brand">
-          <span className="voice-brand-icon">
-            <AssistantMark size={28} />
-          </span>
-          <span>MedBridge</span>
-        </div>
         <h2>{t("Tell us what care you need.")}</h2>
         <div
           className={`voice-mic-wrap ${status === "listening" ? "is-listening" : ""}`}

@@ -147,7 +147,10 @@ export default function LoginForm({
       </form>
       <p className="auth-links">
         <TranslatedText text={"New to MedBridge?"} />{" "}
-        <Link href="/signup" className="text-[#0B5C4C]">
+        <Link
+          href={"/signup" + (next ? "?next=" + encodeURIComponent(next) : "")}
+          className="text-[#0B5C4C]"
+        >
           <TranslatedText text={"Create an account"} />
         </Link>
       </p>

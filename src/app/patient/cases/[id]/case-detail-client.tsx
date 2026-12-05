@@ -1,4 +1,5 @@
 "use client";
+import { RecoveryCheckins } from "@/components/recovery-checkins";
 import { useWorkspaceTab } from "@/hooks/use-workspace-tab";
 import { uploadReport, responseJson } from "@/lib/report-upload";
 import { EditorialDialog } from "@/components/editorial-dialog";
@@ -863,6 +864,22 @@ export function CaseDetailClient({
           {/* TAB 2: QUOTES & SIDE-BY-SIDE COMPARISON */}
           {activeTab === "quotes" && (
             <div className="space-y-5">
+              <button
+                className="editorial-button-secondary"
+                onClick={() =>
+                  window.dispatchEvent(
+                    new CustomEvent("open_medbridge_ai", {
+                      detail: {
+                        caseId: currentCase.id,
+                        prompt:
+                          "Review my verified quotes, highlight implant and ICU exclusions, and compare confirmed totals.",
+                      },
+                    }),
+                  )
+                }
+              >
+                Review quotes with your assistant →
+              </button>
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="font-medium text-base text-slate-900">
@@ -1018,7 +1035,7 @@ export function CaseDetailClient({
                                 strokeWidth={1.35}
                                 className="w-4 h-4 text-[#0B5C4C]"
                               />
-                              <span>Selected & Confirmed · Visa Requested</span>
+                              <span>Selected & confirmed</span>
                             </div>
                           )}
                         </div>
@@ -1767,100 +1784,11 @@ export function CaseDetailClient({
             </div>
           )}
 
-          {/* TAB 6: RECOVERY CHECK-IN SIMULATOR (TRIP-8 & SEC 9.2) */}
           {activeTab === "recovery" && (
-            <div className="bg-white rounded-xl p-6 sm:p-8 border border-slate-200/80  space-y-5">
-              <div>
-                <h3 className="font-medium text-base text-slate-900 flex items-center gap-2">
-                  <HeartPulse
-                    strokeWidth={1.35}
-                    className="w-5 h-5 text-rose-600"
-                  />
-                  <span>
-                    Post-Treatment Recovery & Complication Escalation Safety
-                    Check
-                  </span>
-                </h3>
-                <p className="text-sm text-slate-500 mt-0.5">
-                  Log recovery updates for your care team.
-                </p>
-              </div>
-
-              {currentStageIndex < 7 && (
-                <p className="text-sm text-slate-500">
-                  Check-ins become available when treatment starts.
-                </p>
-              )}
-              {recoveryResult && (
-                <div
-                  role="status"
-                  className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm space-y-2"
-                >
-                  <h4 className="font-medium">
-                    Check-in saved · awaiting care team review
-                  </h4>
-                  <p>{recoveryResult.clinical_rationale}</p>
-                  <p>{recoveryResult.patient_advice}</p>
-                </div>
-              )}
-
-              <form
-                onSubmit={handleRecoveryCheckin}
-                className="space-y-4 text-sm"
-              >
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">
-                      Days since treatment
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      value={daysPostOp}
-                      onChange={(e) => setDaysPostOp(Number(e.target.value))}
-                      className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">
-                      Procedure
-                    </label>
-                    <input
-                      type="text"
-                      disabled
-                      value={currentCase.target_specialty}
-                      className="w-full bg-gray-100 border border-slate-200/80 rounded-xl px-3 py-2 text-sm text-slate-600"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
-                    Describe Current Symptoms (e.g. Pain level 1-10, fever
-                    temperature, wound appearance, mobility)
-                  </label>
-                  <textarea
-                    rows={4}
-                    required
-                    value={recoveryNotes}
-                    onChange={(e) => setRecoveryNotes(e.target.value)}
-                    placeholder="e.g. Mild pain around knee incision, taking paracetamol, walked 100 meters with walker. No fever."
-                    className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={checkingRecovery || currentStageIndex < 7}
-                  className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-medium text-sm flex items-center gap-1.5  cursor-pointer"
-                >
-                  {checkingRecovery
-                    ? "Saving check-in…"
-                    : "Submit Daily Recovery Check-in"}
-                  <HeartPulse strokeWidth={1.35} className="w-4 h-4" />
-                </button>
-              </form>
-            </div>
+            <RecoveryCheckins
+              caseId={currentCase.id}
+              eligible={currentStageIndex >= 7}
+            />
           )}
 
           {/* TAB 7: WRITE REVIEW & AI MODERATION */}

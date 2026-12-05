@@ -18,6 +18,34 @@ export async function GET() {
         { status: 403 },
       );
     const data = await loadPatientExport(actor, supabaseAdmin);
+    const extra = await Promise.all([
+      supabaseAdmin
+        .from("ai_sessions")
+        .select("id,title,case_id,created_at,updated_at")
+        .eq("user_id", actor.id),
+      supabaseAdmin
+        .from("ai_messages")
+        .select("id,session_id,role,content,cards,activity,created_at")
+        .eq("user_id", actor.id),
+      supabaseAdmin
+        .from("escalations")
+        .select(
+          "id,case_id,session_id,escalation_reason,ai_summary,chat_transcript,status,created_at,resolved_at",
+        )
+        .eq("patient_id", actor.id),
+      supabaseAdmin
+        .from("recovery_checkins")
+        .select("*")
+        .eq("patient_id", actor.id),
+    ]);
+    if (extra.some((r) => r.error))
+      throw Error("Your assistant records could not be exported.");
+    Object.assign(data, {
+      ai_conversations: extra[0].data,
+      assistant_messages: extra[1].data,
+      care_team_requests: extra[2].data,
+      recovery_checkins: extra[3].data,
+    });
     await logAuditEvent({
       actorId: actor.id,
       action: "dpdp_data_exported",

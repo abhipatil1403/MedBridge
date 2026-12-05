@@ -1,0 +1,921 @@
+"use client";
+import { importBrowserChats } from "@/lib/import-browser-chats";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  ArrowUp,
+  Plus,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Paperclip,
+  Square,
+  Trash2,
+  Pencil,
+  Check,
+  ExternalLink,
+  UserRound,
+  ChevronDown,
+  X,
+} from "lucide-react";
+import { useLanguage } from "@/context/language-context";
+import { useCurrency } from "@/context/currency-context";
+import { CurrencySelector } from "./currency-selector";
+import { LanguageSelector } from "./language-selector";
+import { AssistantMessage } from "./assistant-message";
+import { AssistantMark } from "./assistant-mark";
+import { AiActionCards } from "./ai-action-cards";
+import { EditorialDialog } from "./editorial-dialog";
+import { createClient } from "@/lib/supabase/client";
+import { useRealtimeSync } from "@/hooks/use-realtime-sync";
+import { ROLE_HOMES } from "@/lib/auth-navigation";
+type Message = {
+  id: string;
+  role: string;
+  content: string;
+  cards?: any[];
+  activity?: any[];
+};
+type Props = {
+  actor: any;
+  initialSession?: string;
+  caseId?: string;
+  initialPrompt?: string;
+  compact?: boolean;
+  onSessionChange?: (id: string) => void;
+};
+const starters = [
+  "Find accredited cardiac hospitals",
+  "Upload a report and request hospital quotes",
+  "Compare CABG costs in India, US and UAE",
+  "Connect me with a human coordinator",
+];
+async function json(response: Response) {
+  const data = await response.json();
+  if (!response.ok) {
+    if (response.status === 401) window.location.assign("/login?next=/ai");
+    throw Error(data.error || "Your request could not be completed.");
+  }
+  return data;
+}
+function internal(href: unknown) {
+  return (
+    typeof href === "string" &&
+    /^\/(?:ai|hospitals|hospital|doctors|doctor|treatments|cost-comparison|medical-visa|patient|ops|provider|admin|compliance|partner)(?:\/|\?|$)/.test(
+      href,
+    ) &&
+    !/[\\\u0000-\u0020]/.test(href)
+  );
+}
+export function AiWorkspace({
+  actor,
+  initialSession,
+  caseId,
+  initialPrompt,
+  compact = false,
+  onSessionChange,
+}: Props) {
+  const router = useRouter(),
+    { t, language } = useLanguage(),
+    { selectedCurrency } = useCurrency();
+  const [sessions, setSessions] = useState<any[]>([]),
+    [context, setContext] = useState<any>({
+      cases: [],
+      escalations: [],
+      checkins: [],
+    }),
+    [messages, setMessages] = useState<Message[]>([]),
+    [sessionId, setSessionId] = useState(initialSession || ""),
+    [selectedCase, setSelectedCase] = useState(caseId || ""),
+    [prompt, setPrompt] = useState(""),
+    [busy, setBusy] = useState(false),
+    [loading, setLoading] = useState(false),
+    [error, setError] = useState(""),
+    [activity, setActivity] = useState<any[]>([]),
+    [collapsed, setCollapsed] = useState(false),
+    [historyOpen, setHistoryOpen] = useState(false),
+    [deleting, setDeleting] = useState<any>(null),
+    [renaming, setRenaming] = useState(""),
+    [title, setTitle] = useState("");
+  const [ready, setReady] = useState(false);
+  const [isImported, setIsImported] = useState(false);
+  const loadVersion = useRef(0);
+  const sid = useRef(initialSession || ""),
+    locked = useRef(false),
+    abort = useRef<AbortController | null>(null),
+    input = useRef<HTMLTextAreaElement>(null),
+    bottom = useRef<HTMLDivElement>(null),
+    lastAuto = useRef(""),
+    initialSent = useRef(false),
+    scrollPane = useRef<HTMLDivElement>(null),
+    nearBottom = useRef(true);
+  const savedKey = `medbridge_ai_session:${actor.id}`;
+  useEffect(() => {
+    if (window.matchMedia("(max-width:767px)").matches) setCollapsed(true);
+  }, []);
+  const refresh = useCallback(async () => {
+    const data = await json(
+      await fetch("/api/ai/sessions", { cache: "no-store" }),
+    );
+    setSessions(data.sessions || []);
+    setContext(data.context);
+    return data;
+  }, []);
+  const choose = useCallback(
+    async (id: string) => {
+      if (locked.current) return;
+      const version = ++loadVersion.current;
+      setLoading(true);
+      setError("");
+      try {
+        const data = await json(
+          await fetch("/api/ai/sessions?id=" + encodeURIComponent(id), {
+            cache: "no-store",
+          }),
+        );
+        if (version !== loadVersion.current) return;
+        sid.current = id;
+        setSessionId(id);
+        setSelectedCase(data.session.case_id || "");
+        setMessages(data.messages);
+        setIsImported(!!data.session.import_key);
+        sessionStorage.setItem(savedKey, id);
+        onSessionChange?.(id);
+        if (!compact)
+          window.history.replaceState(null, "", "/ai?session=" + id);
+        nearBottom.current = true;
+      } catch (e) {
+        setError(
+          e instanceof Error ? e.message : t("Conversation unavailable."),
+        );
+      } finally {
+        if (version === loadVersion.current) setLoading(false);
+      }
+    },
+    [compact, onSessionChange, savedKey, t],
+  );
+  const chooseRef = useRef(choose);
+  chooseRef.current = choose;
+  useEffect(() => {
+    let active = true;
+    void importBrowserChats(actor.id)
+      .then(() => active && refresh())
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [actor.id, refresh]);
+  useEffect(() => {
+    let active = true;
+    void refresh()
+      .then(async (data) => {
+        if (active) {
+          const id =
+            initialSession ||
+            (compact
+              ? caseId
+                ? data.sessions.find((s: any) => s.case_id === caseId)?.id
+                : sessionStorage.getItem(savedKey)
+              : null);
+          if (id) await chooseRef.current(id);
+          if (active) setReady(true);
+        }
+      })
+      .catch((e) => active && setError(e.message));
+    return () => {
+      active = false;
+      abort.current?.abort();
+    };
+  }, [initialSession, compact, savedKey, refresh, caseId]);
+  useRealtimeSync(
+    [
+      "ai_sessions",
+      "ai_messages",
+      "escalations",
+      "recovery_checkins",
+      "cases",
+      "quotes",
+    ],
+    () => {
+      void refresh().catch(() => {});
+      if (sid.current && !locked.current) {
+        const id = sid.current;
+        void fetch("/api/ai/sessions?id=" + id)
+          .then(json)
+          .then((d) => {
+            if (sid.current === id && !locked.current) setMessages(d.messages);
+          })
+          .catch(() => {});
+      }
+    },
+  );
+  useEffect(() => {
+    if (nearBottom.current)
+      bottom.current?.scrollIntoView({ block: "end", behavior: "instant" });
+  }, [messages, activity]);
+  const ensure = async () => {
+    if (sid.current) return sid.current;
+    const data = await json(
+      await fetch("/api/ai/sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ caseId: selectedCase || undefined }),
+      }),
+    );
+    sid.current = data.session.id;
+    setSessionId(data.session.id);
+    sessionStorage.setItem(savedKey, data.session.id);
+    onSessionChange?.(data.session.id);
+    if (!compact)
+      window.history.replaceState(null, "", "/ai?session=" + data.session.id);
+    return data.session.id;
+  };
+  const navigate = (href: string) => {
+    if (!internal(href)) {
+      setError(t("This destination is unavailable."));
+      return;
+    }
+    sessionStorage.setItem(
+      "medbridge_ai_return_chat",
+      `/ai?session=${sid.current}`,
+    );
+    router.push(href);
+  };
+  const send = async (value: string) => {
+    const text = value.trim();
+    if (!text || locked.current || loading || !ready) return;
+    locked.current = true;
+    setBusy(true);
+    setError("");
+    setActivity([]);
+    setPrompt("");
+    nearBottom.current = true;
+    const requestId = crypto.randomUUID();
+    const controller = new AbortController();
+    abort.current = controller;
+    try {
+      const id = await ensure();
+      setMessages((m) => [
+        ...m,
+        { id: requestId, role: "user", content: text },
+      ]);
+      const response = await fetch("/api/ai/orchestrate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sessionId: id,
+          message: text,
+          requestId,
+          currency: selectedCurrency,
+          language,
+        }),
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        await json(response);
+        return;
+      }
+      const reader = response.body?.getReader();
+      if (!reader) throw Error(t("The reply could not be loaded."));
+      let buffer = "";
+      const decoder = new TextDecoder();
+      let destination = "";
+      while (true) {
+        const result = await reader.read();
+        if (result.done) break;
+        buffer += decoder.decode(result.value, { stream: true });
+        const events = buffer.split("\n\n");
+        buffer = events.pop() || "";
+        for (const event of events) {
+          if (!event.startsWith("data: ")) continue;
+          const data = JSON.parse(event.slice(6));
+          if (data.type === "activity")
+            setActivity((a) => [
+              ...a.filter((s) => s.id !== data.step.id),
+              data.step,
+            ]);
+          if (data.type === "error") setError(data.error);
+          if (data.type === "answer") {
+            setMessages((m) => [...m, data.message]);
+            setActivity([]);
+            const card = data.message.cards?.find(
+              (c: any) => c.type === "navigation" && c.auto,
+            );
+            if (card) destination = card.href;
+          }
+        }
+      }
+      await refresh();
+      if (
+        destination &&
+        internal(destination) &&
+        lastAuto.current !== requestId
+      ) {
+        lastAuto.current = requestId;
+        navigate(destination);
+      }
+    } catch (e) {
+      setError(
+        controller.signal.aborted
+          ? t("Reply stopped. Your saved conversation is available in history.")
+          : e instanceof Error
+            ? e.message
+            : t("Please try again."),
+      );
+    } finally {
+      locked.current = false;
+      setBusy(false);
+      abort.current = null;
+      input.current?.focus();
+    }
+  };
+  const sendRef = useRef(send);
+  sendRef.current = send;
+  useEffect(() => {
+    if (initialPrompt && !initialSent.current && !loading && ready) {
+      initialSent.current = true;
+      void sendRef.current(initialPrompt);
+    }
+  }, [initialPrompt, loading, ready]);
+  async function upload(file: File) {
+    if (locked.current || loading || !ready) return;
+    locked.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      const id = await ensure();
+      const ticket = await json(
+        await fetch("/api/ai/documents", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "prepare",
+            sessionId: id,
+            name: file.name,
+            size: file.size,
+          }),
+        }),
+      );
+      const result = await createClient()
+        .storage.from("case-documents")
+        .uploadToSignedUrl(ticket.path, ticket.token, file, {
+          contentType:
+            file.type ||
+            (/\.pdf$/i.test(file.name) ? "application/pdf" : "image/jpeg"),
+        });
+      if (result.error)
+        throw Error(t("Report upload failed. Please try again."));
+      let extractedText = "";
+      if (/\.(png|jpe?g)$/i.test(file.name))
+        try {
+          extractedText = await (
+            await import("@/lib/report-ocr")
+          ).readReportImage(file);
+        } catch {}
+      const saved = await json(
+        await fetch("/api/ai/documents", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "finalize",
+            sessionId: id,
+            receipt: ticket.receipt,
+            extractedText,
+          }),
+        }),
+      );
+      if (saved.message) setMessages((m) => [...m, saved.message]);
+      setSelectedCase(ticket.caseId);
+      await refresh();
+      setPrompt(
+        t(
+          "Summarise my uploaded report for hospital review and help me request quotes.",
+        ),
+      );
+    } catch (e) {
+      setError(
+        e instanceof Error ? e.message : t("The report could not be attached."),
+      );
+    } finally {
+      locked.current = false;
+      setBusy(false);
+    }
+  }
+  function fresh(caseId = "") {
+    if (locked.current) return;
+    loadVersion.current++;
+    setLoading(false);
+    sid.current = "";
+    setSessionId("");
+    setIsImported(false);
+    setMessages([]);
+    setSelectedCase(caseId);
+    setActivity([]);
+    setError("");
+    sessionStorage.removeItem(savedKey);
+    if (!compact) window.history.replaceState(null, "", "/ai");
+    setHistoryOpen(false);
+    input.current?.focus();
+  }
+  function back() {
+    const stored = sessionStorage.getItem("medbridge_ai_return_path");
+    router.push(
+      stored &&
+        stored.startsWith("/") &&
+        !stored.startsWith("//") &&
+        !/[\\\u0000-\u0020]/.test(stored) &&
+        !/^\/(ai|api|auth|login|signup)(?:\/|\?|$)/.test(stored)
+        ? stored
+        : ROLE_HOMES[actor.role] || "/profile",
+    );
+  }
+  const recent = (
+    <div className="ai-history-list">
+      {sessions.map((s) => (
+        <div
+          className={
+            "ai-history-row " + (s.id === sessionId ? "is-current" : "")
+          }
+          key={s.id}
+        >
+          {renaming === s.id ? (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                try {
+                  await json(
+                    await fetch("/api/ai/sessions", {
+                      method: "PATCH",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ id: s.id, title }),
+                    }),
+                  );
+                  setRenaming("");
+                  await refresh();
+                } catch (e) {
+                  setError((e as Error).message);
+                }
+              }}
+            >
+              <input
+                aria-label={t("Conversation name")}
+                value={title}
+                maxLength={100}
+                autoFocus
+                onChange={(e) => setTitle(e.target.value)}
+              />
+              <button aria-label={t("Save")}>
+                <Check size={15} />
+              </button>
+            </form>
+          ) : (
+            <>
+              <button
+                className="ai-history-title"
+                disabled={busy}
+                onClick={() => {
+                  void choose(s.id);
+                  setHistoryOpen(false);
+                }}
+                title={s.title}
+              >
+                {s.title}
+              </button>
+              <button
+                disabled={busy}
+                aria-label={t("Rename conversation")}
+                onClick={() => {
+                  setRenaming(s.id);
+                  setTitle(s.title);
+                }}
+              >
+                <Pencil size={13} />
+              </button>
+              <button
+                disabled={busy}
+                aria-label={t("Delete conversation")}
+                onClick={() => setDeleting(s)}
+              >
+                <Trash2 size={13} />
+              </button>
+            </>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+  return (
+    <div
+      className={`ai-workspace ${compact ? "is-compact" : ""} ${collapsed ? "sidebar-collapsed" : ""}`}
+    >
+      {!compact && (
+        <aside className="ai-sidebar">
+          <div className="ai-sidebar-top">
+            <button className="ai-back" onClick={back}>
+              <ArrowLeft size={16} />
+              {t("Back to portal")}
+            </button>
+            <button
+              aria-label={t(collapsed ? "Expand sidebar" : "Collapse sidebar")}
+              onClick={() => setCollapsed(!collapsed)}
+            >
+              {collapsed ? (
+                <PanelLeftOpen size={18} />
+              ) : (
+                <PanelLeftClose size={18} />
+              )}
+            </button>
+          </div>
+          <div className="ai-sidebar-content">
+            <button
+              className="ai-new-chat"
+              disabled={busy}
+              onClick={() => fresh()}
+            >
+              <Plus size={17} />
+              {t("New chat")}
+            </button>
+            <p className="ai-section-label">{t("Recent conversations")}</p>
+            {recent}
+            <p className="ai-section-label">{t("Your care")}</p>
+            {context.cases.map((c: any) => (
+              <button
+                className="ai-case-item"
+                key={c.id}
+                disabled={busy}
+                onClick={() => fresh(c.id)}
+              >
+                <span>{c.case_number}</span>
+                <small>{c.target_specialty}</small>
+              </button>
+            ))}
+            {context.escalations
+              .filter((e: any) => e.status !== "resolved")
+              .map((e: any) => (
+                <button
+                  className="ai-task-item"
+                  key={e.id}
+                  onClick={() =>
+                    navigate(`/patient/cases/${e.case_id}?tab=messages`)
+                  }
+                >
+                  {t(
+                    e.status === "claimed"
+                      ? "Coordinator assigned"
+                      : "Coordinator request pending",
+                  )}
+                </button>
+              ))}
+            {context.checkins.map((c: any) => (
+              <button
+                className="ai-task-item"
+                key={c.id}
+                onClick={() => {
+                  fresh(c.case_id);
+                  setPrompt(t("Help me complete my recovery check-in."));
+                }}
+              >
+                {t("Recovery check-in")} ·{" "}
+                {new Date(c.due_on).toLocaleDateString()}
+              </button>
+            ))}
+            {actor.role === "patient" && !context.cases.length && (
+              <p className="ai-small">
+                {t("Your cases and recovery check-ins will appear here.")}
+              </p>
+            )}
+          </div>
+          <div className="ai-sidebar-account">
+            <UserRound size={18} />
+            <span>{actor.full_name}</span>
+          </div>
+        </aside>
+      )}
+      <section className="ai-main">
+        <header
+          className="ai-chat-header"
+          aria-label={t("Your care assistant")}
+        >
+          <div>
+            <span className="ai-header-mark">
+              <AssistantMark size={24} />
+            </span>
+            <strong>{t("Your care assistant")}</strong>
+          </div>
+          <div className="ai-header-actions">
+            {compact ? (
+              <>
+                <button
+                  disabled={busy}
+                  aria-label={t("Recent conversations")}
+                  onClick={() => setHistoryOpen(!historyOpen)}
+                >
+                  <ChevronDown size={16} />
+                </button>
+                <button
+                  disabled={busy}
+                  onClick={() => fresh()}
+                  aria-label={t("New chat")}
+                >
+                  <Plus size={18} />
+                </button>
+                <button
+                  disabled={busy}
+                  className="ai-expand"
+                  aria-label={t("Open full workspace")}
+                  title={t("Open full workspace")}
+                  onClick={() => {
+                    sessionStorage.setItem(
+                      "medbridge_ai_return_path",
+                      window.location.pathname + window.location.search,
+                    );
+                    router.push(sessionId ? `/ai?session=${sessionId}` : "/ai");
+                  }}
+                >
+                  {t("Open full workspace")} <ExternalLink size={14} />
+                </button>
+              </>
+            ) : (
+              <>
+                <LanguageSelector />
+                <CurrencySelector />
+              </>
+            )}
+          </div>
+        </header>
+        {compact && historyOpen && (
+          <div className="ai-compact-history">{recent}</div>
+        )}
+        <div
+          className="ai-conversation"
+          ref={scrollPane}
+          onScroll={() => {
+            const el = scrollPane.current;
+            if (el)
+              nearBottom.current =
+                el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+          }}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            if (e.dataTransfer.files[0]) void upload(e.dataTransfer.files[0]);
+          }}
+        >
+          {loading ? (
+            <div
+              className="ai-message-skeleton"
+              aria-label={t("Loading conversation")}
+            >
+              <i />
+              <i />
+              <i />
+            </div>
+          ) : !messages.length ? (
+            <div className="ai-empty">
+              <p className="ai-empty-eyebrow">{t("A clearer next step")}</p>
+              <h1>{t("How can MedBridge help with your care today?")}</h1>
+              <p>
+                {t(
+                  "Explore your options, keep your reports together, or speak with your care team.",
+                )}
+              </p>
+              <div className="ai-starters">
+                {(actor.role === "patient"
+                  ? starters
+                  : [starters[0], starters[2], "Hospitals", "Workspaces"]
+                ).map((s, i) => (
+                  <button
+                    key={s}
+                    disabled={busy}
+                    onClick={() =>
+                      i === 1 && actor.role === "patient"
+                        ? document
+                            .getElementById(
+                              `ai-file-${compact ? "compact" : "full"}`,
+                            )
+                            ?.click()
+                        : void send(
+                            actor.role !== "patient" && i === 2
+                              ? "Open the hospital directory"
+                              : actor.role !== "patient" && i === 3
+                                ? "Open my workspace"
+                                : t(s),
+                          )
+                    }
+                  >
+                    {t(s)} <span>↗</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="ai-messages">
+              {isImported && (
+                <p className="ai-small">
+                  {t(
+                    "Earlier messages were imported from this account’s browser history. Their original dates are not known.",
+                  )}
+                </p>
+              )}
+              {selectedCase && (
+                <p className="ai-case-context">
+                  {t("Case context")}:{" "}
+                  {context.cases.find((c: any) => c.id === selectedCase)
+                    ?.case_number || t("Your linked case")}
+                </p>
+              )}
+              {messages.map((m) => (
+                <article key={m.id} className={`ai-message is-${m.role}`}>
+                  <div className="ai-message-label">
+                    {m.role === "user" ? t("You") : t("MedBridge")}
+                  </div>
+                  {m.activity?.length ? (
+                    <details className="ai-activity">
+                      <summary>
+                        {t("Activity")} · {m.activity.length}
+                      </summary>
+                      {m.activity.map((a) => (
+                        <p key={a.id}>
+                          <Check size={13} />
+                          {t(a.label)}
+                        </p>
+                      ))}
+                    </details>
+                  ) : null}
+                  <AssistantMessage
+                    content={m.role === "assistant" ? t(m.content) : m.content}
+                  />
+                  <AiActionCards
+                    cards={m.cards || []}
+                    onAsk={(s) => void send(s)}
+                    onNavigate={navigate}
+                  />
+                </article>
+              ))}
+            </div>
+          )}
+          {busy && (
+            <div className="ai-live-activity" role="status">
+              <p>{t("Working on your request")}</p>
+              {activity.map((a) => (
+                <p key={a.id} className={`is-${a.status}`}>
+                  {a.status === "done" ? (
+                    <Check size={13} />
+                  ) : (
+                    <span className="ai-activity-dot" />
+                  )}
+                  {t(a.label)}
+                </p>
+              ))}
+            </div>
+          )}
+          <div ref={bottom} />
+        </div>
+        <div className="ai-composer-wrap">
+          {error && (
+            <p role="alert" className="ai-inline-error">
+              {error}
+              <button aria-label={t("Dismiss")} onClick={() => setError("")}>
+                <X size={14} />
+              </button>
+            </p>
+          )}
+          <form
+            className="ai-composer"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void send(prompt);
+            }}
+          >
+            <textarea
+              ref={input}
+              value={prompt}
+              maxLength={8000}
+              rows={1}
+              aria-label={t("Message your care assistant")}
+              placeholder={t("Ask a question or share a report…")}
+              onChange={(e) => {
+                setPrompt(e.target.value);
+                e.target.style.height = "auto";
+                e.target.style.height =
+                  Math.min(e.target.scrollHeight, 160) + "px";
+              }}
+              onKeyDown={(e) => {
+                if (
+                  e.key === "Enter" &&
+                  !e.shiftKey &&
+                  !e.nativeEvent.isComposing
+                ) {
+                  e.preventDefault();
+                  void send(prompt);
+                }
+              }}
+            />
+            <div className="ai-composer-actions">
+              <label
+                className="ai-upload-button"
+                title={t("Attach a medical report")}
+              >
+                <Paperclip size={18} />
+                <span>{t("Attach report")}</span>
+                <input
+                  id={`ai-file-${compact ? "compact" : "full"}`}
+                  className="sr-only"
+                  type="file"
+                  accept=".pdf,.png,.jpg,.jpeg"
+                  disabled={busy || actor.role !== "patient"}
+                  onChange={(e) => {
+                    if (e.target.files?.[0]) void upload(e.target.files[0]);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+              {compact ? (
+                <CurrencySelector />
+              ) : (
+                <span className="ai-small">
+                  {t("PDF, JPG or PNG · up to 20 MB")}
+                </span>
+              )}
+              {busy ? (
+                <button
+                  type="button"
+                  className="ai-send"
+                  disabled={!abort.current}
+                  aria-label={t(abort.current ? "Stop reply" : "Saving…")}
+                  onClick={() => abort.current?.abort()}
+                >
+                  {abort.current ? (
+                    <Square size={14} />
+                  ) : (
+                    <span className="h-4 w-4 animate-spin rounded-full border border-white/40 border-t-white" />
+                  )}
+                </button>
+              ) : (
+                <button
+                  className="ai-send"
+                  disabled={!prompt.trim() || loading || !ready}
+                  aria-label={t("Send message")}
+                >
+                  <ArrowUp size={19} />
+                </button>
+              )}
+            </div>
+          </form>
+          <div className="ai-composer-note">
+            <span>
+              {t("Care coordination, not diagnosis or emergency care.")}
+            </span>
+            <button
+              disabled={busy}
+              onClick={() => void send("Connect me with a human coordinator")}
+            >
+              {t("Talk to a person")}
+            </button>
+          </div>
+        </div>
+      </section>
+      <EditorialDialog
+        open={!!deleting}
+        onClose={() => setDeleting(null)}
+        title={t("Delete this conversation?")}
+      >
+        {error && (
+          <p role="alert" className="ai-inline-error">
+            {error}
+          </p>
+        )}
+        <p className="text-sm text-slate-600">
+          {t(
+            "This deletes the chat. Case records and coordinator handoffs are retained in your care record.",
+          )}
+        </p>
+        <div className="mt-5 flex gap-4">
+          <button
+            className="editorial-button"
+            onClick={async () => {
+              try {
+                await json(
+                  await fetch("/api/ai/sessions", {
+                    method: "DELETE",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ id: deleting.id }),
+                  }),
+                );
+                if (deleting.id === sessionId) fresh();
+                setDeleting(null);
+                await refresh();
+              } catch (e) {
+                setError((e as Error).message);
+              }
+            }}
+          >
+            {t("Delete conversation")}
+          </button>
+          <button onClick={() => setDeleting(null)}>{t("Cancel")}</button>
+        </div>
+      </EditorialDialog>
+    </div>
+  );
+}

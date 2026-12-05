@@ -92,6 +92,7 @@ export function OpsCasesClient({
   initialQuoteRequests?: QuoteRequest[];
   initialLogisticsTasks?: any[];
 }) {
+  const [pendingVisaLetters, setPendingVisaLetters] = useState<any[]>([]);
   const [feedback, setFeedback] = useState("");
   const [cases, setCases] = useState<Case[]>(initialCases);
   const [quoteRequests, setQuoteRequests] =
@@ -151,23 +152,23 @@ export function OpsCasesClient({
     });
   }, [cases, selectedUrgency, selectedTier, selectedStage, searchTerm]);
 
-  // SLA Watchdog: Check if case is stalled >24 hours in early stages
+  // SLA Watchdog: Check if case is stalled >18 hours in early stages
   const isStalledSLA = (c: Case) => {
     if (["1_new_inquiry", "2_qualification"].includes(c.stage)) {
       const createdTime = new Date(c.created_at).getTime();
       const hoursElapsed = (Date.now() - createdTime) / (1000 * 60 * 60);
-      return hoursElapsed > 24;
+      return hoursElapsed > 18;
     }
     return false;
   };
 
-  // Proactive Watchdog Insights (Stalled quote requests >24h & Confirmed Bookings missing Airport Pickup)
+  // Proactive Watchdog Insights (Stalled quote requests >18h & Confirmed Bookings missing Airport Pickup)
   const stalledRfqs = useMemo(() => {
     const now = Date.now();
     return quoteRequests.filter((r) => {
       if (r.status !== "pending_hospital") return false;
       const hours = (now - new Date(r.created_at).getTime()) / (1000 * 60 * 60);
-      return hours > 24;
+      return hours > 18;
     });
   }, [quoteRequests]);
 
@@ -184,6 +185,12 @@ export function OpsCasesClient({
     );
   }, [cases, logisticsTasks]);
 
+  useEffect(() => {
+    void fetch("/api/ai/watchdog")
+      .then((r) => r.json())
+      .then((d) => setPendingVisaLetters(d.pendingVisaLetters || []))
+      .catch(() => {});
+  }, [initialCases]);
   const handleRefreshWatchdog = async () => {
     setRescanningWatchdog(true);
     try {
@@ -191,6 +198,7 @@ export function OpsCasesClient({
       const data = await res.json();
       if (!res.ok)
         throw new Error(data.error || "The case scan failed. Try again.");
+      setPendingVisaLetters(data.pendingVisaLetters || []);
       setActionError("");
       if (data.stalledRfqs) {
         // Trigger local sync with latest scanned stalled quote requests
@@ -424,6 +432,24 @@ export function OpsCasesClient({
               </button>
             </div>
           ))}
+          {pendingVisaLetters.map((v) => (
+            <div
+              key={v.id}
+              className="flex justify-between gap-4 border-b border-slate-100 pb-4"
+            >
+              <p className="text-sm text-slate-600">
+                Hospital visa letter awaiting a reply for{" "}
+                {Math.round((Date.now() - Date.parse(v.created_at)) / 3600000)}{" "}
+                hours
+              </p>
+              <Link
+                href={`/ops/cases/${v.case_id}`}
+                className="text-sm text-[#0B5C4C]"
+              >
+                Open case →
+              </Link>
+            </div>
+          ))}
           {missingLogisticsCases.map((c) => (
             <div
               key={c.id}
@@ -551,7 +577,7 @@ export function OpsCasesClient({
                     </span>
                     {isStalledSLA(c) && (
                       <p className="text-xs text-amber-800 mt-1">
-                        Follow-up due · over 24h
+                        Follow-up due · over 18h
                       </p>
                     )}
                   </div>

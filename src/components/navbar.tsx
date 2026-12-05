@@ -26,7 +26,7 @@ const LINKS = [
 export function Navbar() {
   const pathname = usePathname();
   if (
-    /^\/(patient|ops|provider|compliance|partner|admin|portal)(?:\/|$)/.test(
+    /^\/(ai|patient|ops|provider|compliance|partner|admin|portal)(?:\/|$)/.test(
       pathname,
     )
   )
@@ -105,11 +105,11 @@ function PublicNavbar() {
     ) || WORKSPACES[0];
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-[#FAFAF9]/90 backdrop-blur-md">
-      <div className="container-custom flex h-14 items-center justify-between gap-2 sm:gap-3">
+      <div className="public-navbar-inner container-custom flex h-14 items-center justify-between gap-2 sm:gap-3">
         <NextLink
           href="/"
           aria-label="MedBridge India"
-          className="flex shrink-0 items-center gap-2 text-base font-semibold tracking-tight text-[#0B1F3A]"
+          className="public-navbar-brand flex shrink-0 items-center gap-2 text-base font-semibold tracking-tight text-[#0B1F3A]"
         >
           <img src="/medbridge-logo.webp" alt="" width="28" height="28" />
           <span className="hidden sm:inline">
@@ -118,7 +118,7 @@ function PublicNavbar() {
         </NextLink>
         <nav
           aria-label="Main navigation"
-          className="hidden min-w-0 items-center gap-3 2xl:flex"
+          className="public-navbar-links hidden min-w-0 items-center gap-3 lg:flex"
         >
           {LINKS.map(([label, href]) => (
             <Link
@@ -132,11 +132,24 @@ function PublicNavbar() {
                   : "text-slate-600")
               }
             >
-              <TranslatedText text={label || ""} />
+              {label === "Cost Calculator" || label === "Visa & Travel" ? (
+                <>
+                  <span className="public-nav-full">
+                    <TranslatedText text={label} />
+                  </span>
+                  <span className="public-nav-short">
+                    <TranslatedText
+                      text={label === "Cost Calculator" ? "Costs" : "Visa"}
+                    />
+                  </span>
+                </>
+              ) : (
+                <TranslatedText text={label || ""} />
+              )}
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-1.5 sm:gap-3">
+        <div className="public-navbar-actions flex items-center gap-1.5 sm:gap-3">
           <LanguageSelector />
           <CurrencySelector />
           <button
@@ -155,7 +168,7 @@ function PublicNavbar() {
               aria-current={
                 pathname === ROLE_HOMES[profile.role] ? "page" : undefined
               }
-              className="header-control"
+              className="header-control public-navbar-dashboard"
             >
               <LayoutDashboard
                 strokeWidth={1.35}
@@ -267,7 +280,7 @@ function PublicNavbar() {
             onClick={() => setMobile(!mobile)}
             aria-label={mobile ? "Close navigation" : "Open navigation"}
             aria-expanded={mobile}
-            className="2xl:hidden"
+            className="lg:hidden"
           >
             {mobile ? (
               <X strokeWidth={1.35} className="h-5 w-5" />
@@ -280,7 +293,7 @@ function PublicNavbar() {
       {mobile && (
         <nav
           aria-label="Mobile navigation"
-          className="container-custom grid gap-1 border-t border-slate-200/70 py-4"
+          className="container-custom grid gap-1 border-t border-slate-200/70 py-4 lg:hidden"
         >
           {LINKS.map(([label, href]) => (
             <Link
@@ -296,7 +309,7 @@ function PublicNavbar() {
               setMobile(false);
               window.dispatchEvent(new Event("open_compare_modal"));
             }}
-            className="py-2 text-left text-base text-[#0B5C4C]"
+            className="py-2 text-left text-base text-[#0B5C4C] sm:hidden"
           >
             <TranslatedText text={"Compare ("} />
             {count})

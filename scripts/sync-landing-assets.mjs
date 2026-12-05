@@ -67,3 +67,5 @@ writeFileSync(
 console.log(
   `Chatbot logo: ${assistantAssets.chatbotLogo ? "supplied image" : "waiting for public/images/chatbot.webp"}.`,
 );
+
+await import("./sync-ocr-assets.mjs");

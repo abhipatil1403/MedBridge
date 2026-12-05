@@ -1,9 +1,10 @@
+import { withAiSession } from "@/lib/ai-session-gate";
 import { NextRequest, NextResponse } from "next/server";
 import { groq, GROQ_MODELS } from "@/lib/groq";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getActor } from "@/lib/workflow";
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   const actor = await getActor();
   if (!actor?.is_active)
     return NextResponse.json(
@@ -78,3 +79,5 @@ Do not include markdown codeblocks or text outside the JSON object.`;
     );
   }
 }
+
+export const POST = withAiSession(handlePOST);

@@ -24,3 +24,6 @@ Thumbs.db
 /supabase/.temp/
 
 *.tsbuildinfo
+
+# Copied OCR runtime assets are generated from pinned dependencies.
+/public/ocr/

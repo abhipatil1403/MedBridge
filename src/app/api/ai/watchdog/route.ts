@@ -1,3 +1,4 @@
+import { withAiSession } from "@/lib/ai-session-gate";
 import { requireRole, workflowRpc } from "@/lib/workflow";
 import { NextRequest, NextResponse } from "next/server";
 import { getActor } from "@/lib/workflow";
@@ -7,27 +8,35 @@ import { createNotification } from "@/lib/notifications";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+async function handleGET() {
   try {
     await requireRole(["coordinator", "case_manager", "admin"]);
-    const [{ data: cases }, { data: rfqs }, { data: tasks }] =
-      await Promise.all([
-        supabaseAdmin
-          .from("cases")
-          .select(
-            "id, case_number, stage, target_specialty, preferred_cities, preferred_language, created_at, arrival_datetime, arrival_flight_number, hotel_preference, companion_count, patient:user_profiles!cases_patient_id_fkey(full_name)",
-          )
-          .order("created_at", { ascending: false }),
-        supabaseAdmin
-          .from("quote_requests")
-          .select(
-            "id, case_id, hospital_id, status, created_at, updated_at, hospital:hospitals(id, name, city), case:cases(id, case_number, target_specialty)",
-          )
-          .order("created_at", { ascending: true }),
-        supabaseAdmin
-          .from("logistics_tasks")
-          .select("id, case_id, task_type, status"),
-      ]);
+    const [
+      { data: cases },
+      { data: rfqs },
+      { data: tasks },
+      { data: visaLetters },
+    ] = await Promise.all([
+      supabaseAdmin
+        .from("cases")
+        .select(
+          "id, case_number, stage, target_specialty, preferred_cities, preferred_language, created_at, arrival_datetime, arrival_flight_number, hotel_preference, companion_count, patient:user_profiles!cases_patient_id_fkey(full_name)",
+        )
+        .order("created_at", { ascending: false }),
+      supabaseAdmin
+        .from("quote_requests")
+        .select(
+          "id, case_id, hospital_id, status, created_at, updated_at, hospital:hospitals(id, name, city), case:cases(id, case_number, target_specialty)",
+        )
+        .order("created_at", { ascending: true }),
+      supabaseAdmin
+        .from("logistics_tasks")
+        .select("id, case_id, task_type, status"),
+      supabaseAdmin
+        .from("visa_letters")
+        .select("id,case_id,status,created_at")
+        .eq("status", "requested"),
+    ]);
 
     const now = Date.now();
     const stalledRfqs = (rfqs || [])
@@ -35,7 +44,7 @@ export async function GET() {
         if (r.status !== "pending_hospital") return false;
         const hours =
           (now - new Date(r.created_at).getTime()) / (1000 * 60 * 60);
-        return hours > 24;
+        return hours > 18;
       })
       .map((r) => ({
         ...r,
@@ -57,6 +66,9 @@ export async function GET() {
     );
 
     return NextResponse.json({
+      pendingVisaLetters: (visaLetters || []).filter(
+        (v) => Date.now() - Date.parse(v.created_at) > 18 * 3600000,
+      ),
       stalledRfqs,
       missingLogisticsCases,
       scannedAt: new Date().toISOString(),
@@ -66,7 +78,7 @@ export async function GET() {
   }
 }
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   const actor = await getActor();
   if (!actor?.is_active)
     return NextResponse.json(
@@ -149,3 +161,6 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export const GET = withAiSession(handleGET);
+export const POST = withAiSession(handlePOST);

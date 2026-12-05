@@ -1,9 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { groq, GROQ_MODELS } from '@/lib/groq';
+import { withAiSession } from "@/lib/ai-session-gate";
+import { NextRequest, NextResponse } from "next/server";
+import { groq, GROQ_MODELS } from "@/lib/groq";
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
   try {
-    const { stage, condition_summary, target_specialty, current_notes } = await req.json();
+    const { stage, condition_summary, target_specialty, current_notes } =
+      await req.json();
 
     const systemPrompt = `You are the MedBridge Operations Stage-Aware Clinical Copilot (PRD OPSAI-3).
 Your job is to provide international patient coordinators with 3 to 5 precise, stage-specific "Next-Best-Questions" during live calls or messaging triage.
@@ -20,7 +22,7 @@ Current Stage Context:
 
 Return ONLY a valid JSON object matching:
 {
-  "stage": "${stage || '1_new_inquiry'}",
+  "stage": "${stage || "1_new_inquiry"}",
   "next_best_questions": [
     "string (question 1)",
     "string (question 2)",
@@ -39,39 +41,45 @@ Do not include any markdown backticks or commentary outside the JSON object.`;
     const completion = await groq.chat.completions.create({
       model: GROQ_MODELS.FAST_COPILOT,
       messages: [
-        { role: 'system', content: systemPrompt },
+        { role: "system", content: systemPrompt },
         {
-          role: 'user',
-          content: `Patient Condition: ${condition_summary || 'Heart disease inquiry'}\nSpecialty: ${target_specialty || 'Cardiology'}\nStage: ${stage || '1_new_inquiry'}\nCoordinator Current Notes: ${current_notes || 'Patient inquiring from UAE for bypass surgery.'}`,
+          role: "user",
+          content: `Patient Condition: ${condition_summary || "Heart disease inquiry"}\nSpecialty: ${target_specialty || "Cardiology"}\nStage: ${stage || "1_new_inquiry"}\nCoordinator Current Notes: ${current_notes || "Patient inquiring from UAE for bypass surgery."}`,
         },
       ],
       temperature: 0.2,
-      response_format: { type: 'json_object' },
+      response_format: { type: "json_object" },
     });
 
-    const responseText = completion.choices[0]?.message?.content || '{}';
+    const responseText = completion.choices[0]?.message?.content || "{}";
     let result: any = {};
     try {
       result = JSON.parse(responseText);
     } catch {
       result = {
-        stage: stage || '1_new_inquiry',
+        stage: stage || "1_new_inquiry",
         next_best_questions: [
-          'Do you have an angiography report or CD completed within the last 3 months?',
-          'Does the patient require wheelchair assistance during flight boarding and airport transit?',
-          'Are the patient and companion passports valid for at least 6 months for the Indian e-Medical Visa?',
+          "Do you have an angiography report or CD completed within the last 3 months?",
+          "Does the patient require wheelchair assistance during flight boarding and airport transit?",
+          "Are the patient and companion passports valid for at least 6 months for the Indian e-Medical Visa?",
         ],
         missing_clinical_checklist: [
-          'Recent clinical reports / discharge summary',
-          'Attendant passport copy',
+          "Recent clinical reports / discharge summary",
+          "Attendant passport copy",
         ],
-        risk_alert: 'Verify cardiac stability before scheduling commercial international flight.',
+        risk_alert:
+          "Verify cardiac stability before scheduling commercial international flight.",
       };
     }
 
     return NextResponse.json({ success: true, ...result });
   } catch (error: any) {
-    console.error('Next Questions Error:', error);
-    return NextResponse.json({ error: error.message || 'Failed to generate next questions' }, { status: 500 });
+    console.error("Next Questions Error:", error);
+    return NextResponse.json(
+      { error: error.message || "Failed to generate next questions" },
+      { status: 500 },
+    );
   }
 }
+
+export const POST = withAiSession(handlePOST);
