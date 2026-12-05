@@ -638,5 +638,22 @@
   "Costs": "Стоимость",
   "Visa": "Виза",
   "This request is no longer available.": "Запрос больше не доступен.",
-  "Accepted": "Принято"
+  "Accepted": "Принято",
+  "Care assistant": "Помощник по уходу",
+  "Compare the planning ranges below. Your hospital will confirm an itemised quote for your case.": "Сравните диапазоны планирования ниже. Ваша больница подтвердит подробную смету для вашего случая.",
+  "These hospital listings match your request. Review their listed accreditations and specialties below, or tell me your preferred city.": "Эти списки больниц соответствуют вашему запросу. Ознакомьтесь с их аккредитациями и специализациями ниже, либо сообщите предпочитаемый город.",
+  "Explore the published treatment information below. You can view the procedure or find hospital options for your next step.": "Изучите опубликованную информацию о лечении ниже. Вы можете просмотреть процедуру или найти варианты больниц для следующего шага.",
+  "These specialist profiles match your request. Open a profile to review the details or request a consultation.": "Эти профили специалистов соответствуют вашему запросу. Откройте профиль, чтобы ознакомиться с деталями, или запросите консультацию.",
+  "Here are your saved care cases. Choose a case to see its details or select it in the sidebar to discuss it here.": "Вот ваши сохранённые случаи ухода. Выберите случай, чтобы увидеть детали, или выберите его в боковой панели, чтобы обсудить здесь.",
+  "You have no saved care cases yet. You can start a new inquiry when you are ready.": "У вас пока нет сохранённых случаев ухода. Вы можете начать новый запрос, когда будете готовы.",
+  "Your available care options are shown below. You can open a result or ask a follow-up question.": "Ваши доступные варианты ухода показаны ниже. Вы можете открыть результат или задать последующий вопрос.",
+  "A little help with your next step?": "Нужна небольшая помощь с вашим следующим шагом?",
+  "Find hospitals, understand costs or plan your care.": "Найдите больницы, разберитесь с расходами или спланируйте уход.",
+  "Talk to the care assistant": "Поговорить с помощником по уходу",
+  "Explore treatment": "Изучить лечение",
+  "Find hospitals": "Найти больницы",
+  "Your care case": "Ваш случай ухода",
+  "Open case": "Открыть случай",
+  "Finding your saved care cases": "Поиск сохранённых случаев ухода",
+  "Finding published treatment options": "Поиск опубликованных вариантов лечения"
 }

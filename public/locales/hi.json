@@ -638,5 +638,22 @@
   "Costs": "लागतें",
   "Visa": "वीज़ा",
   "This request is no longer available.": "यह अनुरोध अब उपलब्ध नहीं है।",
-  "Accepted": "स्वीकार किया गया"
+  "Accepted": "स्वीकार किया गया",
+  "Care assistant": "केयर असिस्टेंट",
+  "Compare the planning ranges below. Your hospital will confirm an itemised quote for your case.": "नीचे दिए गए योजना रेंज की तुलना करें। आपका अस्पताल आपके मामले के लिए एक विस्तृत कोट की पुष्टि करेगा।",
+  "These hospital listings match your request. Review their listed accreditations and specialties below, or tell me your preferred city.": "ये अस्पताल सूचियाँ आपके अनुरोध से मेल खाती हैं। नीचे उनके सूचीबद्ध मान्यताएँ और विशेषज्ञताएँ समीक्षा करें, या मुझे अपना पसंदीदा शहर बताएं।",
+  "Explore the published treatment information below. You can view the procedure or find hospital options for your next step.": "नीचे प्रकाशित उपचार जानकारी का पता लगाएँ। आप प्रक्रिया देख सकते हैं या अपने अगले कदम के लिए अस्पताल विकल्प ढूंढ सकते हैं।",
+  "These specialist profiles match your request. Open a profile to review the details or request a consultation.": "ये विशेषज्ञ प्रोफाइल आपके अनुरोध से मेल खाते हैं। विवरण की समीक्षा करने या परामर्श का अनुरोध करने के लिए एक प्रोफाइल खोलें।",
+  "Here are your saved care cases. Choose a case to see its details or select it in the sidebar to discuss it here.": "यहाँ आपके सहेजे गए केयर केस हैं। किसी केस को चुनें ताकि उसके विवरण देखें या इसे साइडबार में चुनें ताकि यहाँ चर्चा की जा सके।",
+  "You have no saved care cases yet. You can start a new inquiry when you are ready.": "आपके पास अभी तक कोई सहेजा हुआ केयर केस नहीं है। जब आप तैयार हों तो आप एक नया पूछताछ शुरू कर सकते हैं।",
+  "Your available care options are shown below. You can open a result or ask a follow-up question.": "आपके उपलब्ध केयर विकल्प नीचे दिखाए गए हैं। आप किसी परिणाम को खोल सकते हैं या एक फॉलो‑अप प्रश्न पूछ सकते हैं।",
+  "A little help with your next step?": "आपके अगले कदम में थोड़ी मदद चाहिए?",
+  "Find hospitals, understand costs or plan your care.": "अस्पताल खोजें, लागत समझें या अपनी देखभाल की योजना बनाएं।",
+  "Talk to the care assistant": "केयर असिस्टेंट से बात करें",
+  "Explore treatment": "उपचार का पता लगाएँ",
+  "Find hospitals": "अस्पताल खोजें",
+  "Your care case": "आपका केयर केस",
+  "Open case": "केस खोलें",
+  "Finding your saved care cases": "आपके सहेजे गए केयर केस ढूंढना",
+  "Finding published treatment options": "प्रकाशित उपचार विकल्प ढूंढना"
 }

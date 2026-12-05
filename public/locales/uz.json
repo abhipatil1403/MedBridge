@@ -638,5 +638,22 @@
   "Costs": "Narxlar",
   "Visa": "Viza",
   "This request is no longer available.": "Ushbu so'rov endi mavjud emas.",
-  "Accepted": "Qabul qilindi"
+  "Accepted": "Qabul qilindi",
+  "Care assistant": "Parvarish yordamchisi",
+  "Compare the planning ranges below. Your hospital will confirm an itemised quote for your case.": "Quyidagi rejalashtirish diapazonlarini taqqoslang. Sizning kasbingiz uchun shifoxona batafsil narx taklifini tasdiqlaydi.",
+  "These hospital listings match your request. Review their listed accreditations and specialties below, or tell me your preferred city.": "Ushbu shifoxona ro‘yxatlari sizning so‘rovingizga mos keladi. Ularning akkreditatsiyalari va ixtisosliklarini quyida ko‘rib chiqing yoki afzal ko‘rgan shahringizni ayting.",
+  "Explore the published treatment information below. You can view the procedure or find hospital options for your next step.": "Quyida nashr etilgan davolash ma‘lumotlarini o‘rganing. Protsedurani ko‘rishingiz yoki keyingi qadam uchun shifoxona variantlarini topishingiz mumkin.",
+  "These specialist profiles match your request. Open a profile to review the details or request a consultation.": "Ushbu mutaxassis profillari sizning so‘rovingizga mos keladi. Tafsilotlarni ko‘rib chiqish yoki maslahat so‘rash uchun profilni oching.",
+  "Here are your saved care cases. Choose a case to see its details or select it in the sidebar to discuss it here.": "Quyida saqlangan parvarish holatlaringiz ko‘rsatilgan. Holatni tanlab uning tafsilotlarini ko‘ring yoki bu erda muhokama qilish uchun yon panelda tanlang.",
+  "You have no saved care cases yet. You can start a new inquiry when you are ready.": "Hozircha saqlangan parvarish holatingiz yo‘q. Tayyor bo‘lganda yangi so‘rovni boshlashingiz mumkin.",
+  "Your available care options are shown below. You can open a result or ask a follow-up question.": "Quyida mavjud parvarish variantlaringiz ko‘rsatilgan. Natijani ochishingiz yoki qo‘shimcha savol berishingiz mumkin.",
+  "A little help with your next step?": "Keyingi qadamda yordam kerakmi?",
+  "Find hospitals, understand costs or plan your care.": "Shifoxonalarni toping, xarajatlarni tushunib oling yoki parvarishingizni rejalashtiring.",
+  "Talk to the care assistant": "Parvarish yordamchisi bilan suhbatlashish",
+  "Explore treatment": "Davolashni o‘rganish",
+  "Find hospitals": "Shifoxonalarni topish",
+  "Your care case": "Sizning parvarish holatingiz",
+  "Open case": "Holatni ochish",
+  "Finding your saved care cases": "Saqlangan parvarish holatlaringizni topish",
+  "Finding published treatment options": "Nashr etilgan davolash variantlarini topish"
 }

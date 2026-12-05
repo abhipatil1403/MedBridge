@@ -4,6 +4,8 @@ import { usePathname } from "next/navigation";
 import { AssistantMark } from "./assistant-mark";
 import { AiWorkspace } from "./ai-workspace";
 import { useRouter } from "next/navigation";
+import { useLanguage } from "@/context/language-context";
+import { X, ArrowUpRight } from "lucide-react";
 import { EditorialDialog } from "./editorial-dialog";
 import {
   caseIdFromPath,
@@ -12,6 +14,24 @@ import {
   type PortalActionDetails,
 } from "@/lib/portal-actions";
 export function FloatingAILauncher() {
+  const { t } = useLanguage();
+  const [invitation, setInvitation] = useState(false);
+  const dismissInvitation = () => {
+    setInvitation(false);
+    try {
+      sessionStorage.setItem("medbridge_assistant_invitation_dismissed", "1");
+    } catch {}
+  };
+  useEffect(() => {
+    try {
+      setInvitation(
+        sessionStorage.getItem("medbridge_assistant_invitation_dismissed") !==
+          "1",
+      );
+    } catch {
+      setInvitation(true);
+    }
+  }, []);
   const [open, setOpen] = useState(false);
   const [actor, setActor] = useState<any>(null);
   const [checking, setChecking] = useState(false);
@@ -21,6 +41,7 @@ export function FloatingAILauncher() {
   const launching = useRef(false);
   const showAuthenticated = async (details: PortalActionDetails = {}) => {
     if (launching.current) return;
+    dismissInvitation();
     launching.current = true;
     setChecking(true);
     try {
@@ -117,15 +138,41 @@ export function FloatingAILauncher() {
           </button>
         </div>
       )}
+      {invitation && !open && !returnChat && (
+        <aside
+          className="assistant-invitation"
+          aria-label={t("Care assistant")}
+        >
+          <button
+            className="assistant-invitation-close"
+            aria-label={t("Dismiss")}
+            onClick={dismissInvitation}
+          >
+            <X size={15} strokeWidth={1.35} />
+          </button>
+          <p>{t("A little help with your next step?")}</p>
+          <span>
+            {t("Find hospitals, understand costs or plan your care.")}
+          </span>
+          <button
+            className="assistant-invitation-action"
+            disabled={checking}
+            onClick={() => void showAuthenticated()}
+          >
+            {t("Talk to the care assistant")}{" "}
+            <ArrowUpRight size={15} strokeWidth={1.35} />
+          </button>
+        </aside>
+      )}
       <button
         id="ai-assistant"
         disabled={checking}
         aria-busy={checking}
         onClick={() => void showAuthenticated()}
-        className="assistant-launcher fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-[#0B5C4C] p-1.5 text-white shadow-sm"
+        className="assistant-launcher fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-[#0B5C4C] p-1.5 text-white shadow-sm"
         aria-label="Open care assistant"
       >
-        <AssistantMark size={44} />
+        <AssistantMark size={36} />
       </button>
       <EditorialDialog
         open={open}

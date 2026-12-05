@@ -638,5 +638,22 @@
   "Costs": "Kudin",
   "Visa": "Visa",
   "This request is no longer available.": "Babu wannan buƙata a yanzu.",
-  "Accepted": "An yarda"
+  "Accepted": "An yarda",
+  "Care assistant": "Mai taimaka da kula",
+  "Compare the planning ranges below. Your hospital will confirm an itemised quote for your case.": "Kwatanta yankunan shiri a kasa. Asibitin ku zai tabbatar da takardar farashi mai fayyacewa don yanayin ku.",
+  "These hospital listings match your request. Review their listed accreditations and specialties below, or tell me your preferred city.": "Wadannan jerin asibitoci sun dace da bukatunku. Duba takaddun amincewa da kwarewar da aka lissafa a kasa, ko gaya mani birnin da kuke so.",
+  "Explore the published treatment information below. You can view the procedure or find hospital options for your next step.": "Bincika bayanan magani da aka wallafa a kasa. Kuna iya duba aikin ko nemo zaɓuɓɓukan asibiti don mataki na gaba.",
+  "These specialist profiles match your request. Open a profile to review the details or request a consultation.": "Wadannan bayanan kwararru sun dace da bukatunku. Bude bayanin don duba cikakkun bayanai ko nema shawara.",
+  "Here are your saved care cases. Choose a case to see its details or select it in the sidebar to discuss it here.": "Ga yanayin kula da ku da aka adana. Zaɓi yanayi don ganin cikakkun bayanai ko zaɓe shi a gefe don tattaunawa.",
+  "You have no saved care cases yet. You can start a new inquiry when you are ready.": "Babu yanayin kula da ku da aka adana tukuna. Kuna iya fara sabon tambaya lokacin da kuka shirya.",
+  "Your available care options are shown below. You can open a result or ask a follow-up question.": "Zaɓuɓɓukan kula da ku da ake da su a kasa. Kuna iya buɗe sakamakon ko tambayar karin bayani.",
+  "A little help with your next step?": "Kuna buƙatar taimako kan mataki na gaba?",
+  "Find hospitals, understand costs or plan your care.": "Nemo asibitoci, fahimci kuɗi ko tsara kulawarku.",
+  "Talk to the care assistant": "Tattauna da mai taimaka da kula",
+  "Explore treatment": "Bincika magani",
+  "Find hospitals": "Nemo asibitoci",
+  "Your care case": "Yanayin kula da ku",
+  "Open case": "Bude yanayi",
+  "Finding your saved care cases": "Neman yanayin kula da ku da aka adana",
+  "Finding published treatment options": "Neman zaɓuɓɓukan magani da aka wallafa"
 }

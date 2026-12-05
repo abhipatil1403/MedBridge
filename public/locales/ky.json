@@ -638,5 +638,22 @@
   "Costs": "Таталуу",
   "Visa": "Виза",
   "This request is no longer available.": "Бул суроо азыр жеткиликтүү эмес.",
-  "Accepted": "Кабыл алынган"
+  "Accepted": "Кабыл алынган",
+  "Care assistant": "Күтүү жардамчысы",
+  "Compare the planning ranges below. Your hospital will confirm an itemised quote for your case.": "Төмөнкү пландаштыруу диапазондорун салыштыр. Сиздин дармектеги клиниканы конкреттүү баа берүү үчүн текшерет.",
+  "These hospital listings match your request. Review their listed accreditations and specialties below, or tell me your preferred city.": "Бул клиникалар тизмеси сиздин сурооңузга туура келет. Төмөндө алардын аккредитацияларын жана мамилелерин караңыз же менин тандалган шаарымды билдирип коюңуз.",
+  "Explore the published treatment information below. You can view the procedure or find hospital options for your next step.": "Төмөндө жарыяланган емдөө маалыматын изилдөө. Сиз процедураны көрө аласыз же кийинки кадам үчүн клиникаларды таба аласыз.",
+  "These specialist profiles match your request. Open a profile to review the details or request a consultation.": "Бул мамиле профилдери сиздин сурооңузга туура келет. Түшүнүктү карап чыгуу үчүн профили ачып көрүңүз же консультация сураңыз.",
+  "Here are your saved care cases. Choose a case to see its details or select it in the sidebar to discuss it here.": "Бул жерде сакталган күтүү учурларыңыз бар. Убакытын көрүү үчүн бир окуяны тандаңыз же жакынча талкуулоо үчүн сайтыңызды тандаңыз.",
+  "You have no saved care cases yet. You can start a new inquiry when you are ready.": "Сизде сакталган күтүү учурлары жок. Сиз даяр болгондо жаңы суроо баштай аласыз.",
+  "Your available care options are shown below. You can open a result or ask a follow-up question.": "Төмөндө көрсөтүлгөн күтүү варианттары. Сиз натыйжаны ачып көрө аласыз же кошумча суроо берсеңиз болот.",
+  "A little help with your next step?": "Кийинки кадамга кээ бир жардам керекпи?",
+  "Find hospitals, understand costs or plan your care.": "Клиникаларды табыңыз, чыгымдарды түшүнүңүз же күтүүнү пландаштырыңыз.",
+  "Talk to the care assistant": "Күтүү жардамчысы менен сүйлөшүңүз",
+  "Explore treatment": "Емдөө изилдөө",
+  "Find hospitals": "Клиникаларды табыңыз",
+  "Your care case": "Сиздин күтүү окуяңыз",
+  "Open case": "Окуяны ачуу",
+  "Finding your saved care cases": "Сакталган күтүү окуяларын табуу",
+  "Finding published treatment options": "Жарияланган емдөө варианттарын табуу"
 }

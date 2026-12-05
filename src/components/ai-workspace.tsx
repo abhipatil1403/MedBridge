@@ -28,6 +28,7 @@ import { AssistantMark } from "./assistant-mark";
 import { AiActionCards } from "./ai-action-cards";
 import { EditorialDialog } from "./editorial-dialog";
 import { createClient } from "@/lib/supabase/client";
+import { careAnswer } from "@/lib/ai-answer";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 import { ROLE_HOMES } from "@/lib/auth-navigation";
 type Message = {
@@ -728,23 +729,14 @@ export function AiWorkspace({
               {messages.map((m) => (
                 <article key={m.id} className={`ai-message is-${m.role}`}>
                   <div className="ai-message-label">
-                    {m.role === "user" ? t("You") : t("MedBridge")}
+                    {m.role === "user" ? t("You") : t("Care assistant")}
                   </div>
-                  {m.activity?.length ? (
-                    <details className="ai-activity">
-                      <summary>
-                        {t("Activity")} · {m.activity.length}
-                      </summary>
-                      {m.activity.map((a) => (
-                        <p key={a.id}>
-                          <Check size={13} />
-                          {t(a.label)}
-                        </p>
-                      ))}
-                    </details>
-                  ) : null}
                   <AssistantMessage
-                    content={m.role === "assistant" ? t(m.content) : m.content}
+                    content={
+                      m.role === "assistant"
+                        ? t(careAnswer(m.content, m.cards))
+                        : m.content
+                    }
                   />
                   <AiActionCards
                     cards={m.cards || []}
@@ -757,7 +749,7 @@ export function AiWorkspace({
           )}
           {busy && (
             <div className="ai-live-activity" role="status">
-              <p>{t("Working on your request")}</p>
+              <p>{t("Care assistant")}</p>
               {activity.map((a) => (
                 <p key={a.id} className={`is-${a.status}`}>
                   {a.status === "done" ? (

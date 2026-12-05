@@ -3,10 +3,12 @@ import { Fragment, type ReactNode } from "react";
 // Render the assistant's common formatting as React nodes, never raw HTML.
 function inline(text: string): ReactNode {
   return text
-    .split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/g)
+    .split(/(\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`)/g)
     .map((part, i) =>
       part.startsWith("**") && part.endsWith("**") ? (
         <strong key={i}>{part.slice(2, -2)}</strong>
+      ) : part.startsWith("*") && part.endsWith("*") ? (
+        <em key={i}>{part.slice(1, -1)}</em>
       ) : part.startsWith("`") && part.endsWith("`") ? (
         <code key={i}>{part.slice(1, -1)}</code>
       ) : (
@@ -50,19 +52,27 @@ export function AssistantMessage({ content }: { content: string }) {
         i++;
       }
       blocks.push(
-        <div key={key} className="assistant-table" role="list">
-          {rows.map((row, r) => (
-            <div role="listitem" key={r} className="assistant-table-row">
-              {headers.map((header, c) => (
-                <div key={c}>
-                  <span className="assistant-table-label">
+        <div key={key} className="assistant-table-scroll">
+          <table className="assistant-table">
+            <thead>
+              <tr>
+                {headers.map((header, c) => (
+                  <th scope="col" key={c}>
                     {inline(header)}
-                  </span>
-                  <div>{inline(row[c] || "—")}</div>
-                </div>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, r) => (
+                <tr key={r}>
+                  {headers.map((_, c) => (
+                    <td key={c}>{inline(row[c] || "—")}</td>
+                  ))}
+                </tr>
               ))}
-            </div>
-          ))}
+            </tbody>
+          </table>
         </div>,
       );
       continue;

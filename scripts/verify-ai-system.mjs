@@ -221,11 +221,13 @@ try {
   console.log(
     "PASS real-session authentication, post-login /ai redirect and foreign-session denial including admin chat scope",
   );
-  const search = await turn(
-    cookieA,
-    s.id,
-    "Find hospitals in Delhi. Use the hospital search tool and show actual published options.",
+  const knee = await turn(cookieA, s.id, "Knee replacement treatment");
+  assert.ok(
+    knee
+      .find((e) => e.type === "answer")
+      .message.cards.some((c) => c.type === "treatment" && /Knee/.test(c.name)),
   );
+  const search = await turn(cookieA, s.id, "Find accredited cardiac hospitals");
   assert.ok(
     search.some(
       (e) => e.type === "activity" && e.step.label.includes("hospital"),
@@ -248,6 +250,13 @@ try {
         (c) => c.type === "costs" && /Illustrative/.test(c.notice),
       ),
   );
+  const costCard = costs
+    .find((e) => e.type === "answer")
+    .message.cards.find((c) => c.type === "costs");
+  assert.deepEqual(
+    costCard.values.map((v) => v.name),
+    ["India", "United States", "United Arab Emirates"],
+  );
   const handoff = await turn(
     cookieA,
     s.id,
@@ -258,6 +267,15 @@ try {
     .message.cards.find((c) => c.type === "handoff");
   assert.ok(card?.id);
   const caseId = card.case_id;
+  const caseList = await turn(cookieA, s.id, "What are my cases");
+  assert.ok(
+    caseList
+      .find((e) => e.type === "answer")
+      .message.cards.some((c) => c.type === "case" && c.id === caseId),
+  );
+  console.log(
+    "PASS exact reported treatment, accredited cardiac hospital, three-country CABG and case-list prompts",
+  );
   const durable = await api("/api/ai/sessions?id=" + s.id, cookieA);
   assert.ok(durable.messages.length >= 6);
   await api(

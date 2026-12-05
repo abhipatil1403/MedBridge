@@ -638,5 +638,22 @@
   "Costs": "التكاليف",
   "Visa": "تأشيرة",
   "This request is no longer available.": "لم يعد هذا الطلب متاحًا.",
-  "Accepted": "مقبول"
+  "Accepted": "مقبول",
+  "Care assistant": "مساعد الرعاية",
+  "Compare the planning ranges below. Your hospital will confirm an itemised quote for your case.": "قارن بين نطاقات التخطيط أدناه. سيؤكد مستشفاك عرضًا مفصلاً لحالتك.",
+  "These hospital listings match your request. Review their listed accreditations and specialties below, or tell me your preferred city.": "تطابق هذه القوائم المستشفوية طلبك. راجع الاعتمادات والتخصصات المدرجة أدناه، أو أخبرني بالمدينة المفضلة لديك.",
+  "Explore the published treatment information below. You can view the procedure or find hospital options for your next step.": "استكشف معلومات العلاج المنشورة أدناه. يمكنك عرض الإجراء أو العثور على خيارات المستشفى للخطوة التالية.",
+  "These specialist profiles match your request. Open a profile to review the details or request a consultation.": "تطابق هذه الملفات الشخصية للأخصائيين طلبك. افتح ملفًا لمراجعة التفاصيل أو طلب استشارة.",
+  "Here are your saved care cases. Choose a case to see its details or select it in the sidebar to discuss it here.": "إليك حالات الرعاية المحفوظة لديك. اختر حالة لرؤية تفاصيلها أو اخترها في الشريط الجانبي لمناقشتها هنا.",
+  "You have no saved care cases yet. You can start a new inquiry when you are ready.": "لا توجد لديك حالات رعاية محفوظة حتى الآن. يمكنك بدء استفسار جديد عندما تكون جاهزًا.",
+  "Your available care options are shown below. You can open a result or ask a follow-up question.": "خيارات الرعاية المتاحة لديك معروضة أدناه. يمكنك فتح نتيجة أو طرح سؤال متابعة.",
+  "A little help with your next step?": "هل تحتاج إلى مساعدة في الخطوة التالية؟",
+  "Find hospitals, understand costs or plan your care.": "ابحث عن المستشفيات، افهم التكاليف أو خطط لرعايتك.",
+  "Talk to the care assistant": "تحدث مع مساعد الرعاية",
+  "Explore treatment": "استكشف العلاج",
+  "Find hospitals": "ابحث عن المستشفيات",
+  "Your care case": "حالة رعايتك",
+  "Open case": "افتح الحالة",
+  "Finding your saved care cases": "جارٍ العثور على حالات الرعاية المحفوظة",
+  "Finding published treatment options": "جارٍ العثور على خيارات العلاج المنشورة"
 }

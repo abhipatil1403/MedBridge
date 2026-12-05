@@ -18,7 +18,7 @@ test("assistant replies format headings, emphasis and lists without exposing raw
   assert.match(result, /<ol>/);
   assert.doesNotMatch(result, /\*\*|## /);
 });
-test("comparison tables become readable stacked records rather than wide clipped text", () => {
+test("comparison tables use compact accessible columns and preserve row alignment", () => {
   const result = renderToStaticMarkup(
     <AssistantMessage
       content={
@@ -26,10 +26,10 @@ test("comparison tables become readable stacked records rather than wide clipped
       }
     />,
   );
-  assert.match(result, /role="list"/);
-  assert.equal((result.match(/role="listitem"/g) || []).length, 2);
+  assert.match(result, /<table/);
+  assert.equal((result.match(/<td/g) || []).length, 4);
   assert.match(result, /Knee replacement/);
-  assert.doesNotMatch(result, /\| ---|<table/);
+  assert.doesNotMatch(result, /\| ---/);
 });
 test("model text cannot insert scripts, links or event handlers as HTML", () => {
   const result = renderToStaticMarkup(
@@ -39,4 +39,12 @@ test("model text cannot insert scripts, links or event handlers as HTML", () => 
   );
   assert.match(result, /&lt;script&gt;/);
   assert.doesNotMatch(result, /<script|<img/);
+});
+
+test("assistant emphasis does not expose single asterisks", () => {
+  const result = renderToStaticMarkup(
+    <AssistantMessage content="These are *illustrative benchmarks*, not quotes." />,
+  );
+  assert.match(result, /<em>illustrative benchmarks<\/em>/);
+  assert.doesNotMatch(result, /\*/);
 });

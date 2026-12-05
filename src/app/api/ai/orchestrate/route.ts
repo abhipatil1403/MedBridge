@@ -154,6 +154,12 @@ export async function POST(req: NextRequest) {
         if (error) throw error;
         emit({ type: "answer", message: data });
       } catch (e) {
+        // Keep operational diagnostics useful without logging prompts or medical records.
+        console.error("care_assistant_turn_failed", {
+          status: (e as any)?.status || null,
+          code: (e as any)?.code || (e as any)?.error?.error?.code || null,
+          name: e instanceof Error ? e.name : "UnknownError",
+        });
         emit({
           type: "error",
           error:

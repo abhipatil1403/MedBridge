@@ -367,3 +367,278 @@ test("cached offline currency rates retain their fallback label", async () => {
     globalThis.fetch = original;
   }
 });
+
+test("clinical search matches linked specialist evidence without confusing city names or assuming JCI", async () => {
+  const {
+    catalogueScore,
+    requestedCity,
+    requestedAccreditation,
+    requestedBudget,
+    cityFromRequest,
+    benchmarkId,
+  } = await import("../src/lib/ai-search");
+  assert.ok(
+    catalogueScore(
+      "Find accredited cardiac hospitals",
+      "General Hospital Cardio Thoracic & Vascular Surgeon",
+    ) > 0,
+  );
+  assert.equal(
+    catalogueScore("cardiac hospitals Delhi", "Delhi Orthopedic Surgeon"),
+    0,
+  );
+  assert.equal(
+    requestedAccreditation("Find accredited cardiac hospitals"),
+    "ANY",
+  );
+  assert.equal(requestedAccreditation("Find JCI cardiac hospitals"), "JCI");
+  assert.equal(requestedCity("New York", "Knee replacement treatment"), "");
+  assert.equal(cityFromRequest("knee hospitals in Gurugram"), "Gurgaon");
+  assert.deepEqual(requestedBudget("cardiac hospitals under $6,000"), {
+    amount: 6000,
+    currency: "USD",
+  });
+  assert.deepEqual(requestedBudget("budget 25k AED"), {
+    amount: 25000,
+    currency: "AED",
+  });
+  assert.equal(requestedBudget("I am 60 years old"), null);
+  assert.equal(benchmarkId("hip replacement costs"), undefined);
+  assert.equal(benchmarkId("Compare CABG costs in India, US and UAE"), "cabg");
+});
+test("hospital lookup uses public linked roster and cannot silently relax an explicit budget", async () => {
+  const rows: any = {
+    hospitals: [
+      {
+        id: caseB,
+        name: "General Hospital",
+        slug: "general",
+        city: "Delhi",
+        summary: null,
+        accreditations: ["NABH"],
+      },
+    ],
+    doctors: [
+      {
+        primary_hospital_id: caseB,
+        specialty: "Cardio Thoracic & Vascular Surgeon",
+      },
+    ],
+    cost_estimates: [],
+  };
+  db.from = (table: string) => {
+    const q: any = {
+      select: () => q,
+      eq: () => q,
+      is: () => q,
+      neq: () => q,
+      in: () => q,
+      order: () => q,
+      ilike: () => q,
+      contains: () => q,
+      limit: () => q,
+      then: (resolve: any) => resolve({ data: rows[table] || [], error: null }),
+    };
+    return q;
+  };
+  const ctx = {
+    actor: { id: actorA, role: "patient" },
+    sessionId: sessionA,
+    message: "Find accredited cardiac hospitals",
+    currency: "USD",
+  };
+  const found = await execute(
+    "search_hospitals",
+    { query: "cardiac", accreditation: "JCI", city: "New York" },
+    ctx,
+  );
+  assert.equal(found.cards.length, 1);
+  assert.deepEqual(found.cards[0].specialties, [
+    "Cardio Thoracic & Vascular Surgeon",
+  ]);
+  const budget = await execute(
+    "search_hospitals",
+    { query: "cardiac" },
+    { ...ctx, message: "Find accredited cardiac hospitals under $6,000" },
+  );
+  assert.equal(budget.cards.length, 0);
+});
+test("case listing works without a selected chat case and always binds the authenticated owner", async () => {
+  const filters: any[] = [];
+  db.from = () => {
+    const q: any = {
+      select: () => q,
+      eq: (key: string, value: any) => {
+        filters.push([key, value]);
+        return q;
+      },
+      order: () => q,
+      limit: () => q,
+      then: (resolve: any) =>
+        resolve({
+          data: [
+            {
+              id: caseB,
+              case_number: "MB-TEST",
+              stage: "2_qualification",
+              target_specialty: "Orthopedics",
+            },
+          ],
+          error: null,
+        }),
+    };
+    return q;
+  };
+  const result = await execute(
+    "list_my_cases",
+    { patient_id: actorB },
+    {
+      actor: { id: actorA, role: "patient" },
+      sessionId: sessionA,
+      message: "What are my cases",
+      currency: "USD",
+    },
+  );
+  assert.equal(result.data.count, 1);
+  assert.equal(result.cards[0].case_number, "MB-TEST");
+  assert.deepEqual(filters, [["patient_id", actorA]]);
+});
+test("cost cards include requested countries only and never substitute an unrelated procedure", async () => {
+  const ctx = {
+    actor: { id: actorA, role: "patient" },
+    sessionId: sessionA,
+    message: "Compare CABG costs in India, US and UAE",
+    currency: "USD",
+  };
+  const result = await execute(
+    "compare_costs",
+    { procedure: ctx.message },
+    ctx,
+  );
+  assert.deepEqual(
+    result.cards[0].values.map((x: any) => x.name),
+    ["India", "United States", "United Arab Emirates"],
+  );
+  assert.equal(
+    (
+      await execute(
+        "compare_costs",
+        { procedure: "hip replacement" },
+        { ...ctx, message: "hip replacement costs" },
+      )
+    ).cards.some((x: any) => x.type === "costs"),
+    false,
+  );
+});
+test("invalid tool generations and SDK timeouts use the alternate model", async () => {
+  const { aiModel } = await import("../src/lib/ai-engine");
+  const { APIConnectionTimeoutError } = await import("groq-sdk");
+  const original = aiModel.client;
+  try {
+    for (const failure of [
+      Object.assign(Error("Invalid tool"), {
+        status: 400,
+        error: { code: "tool_use_failed" },
+      }),
+      new APIConnectionTimeoutError(),
+    ]) {
+      const calls: string[] = [];
+      aiModel.client = (() => ({
+        chat: {
+          completions: {
+            create: async (body: any) => {
+              calls.push(body.model);
+              if (calls.length === 1) throw failure;
+              return { choices: [] };
+            },
+          },
+        },
+      })) as any;
+      await aiModel.complete({ model: "openai/gpt-oss-20b", messages: [] });
+      assert.deepEqual(calls, ["openai/gpt-oss-20b", "openai/gpt-oss-120b"]);
+    }
+  } finally {
+    aiModel.client = original;
+  }
+});
+test("successful catalogue results survive a model outage without a fabricated answer", async () => {
+  const { runAiTurn, aiModel } = await import("../src/lib/ai-engine");
+  const original = aiModel.complete;
+  db.from = (table: string) => {
+    const q: any = {
+      select: () => q,
+      eq: () => q,
+      is: () => q,
+      order: () => q,
+      limit: () => q,
+      maybeSingle: async () => ({
+        data: { id: sessionA, case_id: null },
+        error: null,
+      }),
+      then: (resolve: any) =>
+        resolve({
+          data:
+            table === "treatment_directory"
+              ? [
+                  {
+                    id: caseB,
+                    name: "Knee replacement",
+                    specialty: "Orthopedics",
+                    slug: "knee-replacement",
+                    description: "Published care option",
+                  },
+                ]
+              : [{ role: "user", content: "Knee replacement treatment" }],
+          error: null,
+        }),
+    };
+    return q;
+  };
+  try {
+    aiModel.complete = async () => {
+      throw Error("Synthetic outage");
+    };
+    const result = await runAiTurn(
+      {
+        actor: { id: actorA, role: "patient" },
+        sessionId: sessionA,
+        message: "Knee replacement treatment",
+        currency: "USD",
+      },
+      () => {},
+    );
+    assert.equal(result.cards[0].type, "treatment");
+    assert.match(result.content, /available care options/);
+  } finally {
+    aiModel.complete = original;
+  }
+});
+test("care responses render costs once and retain important handoff answers", async () => {
+  const { careAnswer } = await import("../src/lib/ai-answer");
+  assert.doesNotMatch(
+    careAnswer("## Repeated costs | table |", [{ type: "costs" }]),
+    /Repeated|table/,
+  );
+  assert.equal(
+    careAnswer("Your care team has this question", [{ type: "handoff" }]),
+    "Your care team has this question",
+  );
+});
+
+test("read routing keeps hospital comparisons separate from price comparisons", async () => {
+  const { readIntent } = await import("../src/lib/ai-search");
+  assert.equal(
+    readIntent("Compare hospitals for knee replacement"),
+    "search_hospitals",
+  );
+  assert.equal(
+    readIntent("Compare CABG costs in India, US and UAE"),
+    "compare_costs",
+  );
+  assert.equal(
+    readIntent("What cases does this hospital treat?"),
+    "search_hospitals",
+  );
+  assert.equal(readIntent("What are my cases"), "list_my_cases");
+  assert.equal(readIntent("Do not search hospitals"), null);
+});

@@ -638,5 +638,22 @@
   "Costs": "Gharama",
   "Visa": "Visa",
   "This request is no longer available.": "Ombi hili halitapatikana tena.",
-  "Accepted": "Imeidhinishwa"
+  "Accepted": "Imeidhinishwa",
+  "Care assistant": "Msaidizi wa huduma",
+  "Compare the planning ranges below. Your hospital will confirm an itemised quote for your case.": "Linganisha safu za mipango hapa chini. Hospitali yako itathibitisha nukuu ya kipengele kwa kesi yako.",
+  "These hospital listings match your request. Review their listed accreditations and specialties below, or tell me your preferred city.": "Orodha hizi za hospitali zinaendana na ombi lako. Kagua uidhinishaji na utaalamu ulioorodheshwa hapa chini, au niambie jiji ulilopendelea.",
+  "Explore the published treatment information below. You can view the procedure or find hospital options for your next step.": "Gundua taarifa za matibabu zilizochapishwa hapa chini. Unaweza kutazama taratibu au kupata chaguo za hospitali kwa hatua yako inayofuata.",
+  "These specialist profiles match your request. Open a profile to review the details or request a consultation.": "Profaili hizi za wataalamu zinaendana na ombi lako. Fungua profaili ili kukagua maelezo au omba ushauri.",
+  "Here are your saved care cases. Choose a case to see its details or select it in the sidebar to discuss it here.": "Hapa kuna kesi zako zilizohifadhiwa za huduma. Chagua kesi ili kuona maelezo yake au iite kwenye upau wa kando ili kujadili hapa.",
+  "You have no saved care cases yet. You can start a new inquiry when you are ready.": "Bado huna kesi zilizohifadhiwa za huduma. Unaweza kuanza uchunguzi mpya utakapo tayari.",
+  "Your available care options are shown below. You can open a result or ask a follow-up question.": "Chaguzi zako za huduma zinazopatikana zinaonyeshwa hapa chini. Unaweza kufungua matokeo au kuuliza swali la kufuatilia.",
+  "A little help with your next step?": "Msaada kidogo kwa hatua yako inayofuata?",
+  "Find hospitals, understand costs or plan your care.": "Pata hospitali, elewa gharama au panga huduma yako.",
+  "Talk to the care assistant": "Zungumza na msaidizi wa huduma",
+  "Explore treatment": "Gundua matibabu",
+  "Find hospitals": "Pata hospitali",
+  "Your care case": "Kesi yako ya huduma",
+  "Open case": "Fungua kesi",
+  "Finding your saved care cases": "Inatafuta kesi zako zilizohifadhiwa za huduma",
+  "Finding published treatment options": "Inatafuta chaguo za matibabu zilizochapishwa"
 }

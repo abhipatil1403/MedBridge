@@ -638,5 +638,22 @@
   "Costs": "Custos",
   "Visa": "Visto",
   "This request is no longer available.": "Esta solicitação não está mais disponível.",
-  "Accepted": "Aceito"
+  "Accepted": "Aceito",
+  "Care assistant": "Assistente de cuidados",
+  "Compare the planning ranges below. Your hospital will confirm an itemised quote for your case.": "Compare os intervalos de planejamento abaixo. Seu hospital confirmará uma cotação detalhada para o seu caso.",
+  "These hospital listings match your request. Review their listed accreditations and specialties below, or tell me your preferred city.": "Essas listas de hospitais correspondem ao seu pedido. Revise as credenciamentos e especialidades listadas abaixo, ou informe a cidade preferida.",
+  "Explore the published treatment information below. You can view the procedure or find hospital options for your next step.": "Explore as informações de tratamento publicadas abaixo. Você pode visualizar o procedimento ou encontrar opções de hospitais para o próximo passo.",
+  "These specialist profiles match your request. Open a profile to review the details or request a consultation.": "Esses perfis de especialistas correspondem ao seu pedido. Abra um perfil para revisar os detalhes ou solicitar uma consulta.",
+  "Here are your saved care cases. Choose a case to see its details or select it in the sidebar to discuss it here.": "Aqui estão seus casos de cuidados salvos. Escolha um caso para ver seus detalhes ou selecione-o na barra lateral para discuti-lo aqui.",
+  "You have no saved care cases yet. You can start a new inquiry when you are ready.": "Você ainda não tem casos de cuidados salvos. Você pode iniciar uma nova consulta quando estiver pronto.",
+  "Your available care options are shown below. You can open a result or ask a follow-up question.": "As opções de cuidados disponíveis estão mostradas abaixo. Você pode abrir um resultado ou fazer uma pergunta de acompanhamento.",
+  "A little help with your next step?": "Precisa de ajuda com o próximo passo?",
+  "Find hospitals, understand costs or plan your care.": "Encontre hospitais, entenda custos ou planeje seu cuidado.",
+  "Talk to the care assistant": "Fale com o assistente de cuidados",
+  "Explore treatment": "Explore tratamento",
+  "Find hospitals": "Encontre hospitais",
+  "Your care case": "Seu caso de cuidados",
+  "Open case": "Abrir caso",
+  "Finding your saved care cases": "Buscando seus casos de cuidados salvos",
+  "Finding published treatment options": "Buscando opções de tratamento publicadas"
 }

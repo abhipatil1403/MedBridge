@@ -638,5 +638,22 @@
   "Costs": "Kostnader",
   "Visa": "Visa",
   "This request is no longer available.": "Denna begäran är inte längre tillgänglig.",
-  "Accepted": "Accepterad"
+  "Accepted": "Accepterad",
+  "Care assistant": "Vårdgivare",
+  "Compare the planning ranges below. Your hospital will confirm an itemised quote for your case.": "Jämför planeringsintervallen nedan. Ditt sjukhus kommer bekräfta ett detaljerat offer för ditt fall.",
+  "These hospital listings match your request. Review their listed accreditations and specialties below, or tell me your preferred city.": "Dessa sjukhuslistor matchar din förfrågan. Granska deras listade accrediteringar och specialiteter nedan, eller meddela mig din föredragna stad.",
+  "Explore the published treatment information below. You can view the procedure or find hospital options for your next step.": "Utforska den publicerade behandlingsinformationen nedan. Du kan titta på proceduren eller hitta sjukhusalternativ för ditt nästa steg.",
+  "These specialist profiles match your request. Open a profile to review the details or request a consultation.": "Dessa specialistprofiler matchar din förfrågan. Öppna en profil för att granska detaljerna eller begära en konsultation.",
+  "Here are your saved care cases. Choose a case to see its details or select it in the sidebar to discuss it here.": "Här är dina sparade vårdfall. Välj ett fall för att se dess detaljer eller välj det i sidofältet för att diskutera det här.",
+  "You have no saved care cases yet. You can start a new inquiry when you are ready.": "Du har inga sparade vårdfall ännu. Du kan starta en ny förfrågan när du är redo.",
+  "Your available care options are shown below. You can open a result or ask a follow-up question.": "Dina tillgängliga vårdalternativ visas nedan. Du kan öppna ett resultat eller ställa en uppföljningsfråga.",
+  "A little help with your next step?": "Behöver du lite hjälp med ditt nästa steg?",
+  "Find hospitals, understand costs or plan your care.": "Hitta sjukhus, förstå kostnader eller planera din vård.",
+  "Talk to the care assistant": "Prata med vårdgivaren",
+  "Explore treatment": "Utforska behandling",
+  "Find hospitals": "Hitta sjukhus",
+  "Your care case": "Ditt vårdfall",
+  "Open case": "Öppna fall",
+  "Finding your saved care cases": "Hittar dina sparade vårdfall",
+  "Finding published treatment options": "Hittar publicerade behandlingsalternativ"
 }

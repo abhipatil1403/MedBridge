@@ -638,5 +638,22 @@
   "Costs": "খরচ",
   "Visa": "ভিসা",
   "This request is no longer available.": "এই অনুরোধ আর উপলব্ধ নেই।",
-  "Accepted": "গ্রহণ করা হয়েছে"
+  "Accepted": "গ্রহণ করা হয়েছে",
+  "Care assistant": "কেয়ার সহকারী",
+  "Compare the planning ranges below. Your hospital will confirm an itemised quote for your case.": "নিচের পরিকল্পনা সীমা তুলনা করুন। আপনার হাসপাতাল আপনার কেসের জন্য একটি বিস্তারিত কোট নিশ্চিত করবে।",
+  "These hospital listings match your request. Review their listed accreditations and specialties below, or tell me your preferred city.": "এই হাসপাতাল তালিকাগুলি আপনার অনুরোধের সাথে মিলে যায়। তাদের তালিকাভুক্ত স্বীকৃতি ও বিশেষত্বগুলি নিচে পর্যালোচনা করুন, অথবা আমাকে আপনার পছন্দের শহর জানান।",
+  "Explore the published treatment information below. You can view the procedure or find hospital options for your next step.": "নিচে প্রকাশিত চিকিৎসা তথ্য অন্বেষণ করুন। আপনি প্রক্রিয়াটি দেখতে পারেন বা আপনার পরবর্তী ধাপের জন্য হাসপাতাল বিকল্পগুলি খুঁজে পেতে পারেন।",
+  "These specialist profiles match your request. Open a profile to review the details or request a consultation.": "এই বিশেষজ্ঞ প্রোফাইলগুলি আপনার অনুরোধের সাথে মিলে যায়। বিস্তারিত পর্যালোচনা করতে একটি প্রোফাইল খুলুন বা একটি পরামর্শ অনুরোধ করুন।",
+  "Here are your saved care cases. Choose a case to see its details or select it in the sidebar to discuss it here.": "এখানে আপনার সংরক্ষিত কেয়ার কেসগুলি রয়েছে। একটি কেস নির্বাচন করে এর বিস্তারিত দেখুন বা সাইডবারে এটি নির্বাচন করে এখানে আলোচনা করুন।",
+  "You have no saved care cases yet. You can start a new inquiry when you are ready.": "আপনার এখনো কোনো সংরক্ষিত কেয়ার কেস নেই। আপনি প্রস্তুত হলে একটি নতুন অনুসন্ধান শুরু করতে পারেন।",
+  "Your available care options are shown below. You can open a result or ask a follow-up question.": "আপনার উপলব্ধ কেয়ার বিকল্পগুলি নিচে দেখানো হয়েছে। আপনি একটি ফলাফল খুলতে পারেন বা একটি ফলো-আপ প্রশ্ন করতে পারেন।",
+  "A little help with your next step?": "আপনার পরবর্তী ধাপে একটু সাহায্য দরকার?",
+  "Find hospitals, understand costs or plan your care.": "হাসপাতাল খুঁজুন, খরচ বুঝুন বা আপনার কেয়ার পরিকল্পনা করুন।",
+  "Talk to the care assistant": "কেয়ার সহকারীর সাথে কথা বলুন",
+  "Explore treatment": "চিকিৎসা অন্বেষণ করুন",
+  "Find hospitals": "হাসপাতাল খুঁজুন",
+  "Your care case": "আপনার কেয়ার কেস",
+  "Open case": "কেস খুলুন",
+  "Finding your saved care cases": "আপনার সংরক্ষিত কেয়ার কেসগুলি খুঁজে পাওয়া হচ্ছে",
+  "Finding published treatment options": "প্রকাশিত চিকিৎসা বিকল্পগুলি খুঁজে পাওয়া হচ্ছে"
 }

@@ -36,7 +36,10 @@ export function AiActionCards({
   return (
     <div className="ai-action-cards">
       {cards.map((c, i) => (
-        <article className="ai-action-card" key={c.id || i}>
+        <article
+          className={`ai-action-card ai-card-${c.type}`}
+          key={`${c.type}:${c.id || i}`}
+        >
           {c.type === "hospital" && (
             <>
               <p className="ai-card-kicker">
@@ -45,6 +48,11 @@ export function AiActionCards({
                   t("Accreditation not listed")}
               </p>
               <h3>{c.name}</h3>
+              {c.specialties?.length > 0 && (
+                <p className="ai-hospital-specialties">
+                  {c.specialties.slice(0, 3).join(" · ")}
+                </p>
+              )}
               <p>
                 {c.packages?.length
                   ? t("Published estimates available on the hospital profile.")
@@ -68,6 +76,36 @@ export function AiActionCards({
                 }
               >
                 {t("Request quote")} →
+              </button>
+            </>
+          )}
+          {c.type === "treatment" && (
+            <>
+              <p className="ai-card-kicker">{c.specialty}</p>
+              <h3>{c.name}</h3>
+              <p>{c.description}</p>
+              <Link className="ai-text-button" href={`/treatments/${c.slug}`}>
+                {t("Explore treatment")} →
+              </Link>
+              <button
+                className="ai-text-button"
+                onClick={() => onAsk(`Find hospitals for ${c.name}.`)}
+              >
+                {t("Find hospitals")} →
+              </button>
+            </>
+          )}
+          {c.type === "case" && (
+            <>
+              <p className="ai-card-kicker">{t("Your care case")}</p>
+              <h3>{c.case_number}</h3>
+              <p>{c.target_specialty}</p>
+              <p>{String(c.stage).replace(/^\d+_/, "").replace(/_/g, " ")}</p>
+              <button
+                className="ai-text-button"
+                onClick={() => onNavigate(c.href)}
+              >
+                {t("Open case")} →
               </button>
             </>
           )}
@@ -200,7 +238,7 @@ export function AiActionCards({
               <div className="ai-benchmark-list">
                 {c.values.map((v: any) => (
                   <div key={v.name}>
-                    <span>{v.name}</span>
+                    <span>{t(v.name)}</span>
                     <strong>
                       {v.minConverted.toLocaleString()}–
                       {v.maxConverted.toLocaleString()} {c.currency}
