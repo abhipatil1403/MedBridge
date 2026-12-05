@@ -171,13 +171,9 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
       <section className="opinion-hero">
         <div className="container-custom opinion-hero-grid">
           <div>
-            <p className="opinion-kicker">
-              <span /> A specialist's perspective. Your informed next step.
-            </p>
-            <PageHeading className="opinion-title">
-              A big decision deserves
-              <br />
-              <em>another perspective.</em>
+            <p className="editorial-eyebrow">Second opinion</p>
+            <PageHeading className="editorial-title">
+              A big decision deserves another perspective.
             </PageHeading>
             <p className="opinion-lead">
               Make room for your questions before making your next care
@@ -212,8 +208,8 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
           </div>
           <div className="opinion-hero-visual">
             <img
-              src="/images/hero-consultation.webp"
-              alt="A patient and specialist discussing care options"
+              src="/images/teleconsult-doctor.webp"
+              alt="A doctor speaking with a patient in an online consultation"
               fetchPriority="high"
             />
             <div className="opinion-hero-note">
