@@ -860,9 +860,10 @@ dialog::backdrop {
   max-width: min(620px, 90vw);
   padding: 13px 20px;
   border-radius: 12px;
-  color: #fff;
-  background: #143f31;
-  box-shadow: 0 10px 40px #16312625;
+  color: #344054;
+  background: #fff;
+  border: 1px solid #d8dde3;
+  box-shadow: 0 4px 16px #10182814;
   z-index: 300;
   display: none;
 }
@@ -886,10 +887,7 @@ dialog::backdrop {
   line-height: 1;
 }
 #toast.error {
-  background: #fff0ec;
-  color: #8c2f23;
-  border: 1px solid #e3a59a;
-  border-inline-start-width: 5px;
+  color: #a3342c;
 }
 .wrap {
   overflow-wrap: anywhere;

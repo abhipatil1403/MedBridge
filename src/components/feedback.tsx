@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useLanguage } from "@/context/language-context";
 
 type Tone = "success" | "error" | "info";
@@ -91,8 +91,6 @@ function Toast({ message, tone, dismiss }: Notice & { dismiss: () => void }) {
       remaining.current = Math.max(0, remaining.current - (Date.now() - start));
     };
   }, [paused]);
-  const Icon =
-    tone === "error" ? AlertCircle : tone === "success" ? CheckCircle2 : Info;
   return (
     <div
       className={`feedback-toast feedback-${tone}`}
@@ -104,7 +102,6 @@ function Toast({ message, tone, dismiss }: Notice & { dismiss: () => void }) {
         if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
       }}
     >
-      <Icon size={20} aria-hidden="true" />
       <div className="feedback-copy">
         {typeof message === "string" ? t(message) : message}
       </div>

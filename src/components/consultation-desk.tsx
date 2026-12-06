@@ -655,7 +655,7 @@ export function ConsultationDesk({
                   {(patient || manage) &&
                     !["completed", "cancelled"].includes(c.status) && (
                       <button
-                        className="ai-text-button"
+                        className="editorial-button-outline consultation-cancel-button"
                         disabled={!!busy}
                         onClick={() => {
                           setError("");
@@ -791,7 +791,7 @@ export function ConsultationDesk({
           )}
         </p>
         <button
-          className="editorial-button mt-5"
+          className="editorial-button-outline consultation-cancel-button mt-5"
           disabled={!!busy}
           onClick={() =>
             void action("cancel", cancel, {
