@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { PageHeading } from "@/components/page-heading";
 
 import { TranslatedText, LocalizedInput } from "@/components/translated-text";
@@ -141,7 +142,7 @@ export default function Page() {
               />
             </label>
           ))}
-          <div className="auth-half space-y-2 text-sm">
+          <div className="space-y-2 text-sm">
             <span>Country of residence</span>
             <CountrySelect
               value={country}
@@ -153,11 +154,12 @@ export default function Page() {
               disabled={busy}
             />
           </div>
-          <label className="auth-half block text-sm">
+          <label className="auth-phone block text-sm">
             Phone number
-            <div className="mt-2 grid grid-cols-[96px_minmax(0,1fr)] gap-2">
+            <div className="phone-field-row">
               <SearchableSelect
                 label="Calling code"
+                displayValue={countryFor(phoneCountry)?.dial}
                 value={phoneCountry}
                 onChange={(code) => {
                   countryEdited.current = true;
@@ -177,9 +179,10 @@ export default function Page() {
                 required
                 maxLength={25}
                 className="editorial-field"
+                inputMode="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="Number"
+                placeholder="Phone number"
                 readOnly={busy}
               />
             </div>
@@ -251,9 +254,13 @@ export default function Page() {
             </span>
           </label>
           {error && (
-            <p role="alert" className="text-sm text-red-700">
+            <FeedbackMessage
+              role="alert"
+              className="text-sm text-red-700"
+              inline
+            >
               {error}
-            </p>
+            </FeedbackMessage>
           )}
           <button disabled={busy} className="editorial-button w-full">
             {busy ? "Creating account…" : "Create account →"}

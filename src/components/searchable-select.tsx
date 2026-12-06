@@ -10,6 +10,7 @@ export function SearchableSelect({
   placeholder = "Select",
   disabled = false,
   required = false,
+  displayValue,
 }: {
   label: string;
   name?: string;
@@ -19,6 +20,7 @@ export function SearchableSelect({
   placeholder?: string;
   disabled?: boolean;
   required?: boolean;
+  displayValue?: string;
 }) {
   const [open, setOpen] = useState(false),
     [query, setQuery] = useState("");
@@ -61,7 +63,9 @@ export function SearchableSelect({
         }}
       >
         <span className="min-w-0 truncate">
-          {options.find((o) => o.value === value)?.label || placeholder}
+          {displayValue ||
+            options.find((o) => o.value === value)?.label ||
+            placeholder}
           {required && !value ? " *" : ""}
         </span>
         <ChevronDown size={16} className="shrink-0" />

@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -190,9 +191,9 @@ export function ConsultBookingModal({
       )}
     >
       {error && (
-        <p className="ai-inline-error" role="alert">
+        <FeedbackMessage className="ai-inline-error" role="alert" inline>
           {error}
-        </p>
+        </FeedbackMessage>
       )}
       {saved ? (
         <div className="space-y-5">
@@ -305,9 +306,9 @@ export function ConsultBookingModal({
                     {formatZonedTime(s.ends_at, zone)}
                   </p>
                 ))}
-              <a href="/workspace/intake" className="underline">
+              <Link href="/workspace/intake" className="underline">
                 {t("Review patient intake before your consultation")}
-              </a>
+              </Link>
             </div>
           )}
           {video && (

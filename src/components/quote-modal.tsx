@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import {
   TranslatedText,
   LocalizedInput,
@@ -210,12 +211,13 @@ export function QuoteModal(props: QuoteModalProps) {
           }}
         >
           {error && (
-            <p
+            <FeedbackMessage
               role="alert"
               className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+              inline
             >
               {error}
-            </p>
+            </FeedbackMessage>
           )}
           {[
             {

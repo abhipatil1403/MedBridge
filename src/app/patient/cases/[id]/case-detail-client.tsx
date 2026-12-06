@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { RecoveryCheckins } from "@/components/recovery-checkins";
 import { CaseReportReuse } from "@/components/case-report-reuse";
 import { formatZonedTime, browserTimezone } from "@/lib/geography";
@@ -600,12 +601,12 @@ export function CaseDetailClient({
   return (
     <div className="space-y-5">
       {feedback && (
-        <p
+        <FeedbackMessage
           role="status"
           className="fixed bottom-5 left-5 right-5 z-[150] mx-auto max-w-xl rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-700 shadow-lg"
         >
           {feedback}
-        </p>
+        </FeedbackMessage>
       )}
       {/* 1. COMPACT NEXT-STEP BANNER */}
       <div className="rounded-xl border border-slate-200/80 bg-white px-5 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">

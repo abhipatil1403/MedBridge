@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
 export function ProviderCheckins({ messages }: { messages: any[] }) {
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -32,9 +33,9 @@ export function ProviderCheckins({ messages }: { messages: any[] }) {
         </p>
       </div>
       {feedback && (
-        <p role="status" className="text-sm text-[#0B5C4C]">
+        <FeedbackMessage role="status" className="text-sm text-[#0B5C4C]">
           {feedback}
-        </p>
+        </FeedbackMessage>
       )}
       {messages.length ? (
         messages.map((m) => (

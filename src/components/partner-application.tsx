@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CountrySelect, TimezoneSelect, detectCountry } from "./country-fields";
@@ -157,7 +158,7 @@ export function PartnerApplication({
             </label>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2 text-sm">
+            <div className="space-y-2 text-sm sm:col-span-2">
               Country
               <CountrySelect
                 value={country}
@@ -168,11 +169,12 @@ export function PartnerApplication({
                 }}
               />
             </div>
-            <label className="text-sm">
+            <label className="text-sm sm:col-span-2 min-w-0">
               Phone
-              <div className="mt-2 grid grid-cols-[112px_1fr] gap-2">
+              <div className="phone-field-row">
                 <SearchableSelect
                   label="Calling code"
+                  displayValue={countryFor(phoneCountry)?.dial}
                   value={phoneCountry}
                   onChange={(code) => {
                     countryEdited.current = true;
@@ -313,9 +315,9 @@ export function PartnerApplication({
         .
       </label>
       {error && (
-        <p role="alert" className="text-sm text-rose-700">
+        <FeedbackMessage role="alert" className="text-sm text-rose-700" inline>
           {error}
-        </p>
+        </FeedbackMessage>
       )}
       <button className="editorial-button w-full" disabled={busy}>
         {busy ? "Saving your application…" : "Submit for review →"}

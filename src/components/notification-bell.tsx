@@ -1,4 +1,5 @@
 "use client";
+import { notify } from "@/components/feedback";
 import { workspaceHref } from "@/lib/workspace-navigation";
 
 import { useState, useEffect, useRef } from "react";
@@ -85,6 +86,7 @@ export function NotificationBell() {
       setError("");
       setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
       setUnreadCount(0);
+      notify("All notifications marked as read.", "success");
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Notifications could not be updated.",

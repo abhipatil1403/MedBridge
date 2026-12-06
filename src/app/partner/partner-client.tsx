@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { useEffect, useState } from "react";
 import { EditorialDialog } from "@/components/editorial-dialog";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
@@ -169,14 +170,18 @@ export function PartnerClient({
   return (
     <div className="space-y-7">
       {error && !editing && (
-        <p role="alert" className="rounded-lg bg-rose-50 p-4 text-rose-700">
+        <FeedbackMessage
+          role="alert"
+          className="rounded-lg bg-rose-50 p-4 text-rose-700"
+          inline
+        >
           {error}
-        </p>
+        </FeedbackMessage>
       )}
       {notice && (
-        <p role="status" className="text-sm text-[#0B5C4C]">
+        <FeedbackMessage role="status" className="text-sm text-[#0B5C4C]">
           {notice}
-        </p>
+        </FeedbackMessage>
       )}
       <div className="workspace-stats">
         <div>
@@ -391,9 +396,13 @@ export function PartnerClient({
       >
         <form onSubmit={save} className="space-y-4">
           {error && (
-            <p role="alert" className="text-rose-700 text-sm">
+            <FeedbackMessage
+              role="alert"
+              className="text-rose-700 text-sm"
+              inline
+            >
               {error}
-            </p>
+            </FeedbackMessage>
           )}
           <label className="block text-sm">
             Ground partner

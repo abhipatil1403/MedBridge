@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { useEffect, useState } from "react";
 import { TimezoneSelect } from "./country-fields";
 import { browserTimezone } from "@/lib/geography";
@@ -45,9 +46,9 @@ export function TimezonePreference({ initial }: { initial?: string | null }) {
         {busy ? "Saving…" : "Save timezone"}
       </button>
       {message && (
-        <p role="status" className="text-sm text-slate-600">
+        <FeedbackMessage role="status" className="text-sm text-slate-600">
           {message}
-        </p>
+        </FeedbackMessage>
       )}
     </div>
   );

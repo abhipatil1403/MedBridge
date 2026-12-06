@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -226,9 +227,13 @@ export function ConsultationRoom({
             {t("Check camera and microphone")}
           </button>
           {error && (
-            <p role="alert" className="ai-inline-error mt-4">
+            <FeedbackMessage
+              role="alert"
+              className="ai-inline-error mt-4"
+              inline
+            >
               {error}
-            </p>
+            </FeedbackMessage>
           )}
           {!availability.open && (
             <p className="ai-small mt-4">{t(availability.reason)}</p>

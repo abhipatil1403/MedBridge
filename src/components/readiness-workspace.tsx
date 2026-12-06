@@ -1,4 +1,6 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
+import Link from "@/components/workspace-link";
 import { SystemReadiness } from "./system-readiness";
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -220,24 +222,24 @@ export function ReadinessWorkspace({
     <div className="readiness-workspace">
       <p className="readiness-intro">{t(instructions[section] || "")}</p>
       <nav className="readiness-tabs" aria-label={t("Care workspace")}>
-        <a href="/workspace/care">{t("Next steps")}</a>
-        <a href="/workspace/support">{t("Support")}</a>
-        <a href="/workspace/finance">{t("Payments")}</a>
+        <Link href="/workspace/care">{t("Next steps")}</Link>
+        <Link href="/workspace/support">{t("Support")}</Link>
+        <Link href="/workspace/finance">{t("Payments")}</Link>
         {actor.role === "patient" && (
           <>
-            <a href="/workspace/intake">{t("Patient intake")}</a>
-            <a href="/workspace/caregivers">{t("Family access")}</a>
-            <a href="/workspace/sharing">{t("Sharing history")}</a>
+            <Link href="/workspace/intake">{t("Patient intake")}</Link>
+            <Link href="/workspace/caregivers">{t("Family access")}</Link>
+            <Link href="/workspace/sharing">{t("Sharing history")}</Link>
           </>
         )}
         {["admin", "doctor", "provider_owner"].includes(actor.role) && (
-          <a href="/workspace/availability">{t("Availability")}</a>
+          <Link href="/workspace/availability">{t("Availability")}</Link>
         )}
-        <a href="/profile/security">{t("Account security")}</a>
+        <Link href="/profile/security">{t("Account security")}</Link>
       </nav>
-      <p role="status" className="readiness-notice">
+      <FeedbackMessage role="status" className="readiness-notice">
         {t(notice)}
-      </p>
+      </FeedbackMessage>
       {section === "operations" && (
         <>
           {actor.role === "admin" && <SystemReadiness />}
@@ -256,14 +258,14 @@ export function ReadinessWorkspace({
               <h2>{t("Overdue actions")}</h2>
               {data.overdue?.length ? (
                 data.overdue.map((w: any) => (
-                  <a
+                  <Link
                     className="readiness-row"
                     key={w.id}
                     href={`/workspace/care?item=${w.id}`}
                   >
                     {w.title}
                     <span>{date(w.due_at)}</span>
-                  </a>
+                  </Link>
                 ))
               ) : (
                 <p>{t("No overdue actions.")}</p>

@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
 import Link from "next/link";
 import { HomeCardActions } from "./home-card-actions";
@@ -292,9 +293,9 @@ export function AiActionCards({
         </article>
       ))}
       {notice && (
-        <p role="status" className="ai-small">
+        <FeedbackMessage role="status" className="ai-small">
           {notice}
-        </p>
+        </FeedbackMessage>
       )}
       <EditorialDialog
         open={!!quote}
@@ -305,9 +306,9 @@ export function AiActionCards({
         {quote && (
           <div className="space-y-4">
             {notice && (
-              <p role="alert" className="ai-inline-error">
+              <FeedbackMessage role="alert" className="ai-inline-error" inline>
                 {notice}
-              </p>
+              </FeedbackMessage>
             )}
             <p>{quote.hospital}</p>
             <PriceDisplay amountUsd={quote.amountUsd} />

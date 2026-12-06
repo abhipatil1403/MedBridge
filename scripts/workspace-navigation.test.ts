@@ -5,6 +5,7 @@ import {
   navIsActive,
   WORKSPACE_ROOTS,
   localTabDestination,
+  workspaceAccountHref,
 } from "../src/lib/workspace-navigation";
 
 test("loaded workspace tabs switch locally while data filters and destinations navigate", () => {
@@ -43,6 +44,47 @@ test("loaded workspace tabs switch locally while data filters and destinations n
       "/hospitals?tab=map",
     ),
     null,
+  );
+});
+
+test("account and security links resolve from shared screens for every role", () => {
+  const roles = {
+    admin: "admin",
+    doctor: "provider",
+    provider_owner: "provider",
+    patient: "patient",
+    family_co_decider: "patient",
+    coordinator: "ops",
+    case_manager: "ops",
+    compliance_reviewer: "compliance",
+    local_partner: "partner",
+  };
+  for (const [role, root] of Object.entries(roles)) {
+    assert.equal(
+      workspaceAccountHref("/workspace/support", role),
+      `/${root}/tools/profile`,
+    );
+    assert.equal(
+      workspaceAccountHref("/profile/security", role, true),
+      `/${root}/tools/security`,
+    );
+    assert.equal(
+      workspaceHref(`/${root}`, "/profile/security"),
+      `/${root}/tools/security`,
+    );
+    assert.equal(
+      workspaceHref(`/${root}`, "/profile/reports"),
+      "/profile/reports",
+    );
+    assert.equal(
+      workspaceHref(`/${root}`, `/${root}/tools/profile`),
+      `/${root}/tools/profile`,
+    );
+  }
+  // An admin viewing a delegated workspace keeps that workspace's navigation.
+  assert.equal(
+    workspaceAccountHref("/ops/cases", "admin"),
+    "/ops/tools/profile",
   );
 });
 

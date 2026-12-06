@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { EditorialDialog } from "@/components/editorial-dialog";
 
 import { useState, useMemo, useEffect } from "react";
@@ -340,20 +341,21 @@ export function OpsCasesClient({
   return (
     <div className="space-y-6">
       {feedback && (
-        <p
+        <FeedbackMessage
           role="status"
           className="fixed bottom-5 left-5 right-5 z-[150] mx-auto max-w-xl rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-700 shadow-lg"
         >
           {feedback}
-        </p>
+        </FeedbackMessage>
       )}
       {actionError && (
-        <p
+        <FeedbackMessage
           role="alert"
           className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"
+          inline
         >
           {actionError}
-        </p>
+        </FeedbackMessage>
       )}
       <div className="workspace-stats">
         <div>

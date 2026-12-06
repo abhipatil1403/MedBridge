@@ -131,10 +131,48 @@ async function api(path, body) {
   }
   return data;
 }
+let toastTimer,
+  toastStart = 0,
+  toastRemaining = 0;
 function toast(message) {
-  $("#toast").textContent = message;
-  $("#toast").classList.add("show");
-  setTimeout(() => $("#toast").classList.remove("show"), 5500);
+  const el = $("#toast");
+  clearTimeout(toastTimer);
+  const error =
+    /error|failed|could not|couldn't|unable|unavailable|not permitted/i.test(
+      message,
+    );
+  el.replaceChildren();
+  const text = document.createElement("span");
+  text.textContent = message;
+  const close = document.createElement("button");
+  close.type = "button";
+  close.textContent = "×";
+  close.setAttribute("aria-label", "Dismiss message");
+  close.onclick = () => {
+    clearTimeout(toastTimer);
+    el.classList.remove("show");
+  };
+  el.append(text, close);
+  el.setAttribute("role", error ? "alert" : "status");
+  el.classList.toggle("error", error);
+  el.classList.add("show");
+  toastRemaining = error ? 12000 : 7000;
+  const resume = () => {
+    clearTimeout(toastTimer);
+    toastStart = Date.now();
+    toastTimer = setTimeout(() => el.classList.remove("show"), toastRemaining);
+  };
+  const pause = () => {
+    clearTimeout(toastTimer);
+    toastRemaining = Math.max(0, toastRemaining - (Date.now() - toastStart));
+  };
+  el.onmouseenter = pause;
+  el.onmouseleave = resume;
+  el.onfocusin = pause;
+  el.onfocusout = (event) => {
+    if (!el.contains(event.relatedTarget)) resume();
+  };
+  resume();
 }
 const date = (v) =>
   v

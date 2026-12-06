@@ -1,4 +1,5 @@
 import React from "react";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -30,9 +31,22 @@ const patient: UserProfile = {
 };
 const render = (profile: UserProfile, hospitalName: string | null = null) =>
   renderToStaticMarkup(
-    <CurrencyProvider>
-      <ProfileSettings profile={profile} hospitalName={hospitalName} />
-    </CurrencyProvider>,
+    <AppRouterContext.Provider
+      value={
+        {
+          push() {},
+          replace() {},
+          refresh() {},
+          prefetch() {},
+          back() {},
+          forward() {},
+        } as any
+      }
+    >
+      <CurrencyProvider>
+        <ProfileSettings profile={profile} hospitalName={hospitalName} />
+      </CurrencyProvider>
+    </AppRouterContext.Provider>,
   );
 test("account settings render stored identity and honest companion guidance", () => {
   const html = render(patient);

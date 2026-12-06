@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
 import { useLanguage } from "@/context/language-context";
 export function SystemReadiness() {
@@ -36,7 +37,7 @@ export function SystemReadiness() {
       >
         {t(busy ? "Checking connections…" : "Check connections")}
       </button>
-      <p role="status">{error}</p>
+      <FeedbackMessage role="status">{error}</FeedbackMessage>
       {state && (
         <>
           <p>{new Date(state.checkedAt).toLocaleString()}</p>

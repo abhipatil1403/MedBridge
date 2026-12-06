@@ -1,4 +1,7 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
+import { Toggle } from "@/components/toggle";
+import { notify } from "@/components/feedback";
 import { AdminOverview } from "@/components/admin-overview";
 import { EditorialDialog } from "@/components/editorial-dialog";
 
@@ -11,8 +14,6 @@ import {
   Layers,
   History,
   Plus,
-  ToggleLeft,
-  ToggleRight,
   Building2,
   Users,
   X,
@@ -102,6 +103,7 @@ export function AdminClient({
       setShowAddSpecialty(false);
       setSpecName("");
       setSpecDescription("");
+      notify("Specialty created.", "success");
     } catch (err: any) {
       setFeedback("Error creating specialty: " + err.message);
     } finally {
@@ -125,6 +127,10 @@ export function AdminClient({
         body: JSON.stringify({ sourceId: source.id, isActive: nextActive }),
       });
       if (!res.ok) throw new Error("Failed to update source status");
+      notify(
+        nextActive ? "Data source activated." : "Data source paused.",
+        "success",
+      );
     } catch (err: any) {
       setFeedback("Toggle error: " + err.message);
       setSources((prev) =>
@@ -196,12 +202,12 @@ export function AdminClient({
   return (
     <div className="space-y-5">
       {feedback && (
-        <p
+        <FeedbackMessage
           role="status"
           className="fixed bottom-5 left-5 right-5 z-[150] mx-auto max-w-xl rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-700 shadow-lg"
         >
           {feedback}
-        </p>
+        </FeedbackMessage>
       )}
       {/* Dense KPI Telemetry Strip */}
       <div className="rounded-xl border border-slate-200/80 bg-white grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80">
@@ -336,30 +342,19 @@ export function AdminClient({
                         {src.tier}
                       </span>
                     </td>
-                    <td className="p-3.5 text-[#0B5C4C] font-mono text-sm">
+                    <td className="p-3.5 text-[#0B5C4C] font-mono text-sm break-all max-w-sm">
                       {src.base_url}
                     </td>
                     <td className="p-3.5 text-slate-500">
                       Every {src.scrape_frequency_hours}h
                     </td>
                     <td className="p-3.5">
-                      <button
-                        type="button"
+                      <Toggle
+                        checked={!!src.is_active}
                         disabled={togglingSourceId === src.id}
-                        onClick={() => handleToggleSourceActive(src)}
-                        className={`px-2.5 py-1 rounded-lg font-semibold text-sm inline-flex items-center gap-1 border cursor-pointer ${
-                          src.is_active
-                            ? "bg-[#0B5C4C]/8 text-[#0B5C4C] border-[#0B5C4C]/25"
-                            : "bg-slate-100 text-slate-500 border-slate-200"
-                        }`}
-                      >
-                        {src.is_active ? (
-                          <ToggleRight strokeWidth={1.35} className="w-4 h-4" />
-                        ) : (
-                          <ToggleLeft strokeWidth={1.35} className="w-4 h-4" />
-                        )}
-                        <span>{src.is_active ? "Active" : "Paused"}</span>
-                      </button>
+                        onChange={() => handleToggleSourceActive(src)}
+                        label={`Enable ${src.name}`}
+                      />
                     </td>
                   </tr>
                 ))}

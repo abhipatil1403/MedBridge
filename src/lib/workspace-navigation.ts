@@ -53,6 +53,7 @@ export const TOOL_NAMES: Record<string, string> = {
   "second-opinion": "Second opinion",
   visa: "Visa checklist",
   profile: "Account",
+  security: "Account security",
 };
 
 /** Keep shared screens and their detail links within the current workspace. */
@@ -65,6 +66,10 @@ export function workspaceHref(pathname: string, href: string): string {
   )
     return href;
   const url = new URL(href, "https://medbridge.invalid");
+  // Profile subpages are not directory detail slugs.
+  if (url.pathname === "/profile/security")
+    return `/${root}/tools/security${url.search}${url.hash}`;
+  if (url.pathname.startsWith("/profile/")) return href;
   if (root === "admin") {
     const routes = [
       ["/ops/cases", "/admin/operations"],
@@ -89,6 +94,29 @@ export function workspaceHref(pathname: string, href: string): string {
   if (Object.hasOwn(TOOL_NAMES, url.pathname.split("/")[1]))
     return `/${root}/tools${url.pathname}${url.search}${url.hash}`;
   return href;
+}
+
+export function workspaceAccountHref(
+  pathname: string,
+  role: string,
+  security = false,
+) {
+  const current = pathname.split("/")[1] as WorkspaceRoot;
+  const roleRoot: Record<string, WorkspaceRoot> = {
+    admin: "admin",
+    doctor: "provider",
+    provider_owner: "provider",
+    patient: "patient",
+    family_co_decider: "patient",
+    coordinator: "ops",
+    case_manager: "ops",
+    compliance_reviewer: "compliance",
+    local_partner: "partner",
+  };
+  const root = WORKSPACE_ROOTS.includes(current) ? current : roleRoot[role];
+  return root
+    ? `/${root}/tools/${security ? "security" : "profile"}`
+    : `/profile${security ? "/security" : ""}`;
 }
 
 export function navIsActive(pathname: string, search: string, href: string) {

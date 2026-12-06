@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { ConsultationFollowthrough } from "./consultation-followthrough";
 import { useEffect, useState, useCallback } from "react";
 import Link from "@/components/workspace-link";
@@ -292,9 +293,13 @@ export function ConsultationDesk({
               </p>
             )}
             {error && (
-              <p role="alert" className="text-sm text-rose-700">
+              <FeedbackMessage
+                role="alert"
+                className="text-sm text-rose-700"
+                inline
+              >
                 {error}
-              </p>
+              </FeedbackMessage>
             )}
             <button
               className="editorial-button w-full"
@@ -705,9 +710,9 @@ export function ConsultationDesk({
         busy={!!busy}
       >
         {error && (
-          <p className="ai-inline-error" role="alert">
+          <FeedbackMessage className="ai-inline-error" role="alert" inline>
             {error}
-          </p>
+          </FeedbackMessage>
         )}
         <form
           className="space-y-5"

@@ -1,4 +1,5 @@
 "use client";
+import { notify } from "@/components/feedback";
 import { EditorialDialog } from "@/components/editorial-dialog";
 
 import { useState } from "react";
@@ -42,7 +43,7 @@ export function HospitalProfileClient({ hospital }: { hospital: Hospital }) {
         setIsCompared(false);
       } else {
         if (current.length >= 4) {
-          alert(
+          notify(
             "You can compare a maximum of 4 hospitals or doctors side-by-side.",
           );
           return;

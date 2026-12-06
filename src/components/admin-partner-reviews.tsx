@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
 import { EditorialDialog } from "./editorial-dialog";
 import { responseJson } from "@/lib/http-response";
@@ -73,9 +74,9 @@ export function AdminPartnerReviews({ initial }: { initial: any }) {
         </select>
       </div>
       {error && !selected && (
-        <p role="alert" className="text-sm text-rose-700">
+        <FeedbackMessage role="alert" className="text-sm text-rose-700" inline>
           {error}
-        </p>
+        </FeedbackMessage>
       )}
       <div className="grid gap-5 lg:grid-cols-2">
         {shown.map((r: any) => (
@@ -164,9 +165,13 @@ export function AdminPartnerReviews({ initial }: { initial: any }) {
               </label>
             )}
             {error && (
-              <p role="alert" className="text-sm text-rose-700">
+              <FeedbackMessage
+                role="alert"
+                className="text-sm text-rose-700"
+                inline
+              >
                 {error}
-              </p>
+              </FeedbackMessage>
             )}
             <div className="flex gap-4">
               <button

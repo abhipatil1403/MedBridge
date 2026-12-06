@@ -13,6 +13,7 @@ import { CompareTray } from "@/components/compare-tray";
 import { FloatingAILauncher } from "@/components/floating-ai-launcher";
 import { QuoteModal } from "@/components/quote-modal";
 import { PageHeadingProvider } from "@/components/page-heading";
+import { FeedbackProvider } from "@/components/feedback";
 import { RegionalPreferences } from "@/components/regional-preferences";
 
 const dmSans = localFont({
@@ -76,28 +77,30 @@ export default async function RootLayout({
 
         <LanguageProvider initialLanguage={language} initialMessages={messages}>
           <CurrencyProvider>
-            <PageHeadingProvider>
-              {/* Top Main Navigation (Sticky at top-0 flush) */}
-              <Navbar />
-              <RegionalPreferences />
+            <FeedbackProvider>
+              <PageHeadingProvider>
+                {/* Top Main Navigation (Sticky at top-0 flush) */}
+                <Navbar />
+                <RegionalPreferences />
 
-              {/* Main Content Area */}
-              <main id="main-content" className="flex-1">
-                {children}
-              </main>
+                {/* Main Content Area */}
+                <main id="main-content" className="flex-1">
+                  {children}
+                </main>
 
-              {/* Floating Side-by-Side Comparison Tray */}
-              <CompareTray />
+                {/* Floating Side-by-Side Comparison Tray */}
+                <CompareTray />
 
-              {/* Floating Bottom-Right AI Care Assistant Launcher */}
-              <FloatingAILauncher />
+                {/* Floating Bottom-Right AI Care Assistant Launcher */}
+                <FloatingAILauncher />
 
-              {/* Universal Medical Report & Itemized Quote Modal */}
-              <QuoteModal />
+                {/* Universal Medical Report & Itemized Quote Modal */}
+                <QuoteModal />
 
-              {/* Global Footer */}
-              <Footer />
-            </PageHeadingProvider>
+                {/* Global Footer */}
+                <Footer />
+              </PageHeadingProvider>
+            </FeedbackProvider>
           </CurrencyProvider>
         </LanguageProvider>
       </body>

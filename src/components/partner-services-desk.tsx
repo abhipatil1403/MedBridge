@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
 import {
   Plus,
@@ -144,14 +145,14 @@ export function PartnerServicesDesk({
         </button>
       </div>
       {error && !editing && (
-        <p role="alert" className="text-sm text-rose-700">
+        <FeedbackMessage role="alert" className="text-sm text-rose-700" inline>
           {error}
-        </p>
+        </FeedbackMessage>
       )}
       {notice && (
-        <p role="status" className="text-sm text-[#0b5c4c]">
+        <FeedbackMessage role="status" className="text-sm text-[#0b5c4c]">
           {notice}
-        </p>
+        </FeedbackMessage>
       )}
       {tab === "services" ? (
         <div className="grid gap-5 lg:grid-cols-2">
@@ -457,9 +458,13 @@ export function PartnerServicesDesk({
               </label>
             </fieldset>
             {error && (
-              <p role="alert" className="text-sm text-rose-700">
+              <FeedbackMessage
+                role="alert"
+                className="text-sm text-rose-700"
+                inline
+              >
                 {error}
-              </p>
+              </FeedbackMessage>
             )}
             <button className="editorial-button w-full" disabled={busy}>
               {busy ? "Saving…" : "Save & submit for review"}

@@ -1,4 +1,6 @@
 "use client";
+import { notify } from "@/components/feedback";
+import { FeedbackMessage } from "@/components/feedback";
 import { PageHeading } from "@/components/page-heading";
 
 import { useState } from "react";
@@ -84,6 +86,7 @@ export function ProfileSettings({
       document.body.appendChild(link);
       link.click();
       link.remove();
+      notify("Your records have been downloaded.", "success");
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (e) {
       setError(
@@ -144,12 +147,13 @@ export function ProfileSettings({
         </button>
       </header>
       {error && (
-        <p
+        <FeedbackMessage
           role="alert"
           className="mt-6 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"
+          inline
         >
           {error}
-        </p>
+        </FeedbackMessage>
       )}
       <div className="grid gap-12 pt-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16">
         <div className="min-w-0 space-y-12">
@@ -257,12 +261,12 @@ export function ProfileSettings({
                   </button>
                 </div>
                 {deleteMessage && (
-                  <p
+                  <FeedbackMessage
                     role="status"
                     className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-[#0B5C4C]"
                   >
                     {deleteMessage}
-                  </p>
+                  </FeedbackMessage>
                 )}
               </div>
             </section>
@@ -331,12 +335,13 @@ export function ProfileSettings({
           records remain available while it is reviewed.
         </p>
         {deleteError && (
-          <p
+          <FeedbackMessage
             role="alert"
             className="mb-5 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700"
+            inline
           >
             {deleteError}
-          </p>
+          </FeedbackMessage>
         )}
         <div className="flex flex-wrap justify-end gap-3">
           <button

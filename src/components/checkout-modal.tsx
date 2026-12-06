@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
 import { EditorialDialog } from "./editorial-dialog";
 import { PriceDisplay } from "./price-display";
@@ -135,9 +136,13 @@ export function CheckoutModal({
             this request does not charge a card.
           </p>
           {error && (
-            <p role="alert" className="text-sm text-red-700">
+            <FeedbackMessage
+              role="alert"
+              className="text-sm text-red-700"
+              inline
+            >
               {error}
-            </p>
+            </FeedbackMessage>
           )}
           <button
             disabled={busy || !caseId}

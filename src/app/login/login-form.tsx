@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { PageHeading } from "@/components/page-heading";
 
 import { TranslatedText, LocalizedInput } from "@/components/translated-text";
@@ -128,9 +129,9 @@ export default function LoginForm({
           />
         </label>
         {error && (
-          <p role="alert" className="text-sm text-red-700">
+          <FeedbackMessage role="alert" className="text-sm text-red-700" inline>
             {error}
-          </p>
+          </FeedbackMessage>
         )}
         <button disabled={busy} className="editorial-button w-full">
           {busy ? (

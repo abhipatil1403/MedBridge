@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -100,9 +101,13 @@ export function DemoRoleSwitcher() {
         title="Demo workspaces"
       >
         {error && (
-          <p role="alert" className="mb-4 text-sm text-red-700">
+          <FeedbackMessage
+            role="alert"
+            className="mb-4 text-sm text-red-700"
+            inline
+          >
             {error}
-          </p>
+          </FeedbackMessage>
         )}
         <div className="divide-y divide-slate-200/70">
           {ROLES.map((r) => (

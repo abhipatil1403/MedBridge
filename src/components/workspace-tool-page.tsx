@@ -20,7 +20,8 @@ import FlightsPage from "@/app/book-flights/page";
 import VisaPage from "@/app/medical-visa/page";
 import TravelPage from "@/app/travel-concierge/page";
 import OpinionPage from "@/app/second-opinion/page";
-import ProfilePage from "@/app/profile/page";
+import { ProfileContent } from "@/app/profile/profile-content";
+import { AccountSecurity } from "./account-security";
 import { VisaChecklist } from "./visa-checklist";
 
 const CONFIG: Record<WorkspaceRoot, { role: PortalRole; roles: string[] }> = {
@@ -94,7 +95,8 @@ export async function WorkspaceToolPage({
     else if (tool === "medical-visa") content = <VisaPage />;
     else if (tool === "travel-concierge") content = <TravelPage />;
     else if (tool === "second-opinion") content = <OpinionPage />;
-    else if (tool === "profile") content = <ProfilePage />;
+    else if (tool === "profile") content = <ProfileContent />;
+    else if (tool === "security") content = <AccountSecurity />;
     else content = <VisaChecklist />;
   }
   return (

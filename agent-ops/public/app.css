@@ -867,7 +867,29 @@ dialog::backdrop {
   display: none;
 }
 #toast.show {
-  display: block;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+#toast > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#toast button {
+  flex-shrink: 0;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  padding: 0 4px;
+  font-size: 22px;
+  line-height: 1;
+}
+#toast.error {
+  background: #fff0ec;
+  color: #8c2f23;
+  border: 1px solid #e3a59a;
+  border-inline-start-width: 5px;
 }
 .wrap {
   overflow-wrap: anywhere;

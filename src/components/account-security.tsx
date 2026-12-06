@@ -1,7 +1,10 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useLanguage } from "@/context/language-context";
+import { useRouter } from "next/navigation";
+import { clearClientResources } from "@/lib/client-resource";
 export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
   const { t } = useLanguage();
   const [message, setMessage] = useState(""),
@@ -97,9 +100,9 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
                 : "Send recovery link",
           )}
         </button>
-        <p role="status" className="text-sm leading-6">
+        <FeedbackMessage role="status" className="text-sm leading-6">
           {t(message)}
-        </p>
+        </FeedbackMessage>
         <a href="/login" className="text-sm text-[#0b5c4c]">
           {t("Back to sign in")}
         </a>
@@ -109,6 +112,8 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
 }
 export function AccountSecurity() {
   const { t } = useLanguage();
+  const router = useRouter();
+  const [changingPassword, setChangingPassword] = useState(false);
   const [factors, setFactors] = useState<any[]>([]),
     [enroll, setEnroll] = useState<any>(null),
     [message, setMessage] = useState(""),
@@ -200,7 +205,9 @@ export function AccountSecurity() {
               if (!r.error) {
                 setEnroll(null);
                 await load();
-                window.location.assign("/profile");
+                clearClientResources();
+                router.replace("/profile");
+                router.refresh();
               }
             }}
           >
@@ -223,20 +230,95 @@ export function AccountSecurity() {
       </section>
       <section className="readiness-card">
         <h2>{t("Password and sessions")}</h2>
-        <a className="editorial-button-secondary mt-4" href="/reset-password">
+        <button
+          type="button"
+          className="editorial-button-secondary mt-4"
+          onClick={() => setChangingPassword((v) => !v)}
+          aria-expanded={changingPassword}
+        >
           {t("Change password")}
-        </a>
+        </button>
+        {changingPassword && (
+          <form
+            className="grid gap-4 mt-4"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (busy) return;
+              const form = e.currentTarget;
+              const data = new FormData(form);
+              if (data.get("password") !== data.get("confirm")) {
+                setMessage("Passwords do not match.");
+                return;
+              }
+              setBusy(true);
+              setMessage("");
+              try {
+                const { error } = await client.auth.updateUser({
+                  password: String(data.get("password")),
+                });
+                if (error) throw error;
+                form.reset();
+                setChangingPassword(false);
+                setMessage("Password updated.");
+              } catch (error) {
+                setMessage(
+                  error instanceof Error
+                    ? error.message
+                    : "Password could not be changed.",
+                );
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            <label>
+              {t("New password")}
+              <input
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                required
+                minLength={8}
+                maxLength={160}
+                className="editorial-field mt-2"
+              />
+            </label>
+            <label>
+              {t("Confirm password")}
+              <input
+                name="confirm"
+                type="password"
+                autoComplete="new-password"
+                required
+                minLength={8}
+                maxLength={160}
+                className="editorial-field mt-2"
+              />
+            </label>
+            <button
+              className="editorial-button justify-self-start"
+              disabled={busy}
+            >
+              {t(busy ? "Saving…" : "Save password")}
+            </button>
+          </form>
+        )}
         <button
           className="editorial-button-secondary mt-4 ms-3"
           onClick={async () => {
-            await client.auth.signOut({ scope: "global" });
+            const { error } = await client.auth.signOut({ scope: "global" });
+            if (error) {
+              setMessage(error.message);
+              return;
+            }
+            clearClientResources();
             window.location.assign("/login");
           }}
         >
           {t("Sign out on all devices")}
         </button>
       </section>
-      <p role="status">{t(message)}</p>
+      <FeedbackMessage role="status">{t(message)}</FeedbackMessage>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
 import Link from "next/link";
 import { Building2, Tag, ExternalLink } from "lucide-react";
@@ -65,9 +66,9 @@ export function PublicPartnerServices({
         </select>
       </div>
       {notice && (
-        <p role="status" className="text-sm text-[#0b5c4c]">
+        <FeedbackMessage role="status" className="text-sm text-[#0b5c4c]">
           {notice}
-        </p>
+        </FeedbackMessage>
       )}
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {shown.map((l) => {
@@ -243,9 +244,13 @@ export function PublicPartnerServices({
               medical reports are shared.
             </label>
             {error && (
-              <p role="alert" className="text-sm text-rose-700">
+              <FeedbackMessage
+                role="alert"
+                className="text-sm text-rose-700"
+                inline
+              >
                 {error}
-              </p>
+              </FeedbackMessage>
             )}
             <button className="editorial-button w-full" disabled={busy}>
               {busy ? "Sending enquiry…" : "Send service enquiry"}

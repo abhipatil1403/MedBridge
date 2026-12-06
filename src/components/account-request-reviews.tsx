@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 export function AccountRequestReviews({ entries }: { entries: any[] }) {
@@ -38,9 +39,9 @@ export function AccountRequestReviews({ entries }: { entries: any[] }) {
         </p>
       </div>
       {error && (
-        <p role="alert" className="text-sm text-rose-700">
+        <FeedbackMessage role="alert" className="text-sm text-rose-700" inline>
           {error}
-        </p>
+        </FeedbackMessage>
       )}
       {requests.length ? (
         requests.map((r) => {

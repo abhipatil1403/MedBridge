@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { FileText, FolderHeart, Check } from "lucide-react";
@@ -198,9 +199,9 @@ export function ReportPicker({
         </div>
       )}
       {error && (
-        <p role="status" className="text-xs text-amber-700">
+        <FeedbackMessage role="status" className="text-xs text-amber-700">
           {error}
-        </p>
+        </FeedbackMessage>
       )}
     </section>
   );

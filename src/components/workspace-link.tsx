@@ -1,11 +1,12 @@
 "use client";
 import NextLink from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { ComponentProps } from "react";
 import { workspaceHref, localTabDestination } from "@/lib/workspace-navigation";
 
 export default function WorkspaceLink(props: ComponentProps<typeof NextLink>) {
   const pathname = usePathname() || "/";
+  const router = useRouter();
   const href =
     typeof props.href === "string"
       ? workspaceHref(pathname, props.href)
@@ -14,6 +15,27 @@ export default function WorkspaceLink(props: ComponentProps<typeof NextLink>) {
     <NextLink
       {...props}
       href={href}
+      onMouseEnter={(event) => {
+        props.onMouseEnter?.(event);
+        if (
+          typeof href === "string" &&
+          /^\/(?:workspace|profile|patient|ops|provider|admin|partner|compliance)(?:\/|\?|$)/.test(
+            href,
+          ) &&
+          href.split("?")[0] !== pathname
+        )
+          router.prefetch(href);
+      }}
+      onFocus={(event) => {
+        props.onFocus?.(event);
+        if (
+          typeof href === "string" &&
+          href.startsWith("/") &&
+          !href.startsWith("//") &&
+          href.split("?")[0] !== pathname
+        )
+          router.prefetch(href);
+      }}
       prefetch={
         typeof href === "string" &&
         href.split("?")[0] === pathname &&

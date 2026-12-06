@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { uploadReport } from "@/lib/report-upload";
 import { EditorialDialog } from "@/components/editorial-dialog";
 
@@ -693,12 +694,12 @@ export function CaseWorkspaceClient({
   return (
     <div className="space-y-6">
       {feedback && (
-        <p
+        <FeedbackMessage
           role="status"
           className="fixed bottom-5 left-5 right-5 z-[150] mx-auto max-w-xl rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-700 shadow-lg"
         >
           {feedback}
-        </p>
+        </FeedbackMessage>
       )}
       {/* TOP COMMAND STRIP: Case Status & Quick Actions */}
       <div className="bg-white rounded-xl p-5 border border-slate-200/80 flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-5">

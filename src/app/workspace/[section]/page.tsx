@@ -19,7 +19,11 @@ export default async function Page({
     redirect("/login?next=" + encodeURIComponent("/workspace/" + section));
   }
   const role = (
-    a.role === "case_manager" ? "coordinator" : a.role
+    a.role === "case_manager"
+      ? "coordinator"
+      : a.role === "family_co_decider"
+        ? "patient"
+        : a.role
   ) as PortalRole;
   return (
     <PortalShell role={role} title={workSections[section as WorkSection]}>

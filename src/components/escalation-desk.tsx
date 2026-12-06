@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "@/components/workspace-link";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
@@ -81,9 +82,9 @@ export function EscalationDesk({ caseId }: { caseId?: string }) {
         <span>{items.length} pending</span>
       </header>
       {error && (
-        <p className="ai-inline-error" role="alert">
+        <FeedbackMessage className="ai-inline-error" role="alert" inline>
           {error}
-        </p>
+        </FeedbackMessage>
       )}
       {!items.length ? (
         <p className="ai-small">
@@ -116,9 +117,13 @@ export function EscalationDesk({ caseId }: { caseId?: string }) {
           <div className="handoff-detail">
             <div>
               {error && (
-                <p role="alert" className="ai-inline-error">
+                <FeedbackMessage
+                  role="alert"
+                  className="ai-inline-error"
+                  inline
+                >
                   {error}
-                </p>
+                </FeedbackMessage>
               )}
               <h3>{selected.patient_name}</h3>
               <p className="ai-small">

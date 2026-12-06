@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import {
   TranslatedText,
   LocalizedInput,
@@ -112,9 +113,9 @@ export function PartnerApplicationForm() {
         />
       </label>
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <FeedbackMessage role="alert" className="text-sm text-red-700" inline>
           {error}
-        </p>
+        </FeedbackMessage>
       )}
       <button disabled={busy} className="editorial-button">
         {busy ? "Submitting…" : "Submit application →"}

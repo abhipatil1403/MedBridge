@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { useCallback, useEffect, useState } from "react";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 export function RecoveryCheckins({
@@ -252,12 +253,12 @@ export function RecoveryCheckins({
         </>
       )}
       {notice && (
-        <p
+        <FeedbackMessage
           role="status"
           className="mt-5 rounded-xl border border-slate-200/80 p-4 text-sm text-slate-600"
         >
           {notice}
-        </p>
+        </FeedbackMessage>
       )}
     </section>
   );

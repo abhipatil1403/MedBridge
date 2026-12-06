@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { useEffect, useState } from "react";
 import {
   FolderHeart,
@@ -104,14 +105,14 @@ export function ReportVault() {
         </button>
       </div>
       {error && !editing && (
-        <p role="alert" className="text-sm text-rose-700">
+        <FeedbackMessage role="alert" className="text-sm text-rose-700" inline>
           {error}
-        </p>
+        </FeedbackMessage>
       )}
       {notice && (
-        <p role="status" className="text-sm text-[#0b5c4c]">
+        <FeedbackMessage role="status" className="text-sm text-[#0b5c4c]">
           {notice}
-        </p>
+        </FeedbackMessage>
       )}
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((d) => (
@@ -336,9 +337,13 @@ export function ReportVault() {
             />
           </label>
           {error && (
-            <p role="alert" className="text-sm text-rose-700">
+            <FeedbackMessage
+              role="alert"
+              className="text-sm text-rose-700"
+              inline
+            >
               {error}
-            </p>
+            </FeedbackMessage>
           )}
           <button disabled={busy} className="editorial-button w-full">
             {busy ? "Saving…" : "Save privately"}

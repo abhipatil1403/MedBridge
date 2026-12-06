@@ -1,4 +1,6 @@
 "use client";
+import { Toggle } from "./toggle";
+import { FeedbackMessage } from "@/components/feedback";
 import {
   TranslatedText,
   LocalizedInput,
@@ -186,9 +188,9 @@ export function AdminCatalogue({ kind }: { kind: CatalogueKind }) {
         </button>
       </div>
       {notice && (
-        <p role="status" className="text-sm text-[#0B5C4C]">
+        <FeedbackMessage role="status" className="text-sm text-[#0B5C4C]">
           {notice}
-        </p>
+        </FeedbackMessage>
       )}
       {error && !editing && !deleting && (
         <p role="alert" className="text-sm text-rose-700">
@@ -279,14 +281,14 @@ export function AdminCatalogue({ kind }: { kind: CatalogueKind }) {
                         >
                           <TranslatedText text={"Edit"} />
                         </button>
-                        <button
-                          className="text-[#0B5C4C] underline"
+                        <Toggle
+                          checked={!!row.is_active}
                           disabled={busy}
-                          aria-label={`${row.is_active ? "Hide" : "Show"} ${catalogueName(row)}`}
-                          onClick={() => save("visibility", row)}
-                        >
-                          {row.is_active ? "Hide" : "Show"}
-                        </button>
+                          onChange={() => save("visibility", row)}
+                          label={`Portal visibility for ${catalogueName(row)}`}
+                          onLabel="Visible"
+                          offLabel="Hidden"
+                        />
                         <button
                           className="text-rose-700 underline"
                           disabled={busy}
@@ -389,9 +391,13 @@ export function AdminCatalogue({ kind }: { kind: CatalogueKind }) {
               </label>
             ))}
             {error && (
-              <p role="alert" className="text-sm text-rose-700 sm:col-span-2">
+              <FeedbackMessage
+                role="alert"
+                className="text-sm text-rose-700 sm:col-span-2"
+                inline
+              >
                 {error}
-              </p>
+              </FeedbackMessage>
             )}
             <div className="flex flex-wrap gap-3 sm:col-span-2">
               <button disabled={busy} className="editorial-button">
@@ -434,9 +440,13 @@ export function AdminCatalogue({ kind }: { kind: CatalogueKind }) {
           onChange={(e) => setConfirmed(e.target.value)}
         />
         {error && (
-          <p role="alert" className="mt-3 text-sm text-rose-700">
+          <FeedbackMessage
+            role="alert"
+            className="mt-3 text-sm text-rose-700"
+            inline
+          >
             {error}
-          </p>
+          </FeedbackMessage>
         )}
         <div className="mt-5 flex gap-4">
           <button

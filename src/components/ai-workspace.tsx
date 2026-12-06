@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { AssistantFeedback } from "./assistant-feedback";
 import { importBrowserChats } from "@/lib/import-browser-chats";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -620,9 +621,13 @@ export function AiWorkspace({
               onSelect={setVaultIds}
             />
             {error && (
-              <p role="alert" className="text-sm text-rose-700">
+              <FeedbackMessage
+                role="alert"
+                className="text-sm text-rose-700"
+                inline
+              >
                 {error}
-              </p>
+              </FeedbackMessage>
             )}
             <button
               type="button"
@@ -965,9 +970,9 @@ export function AiWorkspace({
         title={t("Delete this conversation?")}
       >
         {error && (
-          <p role="alert" className="ai-inline-error">
+          <FeedbackMessage role="alert" className="ai-inline-error" inline>
             {error}
-          </p>
+          </FeedbackMessage>
         )}
         <p className="text-sm text-slate-600">
           {t(

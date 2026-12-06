@@ -36,7 +36,7 @@ const COLUMNS = [
 export function Footer() {
   const pathname = usePathname();
   if (
-    pathname.startsWith("/profile/reports") ||
+    /^\/profile(?:\/|$)/.test(pathname) ||
     /^\/(workspace|ai|consultations|patient|ops|provider|compliance|partner|admin|portal)(?:\/|$)/.test(
       pathname,
     )

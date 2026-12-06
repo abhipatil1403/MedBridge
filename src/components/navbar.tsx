@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { TranslatedText } from "@/components/translated-text";
 import { useEffect, useRef, useState } from "react";
 import Link from "@/components/workspace-link";
@@ -29,7 +30,7 @@ const LINKS = [
 export function Navbar() {
   const pathname = usePathname();
   if (
-    pathname.startsWith("/profile/reports") ||
+    /^\/profile(?:\/|$)/.test(pathname) ||
     /^\/(workspace|ai|consultations|patient|ops|provider|compliance|partner|admin|portal)(?:\/|$)/.test(
       pathname,
     )
@@ -277,9 +278,13 @@ function PublicNavbar() {
                   </button>
                 )}
                 {error && (
-                  <p role="alert" className="p-3 text-sm text-red-700">
+                  <FeedbackMessage
+                    role="alert"
+                    className="p-3 text-sm text-red-700"
+                    inline
+                  >
                     {error}
-                  </p>
+                  </FeedbackMessage>
                 )}
               </div>
             )}

@@ -1,4 +1,5 @@
 "use client";
+import { notify } from "@/components/feedback";
 
 import { useState } from "react";
 import Link from "@/components/workspace-link";
@@ -53,7 +54,7 @@ export function OpsCopilotClient() {
       if (!res.ok) throw new Error(data.error || "Copilot failed");
       if (data.brief) setBrief(data.brief);
     } catch (e: any) {
-      alert("Error running copilot: " + e.message);
+      notify("Error running copilot: " + e.message);
     } finally {
       setLoading(false);
     }
@@ -79,7 +80,7 @@ export function OpsCopilotClient() {
         setCreatedCase(data.brief.created_case);
       }
     } catch (e: any) {
-      alert("Error creating case: " + e.message);
+      notify("Error creating case: " + e.message);
     } finally {
       setCreatingCase(false);
     }

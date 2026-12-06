@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ReportPicker } from "./report-picker";
@@ -39,9 +40,9 @@ export function CaseReportReuse({
         </button>
       )}
       {message && (
-        <p role="status" className="text-sm text-slate-600">
+        <FeedbackMessage role="status" className="text-sm text-slate-600">
           {message}
-        </p>
+        </FeedbackMessage>
       )}
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { TranslatedText } from "@/components/translated-text";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import Link from "@/components/workspace-link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
@@ -26,8 +27,13 @@ import {
 import { LanguageSelector } from "@/components/language-selector";
 import { CurrencySelector } from "./currency-selector";
 import { NotificationBell } from "./notification-bell";
-import { navIsActive, workspaceParent } from "@/lib/workspace-navigation";
+import {
+  navIsActive,
+  workspaceParent,
+  workspaceAccountHref,
+} from "@/lib/workspace-navigation";
 import { BrandLink } from "./brand-link";
+import { clientResource, clearClientResources } from "@/lib/client-resource";
 import {
   PortalHeadingContext,
   usePageHeading,
@@ -41,6 +47,8 @@ export type PortalRole =
   | "local_partner"
   | "admin";
 type NavItem = { label: string; href: string; icon: React.ElementType };
+const sidebarPositions = new Map<string, number>();
+const sidebarCollapsed = new Map<string, boolean>();
 const NAV: Record<
   PortalRole,
   { title: string; home: string; items: NavItem[] }
@@ -284,6 +292,12 @@ export function PortalShell({
           ? contentTitle
           : title;
   const [collapsed, setCollapsed] = useState(false);
+  const sidebarRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    setCollapsed(sidebarCollapsed.get(role) || false);
+    if (sidebarRef.current)
+      sidebarRef.current.scrollTop = sidebarPositions.get(role) || 0;
+  }, [role, pathname]);
   const [mobile, setMobile] = useState(false);
   const [account, setAccount] = useState(false);
   const [profile, setProfile] = useState<{
@@ -294,8 +308,7 @@ export function PortalShell({
   const [error, setError] = useState("");
   useEffect(() => {
     let active = true;
-    fetch("/api/auth/current-user")
-      .then((r) => r.json())
+    clientResource("/api/auth/current-user")
       .then((d) => {
         if (active) {
           setProfile(d.profile || null);
@@ -330,6 +343,9 @@ export function PortalShell({
         signal: AbortSignal.timeout(15000),
       });
       if (!r.ok) throw Error("Unable to sign out. Please try again.");
+      clearClientResources();
+      sidebarPositions.clear();
+      sidebarCollapsed.clear();
       window.location.replace("/login");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to sign out.");
@@ -422,7 +438,7 @@ export function PortalShell({
           : []),
         {
           label: "Account security",
-          href: "/profile/security",
+          href: workspaceAccountHref(pathname, role, true),
           icon: ShieldCheck,
         },
       ].map((item) => {
@@ -506,7 +522,7 @@ export function PortalShell({
                   <p className="break-all text-sm text-slate-500 mb-3">
                     {profile?.email}
                   </p>
-                  <Link href={`/${pathname.split("/")[1]}/tools/profile`}>
+                  <Link href={workspaceAccountHref(pathname, role)}>
                     <UserCircle size={17} />{" "}
                     <TranslatedText text={"Account & preferences"} />
                   </Link>
@@ -521,14 +537,24 @@ export function PortalShell({
         </div>
       </header>
       {error && (
-        <p role="alert" className="p-4 text-rose-700 bg-rose-50">
+        <FeedbackMessage
+          role="alert"
+          className="p-4 text-rose-700 bg-rose-50"
+          inline
+        >
           {error}
-        </p>
+        </FeedbackMessage>
       )}
       <div
         className={`workspace-frame ${collapsed ? "workspace-collapsed" : ""}`}
       >
-        <aside className="workspace-sidebar">
+        <aside
+          ref={sidebarRef}
+          className="workspace-sidebar"
+          onScroll={(e) =>
+            sidebarPositions.set(role, e.currentTarget.scrollTop)
+          }
+        >
           <div className="flex items-center justify-between mb-5 px-3">
             {!collapsed && (
               <span className="text-xs uppercase tracking-[.12em] text-slate-500">
@@ -538,7 +564,10 @@ export function PortalShell({
             <button
               className="workspace-icon"
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              onClick={() => setCollapsed(!collapsed)}
+              onClick={() => {
+                sidebarCollapsed.set(role, !collapsed);
+                setCollapsed(!collapsed);
+              }}
             >
               {collapsed ? (
                 <PanelLeftOpen size={17} />
@@ -576,7 +605,7 @@ export function PortalShell({
           )}
           {!collapsed && (
             <div className="workspace-sidebar-bottom">
-              <Link href={`/${pathname.split("/")[1]}/tools/profile`}>
+              <Link href={workspaceAccountHref(pathname, role)}>
                 <UserCircle size={17} />{" "}
                 <TranslatedText text={"Account & preferences"} />
               </Link>

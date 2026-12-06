@@ -1,4 +1,5 @@
 "use client";
+import { FeedbackMessage } from "@/components/feedback";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { MapPin, X } from "lucide-react";
@@ -140,9 +141,13 @@ export function RegionalPreferences() {
         display preferences anytime.
       </p>
       {error && (
-        <p role="alert" className="mt-2 text-sm text-rose-700">
+        <FeedbackMessage
+          role="alert"
+          className="mt-2 text-sm text-rose-700"
+          inline
+        >
           {error}
-        </p>
+        </FeedbackMessage>
       )}
       <div className="mt-4 flex gap-3">
         <button

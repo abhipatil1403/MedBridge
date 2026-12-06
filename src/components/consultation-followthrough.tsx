@@ -1,4 +1,6 @@
 "use client";
+import Link from "@/components/workspace-link";
+import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
 import { useLanguage } from "@/context/language-context";
 import { localDateToUtc } from "@/lib/geography";
@@ -49,9 +51,9 @@ export function ConsultationFollowthrough({
             </button>
           )}
         {patient && (
-          <a className="editorial-button-secondary" href="/workspace/intake">
+          <Link className="editorial-button-secondary" href="/workspace/intake">
             {t("Review patient intake")}
-          </a>
+          </Link>
         )}
         {!patient && manage && (
           <button
@@ -93,13 +95,13 @@ export function ConsultationFollowthrough({
             {t("Download specialist review")}
           </a>
         )}
-        <a className="editorial-button-secondary" href="/workspace/care">
+        <Link className="editorial-button-secondary" href="/workspace/care">
           {t("Care actions & review requests")}
-        </a>
+        </Link>
       </div>
-      <p role="status" className="text-sm mt-3">
+      <FeedbackMessage role="status" className="text-sm mt-3">
         {t(notice)}
-      </p>
+      </FeedbackMessage>
       {manage &&
         c.starts_at &&
         Date.parse(c.starts_at) < Date.now() - 15 * 60000 &&

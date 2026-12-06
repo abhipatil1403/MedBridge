@@ -1,4 +1,5 @@
 "use client";
+import { notify } from "@/components/feedback";
 import { useState, useEffect } from "react";
 import Link from "@/components/workspace-link";
 import { CompareItem } from "./compare-tray";
@@ -51,7 +52,7 @@ export function HomeCardActions({
         items = items.filter((i) => i.id !== id);
       else {
         if (items.length >= 4) {
-          alert("Compare up to four providers");
+          notify("Compare up to four providers");
           return;
         }
         items.push({
@@ -67,8 +68,14 @@ export function HomeCardActions({
       }
       localStorage.setItem("medbridge_compare_items", JSON.stringify(items));
       window.dispatchEvent(new Event("medbridge_compare_updated"));
+      notify(
+        items.some((i) => i.id === id)
+          ? "Added to comparison."
+          : "Removed from comparison.",
+        "success",
+      );
     } catch {
-      alert("Comparison storage unavailable");
+      notify("Comparison storage unavailable");
     }
   };
   return (
