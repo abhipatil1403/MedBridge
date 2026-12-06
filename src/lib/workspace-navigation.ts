@@ -138,7 +138,7 @@ export function localTabDestination(current: string, destination: string) {
   if (
     from.origin !== to.origin ||
     from.pathname !== to.pathname ||
-    !to.searchParams.has("tab")
+    !(to.searchParams.has("tab") || from.searchParams.has("tab"))
   )
     return null;
   if (!WORKSPACE_ROOTS.includes(from.pathname.split("/")[1] as WorkspaceRoot))

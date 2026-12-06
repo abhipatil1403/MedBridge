@@ -9,6 +9,7 @@ import {
 } from "../src/lib/workspace-navigation";
 
 test("loaded workspace tabs switch locally while data filters and destinations navigate", () => {
+  assert.equal(localTabDestination("https://medbridge.test/admin?tab=partners", "/admin"), "/admin");
   assert.equal(
     localTabDestination(
       "https://medbridge.test/provider?tab=rfps",
