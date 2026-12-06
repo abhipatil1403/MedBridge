@@ -878,13 +878,10 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
         </div>
         <div>
           {questions.map(([title, text]) => (
-            <details key={title}>
-              <summary>
-                {title}
-                <span>+</span>
-              </summary>
+            <section key={title}>
+              <header>{title}</header>
               <p>{text}</p>
-            </details>
+            </section>
           ))}
         </div>
       </section>

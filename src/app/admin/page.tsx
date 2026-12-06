@@ -7,7 +7,7 @@ import { ShieldCheck } from "lucide-react";
 export const revalidate = 0;
 
 export default async function AdminPage() {
-  await requireRole(["admin"]);
+  const actor = await requireRole(["admin"]);
   const [
     { count: hospitalCount },
     { count: doctorCount },
@@ -91,7 +91,7 @@ export default async function AdminPage() {
     supabaseAdmin
       .from("teleconsultations")
       .select(
-        "id,hospital_id,status,confirmed_slot,patient:user_profiles(full_name),doctor:doctors(full_name)",
+        "id,hospital_id,status,starts_at,confirmed_slot,patient_subject_name,patient:user_profiles!patient_id(full_name),doctor:doctors(full_name)",
       )
       .order("created_at", { ascending: false })
       .limit(8),
@@ -99,6 +99,7 @@ export default async function AdminPage() {
   if (summary.some((r) => r.error))
     throw new Error("Could not load cross-portal activity.");
   const overview = {
+    timezone: actor.timezone || "UTC",
     pendingRequests: summary[0].count || 0,
     draftQuotes: summary[1].count || 0,
     pendingReviews: summary[2].count || 0,

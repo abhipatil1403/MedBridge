@@ -265,10 +265,10 @@ export function AiActionCards({
               <h3>{c.name}</h3>
               <p>{t(c.notice)}</p>
               {c.text && (
-                <details>
-                  <summary>{t("Extracted report text")}</summary>
+                <section>
+                  <header>{t("Extracted report text")}</header>
                   <p className="whitespace-pre-wrap">{c.text}</p>
-                </details>
+                </section>
               )}
               {c.chatSessionId ? (
                 <DocumentPreviews

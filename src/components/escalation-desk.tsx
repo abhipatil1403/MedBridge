@@ -15,6 +15,7 @@ export function EscalationDesk({ caseId }: { caseId?: string }) {
     [summary, setSummary] = useState("");
   const known = useRef<Set<string> | null>(null);
   const load = useCallback(async () => {
+    setError("");
     const r = await fetch(
       "/api/ai/escalations" + (caseId ? "?caseId=" + caseId : ""),
       { cache: "no-store" },
@@ -79,14 +80,29 @@ export function EscalationDesk({ caseId }: { caseId?: string }) {
           <h2>Care team requests</h2>
           <p>Conversations that need a coordinator’s help.</p>
         </div>
-        <span>{items.length} pending</span>
+        <span>
+          {known.current ? `${items.length} pending` : "Loading requests…"}
+        </span>
       </header>
       {error && (
         <FeedbackMessage className="ai-inline-error" role="alert" inline>
           {error}
         </FeedbackMessage>
       )}
-      {!items.length ? (
+      {!known.current ? (
+        error ? (
+          <button
+            className="editorial-button-secondary"
+            onClick={() => void load().catch((e) => setError(e.message))}
+          >
+            Try again
+          </button>
+        ) : (
+          <p role="status" className="ai-small">
+            Loading care team requests…
+          </p>
+        )
+      ) : !items.length ? (
         <p className="ai-small">
           No pending requests. New patient handoffs will appear here.
         </p>

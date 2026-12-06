@@ -203,12 +203,6 @@ export function ProfileSettings({
           </section>
           {patient && (
             <section aria-labelledby="your-records-title">
-              <Link
-                href="/profile/reports"
-                className="editorial-button-outline mb-6"
-              >
-                Open my private report vault →
-              </Link>
               <div className="flex items-center gap-2 text-[#0B5C4C]">
                 <ShieldCheck className="h-5 w-5" />
                 <h2
@@ -217,6 +211,21 @@ export function ProfileSettings({
                 >
                   Your data & records
                 </h2>
+              </div>
+              <div className="profile-vault-card">
+                <div>
+                  <h3 className="font-medium">Your private report vault</h3>
+                  <p className="mt-2 text-sm text-slate-600">
+                    Keep reports organised and reuse them when requesting care
+                    or booking a consultation.
+                  </p>
+                </div>
+                <Link
+                  href="/profile/reports"
+                  className="editorial-button-outline"
+                >
+                  Open report vault →
+                </Link>
               </div>
               <div className="mt-6 space-y-7 border-t border-slate-200/70 pt-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">

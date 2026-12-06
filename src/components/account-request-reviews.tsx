@@ -108,8 +108,8 @@ export function AccountRequestReviews({ entries }: { entries: any[] }) {
                   </button>
                 ))}
               </div>
-              <details className="text-sm text-slate-500">
-                <summary>Review history ({updates.length})</summary>
+              <section className="text-sm text-slate-500">
+                <header>Review history ({updates.length})</header>
                 {updates.map((u) => (
                   <p key={u.id} className="mt-3">
                     {new Date(u.created_at).toLocaleString()} ·{" "}
@@ -117,7 +117,7 @@ export function AccountRequestReviews({ entries }: { entries: any[] }) {
                     {u.metadata.notes}
                   </p>
                 ))}
-              </details>
+              </section>
             </article>
           );
         })

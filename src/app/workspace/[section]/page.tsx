@@ -28,6 +28,7 @@ export default async function Page({
   return (
     <PortalShell role={role} title={workSections[section as WorkSection]}>
       <ReadinessWorkspace
+        key={section}
         section={section as WorkSection}
         actor={{
           id: a.id,

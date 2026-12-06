@@ -684,10 +684,8 @@ export function CaseDetailClient({
           </div>
         </div>
 
-        <details className="care-progress">
-          <summary className="cursor-pointer text-sm text-slate-500">
-            View all care stages
-          </summary>
+        <section className="care-progress">
+          <header className=" text-sm text-slate-500">Care stages</header>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-4">
             {STAGES.map((s, idx) => {
               const isCompleted = idx < currentStageIndex;
@@ -714,7 +712,7 @@ export function CaseDetailClient({
               );
             })}
           </div>
-        </details>
+        </section>
       </div>
 
       {/* 3. 2-COLUMN SPLIT WORKSPACE (Left 65% Tabbed Panels | Right 35% Unified Timeline & Next steps) */}

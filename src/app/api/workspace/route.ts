@@ -6,6 +6,7 @@ import {
   operationsRoles,
   ownIntake,
   itemAccess,
+  sectionKinds,
   type WorkSection,
 } from "@/lib/readiness";
 import { sameOrigin, limitRequest } from "@/lib/request-security";
@@ -54,7 +55,10 @@ export async function GET(req: NextRequest) {
       );
       return json({ item, events });
     }
-    let result: any = await scopeItems(a, section, page);
+    let result: any =
+      sectionKinds[section] || section === "operations"
+        ? await scopeItems(a, section, page)
+        : { items: [], count: 0 };
     if (section === "intake") {
       const owner = await ownIntake(
         a,
@@ -335,14 +339,12 @@ export async function POST(req: NextRequest) {
           .eq("id", b.doctorId)
           .single(),
       );
-      if (
-        !(
-          a.role === "admin" ||
-          (a.role === "doctor" && a.affiliated_doctor_id === d.id) ||
-          (a.role === "provider_owner" &&
-            a.affiliated_hospital_id === d.primary_hospital_id)
-        )
-      )
+      if (!(
+        a.role === "admin" ||
+        (a.role === "doctor" && a.affiliated_doctor_id === d.id) ||
+        (a.role === "provider_owner" &&
+          a.affiliated_hospital_id === d.primary_hospital_id)
+      ))
         throw Error("Specialist scheduling access required.");
       const r = await db.rpc("mb_availability_action", {
         p_actor: a.id,

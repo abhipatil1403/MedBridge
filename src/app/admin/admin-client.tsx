@@ -311,6 +311,7 @@ export function AdminClient({
         })}
       </div>
 
+      {activeTab === "overview" && <AdminOverview data={overview} />}
       {/* Tab 1: Data sources */}
       {activeTab === "sources" && (
         <div className="rounded-xl border border-slate-200/80 bg-white overflow-hidden">

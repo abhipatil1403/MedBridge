@@ -54,8 +54,8 @@ export function PackageRows({
   return (
     <div className="divide-y divide-slate-200/70">
       {costs.map((c) => (
-        <details key={c.id} className="group py-5">
-          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-4">
+        <section key={c.id} className="group py-5">
+          <header className="flex  list-none flex-wrap items-center justify-between gap-4">
             <div>
               <h3 className="text-lg font-medium text-[#0B1F3A]">
                 {c.treatment_name}
@@ -77,14 +77,8 @@ export function PackageRows({
                   </span>
                 )}
               </span>
-              <span
-                aria-hidden="true"
-                className="text-slate-400 group-open:rotate-45"
-              >
-                ＋
-              </span>
             </div>
-          </summary>
+          </header>
           <div className="mt-6 grid gap-6 border-t border-slate-200/70 pt-5 sm:grid-cols-2">
             <div>
               <h4 className="text-sm font-medium">
@@ -127,7 +121,7 @@ export function PackageRows({
               </QuoteButton>
             </div>
           </div>
-        </details>
+        </section>
       ))}
     </div>
   );
@@ -340,7 +334,9 @@ export function DoctorDetail({ doctor: d }: { doctor: Doctor }) {
             />
             <div>
               <p className="editorial-eyebrow">{d.specialty}</p>
-              <PageHeading className="editorial-title">{d.full_name}</PageHeading>
+              <PageHeading className="editorial-title">
+                {d.full_name}
+              </PageHeading>
               <p className="mt-3 text-slate-500">{d.qualifications}</p>
               <p className="mt-2 text-sm text-slate-500">
                 {d.hospital_affiliation_name}

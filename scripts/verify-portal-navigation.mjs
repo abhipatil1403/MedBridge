@@ -55,15 +55,13 @@ try {
     ).user;
     ids.push(user.id);
     ok(
-      await db
-        .from("user_profiles")
-        .upsert({
-          id: user.id,
-          email,
-          full_name: "Synthetic navigation",
-          role,
-          is_active: true,
-        }),
+      await db.from("user_profiles").upsert({
+        id: user.id,
+        email,
+        full_name: "Synthetic navigation",
+        role,
+        is_active: true,
+      }),
     );
     const login = await fetch(base + "/api/auth/login", {
       method: "POST",
@@ -75,6 +73,31 @@ try {
       .getSetCookie()
       .map((c) => c.split(";")[0])
       .join("; ");
+    if (role === "admin") {
+      const overview = await page("/admin", cookie);
+      assert(
+        overview.includes("Across your care network"),
+        "admin overview is rendered",
+      );
+      const accounts = await page("/admin/accounts", cookie);
+      assert(
+        accounts.includes("Search accounts") && accounts.includes("All roles"),
+        "account search and role filter are rendered",
+      );
+      for (const section of ["team", "availability", "sharing", "intake"]) {
+        const response = await fetch(
+          base + "/api/workspace?section=" + section,
+          { headers: { cookie } },
+        );
+        assert.equal(response.status, 200, section + " workspace read");
+        const data = await response.json();
+        assert.deepEqual(
+          data.items,
+          [],
+          section + " omits unrelated care actions",
+        );
+      }
+    }
     const account = await page(`/${root}/tools/profile`, cookie);
     assert(account.includes("Your contact details"), role + " profile content");
     const security = await page(`/${root}/tools/security`, cookie);

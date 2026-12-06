@@ -1,4 +1,5 @@
 import Link from "@/components/workspace-link";
+import { formatZonedTime } from "@/lib/geography";
 export function AdminOverview({ data }: { data: any }) {
   const cards = [
     ["Hospital replies pending", data.pendingRequests, "/admin/providers"],
@@ -68,7 +69,7 @@ export function AdminOverview({ data }: { data: any }) {
             data.appointments.map((a: any) => (
               <Link
                 key={a.id}
-                href={`/admin/providers?hospital=${a.hospital_id}&tab=consultations`}
+                href={`/admin/tools/appointments/${a.id}`}
                 className="flex flex-wrap justify-between gap-4 py-4"
               >
                 <div>
@@ -76,9 +77,15 @@ export function AdminOverview({ data }: { data: any }) {
                     {a.doctor?.full_name || "Specialist not assigned"}
                   </p>
                   <p className="text-sm text-slate-500 mt-1">
-                    {a.patient?.full_name || "Patient"} ·{" "}
-                    {a.confirmed_slot
-                      ? new Date(a.confirmed_slot).toLocaleString()
+                    {a.patient_subject_name ||
+                      a.patient?.full_name ||
+                      "Patient"}{" "}
+                    ·{" "}
+                    {a.starts_at || a.confirmed_slot
+                      ? formatZonedTime(
+                          a.starts_at || a.confirmed_slot,
+                          data.timezone || "UTC",
+                        )
                       : "Time to be confirmed"}
                   </p>
                 </div>

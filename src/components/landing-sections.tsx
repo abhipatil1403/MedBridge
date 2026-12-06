@@ -504,15 +504,14 @@ export function LandingQuestions() {
         </div>
         <div className="landing-faq">
           {questions.map((item) => (
-            <details key={item.q}>
-              <summary>
+            <section key={item.q}>
+              <header>
                 <TranslatedText text={item.q} />
-                <span aria-hidden="true">+</span>
-              </summary>
+              </header>
               <p>
                 <TranslatedText text={item.a} />
               </p>
-            </details>
+            </section>
           ))}
         </div>
       </div>

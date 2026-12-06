@@ -415,10 +415,10 @@ export function ComplianceClient({
             </div>
           )}
           {resolvedReviews.length > 0 && (
-            <details className="mt-8 border-t border-slate-200 pt-5">
-              <summary className="cursor-pointer text-sm font-medium">
+            <section className="mt-8 border-t border-slate-200 pt-5">
+              <header className=" text-sm font-medium">
                 Resolved reviews ({resolvedReviews.length})
-              </summary>
+              </header>
               <div className="divide-y divide-slate-100 mt-4">
                 {resolvedReviews.map((r) => (
                   <div
@@ -434,7 +434,7 @@ export function ComplianceClient({
                   </div>
                 ))}
               </div>
-            </details>
+            </section>
           )}
         </section>
       )}

@@ -380,8 +380,8 @@ export function OpsCasesClient({
           <strong>{missingLogisticsCases.length}</strong>
         </div>
       </div>
-      <details className="rounded-xl border border-slate-200 bg-white group">
-        <summary className="cursor-pointer flex flex-wrap items-center justify-between gap-3 p-5">
+      <section className="rounded-xl border border-slate-200 bg-white group">
+        <header className=" flex flex-wrap items-center justify-between gap-3 p-5">
           <div>
             <h2 className="text-lg font-medium">Needs attention</h2>
             <p className="text-sm text-slate-500 mt-1">
@@ -389,8 +389,7 @@ export function OpsCasesClient({
               {missingLogisticsCases.length} bookings need transport
             </p>
           </div>
-          <span className="text-sm text-[#0B5C4C]">Review tasks</span>
-        </summary>
+        </header>
         <div className="border-t border-slate-200 p-5 space-y-5">
           <button
             className="text-sm text-[#0B5C4C]"
@@ -479,7 +478,7 @@ export function OpsCasesClient({
             </div>
           ))}
         </div>
-      </details>
+      </section>
       <section aria-label="Case queue">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 className="text-xl font-medium">

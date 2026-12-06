@@ -15,6 +15,8 @@ import { type VaultDocument } from "./report-picker";
 import { savePersonalReport, vaultAction } from "@/lib/personal-vault-client";
 import { responseJson } from "@/lib/http-response";
 export function ReportVault() {
+  const [loaded, setLoaded] = useState(false),
+    [loadError, setLoadError] = useState("");
   const [docs, setDocs] = useState<VaultDocument[]>([]),
     [query, setQuery] = useState(""),
     [group, setGroup] = useState(""),
@@ -31,15 +33,17 @@ export function ReportVault() {
   const [caseReports, setCaseReports] = useState<any[]>([]),
     [caseReport, setCaseReport] = useState("");
   async function load() {
+    setLoadError("");
     try {
       const d = await responseJson(
         await fetch("/api/reports", { cache: "no-store" }),
       );
       setDocs(d.documents);
+      setLoaded(true);
       const cases = await fetch("/api/reports/case-options");
       if (cases.ok) setCaseReports((await cases.json()).documents);
     } catch (e) {
-      setError((e as Error).message);
+      setLoadError((e as Error).message);
     }
   }
   useEffect(() => {
@@ -170,7 +174,23 @@ export function ReportVault() {
           </article>
         ))}
       </div>
-      {!shown.length && (
+      {!loaded && !loadError && (
+        <p className="workspace-loading" role="status">
+          Loading your saved reports…
+        </p>
+      )}
+      {loadError && (
+        <div className="workspace-load-error" role="alert">
+          <p>{loadError}</p>
+          <button
+            className="editorial-button-secondary"
+            onClick={() => void load()}
+          >
+            Try again
+          </button>
+        </div>
+      )}
+      {loaded && !shown.length && (
         <p className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
           {docs.length
             ? "No matching reports. Try another search or group."

@@ -126,15 +126,15 @@ export function RecoveryCheckins({
                     </button>
                   ) : (
                     r.notes && (
-                      <details className="mt-3 text-xs text-slate-600">
-                        <summary>View your update</summary>
+                      <section className="mt-3 text-xs text-slate-600">
+                        <header>Your update</header>
                         <p className="mt-2 whitespace-pre-wrap leading-6">
                           {r.notes}
                         </p>
                         {r.review_reason && (
                           <p className="mt-2">{r.review_reason}</p>
                         )}
-                      </details>
+                      </section>
                     )
                   )}
                 </article>

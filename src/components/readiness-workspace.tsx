@@ -2,7 +2,7 @@
 import { FeedbackMessage } from "@/components/feedback";
 import Link from "@/components/workspace-link";
 import { SystemReadiness } from "./system-readiness";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLanguage } from "@/context/language-context";
 import { formatZonedTime, localDateToUtc } from "@/lib/geography";
@@ -47,16 +47,39 @@ export function ReadinessWorkspace({
     [zone, setZone] = useState(actor.timezone || "UTC"),
     [delegated, setDelegated] = useState<any>(null),
     [filter, setFilter] = useState("all");
+  const [loading, setLoading] = useState(true);
+  const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const request = useRef(0);
   const ops = ["admin", "coordinator", "case_manager"].includes(actor.role),
     reviewer = ["admin", "compliance_reviewer"].includes(actor.role),
     clinical = ["doctor", "provider_owner"].includes(actor.role);
   const load = useCallback(async () => {
-    const r = await fetch(`/api/workspace?section=${section}&page=${page}`, {
-      cache: "no-store",
-    });
-    const b = await r.json();
-    if (!r.ok) throw Error(b.error);
-    setData(b);
+    const version = ++request.current;
+    setLoading(true);
+    setLoadError("");
+    try {
+      const r = await fetch(`/api/workspace?section=${section}&page=${page}`, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(20000),
+      });
+      const b = await r.json();
+      if (!r.ok) throw Error(b.error || "This workspace could not be loaded.");
+      if (version === request.current) {
+        setData(b);
+        setLoaded(true);
+      }
+    } catch (e) {
+      if (version === request.current)
+        setLoadError(
+          e instanceof Error
+            ? e.message
+            : "This workspace could not be loaded.",
+        );
+      throw e;
+    } finally {
+      if (version === request.current) setLoading(false);
+    }
   }, [section, page]);
   async function open(id: string) {
     const r = await fetch(`/api/workspace?section=${section}&item=${id}`, {
@@ -67,7 +90,10 @@ export function ReadinessWorkspace({
     setDetail(b);
   }
   useEffect(() => {
-    void load().catch((e) => setNotice(e.message));
+    void load().catch(() => {});
+    return () => {
+      request.current++;
+    };
   }, [load]);
   useEffect(() => {
     const id = search.get("item");
@@ -79,7 +105,7 @@ export function ReadinessWorkspace({
     try {
       const r = await api({ section, ...body });
       setNotice(t("Saved. Everyone involved can see the latest update."));
-      await load();
+      await load().catch(() => {});
       if (detail?.item?.id) await open(detail.item.id);
       return r;
     } catch (e) {
@@ -142,6 +168,30 @@ export function ReadinessWorkspace({
       </select>
     </label>
   );
+  function actionLabel(status: string) {
+    return (
+      (
+        {
+          reviewing: "Start review",
+          waiting_patient: "Request patient reply",
+          completed: "Mark complete",
+          cancelled: "Cancel request",
+          accepted: "Accept request",
+          rejected: "Reject request",
+          verified: "Verify credential",
+          expired: "Mark expired",
+          resolved: "Resolve request",
+          closed: "Close request",
+          open: "Reopen request",
+          settled: "Record settlement",
+          disputed: "Raise dispute",
+          ready: "Approve privacy review",
+          retained: "Record retention hold",
+          in_progress: "Start service",
+        } as Record<string, string>
+      )[status] || status.replaceAll("_", " ")
+    );
+  }
   function actions(w: any) {
     if (ended.includes(w.status)) return [];
     if (w.kind === "ticket")
@@ -218,25 +268,69 @@ export function ReadinessWorkspace({
     (section === "credentials" && (clinical || actor.role === "admin")) ||
     (section === "finance" && ops) ||
     (section === "privacy" && actor.role === "patient");
+  const listTitle =
+    (
+      {
+        care: "Care requests & actions",
+        support: "Support requests",
+        credentials: "Credential reviews",
+        finance: "Recorded obligations",
+        services: "Service requests",
+        privacy: "Privacy reviews",
+        operations: "Requests & actions",
+      } as Record<string, string>
+    )[section] || "Requests & actions";
+  if (!loaded)
+    return (
+      <section
+        className="readiness-card"
+        aria-label={t(workSections[section])}
+        aria-busy={loading}
+      >
+        {loadError ? (
+          <div className="workspace-load-error" role="alert">
+            <p>{t(loadError)}</p>
+            <button
+              className="editorial-button-secondary"
+              onClick={() => void load().catch(() => {})}
+            >
+              {t("Try again")}
+            </button>
+          </div>
+        ) : (
+          <div className="workspace-loading" role="status">
+            <span className="workspace-loading-bar" />
+            <span className="workspace-loading-bar" />
+            <p>
+              {t(
+                section === "finance"
+                  ? "Loading payments and obligations…"
+                  : "Loading your workspace…",
+              )}
+            </p>
+          </div>
+        )}
+      </section>
+    );
   return (
-    <div className="readiness-workspace">
+    <div className="readiness-workspace" aria-busy={loading}>
+      {loadError && (
+        <div className="workspace-load-error" role="alert">
+          <p>{t(loadError)}</p>
+          <button
+            className="editorial-button-secondary"
+            onClick={() => void load().catch(() => {})}
+          >
+            {t("Try again")}
+          </button>
+        </div>
+      )}
+      {loading && (
+        <p className="workspace-refreshing" role="status">
+          {t("Updating workspace…")}
+        </p>
+      )}
       <p className="readiness-intro">{t(instructions[section] || "")}</p>
-      <nav className="readiness-tabs" aria-label={t("Care workspace")}>
-        <Link href="/workspace/care">{t("Next steps")}</Link>
-        <Link href="/workspace/support">{t("Support")}</Link>
-        <Link href="/workspace/finance">{t("Payments")}</Link>
-        {actor.role === "patient" && (
-          <>
-            <Link href="/workspace/intake">{t("Patient intake")}</Link>
-            <Link href="/workspace/caregivers">{t("Family access")}</Link>
-            <Link href="/workspace/sharing">{t("Sharing history")}</Link>
-          </>
-        )}
-        {["admin", "doctor", "provider_owner"].includes(actor.role) && (
-          <Link href="/workspace/availability">{t("Availability")}</Link>
-        )}
-        <Link href="/profile/security">{t("Account security")}</Link>
-      </nav>
       <FeedbackMessage role="status" className="readiness-notice">
         {t(notice)}
       </FeedbackMessage>
@@ -539,7 +633,12 @@ export function ReadinessWorkspace({
               { value: "available", label: "Available for consultations" },
               { value: "blocked", label: "Time off / unavailable" },
             ])}
-            <TimezoneSelect value={zone} onChange={setZone} />
+            <div className="readiness-label">
+              <span>{t("Timezone")}</span>
+              <div className="mt-2">
+                <TimezoneSelect value={zone} onChange={setZone} />
+              </div>
+            </div>
             {field("Starts", "startsAt", "datetime-local", true)}
             {field("Ends", "endsAt", "datetime-local", true)}
             <button className="editorial-button self-end" disabled={busy}>
@@ -813,8 +912,8 @@ export function ReadinessWorkspace({
         </section>
       )}
       {canCreate && (
-        <details className="readiness-card">
-          <summary className="font-medium cursor-pointer">
+        <section className="readiness-card">
+          <header className="font-medium">
             {t(
               section === "care"
                 ? "Add care action"
@@ -826,7 +925,7 @@ export function ReadinessWorkspace({
                       ? "Record an obligation"
                       : "Request privacy review",
             )}
-          </summary>
+          </header>
           <form
             className="readiness-form mt-5"
             onSubmit={async (e) => {
@@ -926,13 +1025,13 @@ export function ReadinessWorkspace({
               {t("Save request")}
             </button>
           </form>
-        </details>
+        </section>
       )}
       {data.items?.length > 0 && (
         <>
           <div className="readiness-row">
             <h2 className="font-medium">
-              {t("Requests & actions")} · {data.count}
+              {t(listTitle)} · {data.count}
             </h2>
             <label>
               {t("Filter")}{" "}
@@ -957,10 +1056,15 @@ export function ReadinessWorkspace({
                     : !ended.includes(w.status)),
               )
               .map((w: any) => (
-                <article className="readiness-card" key={w.id}>
+                <article
+                  className="readiness-card readiness-request-card"
+                  key={w.id}
+                >
                   <div className="readiness-row">
-                    <span className="readiness-status">{t(w.kind)}</span>
-                    <span className="readiness-status">
+                    <span className="readiness-kind">
+                      {t(w.kind.replaceAll("_", " "))}
+                    </span>
+                    <span className={`readiness-status status-${w.status}`}>
                       {t(w.status.replace(/_/g, " "))}
                     </span>
                   </div>
@@ -1009,7 +1113,7 @@ export function ReadinessWorkspace({
                   </dl>
                   <div className="readiness-actions">
                     <button
-                      className="editorial-button-secondary"
+                      className="editorial-button"
                       onClick={() =>
                         void open(w.id).catch((e) => setNotice(e.message))
                       }
@@ -1019,18 +1123,18 @@ export function ReadinessWorkspace({
                     {actions(w).map((s) => (
                       <button
                         key={s}
-                        className="editorial-button-secondary"
+                        className={`editorial-button-secondary ${["cancelled", "rejected"].includes(s) ? "editorial-button-danger" : ""}`}
                         disabled={busy}
                         onClick={() =>
                           setChange({
                             item: w,
                             status: s,
-                            title: s.replace(/_/g, " "),
+                            title: actionLabel(s),
                             action: "transition",
                           })
                         }
                       >
-                        {t(s.replace(/_/g, " "))}
+                        {t(actionLabel(s))}
                       </button>
                     ))}
                     {ops && !ended.includes(w.status) && (
@@ -1069,6 +1173,39 @@ export function ReadinessWorkspace({
           </div>
         </>
       )}
+      {data.items?.length === 0 &&
+        [
+          "care",
+          "support",
+          "credentials",
+          "privacy",
+          "services",
+          "operations",
+          "finance",
+        ].includes(section) && (
+          <div className="workspace-empty">
+            <h2>{t("No requests or actions yet")}</h2>
+            <p>
+              {t(
+                section === "support"
+                  ? "Use the form above to contact your care team. Your requests and replies will appear here."
+                  : "New requests and updates will appear here when they are added.",
+              )}
+            </p>
+          </div>
+        )}
+      {data.items?.length > 0 &&
+        data.items.filter(
+          (w: any) =>
+            filter === "all" ||
+            (filter === "closed"
+              ? ended.includes(w.status)
+              : !ended.includes(w.status)),
+        ).length === 0 && (
+          <div className="workspace-empty">
+            {t("No requests match this filter.")}
+          </div>
+        )}
       {data.count > 30 && (
         <div className="readiness-actions">
           <button
