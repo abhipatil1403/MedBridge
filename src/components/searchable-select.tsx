@@ -80,6 +80,9 @@ export function SearchableSelect({
             <Search size={16} />
             <input
               ref={input}
+              type="search"
+              autoComplete="off"
+              spellCheck={false}
               aria-label={"Search " + label}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
