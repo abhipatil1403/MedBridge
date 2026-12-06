@@ -1,0 +1,4 @@
+{$AGENTOPS_DOMAIN} {
+    encode gzip
+    reverse_proxy dashboard:4100
+}

@@ -1,0 +1,58 @@
+# Run from agent-ops with: docker compose -f compose.production.yaml up -d
+# Requires an already-published image and a DNS name pointing to this host.
+services:
+  dashboard:
+    image: ghcr.io/abhipatil1403/medbridge/agent-ops:${AGENTOPS_IMAGE_TAG:-latest}
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "4100"
+    expose: ["4100"]
+    restart: unless-stopped
+    init: true
+    mem_limit: 384m
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4100/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+  worker:
+    image: ghcr.io/abhipatil1403/medbridge/agent-ops:${AGENTOPS_IMAGE_TAG:-latest}
+    command: ["node", "src/worker.mjs"]
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "4100"
+    restart: unless-stopped
+    init: true
+    mem_limit: 384m
+    stop_grace_period: 120s
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "node", "scripts/worker-health.mjs"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+  https:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      AGENTOPS_DOMAIN: ${AGENTOPS_DOMAIN:?Set AGENTOPS_DOMAIN to your agents hostname}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      dashboard:
+        condition: service_healthy
+volumes:
+  caddy_data:
+  caddy_config:

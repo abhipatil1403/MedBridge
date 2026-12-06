@@ -18,7 +18,7 @@ Research metadata, country-level expenditure indicators and clinical trial regis
 
 ## Start locally with Docker
 
-1. Apply `../supabase/migrations/202612060004_agent_operations.sql` , `202612060005_agent_review_versions.sql`, `202612060006_agent_source_budget.sql` and `202612060007_agent_evidence_versions.sql` to the existing MedBridge Supabase project. These add private, service-only operations tables and SQL functions. They do not replace portal tables.
+1. Apply `../supabase/migrations/202612060004_agent_operations.sql`, `202612060005_agent_review_versions.sql`, `202612060006_agent_source_budget.sql` and `202612060007_agent_evidence_versions.sql` to the existing MedBridge Supabase project. These add private, service-only operations tables and SQL functions. They do not replace portal tables.
 2. Run `npm ci` inside `agent-ops` for development/tests. The checked-in font/logo are copies of existing MedBridge assets; `npm run assets` refreshes them from the parent checkout.
 3. Copy `.env.example` to `.env`, add the Supabase server credentials and a random session secret. Alternatively, `node scripts/setup-local.mjs` creates an **ignored local** `.env` from the existing portal `.env.local` without printing credentials or overwriting an existing operations environment. That helper selects development HTTP locally; use production HTTPS settings on a host.
 4. Start: `docker compose up -d --build`.
@@ -45,6 +45,8 @@ Set on the host:
 - To send reviewed outreach, set `AGENTOPS_EMAIL_ENABLED=true`, `SMTP_USER` and the same Gmail account's `SMTP_APP_PASSWORD`, optionally `SMTP_PORT=587` (465 is default). Review Gmail's account limits; a free Gmail sender is unsuitable for bulk publicity. The console's daily cap defaults to 20, plus each campaign's cap. The worker app URL must be externally reachable for unsubscribe links before enabling email.
 
 Finally set **`AGENTOPS_DASHBOARD_URL=https://agents.your-domain` in Vercel** and redeploy the portal. `/admin/agents` then links to the independent console. The portal's published insights read the same reviewed publication table without exposing operations data. A Docker host/domain is required to claim a public dashboard deployment; a built/published image alone is not a running public service.
+
+A ready-to-use HTTPS stack is included as `compose.production.yaml` and `Caddyfile`. Point the hostname's DNS to the Docker host, allow inbound ports 80/443, set `AGENTOPS_DOMAIN` to the hostname, `AGENTOPS_APP_URL` to the matching HTTPS origin, `NODE_ENV=production`, `HOST=0.0.0.0` and `PORT=4100`. Set `AGENTOPS_IMAGE_TAG` to a published Git SHA. Run `docker compose -f compose.production.yaml pull` and `docker compose -f compose.production.yaml up -d`. Caddy handles HTTPS and forwards to the private dashboard service; the worker has no inbound public port. If the GHCR package is private, authenticate Docker using an account permitted to pull that package. Keep the Caddy data volume so certificates survive restarts. Do not run both the local and production Compose stacks against the same host ports.
 
 ## Sources and permitted collection
 
