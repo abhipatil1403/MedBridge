@@ -1,0 +1,1262 @@
+const $ = (s) => document.querySelector(s),
+  esc = (v) =>
+    String(v ?? "").replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c],
+    );
+const icon = (name) => {
+  const paths = {
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    agent:
+      '<rect x="4" y="7" width="16" height="14" rx="4"/><path d="M12 3v4M8 13h.01M16 13h.01M9 17h6M1 12h3M20 12h3"/>',
+    run: '<path d="m10 5 10 7-10 7zM4 5v14"/>',
+    check: '<path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="10"/>',
+    finance:
+      '<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 10h18M7 15h3"/>',
+    chat: '<path d="M21 11a8 8 0 0 1-8 8H5l-4 3V9a8 8 0 0 1 8-8h4a8 8 0 0 1 8 8zM7 8h8M7 12h5"/>',
+    partner: '<path d="m2 9 4-4 6 3 6-3 4 4-4 7-4 3-4-2-4 1zM8 10l4 4 4-4"/>',
+    source:
+      '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 4 5 14 0 18-5-4-5-14 0-18"/>',
+    file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"/>',
+    send: '<path d="m22 2-7 20-4-9L2 9zM22 2 11 13"/>',
+    pen: '<path d="m16 3 5 5-12 12-7 2 2-7zM13 6l5 5"/>',
+    settings:
+      '<path d="M4 7h16M4 17h16"/><circle cx="8" cy="7" r="3"/><circle cx="16" cy="17" r="3"/>',
+    arrow: '<path d="M7 17 17 7M7 7h10v10"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  };
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">${paths[name] || paths.grid}</svg>`;
+};
+const brand = `<span class="brand"><img src="/assets/medbridge-logo.webp" alt=""><span>MedBridge <em>India</em></span></span>`;
+const NAV = [
+  ["overview", "Overview", "grid"],
+  ["agents", "Agent team", "agent"],
+  ["jobs", "Run history", "run"],
+  ["actions", "Review inbox", "check"],
+  ["finance", "Finance watch", "finance"],
+  ["enquiries", "Care enquiries", "chat"],
+  ["partners", "Partner success", "partner"],
+  ["sources", "Source registry", "source"],
+  ["evidence", "Evidence library", "file"],
+  ["outreach", "Outreach desk", "send"],
+  ["content", "Content studio", "pen"],
+  ["settings", "Settings & audit", "settings"],
+];
+const headings = {
+  overview: [
+    "Your operations, connected.",
+    "A live view of the work your agents are doing, what needs a person, and what happens next.",
+  ],
+  agents: [
+    "A team with clear responsibilities.",
+    "Each agent has a schedule, a bounded workload and a visible outcome. Configure the cadence to match your operation.",
+  ],
+  jobs: [
+    "Every run leaves a trail.",
+    "Inspect completed steps, checkpoints and failures. Retries preserve action identities so the same work is not dispatched twice.",
+  ],
+  actions: [
+    "Your judgement, before action.",
+    "Review exact recipients, text, source evidence and quality checks. Nothing here is a sent message until execution is confirmed.",
+  ],
+  finance: [
+    "Know what is waiting.",
+    "Monitor consultation payments and explicitly recorded obligations. Agents never charge cards, move funds or infer debts from estimates.",
+  ],
+  enquiries: [
+    "The next conversation matters.",
+    "Patient questions, hospital quote responses and human handoffs, prioritised across India and international care journeys.",
+  ],
+  partners: [
+    "Keep the practical journey moving.",
+    "Spot waiting service enquiries, business reviews and delayed ground support. Customer reports stay in their authorised cases.",
+  ],
+  sources: [
+    "Good work starts with good sources.",
+    "Use official public APIs and reviewed sources. Request limits, terms-review dates, conditional fetches and robots rules are enforced.",
+  ],
+  evidence: [
+    "A source for every claim.",
+    "Inspect provenance before accepting a record. Changed source content returns to review; research metadata is not a clinical endorsement.",
+  ],
+  outreach: [
+    "Partnerships begin with relevance.",
+    "Prepare focused NGO, provider and service campaigns. Add eligible contacts, document permission, then review every personalised draft.",
+  ],
+  content: [
+    "Useful content, with evidence.",
+    "Create briefs from accepted evidence. Review original drafts, citations and claims before publishing to the portal insights page.",
+  ],
+  settings: [
+    "Keep autonomy within your limits.",
+    "Control the system, daily budgets and access. Secrets stay on the server and worker, never in this dashboard.",
+  ],
+};
+let state = {
+    tab: location.hash.slice(1) || "overview",
+    overview: null,
+    page: 0,
+    filter: "",
+    data: null,
+    outreachTab: "campaigns",
+    contentTab: "briefs",
+    loading: false,
+  },
+  modalSave = null,
+  polling = false;
+async function api(path, body) {
+  const r = await fetch(path, {
+    credentials: "same-origin",
+    ...(body
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }
+      : {}),
+  });
+  const data = await r.json();
+  if (!r.ok) {
+    if (r.status === 401) {
+      showLogin();
+    }
+    throw Error(data.error || "The operation could not be completed");
+  }
+  return data;
+}
+function toast(message) {
+  $("#toast").textContent = message;
+  $("#toast").classList.add("show");
+  setTimeout(() => $("#toast").classList.remove("show"), 5500);
+}
+const date = (v) =>
+  v
+    ? new Intl.DateTimeFormat(undefined, {
+        dateStyle: "medium",
+        timeStyle: "short",
+      }).format(new Date(v))
+    : "—";
+const age = (v) =>
+  !v
+    ? "Never"
+    : Date.now() - Date.parse(v) < 90000
+      ? "Just now"
+      : Math.floor((Date.now() - Date.parse(v)) / 60000) < 60
+        ? Math.floor((Date.now() - Date.parse(v)) / 60000) + "m ago"
+        : Math.floor((Date.now() - Date.parse(v)) / 3600000) + "h ago";
+const badge = (s, label) =>
+  `<span class="badge ${esc(s)}">${esc(label || String(s || "").replaceAll("_", " "))}</span>`;
+const priority = (p) =>
+  `<span class="priority ${p >= 90 ? "urgent" : ""}" title="Priority ${esc(p)} of 100">${[20, 40, 60, 80, 95].map((n) => `<i class="${p >= n ? "on" : ""}"></i>`).join("")} <small>${esc(p)}</small></span>`;
+const button = (label, action, id = "", cls = "") =>
+  `<button class="${cls}" data-action="${action}" data-id="${esc(id)}">${label}</button>`;
+const empty = (title, body) =>
+  `<div class="empty"><div class="empty-icon">${icon("check")}</div><h3>${esc(title)}</h3><p>${esc(body)}</p></div>`;
+const json = (v) =>
+  `<pre class="json">${esc(JSON.stringify(v, null, 2))}</pre>`;
+function portalLink(row) {
+  const base = state.overview.readiness.portal;
+  const p =
+    row.entity_type === "consultation"
+      ? "/consultations/" + row.entity_id
+      : row.entity_type === "case"
+        ? "/ops/cases/" + row.entity_id
+        : row.entity_type === "business"
+          ? "/admin/partners"
+          : row.entity_type === "partner_enquiry"
+            ? "/admin/partners"
+            : null;
+  return p
+    ? `<a href="${esc(base + p)}" target="_blank" rel="noopener">Open portal ↗</a>`
+    : "";
+}
+function showLogin() {
+  state.overview = null;
+  $("#app").innerHTML =
+    `<main class="auth">${brand}<p class="eyebrow top-gap">Agent Operations</p><h1>A clearer view of the work behind care.</h1><p>Sign in using your MedBridge administrator account. This workspace runs separately from the patient portal.</p><form id="login"><label class="field">Email<input name="email" type="email" autocomplete="username" required></label><label class="field">Password<input name="password" type="password" autocomplete="current-password" required></label><p class="login-error" id="login-error" role="alert"></p><button class="primary">Open operations workspace →</button></form><p class="text-xs">Patient, specialist and partner accounts cannot access this console.</p></main>`;
+  $("#login").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const b = e.currentTarget.querySelector("button");
+    b.disabled = true;
+    try {
+      await api(
+        "/api/login",
+        Object.fromEntries(new FormData(e.currentTarget)),
+      );
+      await refresh();
+    } catch (err) {
+      $("#login-error").textContent = err.message;
+    } finally {
+      b.disabled = false;
+    }
+  });
+}
+function shell() {
+  const d = state.overview,
+    live = d.workers.some(
+      (w) =>
+        w.status !== "stopped" &&
+        Date.now() - Date.parse(w.heartbeat_at) < 120000,
+    );
+  $("#app").innerHTML =
+    `<div class="menu-backdrop"></div><aside class="sidebar">${brand}<p class="subbrand">Agent Operations</p><nav>${NAV.map(([id, label, i]) => `<button class="nav-item ${state.tab === id ? "active" : ""}" data-nav="${id}">${icon(i)}<span>${label}</span>${id === "actions" && d.counts.review ? `<span class="count">${d.counts.review}</span>` : ""}</button>`).join("")}</nav><footer class="sidebar-foot"><a href="${esc(d.readiness.portal + "/admin")}" target="_blank" rel="noopener">${icon("arrow")} Back to portal</a><span>Independent dashboard · v1.0</span></footer></aside><div class="workspace"><header class="topbar"><button class="mobile-toggle" data-action="menu" aria-label="Open navigation">☰</button><span class="title">${esc(NAV.find((n) => n[0] === state.tab)?.[1] || "Operations")}</span><div class="top-actions"><span class="live"><i class="dot ${live && !d.settings.paused ? "" : "off"}"></i>${d.settings.paused ? "System paused" : live ? "Worker connected" : "Worker offline"}</span><span class="session-state">${esc(d.actor.name)}</span><span class="avatar">${esc(
+      d.actor.name
+        .split(" ")
+        .map((s) => s[0])
+        .slice(0, 2)
+        .join(""),
+    )}</span>${button("Sign out", "logout")}</div></header><main id="main" class="content" tabindex="-1"></main></div>`;
+  render();
+}
+function pageHeader(actions = "") {
+  const h = headings[state.tab] || headings.overview;
+  return `<div class="page-heading"><div><p class="eyebrow">MedBridge operations</p><h1>${h[0]}</h1><p class="intro">${h[1]}</p></div>${actions ? `<div class="heading-actions">${actions}</div>` : ""}</div>`;
+}
+function overview() {
+  const d = state.overview,
+    c = d.counts;
+  return (
+    pageHeader(button("Refresh", "refresh")) +
+    `<div class="stats">${[
+      [
+        c.review,
+        "Awaiting your review",
+        "Exact actions, before execution",
+        true,
+      ],
+      [c.urgent, "Priority findings", "Operational priority 85 or higher"],
+      [c.running, "Running now", c.queued + " jobs waiting in the queue"],
+      [c.evidence, "Evidence to review", "New or changed source records"],
+    ]
+      .map(
+        ([n, l, s, f]) =>
+          `<div class="stat ${f ? "featured" : ""}"><span class="label">${l}</span><div class="number">${n}</div><small>${s}</small></div>`,
+      )
+      .join(
+        "",
+      )}</div><div class="grid-two"><section class="panel"><div class="panel-header"><h2>Recent activity</h2>${button("All runs →", "nav-jobs", "", "text-button")}</div>${
+      d.recent_runs.length
+        ? `<ul class="activity-list">${d.recent_runs
+            .slice(0, 8)
+            .map(
+              (r) =>
+                `<li><div class="agent-icon">${icon("agent")}</div><div><strong>${esc(d.agents.find((a) => a.id === r.agent_id)?.name || r.agent_id)}</strong><small>${age(r.created_at)} · attempt ${r.attempts || 0}</small></div><div class="right">${button(badge(r.status), "job", r.id, "text-button")}</div></li>`,
+            )
+            .join("")}</ul>`
+        : empty(
+            "Ready for the first run",
+            "Start the Docker worker. Scheduled jobs and manual runs will appear here with real step history.",
+          )
+    }</section><div><section class="insight-card"><p class="eyebrow">Your next step</p><h2>${c.review ? "Put your judgement where it matters." : "A team that shows its work."}</h2><p>${c.review ? "Review the action inbox. Check the recipient, content and evidence, then approve or reject each proposed action." : "Agents monitor and prepare work. Messages and publications wait for a named administrator’s approval."}</p></section><section class="panel"><div class="panel-header"><h2>Connections & limits</h2></div><div class="panel-body"><div class="readiness">${[
+      ["Drafting model", d.readiness.model],
+      ["Email delivery", d.readiness.email],
+      ["Gateway reconciliation", d.readiness.gateway],
+    ]
+      .map(
+        ([l, v]) =>
+          `<div><span>${l}</span>${badge(v ? "accepted" : "paused", v ? "Configured" : "Not enabled")}</div>`,
+      )
+      .join(
+        "",
+      )}<div><span>Portal connection</span>${badge("accepted", "Connected")}</div></div><div class="usage-row"><div class="metric-line"><span>Model budget reserved today</span><strong>${d.usage.find((u) => u.kind === "model_tokens")?.units || 0} / ${d.settings.model_tokens_per_day}</strong></div><p class="muted text-xs">Conservative token reservations include input and output, including failed calls.</p><div class="metric-line"><span>Email slots reserved today</span><strong>${d.usage.find((u) => u.kind === "emails")?.units || 0} / ${d.settings.emails_per_day}</strong></div></div></div></section></div></div>`
+  );
+}
+function agents() {
+  const d = state.overview;
+  return (
+    pageHeader() +
+    `<div class="agent-grid">${d.agents.map((a) => `<article class="agent-card"><div class="agent-top"><span class="agent-icon">${icon(a.id === "finance" ? "finance" : a.id === "research" ? "source" : a.id === "content" ? "pen" : "agent")}</span>${badge(a.enabled ? "accepted" : "paused", a.enabled ? "Enabled" : "Paused")}</div><div><h2>${esc(a.name)}</h2><p class="top-gap">${esc(a.purpose)}</p></div><div class="metric-line"><span>Every ${Math.round(a.interval_seconds / 60)} minutes</span><span>Priority ${a.priority}</span></div><footer>${button("Configure", "configure-agent", a.id, "text-button")}${button("Run now →", "run-agent", a.id)}</footer></article>`).join("")}</div><div class="note">Pausing an agent stops new claims for that agent. A run already executing can finish. The global pause also stops claims and approved action dispatch. Work history and review decisions remain available.</div>`
+  );
+}
+function controls(type, extra = "") {
+  const statuses = {
+    jobs: ["queued", "running", "succeeded", "failed", "cancelled"],
+    actions: [
+      "proposed",
+      "approved",
+      "executing",
+      "succeeded",
+      "failed",
+      "unknown",
+      "rejected",
+      "stale",
+    ],
+    findings: ["open", "resolved", "muted"],
+    evidence: ["pending", "accepted", "rejected"],
+    ledger: ["open", "paid", "cancelled"],
+    campaigns: ["draft", "active", "paused", "completed"],
+    briefs: ["queued", "drafted", "published", "cancelled"],
+  };
+  return `<div class="toolbar"><div class="filters">${statuses[type] ? `<select aria-label="Filter status" id="status-filter"><option value="">All statuses</option>${statuses[type].map((s) => `<option value="${s}" ${state.filter === s ? "selected" : ""}>${s.replaceAll("_", " ")}</option>`).join("")}</select>` : ""}${extra}</div><p>${state.data?.count || 0} records · 50 per page</p></div>`;
+}
+function paginate() {
+  const d = state.data;
+  if (!d || d.count <= 50) return "";
+  return `<div class="pagination"><span>Page ${state.page + 1} of ${Math.ceil(d.count / 50)}</span><div class="row-actions">${state.page ? button("← Previous", "previous") : ""}${(state.page + 1) * 50 < d.count ? button("Next →", "next") : ""}</div></div>`;
+}
+function table(
+  headers,
+  rows,
+  emptyTitle = "Nothing waiting here",
+  emptyBody = "New records will appear after the relevant agent runs or you add them.",
+) {
+  return `<section class="panel">${rows.length ? `<div class="table-scroll"><table><thead><tr>${headers.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>` : empty(emptyTitle, emptyBody)}</section>`;
+}
+function recordView() {
+  const d = state.data?.records || [],
+    tab = state.tab;
+  let type = collection();
+  let content = "";
+  if (tab === "jobs")
+    content = table(
+      ["Agent / run", "State", "Attempt", "Started", "Actions"],
+      d.map(
+        (r) =>
+          `<tr><td><strong>${esc(r.agent_id)}</strong><div class="sub">${esc(r.id.slice(0, 8))}</div></td><td>${badge(r.status)}</td><td>${r.attempts} / ${r.max_attempts}</td><td>${date(r.started_at || r.created_at)}${r.error_code ? `<div class="sub">${esc(r.error_code)}</div>` : ""}</td><td>${button("Inspect →", "job", r.id, "text-button")}${r.status === "failed" ? button("Retry", "retry-job", r.id, "text-button") : r.status === "queued" ? button("Cancel", "cancel-job", r.id, "text-button") : ""}</td></tr>`,
+      ),
+    );
+  else if (tab === "actions")
+    content = table(
+      ["Proposed action", "Agent", "Priority", "State", "Review"],
+      d.map(
+        (r) =>
+          `<tr><td><strong>${esc(r.title)}</strong><div class="sub">${esc(r.kind.replaceAll("_", " "))} · ${date(r.created_at)}${r.quality?.pass === false ? " · Quality issues" : ""}</div></td><td>${esc(r.agent_id)}</td><td>${priority(r.priority)}</td><td>${badge(r.status)}</td><td>${button("Review →", "action-detail", r.id, "text-button")}</td></tr>`,
+      ),
+      "No actions to review",
+      "Agents prepare drafts and reminders from real portal work. No sample messages or recipients have been seeded.",
+    );
+  else if (type === "findings")
+    content = table(
+      ["Finding", "Priority", "Evidence", "State", "Actions"],
+      d.map(
+        (r) =>
+          `<tr><td><strong>${esc(r.title)}</strong><div class="sub">${esc(r.detail)}</div></td><td>${priority(r.priority)}</td><td>${button("View evidence", "finding", r.id, "text-button")}</td><td>${badge(r.state)}</td><td>${portalLink(r)}${r.state === "open" ? button("Resolve", "resolve-finding", r.id, "text-button") : ""}</td></tr>`,
+      ),
+    );
+  else if (tab === "sources")
+    content = table(
+      ["Source / permission", "Cadence", "Health", "State", "Actions"],
+      d.map(
+        (r) =>
+          `<tr><td><strong>${esc(r.name)}</strong><div class="sub"><a href="${esc(r.permission_url)}" target="_blank" rel="noopener">Permission reference ↗</a> · ${esc(r.kind)}</div></td><td>Every ${Math.round(r.interval_seconds / 3600)}h<div class="sub">${r.requests_per_day} requests/day cap</div></td><td>${r.failures ? badge("failed", r.last_error) : badge("accepted", r.last_fetched_at ? "Checked" : "Not fetched")}<div class="sub">${age(r.last_fetched_at)}</div></td><td>${badge(r.enabled ? "accepted" : "paused", r.enabled ? "Enabled" : "Paused")}</td><td>${button("Details", "source-detail", r.id, "text-button")}${button(r.enabled ? "Pause" : "Enable", "source-toggle", r.id, "text-button")}</td></tr>`,
+      ),
+      "Add your reviewed sources",
+      "Start with the official API connectors or register a permitted official website. A robots.txt allowance alone does not establish reuse rights.",
+    );
+  else if (tab === "evidence")
+    content =
+      `<div class="cards">${d.map((r) => `<article class="document-card"><div class="flex">${badge(r.review_status)}<span class="muted text-xs">${esc(r.metadata?.type)} · ${age(r.fetched_at)}</span></div><h3>${esc(r.title)}</h3><p class="prose">${esc(r.excerpt)}</p><footer><a href="${esc(r.url)}" target="_blank" rel="noopener">Read original ↗</a>${button("Review evidence", "evidence-detail", r.id, "text-button")}</footer></article>`).join("")}</div>` +
+      (d.length
+        ? ""
+        : empty(
+            "No source evidence yet",
+            "Register reviewed sources and run Source research. Retrieved records appear here with provenance and a pending review status.",
+          ));
+  else if (type === "ledger")
+    content = table(
+      [
+        "Obligation / reference",
+        "Direction",
+        "Amount",
+        "Due",
+        "State",
+        "Actions",
+      ],
+      d.map(
+        (r) =>
+          `<tr><td><strong>${esc(r.reference)}</strong><div class="sub">${esc(r.description)}</div></td><td>${esc(r.direction)}</td><td>${esc(r.currency)} ${(Number(r.amount_minor) / 10 ** new Intl.NumberFormat("en", { style: "currency", currency: r.currency }).resolvedOptions().maximumFractionDigits).toLocaleString(undefined, { minimumFractionDigits: new Intl.NumberFormat("en", { style: "currency", currency: r.currency }).resolvedOptions().maximumFractionDigits })}</td><td>${date(r.due_at)}</td><td>${badge(r.status)}</td><td>${button("View", "ledger-detail", r.id, "text-button")}${r.status === "open" ? button("Reconcile", "ledger-paid", r.id, "text-button") : ""}</td></tr>`,
+      ),
+      "No recorded obligations",
+      "Add agreed invoices or settlement obligations with an evidence reference. A quote or estimated payout is not automatically a debt.",
+    );
+  else if (type === "contacts")
+    content = table(
+      ["Contact", "Audience", "Country / language", "Permission", "Actions"],
+      d.map(
+        (r) =>
+          `<tr><td><strong>${esc(r.organization)}</strong><div class="sub">${esc(r.name)} · ${esc(r.email)}</div></td><td>${esc(r.kind)}</td><td>${esc(r.country)}<div class="sub">${esc(r.language)}</div></td><td>${badge(r.outreach_allowed && !r.suppressed_at ? "accepted" : "paused", r.suppressed_at ? "Unsubscribed" : r.outreach_allowed ? "Eligible" : "Not enabled")}</td><td>${button("Details", "contact-detail", r.id, "text-button")}${r.outreach_allowed ? button("Suppress", "suppress-contact", r.id, "text-button") : ""}</td></tr>`,
+      ),
+      "Your contacts stay intentional",
+      "Add contacts you are authorised to approach and document the permission. No email addresses are scraped or seeded.",
+    );
+  else if (type === "campaigns")
+    content = table(
+      ["Campaign", "Audience", "Priority", "Daily cap", "State", "Actions"],
+      d.map(
+        (r) =>
+          `<tr><td><strong>${esc(r.name)}</strong><div class="sub">${esc(r.goal)}</div></td><td>${esc(r.audience_kind)}<div class="sub">${esc(r.country || "All eligible countries")}</div></td><td>${priority(r.priority)}</td><td>${r.daily_limit}</td><td>${badge(r.status)}</td><td>${button(r.status === "active" ? "Pause" : "Activate", "campaign-toggle", r.id, "text-button")}</td></tr>`,
+      ),
+      "Start with a focused campaign",
+      "Define an audience and goal. The outreach agent prepares individual drafts for eligible contacts, ordered by priority.",
+    );
+  else if (type === "briefs")
+    content = table(
+      ["Brief", "Audience", "Priority", "State", "Actions"],
+      d.map(
+        (r) =>
+          `<tr><td><strong>${esc(r.title)}</strong><div class="sub">${r.evidence_ids.length} source records · ${esc(r.instructions)}</div></td><td>${esc(r.audience)}</td><td>${priority(r.priority)}</td><td>${badge(r.status)}</td><td>${button("Details", "brief-detail", r.id, "text-button")}</td></tr>`,
+      ),
+      "Create an evidence-led brief",
+      "Accept useful evidence first, then write a brief. No article is generated or published without its source context.",
+    );
+  else if (type === "publications")
+    content = table(
+      ["Article", "Status", "Published", "Actions"],
+      d.map(
+        (r) =>
+          `<tr><td><strong>${esc(r.title)}</strong><div class="sub">${esc(r.summary)}</div></td><td>${badge(r.status)}</td><td>${date(r.published_at)}</td><td><a href="${esc(state.overview.readiness.portal + "/insights/" + r.slug)}" target="_blank" rel="noopener">Read ↗</a>${r.status === "published" ? button("Withdraw", "withdraw", r.id, "text-button") : ""}</td></tr>`,
+      ),
+      "No published articles yet",
+      "Approved drafts will appear on the portal insights page and here with their publication record.",
+    );
+  else if (type === "audit")
+    content = table(
+      ["Action", "Entity", "Recorded at"],
+      d.map(
+        (r) =>
+          `<tr><td>${esc(r.event)}</td><td class="wrap">${esc(r.entity_id)}</td><td>${date(r.created_at)}</td></tr>`,
+      ),
+    );
+  return (
+    controls(
+      type,
+      tab === "finance"
+        ? `<select id="finance-view" aria-label="Finance view"><option value="findings">Monitoring findings</option><option value="ledger" ${state.financeView === "ledger" ? "selected" : ""}>Recorded obligations</option></select>`
+        : tab === "outreach"
+          ? `<select id="outreach-view" aria-label="Outreach view"><option value="campaigns">Campaigns</option><option value="contacts" ${state.outreachTab === "contacts" ? "selected" : ""}>Contacts</option></select>`
+          : tab === "content"
+            ? `<select id="content-view" aria-label="Content view"><option value="briefs">Briefs</option><option value="publications" ${state.contentTab === "publications" ? "selected" : ""}>Publications</option></select>`
+            : "",
+    ) +
+    content +
+    paginate()
+  );
+}
+function collection() {
+  return state.tab === "finance"
+    ? state.financeView || "findings"
+    : ["enquiries", "partners"].includes(state.tab)
+      ? "findings"
+      : state.tab === "outreach"
+        ? state.outreachTab
+        : state.tab === "content"
+          ? state.contentTab
+          : state.tab === "settings"
+            ? "audit"
+            : state.tab;
+}
+function settings() {
+  const d = state.overview;
+  return `<div class="settings-grid"><section class="panel"><div class="panel-header"><h2>System controls</h2></div><div class="panel-body"><form id="settings-form" class="form-grid"><label class="field wide checkbox-field"><input type="checkbox" name="paused" ${d.settings.paused ? "checked" : ""}><span>Pause all new runs and approved action dispatch</span></label><label class="field">Daily reserved model tokens<input type="number" min="0" max="1000000" name="model_tokens_per_day" value="${d.settings.model_tokens_per_day}" required></label><label class="field">Daily email cap<input type="number" min="0" max="200" name="emails_per_day" value="${d.settings.emails_per_day}" required></label><div class="wide"><button class="primary">Save controls</button></div></form><p class="muted text-xs top-gap">Budgets are global, transactional and reset by UTC day. The worker must also have email sending explicitly enabled. Each message still requires review.</p></div></section><section class="panel"><div class="panel-header"><h2>Worker health</h2></div><div class="panel-body">${d.workers.length ? d.workers.map((w) => `<div class="detail-section"><h3>${badge(w.status === "stopped" || Date.now() - Date.parse(w.heartbeat_at) > 120000 ? "paused" : "accepted", w.status)}</h3><p class="muted text-xs wrap">${esc(w.id)}</p><span class="text-xs">Heartbeat ${age(w.heartbeat_at)}</span></div>`).join("") : empty("No worker has connected", "Start the worker container to process scheduled jobs. The dashboard itself does not run background work.")}</div></section></div><div class="panel-header top-gap"><h2>Administrator audit history</h2></div>${recordView()}`;
+}
+function render() {
+  if (!state.overview) return;
+  let markup;
+  if (state.tab === "overview") markup = overview();
+  else if (state.tab === "agents") markup = agents();
+  else {
+    let actions =
+      state.tab === "sources"
+        ? button("Official API sources", "default-sources") +
+          button("+ Add source", "new-source", "", "primary")
+        : state.tab === "finance"
+          ? button("+ Record obligation", "new-ledger", "", "primary")
+          : state.tab === "outreach"
+            ? button("+ Add contact", "new-contact") +
+              button("+ New campaign", "new-campaign", "", "primary")
+            : state.tab === "content"
+              ? button("+ Create brief", "new-brief", "", "primary")
+              : "";
+    markup =
+      pageHeader(actions) +
+      (state.tab === "settings" ? settings() : recordView());
+  }
+  $("#main").innerHTML = markup;
+  $("#status-filter")?.addEventListener("change", (e) => {
+    state.filter = e.target.value;
+    state.page = 0;
+    void loadRecords();
+  });
+  for (const [selector, key] of [
+    ["#outreach-view", "outreachTab"],
+    ["#content-view", "contentTab"],
+    ["#finance-view", "financeView"],
+  ])
+    $(selector)?.addEventListener("change", (e) => {
+      state[key] = e.target.value;
+      state.page = 0;
+      state.filter = "";
+      void loadRecords();
+    });
+  $("#settings-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    try {
+      await api("/api/settings", {
+        paused: fd.has("paused"),
+        model_tokens_per_day: Number(fd.get("model_tokens_per_day")),
+        emails_per_day: Number(fd.get("emails_per_day")),
+      });
+      toast("System controls saved");
+      await refresh();
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+}
+async function loadRecords() {
+  const type = collection();
+  const agent = {
+    finance: "finance",
+    enquiries: "enquiries",
+    partners: "partners",
+  }[state.tab];
+  const url =
+    "/api/records?" +
+    new URLSearchParams({
+      type,
+      page: state.page,
+      ...(state.filter ? { status: state.filter } : {}),
+      ...(agent && type === "findings" ? { agent } : {}),
+    });
+  try {
+    state.data = await api(url);
+    render();
+  } catch (e) {
+    toast(e.message);
+  }
+}
+async function refresh() {
+  try {
+    state.overview = await api("/api/overview");
+    if (!NAV.some((n) => n[0] === state.tab)) state.tab = "overview";
+    if (!["overview", "agents"].includes(state.tab)) {
+      const previous = state.data;
+      state.data = previous || { records: [], count: 0 };
+      await loadRecords();
+    }
+    shell();
+  } catch (e) {
+    if (!state.overview) showLogin();
+    else toast(e.message);
+  }
+}
+async function nav(tab) {
+  state.tab = tab;
+  state.page = 0;
+  state.filter =
+    tab === "actions"
+      ? "proposed"
+      : ["finance", "enquiries", "partners"].includes(tab)
+        ? "open"
+        : "";
+  state.data = null;
+  location.hash = tab;
+  if (!["overview", "agents"].includes(tab)) await loadRecords();
+  shell();
+  $("#main")?.focus();
+}
+const current = (id) => (state.data?.records || []).find((r) => r.id === id);
+function dialog(title, html, footer = "") {
+  const d = $("#dialog");
+  d.innerHTML = `<div class="dialog-head"><h2 id="dialog-title">${esc(title)}</h2><button data-action="close" aria-label="Close dialog">×</button></div><div class="dialog-body">${html}</div>${footer ? `<div class="dialog-foot">${footer}</div>` : ""}`;
+  if (!d.open) d.showModal();
+}
+function field(name, label, type = "text", value = "", extra = "") {
+  return `<label class="field ${type === "textarea" ? "wide" : ""}">${esc(label)}${type === "textarea" ? `<textarea name="${name}" ${extra}>${esc(value)}</textarea>` : `<input name="${name}" type="${type}" value="${esc(value)}" ${extra}>`}</label>`;
+}
+function select(name, label, options, value = "") {
+  return `<label class="field">${label}<select name="${name}">${options
+    .map((o) => {
+      const [v, l] = Array.isArray(o) ? o : [o, o];
+      return `<option value="${esc(v)}" ${value === v ? "selected" : ""}>${esc(l)}</option>`;
+    })
+    .join("")}</select></label>`;
+}
+function form(title, html, save, label = "Save") {
+  modalSave = save;
+  dialog(
+    title,
+    `<form id="modal-form" class="form-grid">${html}<p class="field wide login-error" id="modal-error" role="alert"></p><div class="wide"><button class="primary">${label}</button></div></form>`,
+  );
+  $("#modal-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const b = e.currentTarget.querySelector("button");
+    b.disabled = true;
+    const fd = new FormData(e.currentTarget);
+    try {
+      await modalSave(fd);
+      $("#dialog").close();
+      toast("Saved");
+      await refresh();
+    } catch (err) {
+      $("#modal-error").textContent = err.message;
+      b.disabled = false;
+    }
+  });
+}
+const dataRows = (obj) =>
+  `<dl class="detail-grid">${Object.entries(obj)
+    .map(
+      ([k, v]) =>
+        `<dt>${esc(k.replaceAll("_", " "))}</dt><dd>${typeof v === "object" ? json(v) : esc(v)}</dd>`,
+    )
+    .join("")}</dl>`;
+async function detail(action, id) {
+  const r = current(id);
+  if (!r) return;
+  if (action === "action-detail") {
+    const p = r.payload,
+      recipient = (
+        await api("/api/action-recipient?id=" + encodeURIComponent(r.id))
+      ).recipient;
+    dialog(
+      r.title,
+      `${dataRows({ kind: r.kind, agent: r.agent_id, status: r.status, priority: r.priority, created: date(r.created_at), reviewer: r.reviewed_by || "Not reviewed" })}<section class="detail-section"><h3>Exact proposed content</h3>${p.subject ? `<p><strong>${esc(p.subject)}</strong></p>` : ""}${p.title ? `<h3>${esc(p.title)}</h3>` : ""}<p class="prose">${esc(p.body)}</p></section><section class="detail-section"><h3>Recipient & context</h3>${recipient ? dataRows(recipient) : ""}${json(Object.fromEntries(Object.entries(p).filter(([k]) => !["body", "subject", "title", "summary"].includes(k))))}</section><section class="detail-section"><h3>Quality checks</h3>${badge(r.quality?.pass ? "accepted" : "failed", r.quality?.pass ? "Automated checks passed · human review required" : "Quality issues")}${r.quality?.issues?.length ? `<ul>${r.quality.issues.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}</section>${r.result?.code ? json(r.result) : ""}`,
+      r.status === "proposed"
+        ? button("Edit draft", "edit-action", r.id) +
+            button("Reject", "reject-action", r.id, "danger") +
+            button("Approve action", "approve-action", r.id, "primary")
+        : r.status === "unknown"
+          ? button("Record delivery outcome", "resolve-unknown", r.id)
+          : "",
+    );
+  } else if (action === "finding")
+    dialog(
+      r.title,
+      `<p class="prose">${esc(r.detail)}</p>${dataRows({ state: r.state, priority: r.priority, first_seen: date(r.first_seen_at), last_seen: date(r.last_seen_at) })}<h3>Source evidence</h3>${json(r.evidence)}`,
+      portalLink(r) + button("Mark resolved", "resolve-finding", r.id),
+    );
+  else if (action === "evidence-detail")
+    dialog(
+      "Review source evidence",
+      `<h3>${esc(r.title)}</h3><p class="prose">${esc(r.excerpt)}</p><p><a href="${esc(r.url)}" target="_blank" rel="noopener">Open original source ↗</a></p>${json(r.metadata)}<div class="note">Acceptance means this record can support drafting. It does not verify hospital accreditation, clinical outcomes, provider prices or treatment eligibility.</div>`,
+      button("Reject evidence", "reject-evidence", r.id, "danger") +
+        button("Accept evidence", "accept-evidence", r.id, "primary"),
+    );
+  else
+    dialog(
+      r.name || r.title || r.reference || "Record details",
+      dataRows(
+        Object.fromEntries(
+          Object.entries(r).filter(
+            ([k]) => !["unsubscribe_token", "content_hash"].includes(k),
+          ),
+        ),
+      ),
+    );
+}
+async function handle(action, id) {
+  if (action === "close") {
+    $("#dialog").close();
+    return;
+  }
+  if (action === "menu") {
+    $(".sidebar").classList.toggle("open");
+    $(".menu-backdrop").classList.toggle("open");
+    return;
+  }
+  if (action === "logout") {
+    await api("/api/logout", {});
+    showLogin();
+    return;
+  }
+  if (action === "refresh") {
+    await refresh();
+    return;
+  }
+  if (action === "nav-jobs") {
+    await nav("jobs");
+    return;
+  }
+  if (action === "next" || action === "previous") {
+    state.page += action === "next" ? 1 : -1;
+    await loadRecords();
+    return;
+  }
+  if (action === "configure-agent") {
+    const a = state.overview.agents.find((r) => r.id === id);
+    form(
+      a.name,
+      field(
+        "interval",
+        "Run every (minutes)",
+        "number",
+        Math.round(a.interval_seconds / 60),
+        'min="5" max="10080" required',
+      ) +
+        field(
+          "priority",
+          "Priority (1–100)",
+          "number",
+          a.priority,
+          'min="1" max="100" required',
+        ) +
+        select(
+          "enabled",
+          "State",
+          [
+            ["true", "Enabled"],
+            ["false", "Paused"],
+          ],
+          String(a.enabled),
+        ),
+      (fd) =>
+        api("/api/agents", {
+          id,
+          enabled: fd.get("enabled") === "true",
+          interval_seconds: Number(fd.get("interval")) * 60,
+          priority: Number(fd.get("priority")),
+        }),
+    );
+    return;
+  }
+  if (action === "run-agent") {
+    await api("/api/run", { agent_id: id });
+    toast("Run queued for the worker");
+    await refresh();
+    return;
+  }
+  if (action === "job") {
+    const d = await api("/api/job?id=" + encodeURIComponent(id));
+    dialog(
+      "Run · " + d.job.agent_id,
+      `${dataRows({ state: d.job.status, attempt: d.job.attempts, created: date(d.job.created_at), error: d.job.error_code || "None" })}<h3>Execution history</h3><ol class="timeline top-gap">${d.events.map((e) => `<li><small>${date(e.created_at)} · ${esc(e.step)}</small><p>${esc(e.message)}</p>${Object.keys(e.metrics || {}).length ? json(e.metrics) : ""}</li>`).join("")}</ol><h3>Persisted checkpoint</h3>${json(d.job.checkpoint)}<h3>Outcome</h3>${json(d.job.summary)}`,
+    );
+    return;
+  }
+  if (["retry-job", "cancel-job"].includes(action)) {
+    await api("/api/jobs", {
+      id,
+      action: action === "retry-job" ? "retry" : "cancel",
+    });
+    toast("Run updated");
+    await refresh();
+    return;
+  }
+  if (
+    [
+      "action-detail",
+      "finding",
+      "source-detail",
+      "contact-detail",
+      "ledger-detail",
+      "evidence-detail",
+      "brief-detail",
+    ].includes(action)
+  ) {
+    await detail(action, id);
+    return;
+  }
+  if (action === "edit-action") {
+    const r = current(id);
+    form(
+      "Edit proposed draft",
+      field(
+        "body",
+        "Message / article",
+        "textarea",
+        r.payload.body,
+        'required maxlength="14000"',
+      ) +
+        (r.kind === "case_reply"
+          ? field(
+              "language",
+              "Language of the edited text (translate before confirming)",
+              "text",
+              r.payload.language,
+              'required maxlength="50"',
+            )
+          : "") +
+        (r.payload.subject
+          ? field(
+              "subject",
+              "Email subject",
+              "text",
+              r.payload.subject,
+              'required maxlength="160"',
+            )
+          : "") +
+        (r.kind === "content_publish"
+          ? field(
+              "title",
+              "Article title",
+              "text",
+              r.payload.title,
+              'required maxlength="160"',
+            ) +
+            field(
+              "summary",
+              "Article summary",
+              "textarea",
+              r.payload.summary,
+              'required maxlength="300"',
+            )
+          : ""),
+      (fd) =>
+        api("/api/actions", {
+          id,
+          action: "edit",
+          revision: r.revision,
+          edit: Object.fromEntries(fd),
+        }),
+    );
+    return;
+  }
+  if (action === "approve-action" || action === "reject-action") {
+    await api("/api/actions", {
+      id,
+      revision: current(id).revision,
+      action: action === "approve-action" ? "approve" : "reject",
+    });
+    $("#dialog").close();
+    toast(
+      action === "approve-action"
+        ? "Approved; the worker will recheck and execute it"
+        : "Draft rejected",
+    );
+    await refresh();
+    return;
+  }
+  if (action === "resolve-unknown") {
+    form(
+      "Reconcile uncertain email delivery",
+      select("outcome", "What does the email provider show?", [
+        ["delivered", "Accepted/delivered"],
+        ["not_delivered", "Not delivered"],
+      ]) +
+        field(
+          "note",
+          "Evidence from the email provider",
+          "textarea",
+          "",
+          'required minlength="20" maxlength="1000"',
+        ),
+      (fd) =>
+        api("/api/actions", {
+          id,
+          action: "resolve_unknown",
+          ...Object.fromEntries(fd),
+        }),
+    );
+    return;
+  }
+  if (action === "resolve-finding") {
+    await api("/api/findings", { id, state: "resolved" });
+    $("#dialog").close();
+    toast("Finding marked resolved");
+    await refresh();
+    return;
+  }
+  if (action === "accept-evidence" || action === "reject-evidence") {
+    await api("/api/evidence", {
+      id,
+      status: action === "accept-evidence" ? "accepted" : "rejected",
+    });
+    $("#dialog").close();
+    toast("Evidence review saved");
+    await refresh();
+    return;
+  }
+  if (action === "source-toggle") {
+    const r = current(id);
+    await api("/api/sources", { id, action: "toggle", enabled: !r.enabled });
+    await refresh();
+    return;
+  }
+  if (action === "default-sources") {
+    form(
+      "Review official API connectors",
+      `<div class="field wide"><p>These connectors make a few bounded requests each day and store metadata with source links.</p><ul><li><a href="https://europepmc.org/RestfulWebService" target="_blank" rel="noopener">Europe PMC API</a> · bibliography only, no full articles</li><li><a href="https://datahelpdesk.worldbank.org/knowledgebase/articles/889392-about-the-indicators-api-documentation" target="_blank" rel="noopener">World Bank Indicators API</a> · attributed country/year indicators</li><li><a href="https://clinicaltrials.gov/data-api/about-api" target="_blank" rel="noopener">ClinicalTrials.gov API</a> · study registry metadata, no endorsement</li></ul><label class="checkbox-field"><input type="checkbox" name="reviewed" required>I reviewed the access/reuse references and approve these request limits.</label></div>`,
+      (fd) => api("/api/sources/defaults", { reviewed: fd.has("reviewed") }),
+      "Register reviewed sources",
+    );
+    return;
+  }
+  if (action === "new-source") {
+    form(
+      "Register a permitted source",
+      field(
+        "name",
+        "Source name",
+        "text",
+        "",
+        'required minlength="3" maxlength="160"',
+      ) +
+        select("kind", "Connector", [
+          "html",
+          "europe_pmc",
+          "world_bank",
+          "clinical_trials",
+        ]) +
+        field("url", "Source URL", "url", "", "required") +
+        field(
+          "permission_url",
+          "Permission / terms URL",
+          "url",
+          "",
+          "required",
+        ) +
+        field(
+          "permission_note",
+          "What permits this collection and reuse?",
+          "textarea",
+          "",
+          'required minlength="20" maxlength="1000"',
+        ) +
+        field(
+          "interval_seconds",
+          "Interval (seconds)",
+          "number",
+          21600,
+          'min="3600" max="604800" required',
+        ) +
+        field(
+          "requests_per_day",
+          "Daily request cap",
+          "number",
+          4,
+          'min="1" max="24" required',
+        ) +
+        field(
+          "selector",
+          "HTML content selector (HTML only)",
+          "text",
+          "main article",
+          'maxlength="120"',
+        ) +
+        `<p class="field wide">The hostname must also be in the server's allowlist. HTML collection additionally checks robots.txt and never follows redirects.</p>`,
+      (fd) => {
+        const b = Object.fromEntries(fd);
+        return api("/api/sources", {
+          ...b,
+          interval_seconds: Number(b.interval_seconds),
+          requests_per_day: Number(b.requests_per_day),
+          terms_reviewed_at: new Date().toISOString(),
+          config: { selector: b.selector, max_items: 10 },
+        });
+      },
+    );
+    return;
+  }
+  if (action === "new-contact") {
+    form(
+      "Add an outreach contact",
+      field("name", "Contact name", "text", "", 'required maxlength="120"') +
+        field(
+          "organization",
+          "Organisation",
+          "text",
+          "",
+          'required maxlength="160"',
+        ) +
+        field("email", "Business email", "email", "", "required") +
+        select("kind", "Audience", [
+          "ngo",
+          "hospital",
+          "travel",
+          "service",
+          "media",
+          "other",
+        ]) +
+        field("country", "Country", "text", "", 'required maxlength="100"') +
+        field(
+          "language",
+          "Draft language",
+          "text",
+          "English",
+          'required maxlength="50"',
+        ) +
+        field(
+          "permission_reference",
+          "Permission / relationship reference",
+          "textarea",
+          "",
+          'required minlength="10" maxlength="1000"',
+        ) +
+        `<label class="field wide checkbox-field"><input type="checkbox" name="outreach_allowed">This contact may receive relevant outreach. I have recorded the basis above.</label>`,
+      (fd) =>
+        api("/api/contacts", {
+          ...Object.fromEntries(fd),
+          outreach_allowed: fd.has("outreach_allowed"),
+        }),
+    );
+    return;
+  }
+  if (action === "suppress-contact") {
+    await api("/api/contacts", { id, action: "suppress" });
+    await refresh();
+    return;
+  }
+  if (action === "new-campaign") {
+    form(
+      "Create a focused campaign",
+      field("name", "Campaign name", "text", "", 'required maxlength="160"') +
+        select("audience_kind", "Audience", [
+          "ngo",
+          "hospital",
+          "travel",
+          "service",
+          "media",
+          "other",
+        ]) +
+        field(
+          "country",
+          "Country filter (optional)",
+          "text",
+          "",
+          'maxlength="100"',
+        ) +
+        field(
+          "priority",
+          "Priority",
+          "number",
+          50,
+          'min="1" max="100" required',
+        ) +
+        field(
+          "daily_limit",
+          "Daily email cap",
+          "number",
+          5,
+          'min="1" max="50" required',
+        ) +
+        field(
+          "goal",
+          "Campaign goal and verified offer",
+          "textarea",
+          "",
+          'required minlength="20" maxlength="2000"',
+        ),
+      (fd) => {
+        const b = Object.fromEntries(fd);
+        return api("/api/campaigns", {
+          ...b,
+          country: b.country || null,
+          priority: Number(b.priority),
+          daily_limit: Number(b.daily_limit),
+          status: "draft",
+        });
+      },
+    );
+    return;
+  }
+  if (action === "campaign-toggle") {
+    const r = current(id);
+    await api("/api/campaigns", {
+      id,
+      status: r.status === "active" ? "paused" : "active",
+    });
+    await refresh();
+    return;
+  }
+  if (action === "new-brief") {
+    const evidence = (await api("/api/records?type=evidence&status=accepted"))
+      .records;
+    form(
+      "Create an evidence-led brief",
+      field(
+        "title",
+        "Working title",
+        "text",
+        "",
+        'required minlength="5" maxlength="160"',
+      ) +
+        field(
+          "audience",
+          "Audience",
+          "text",
+          "Patients planning care",
+          'required maxlength="200"',
+        ) +
+        field(
+          "priority",
+          "Priority",
+          "number",
+          50,
+          'min="1" max="100" required',
+        ) +
+        field(
+          "instructions",
+          "Purpose and scope",
+          "textarea",
+          "",
+          'required minlength="20" maxlength="2000"',
+        ) +
+        `<div class="field wide"><span>Select 1–8 accepted evidence records</span><div class="check-stack">${evidence.length ? evidence.map((e) => `<label><input type="checkbox" name="evidence_ids" value="${esc(e.id)}">${esc(e.title)}</label>`).join("") : "Accept source evidence in the library first."}</div></div>`,
+      (fd) =>
+        api("/api/briefs", {
+          title: fd.get("title"),
+          audience: fd.get("audience"),
+          instructions: fd.get("instructions"),
+          priority: Number(fd.get("priority")),
+          evidence_ids: fd.getAll("evidence_ids"),
+        }),
+    );
+    return;
+  }
+  if (action === "withdraw") {
+    form(
+      "Withdraw this article",
+      `<p class="field wide">This removes the article from the public insights page. Its reviewed draft and audit record remain available.</p>`,
+      () => api("/api/publications", { id }),
+      "Withdraw article",
+    );
+    return;
+  }
+  if (action === "new-ledger") {
+    form(
+      "Record an agreed obligation",
+      `<div class="field wide"><label>Find a portal counterparty<input id="user-query" placeholder="Name or email · at least 3 characters" autocomplete="off"></label><div id="user-results" class="user-search-results"></div><div id="user-selected" class="user-search-selection" hidden></div><input name="counterparty_id" type="hidden" id="counterparty-id"></div>` +
+        select("direction", "Direction", [
+          ["receivable", "Money owed to MedBridge / provider"],
+          ["payable", "Money owed to partner / supplier"],
+        ]) +
+        field(
+          "reference",
+          "Invoice / obligation reference",
+          "text",
+          "",
+          'required maxlength="100"',
+        ) +
+        field(
+          "amount_minor",
+          "Amount in minor units (INR/USD: 100 = 1.00; JPY: 1 = 1)",
+          "number",
+          "",
+          'min="1" step="1" required',
+        ) +
+        field(
+          "currency",
+          "Currency code",
+          "text",
+          "INR",
+          'required pattern="[A-Z]{3}" maxlength="3"',
+        ) +
+        field(
+          "due_at",
+          "Due date and time in your local timezone",
+          "datetime-local",
+          "",
+          "required",
+        ) +
+        field("case_id", "Case ID (optional)", "text", "", 'maxlength="36"') +
+        field(
+          "description",
+          "What has been agreed?",
+          "textarea",
+          "",
+          'required minlength="10" maxlength="1000"',
+        ) +
+        field(
+          "evidence_reference",
+          "Evidence: invoice or agreement reference",
+          "textarea",
+          "",
+          'required minlength="10" maxlength="1000"',
+        ),
+      (fd) => {
+        const b = Object.fromEntries(fd);
+        return api("/api/ledger", {
+          ...b,
+          case_id: b.case_id || null,
+          amount_minor: Number(b.amount_minor),
+          due_at: new Date(b.due_at).toISOString(),
+        });
+      },
+    );
+    let timer;
+    $("#user-query").addEventListener("input", (e) => {
+      clearTimeout(timer);
+      const q = e.target.value;
+      timer = setTimeout(async () => {
+        try {
+          const data = await api("/api/users?q=" + encodeURIComponent(q));
+          $("#user-results").innerHTML = data.users
+            .map(
+              (u) =>
+                `<button type="button" data-user-id="${esc(u.id)}" data-user-label="${esc(u.full_name + " · " + u.email + " · " + u.role)}">${esc(u.full_name)} · ${esc(u.email)} <small>${esc(u.role)}</small></button>`,
+            )
+            .join("");
+        } catch (err) {
+          toast(err.message);
+        }
+      }, 400);
+    });
+    return;
+  }
+  if (action === "ledger-paid") {
+    form(
+      "Reconcile recorded obligation",
+      select("status", "Decision", [
+        ["paid", "Payment / settlement confirmed"],
+        ["cancelled", "Cancelled / not owed"],
+      ]) +
+        field(
+          "note",
+          "Evidence reference for this decision",
+          "textarea",
+          "",
+          'required minlength="10" maxlength="1000"',
+        ),
+      (fd) => api("/api/ledger", { id, ...Object.fromEntries(fd) }),
+      "Record decision",
+    );
+    return;
+  }
+}
+document.addEventListener("click", async (e) => {
+  const n = e.target.closest("[data-nav]");
+  if (n) {
+    await nav(n.dataset.nav);
+    return;
+  }
+  const user = e.target.closest("[data-user-id]");
+  if (user) {
+    $("#counterparty-id").value = user.dataset.userId;
+    $("#user-selected").hidden = false;
+    $("#user-selected").textContent = user.dataset.userLabel;
+    $("#user-results").innerHTML = "";
+    return;
+  }
+  const b = e.target.closest("[data-action]");
+  if (!b) return;
+  try {
+    await handle(b.dataset.action, b.dataset.id);
+  } catch (err) {
+    toast(err.message);
+  }
+});
+window.addEventListener("hashchange", () => {
+  const tab = location.hash.slice(1);
+  if (state.overview && state.tab !== tab) void nav(tab);
+});
+void refresh();
+setInterval(async () => {
+  if (!state.overview || document.hidden || $("#dialog").open || polling)
+    return;
+  polling = true;
+  try {
+    state.overview = await api("/api/overview");
+    if (["overview", "agents"].includes(state.tab)) render();
+    else if (!$("#settings-form")) await loadRecords();
+    const live = state.overview.workers.some(
+      (w) =>
+        w.status !== "stopped" &&
+        Date.now() - Date.parse(w.heartbeat_at) < 120000,
+    );
+    const label = $(".live");
+    if (label)
+      label.innerHTML = `<i class="dot ${live && !state.overview.settings.paused ? "" : "off"}"></i>${state.overview.settings.paused ? "System paused" : live ? "Worker connected" : "Worker offline"}`;
+  } catch {
+  } finally {
+    polling = false;
+  }
+}, 15000);

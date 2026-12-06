@@ -179,6 +179,11 @@ const NAV: Record<
     items: [
       { label: "Overview & settings", href: "/admin", icon: Settings },
       { label: "Partner listings", href: "/admin/partners", icon: Building2 },
+      {
+        label: "Agent operations",
+        href: "/admin/agents",
+        icon: LayoutDashboard,
+      },
       { label: "Cases", href: "/admin/operations", icon: FileText },
       {
         label: "Appointments",

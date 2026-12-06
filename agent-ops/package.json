@@ -1,0 +1,29 @@
+{
+  "name": "medbridge-agent-operations",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.mjs",
+    "worker": "node --env-file-if-exists=.env src/worker.mjs",
+    "worker:once": "node --env-file-if-exists=.env src/worker.mjs --once",
+    "test": "node --test test/*.test.mjs",
+    "check": "node scripts/check.mjs",
+    "verify": "node --env-file-if-exists=.env scripts/verify.mjs",
+    "assets": "node scripts/assets.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "cheerio": "^1.1.2",
+    "ipaddr.js": "^2.2.0",
+    "nodemailer": "^10.0.0",
+    "robots-parser": "^3.0.1",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}

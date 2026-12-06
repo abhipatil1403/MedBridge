@@ -27,6 +27,7 @@ const COLUMNS = [
     links: [
       ["Case tracker", "/patient/cases"],
       ["Partner with us", "/partner-with-us"],
+      ["Care insights", "/insights"],
       ["Sign in", "/login"],
       ["Contact care team", "/#ai-assistant"],
     ],

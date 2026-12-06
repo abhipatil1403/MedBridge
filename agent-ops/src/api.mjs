@@ -1,0 +1,559 @@
+import { z } from "zod";
+import { value, iso } from "./config.mjs";
+import {
+  uuid,
+  hash,
+  sourcePolicy,
+  contactSchema,
+  campaignSchema,
+  briefSchema,
+  ledgerSchema,
+  qualityCheck,
+} from "./policy.mjs";
+import { DEFAULT_SOURCES } from "./sources.mjs";
+import { currentActionContext } from "./actions.mjs";
+const TABLES = {
+  agents: "agent_ops_agents",
+  jobs: "agent_ops_jobs",
+  actions: "agent_ops_actions",
+  findings: "agent_ops_findings",
+  sources: "agent_ops_sources",
+  evidence: "agent_ops_evidence",
+  contacts: "agent_ops_contacts",
+  campaigns: "agent_ops_campaigns",
+  briefs: "agent_ops_briefs",
+  ledger: "agent_ops_ledger",
+  publications: "agent_ops_publications",
+  audit: "agent_ops_audit",
+};
+const orderFor = {
+  agents: "priority",
+  jobs: "created_at",
+  actions: "created_at",
+  findings: "priority",
+  sources: "created_at",
+  evidence: "fetched_at",
+  contacts: "created_at",
+  campaigns: "priority",
+  briefs: "priority",
+  ledger: "due_at",
+  publications: "published_at",
+  audit: "created_at",
+};
+const selectFor = {
+  contacts:
+    "id,name,organization,email,kind,country,language,permission_reference,outreach_allowed,suppressed_at,created_at",
+};
+async function audit(db, actor, event, id, details = {}) {
+  value(
+    await db
+      .from("agent_ops_audit")
+      .insert({
+        actor_id: actor.id,
+        event,
+        entity_id: String(id || ""),
+        details,
+      }),
+  );
+}
+export async function records(db, url) {
+  const type = url.searchParams.get("type");
+  if (!TABLES[type]) throw Error("Choose a valid collection");
+  const page = Math.max(
+    0,
+    Math.min(1000, Number(url.searchParams.get("page")) || 0),
+  );
+  let q = db
+    .from(TABLES[type])
+    .select(selectFor[type] || "*", { count: "exact" })
+    .order(orderFor[type], { ascending: type === "ledger" });
+  const state = url.searchParams.get("status");
+  if (
+    state &&
+    [
+      "jobs",
+      "actions",
+      "findings",
+      "evidence",
+      "briefs",
+      "ledger",
+      "campaigns",
+    ].includes(type)
+  )
+    q = q.eq(
+      type === "findings"
+        ? "state"
+        : type === "evidence"
+          ? "review_status"
+          : "status",
+      state,
+    );
+  const agent = url.searchParams.get("agent");
+  if (agent && ["jobs", "actions", "findings"].includes(type))
+    q = q.eq("agent_id", agent);
+  const result = await q.range(page * 50, page * 50 + 49);
+  value(result);
+  return { records: result.data, count: result.count, page, page_size: 50 };
+}
+export async function overview(db, config, actor) {
+  const results = await Promise.all([
+    db
+      .from("agent_ops_agents")
+      .select("*")
+      .order("priority", { ascending: false }),
+    db
+      .from("agent_ops_workers")
+      .select("*")
+      .order("heartbeat_at", { ascending: false })
+      .limit(20),
+    db.from("agent_ops_settings").select("*").single(),
+    db
+      .from("agent_ops_jobs")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "queued"),
+    db
+      .from("agent_ops_jobs")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "running"),
+    db
+      .from("agent_ops_jobs")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "failed"),
+    db
+      .from("agent_ops_actions")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "proposed"),
+    db
+      .from("agent_ops_findings")
+      .select("id", { count: "exact", head: true })
+      .eq("state", "open")
+      .gte("priority", 85),
+    db
+      .from("agent_ops_evidence")
+      .select("id", { count: "exact", head: true })
+      .eq("review_status", "pending"),
+    db
+      .from("agent_ops_jobs")
+      .select(
+        "id,agent_id,status,attempts,created_at,started_at,finished_at,error_code,summary",
+      )
+      .order("created_at", { ascending: false })
+      .limit(20),
+    db.from("agent_ops_usage").select("*").eq("day", iso().slice(0, 10)),
+  ]);
+  results.forEach(value);
+  return {
+    actor: { id: actor.id, name: actor.full_name },
+    agents: results[0].data,
+    workers: results[1].data,
+    settings: results[2].data,
+    counts: {
+      queued: results[3].count,
+      running: results[4].count,
+      failed: results[5].count,
+      review: results[6].count,
+      urgent: results[7].count,
+      evidence: results[8].count,
+    },
+    recent_runs: results[9].data,
+    usage: results[10].data,
+    readiness: {
+      model: !!process.env.GROQ_API_KEY,
+      email:
+        config.emailEnabled &&
+        !!process.env.SMTP_USER &&
+        !!process.env.SMTP_APP_PASSWORD,
+      gateway:
+        !!process.env.RAZORPAY_KEY_ID && !!process.env.RAZORPAY_KEY_SECRET,
+      portal: config.portalUrl,
+      app: config.appUrl,
+    },
+  };
+}
+export async function mutate(db, config, actor, path, b) {
+  if (path === "/api/settings") {
+    const input = z
+      .object({
+        paused: z.boolean(),
+        model_tokens_per_day: z.number().int().min(0).max(1000000),
+        emails_per_day: z.number().int().min(0).max(200),
+      })
+      .parse(b);
+    value(
+      await db
+        .from("agent_ops_settings")
+        .update({ ...input, updated_at: iso() })
+        .eq("id", true),
+    );
+    await audit(db, actor, "settings_updated", "global", input);
+    return { saved: true };
+  }
+  if (path === "/api/agents") {
+    const input = z
+      .object({
+        id: z.string().max(40),
+        enabled: z.boolean(),
+        interval_seconds: z.number().int().min(300).max(604800),
+        priority: z.number().int().min(1).max(100),
+      })
+      .parse(b);
+    const old = value(
+      await db
+        .from("agent_ops_agents")
+        .select("version")
+        .eq("id", input.id)
+        .single(),
+    );
+    const { id, ...update } = input;
+    value(
+      await db
+        .from("agent_ops_agents")
+        .update({ ...update, version: old.version + 1, updated_at: iso() })
+        .eq("id", id),
+    );
+    await audit(db, actor, "agent_configured", id, update);
+    return { saved: true };
+  }
+  if (path === "/api/run") {
+    const id = z.string().max(40).parse(b.agent_id),
+      agent = value(
+        await db.from("agent_ops_agents").select("*").eq("id", id).single(),
+      );
+    if (!agent.enabled) throw Error("Enable this agent before running it");
+    const settings = value(
+      await db.from("agent_ops_settings").select("paused").single(),
+    );
+    if (settings.paused) throw Error("Resume the system before starting a run");
+    const queued = await db
+      .from("agent_ops_jobs")
+      .select("id", { count: "exact", head: true })
+      .eq("agent_id", id)
+      .in("status", ["queued", "running"]);
+    value(queued);
+    if (queued.count >= 3)
+      throw Error("This agent already has work queued or running");
+    value(
+      await db
+        .from("agent_ops_jobs")
+        .insert({
+          agent_id: id,
+          dedupe_key: "manual:" + crypto.randomUUID(),
+          priority: agent.priority,
+          max_attempts: agent.max_attempts,
+        }),
+    );
+    await audit(db, actor, "agent_queued", id);
+    return { queued: true };
+  }
+  if (path === "/api/jobs") {
+    const id = uuid.parse(b.id),
+      action = z.enum(["retry", "cancel"]).parse(b.action),
+      job = value(
+        await db.from("agent_ops_jobs").select("*").eq("id", id).single(),
+      );
+    if (action === "retry" && job.status !== "failed")
+      throw Error("Only failed runs can be retried");
+    if (action === "cancel" && job.status !== "queued")
+      throw Error(
+        "Only queued runs can be cancelled; pause agents to prevent more work",
+      );
+    value(
+      await db
+        .from("agent_ops_jobs")
+        .update(
+          action === "retry"
+            ? {
+                status: "queued",
+                attempts: 0,
+                available_at: iso(),
+                error_code: null,
+                finished_at: null,
+              }
+            : { status: "cancelled", finished_at: iso() },
+        )
+        .eq("id", id)
+        .eq("status", job.status),
+    );
+    await audit(db, actor, "job_" + action, id);
+    return { saved: true };
+  }
+  if (path === "/api/actions") {
+    const id = uuid.parse(b.id),
+      action = z
+        .enum(["approve", "reject", "edit", "resolve_unknown"])
+        .parse(b.action),
+      current = value(
+        await db.from("agent_ops_actions").select("*").eq("id", id).single(),
+      );
+    if (action === "resolve_unknown") {
+      if (current.status !== "unknown")
+        throw Error("Only uncertain deliveries can be reconciled");
+      const outcome = z.enum(["delivered", "not_delivered"]).parse(b.outcome),
+        note = z.string().min(20).max(1000).parse(b.note);
+      value(
+        await db
+          .from("agent_ops_actions")
+          .update({
+            status: outcome === "delivered" ? "succeeded" : "failed",
+            result: { manual_reconciliation: true, outcome, note },
+            reviewed_by: actor.id,
+            finished_at: iso(),
+          })
+          .eq("id", id)
+          .eq("status", "unknown"),
+      );
+      await audit(db, actor, "delivery_reconciled", id, { outcome, note });
+      return { saved: true };
+    }
+    if (action === "edit") {
+      if (current.status !== "proposed")
+        throw Error("Only unreviewed drafts can be edited");
+      const edit = z
+        .object({
+          body: z.string().min(30).max(14000),
+          subject: z.string().max(160).optional(),
+          title: z.string().max(160).optional(),
+          summary: z.string().max(300).optional(),
+          language: z.string().min(2).max(50).optional(),
+        })
+        .parse(b.edit);
+      const revision = z.number().int().positive().parse(b.revision);
+      if (revision !== current.revision)
+        throw Error("This draft changed. Reload it before editing.");
+      const payload = { ...current.payload, ...edit };
+      const updated = value(
+        await db
+          .from("agent_ops_actions")
+          .update({
+            payload,
+            quality: qualityCheck(current.kind, payload),
+            revision: revision + 1,
+            reviewed_by: null,
+            reviewed_at: null,
+          })
+          .eq("id", id)
+          .eq("status", "proposed")
+          .eq("revision", revision)
+          .select("id"),
+      );
+      if (!updated.length)
+        throw Error("This draft changed. Reload before editing.");
+      await audit(db, actor, "draft_edited", id, {
+        content_hash: hash(payload),
+      });
+      return { saved: true };
+    }
+    if (action === "approve") {
+      await currentActionContext(db, current, config);
+      if (!qualityCheck(current.kind, current.payload).pass)
+        throw Error("Resolve quality issues before approving");
+      if (current.kind === "email" && !config.emailEnabled)
+        throw Error(
+          "Email delivery is disabled in the worker configuration. Enable it only after reviewing sender and campaign rules.",
+        );
+    }
+    const result = value(
+      await db.rpc("mb_agent_review", {
+        p_actor: actor.id,
+        p_id: id,
+        p_decision: action === "approve" ? "approved" : "rejected",
+        p_expected_revision: z.number().int().positive().parse(b.revision),
+        p_note: String(b.note || "").slice(0, 1000),
+      }),
+    );
+    return { action: result };
+  }
+  if (path === "/api/findings") {
+    const id = uuid.parse(b.id),
+      state = z.enum(["open", "resolved", "muted"]).parse(b.state);
+    value(
+      await db
+        .from("agent_ops_findings")
+        .update({ state, owner_id: actor.id })
+        .eq("id", id),
+    );
+    await audit(db, actor, "finding_" + state, id);
+    return { saved: true };
+  }
+  if (path === "/api/sources/defaults") {
+    if (b.reviewed !== true)
+      throw Error("Review the API permission references before adding sources");
+    let added = 0;
+    for (const source of DEFAULT_SOURCES) {
+      const existing = value(
+        await db
+          .from("agent_ops_sources")
+          .select("id")
+          .eq("url", source.url)
+          .maybeSingle(),
+      );
+      if (existing) continue;
+      const input = sourcePolicy(
+        { ...source, terms_reviewed_at: iso() },
+        config.allowedHosts,
+      );
+      value(await db.from("agent_ops_sources").insert(input));
+      added++;
+    }
+    await audit(db, actor, "default_sources_reviewed", "sources", { added });
+    return { saved: true, added };
+  }
+  if (path === "/api/sources") {
+    if (b.action === "toggle") {
+      const id = uuid.parse(b.id);
+      value(
+        await db
+          .from("agent_ops_sources")
+          .update({ enabled: z.boolean().parse(b.enabled) })
+          .eq("id", id),
+      );
+      await audit(db, actor, "source_toggled", id);
+      return { saved: true };
+    }
+    const input = sourcePolicy(b, config.allowedHosts);
+    const result = value(
+      await db.from("agent_ops_sources").insert(input).select("id").single(),
+    );
+    await audit(db, actor, "source_registered", result.id, {
+      host: new URL(input.url).hostname,
+    });
+    return result;
+  }
+  if (path === "/api/evidence") {
+    const id = uuid.parse(b.id),
+      status = z.enum(["accepted", "rejected"]).parse(b.status);
+    value(
+      await db
+        .from("agent_ops_evidence")
+        .update({ review_status: status, reviewed_by: actor.id })
+        .eq("id", id),
+    );
+    await audit(db, actor, "evidence_" + status, id);
+    return { saved: true };
+  }
+  if (path === "/api/contacts") {
+    if (b.action === "suppress") {
+      const id = uuid.parse(b.id);
+      value(
+        await db
+          .from("agent_ops_contacts")
+          .update({ outreach_allowed: false, suppressed_at: iso() })
+          .eq("id", id),
+      );
+      await audit(db, actor, "contact_suppressed", id);
+      return { saved: true };
+    }
+    const input = contactSchema.parse(b);
+    const result = value(
+      await db.from("agent_ops_contacts").insert(input).select("id").single(),
+    );
+    await audit(db, actor, "contact_added", result.id, {
+      outreach_allowed: input.outreach_allowed,
+    });
+    return result;
+  }
+  if (path === "/api/campaigns") {
+    if (b.id) {
+      const id = uuid.parse(b.id),
+        status = z.enum(["active", "paused", "completed"]).parse(b.status);
+      value(
+        await db
+          .from("agent_ops_campaigns")
+          .update({ status, updated_at: iso() })
+          .eq("id", id),
+      );
+      await audit(db, actor, "campaign_" + status, id);
+      return { saved: true };
+    }
+    const input = campaignSchema.parse(b),
+      result = value(
+        await db
+          .from("agent_ops_campaigns")
+          .insert(input)
+          .select("id")
+          .single(),
+      );
+    await audit(db, actor, "campaign_created", result.id);
+    return result;
+  }
+  if (path === "/api/briefs") {
+    const input = briefSchema.parse(b);
+    const evidence = value(
+      await db
+        .from("agent_ops_evidence")
+        .select("id")
+        .in("id", input.evidence_ids)
+        .eq("review_status", "accepted"),
+    );
+    if (evidence.length !== input.evidence_ids.length)
+      throw Error("Use accepted source evidence only");
+    const result = value(
+      await db.from("agent_ops_briefs").insert(input).select("id").single(),
+    );
+    await audit(db, actor, "content_brief_created", result.id);
+    return result;
+  }
+  if (path === "/api/ledger") {
+    if (b.id) {
+      const id = uuid.parse(b.id),
+        status = z.enum(["paid", "cancelled"]).parse(b.status),
+        note = z.string().min(10).max(1000).parse(b.note);
+      value(
+        await db
+          .from("agent_ops_ledger")
+          .update({ status, updated_at: iso() })
+          .eq("id", id)
+          .eq("status", "open"),
+      );
+      await audit(db, actor, "ledger_" + status, id, { note });
+      return { saved: true };
+    }
+    const input = ledgerSchema.parse(b);
+    const counterparty = value(
+      await db
+        .from("user_profiles")
+        .select("id,is_active,role")
+        .eq("id", input.counterparty_id)
+        .maybeSingle(),
+    );
+    if (!counterparty?.is_active)
+      throw Error("Choose an active portal counterparty");
+    if (input.case_id) {
+      const c = value(
+        await db
+          .from("cases")
+          .select("patient_id,shortlisted_hospital_ids")
+          .eq("id", input.case_id)
+          .maybeSingle(),
+      );
+      if (!c) throw Error("Case unavailable");
+      if (counterparty.role === "patient" && c.patient_id !== counterparty.id)
+        throw Error("Patient does not own this case");
+    }
+    const result = value(
+      await db
+        .from("agent_ops_ledger")
+        .insert({ ...input, created_by: actor.id })
+        .select("id")
+        .single(),
+    );
+    await audit(db, actor, "obligation_recorded", result.id, {
+      direction: input.direction,
+      currency: input.currency,
+      amount_minor: input.amount_minor,
+    });
+    return result;
+  }
+  if (path === "/api/publications") {
+    const id = uuid.parse(b.id);
+    value(
+      await db
+        .from("agent_ops_publications")
+        .update({ status: "withdrawn" })
+        .eq("id", id),
+    );
+    await audit(db, actor, "publication_withdrawn", id);
+    return { saved: true };
+  }
+  throw Object.assign(Error("Action unavailable"), { status: 404 });
+}
