@@ -76,7 +76,7 @@ export function SearchableSelect({
             }
           }}
         >
-          <label className="mb-2 flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2">
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2">
             <Search size={16} />
             <input
               ref={input}
@@ -96,7 +96,7 @@ export function SearchableSelect({
                 }
               }}
             />
-          </label>
+          </div>
           <div
             id={id + "-options"}
             role="listbox"

@@ -4,9 +4,19 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ProfileSettings } from "../src/app/profile/profile-settings";
 import { CurrencyProvider } from "../src/context/currency-context";
+import { TimezoneSelect } from "../src/components/country-fields";
 import { loadPatientExport } from "../src/lib/patient-data-export";
 import type { UserProfile } from "../src/types/database";
 Object.assign(globalThis, { React });
+test("the timezone selector displays valid browser aliases instead of an empty placeholder", () => {
+  for (const timezone of ["Asia/Calcutta", "US/Eastern", "Europe/Kiev"]) {
+    const html = renderToStaticMarkup(
+      <TimezoneSelect value={timezone} onChange={() => {}} />,
+    );
+    assert.match(html, new RegExp(timezone));
+    assert.doesNotMatch(html, /Choose your timezone/);
+  }
+});
 const patient: UserProfile = {
   id: "patient-a",
   full_name: "Account Holder",

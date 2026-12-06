@@ -155,7 +155,7 @@ export default function Page() {
           </div>
           <label className="auth-half block text-sm">
             Phone number
-            <div className="mt-2 grid grid-cols-[120px_1fr] gap-2">
+            <div className="mt-2 grid grid-cols-[96px_minmax(0,1fr)] gap-2">
               <SearchableSelect
                 label="Calling code"
                 value={phoneCountry}
@@ -179,7 +179,7 @@ export default function Page() {
                 className="editorial-field"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="Phone number"
+                placeholder="Number"
                 readOnly={busy}
               />
             </div>

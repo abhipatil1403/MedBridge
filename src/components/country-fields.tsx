@@ -4,6 +4,7 @@ import {
   TIMEZONES,
   browserTimezone,
   countryFor,
+  validTimezone,
 } from "@/lib/geography";
 import { SearchableSelect } from "./searchable-select";
 export function CountrySelect({
@@ -50,10 +51,14 @@ export function TimezoneSelect({
       value={value}
       onChange={onChange}
       placeholder="Choose your timezone"
-      options={TIMEZONES.map((z) => ({
-        value: z,
-        label: z.replaceAll("_", " "),
-      }))}
+      options={[
+        ...new Set([...(validTimezone(value) ? [value] : []), ...TIMEZONES]),
+      ]
+        .sort()
+        .map((z) => ({
+          value: z,
+          label: z.replaceAll("_", " "),
+        }))}
     />
   );
 }
