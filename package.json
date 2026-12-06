@@ -17,13 +17,17 @@
     "consultations:prepare-reminders": "node scripts/prepare-consultation-reminders.mjs"
   },
   "dependencies": {
+    "@js-temporal/polyfill": "^0.5.1",
     "@livekit/components-react": "^2.9.26",
+    "@rapideditor/country-coder": "^6.0.0",
     "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.49.1",
     "@tailwindcss/postcss": "^4.0.9",
+    "countries-and-timezones": "^3.11.0",
     "csv-parse": "7.0.3",
     "dotenv": "^16.4.7",
     "groq-sdk": "^0.15.0",
+    "libphonenumber-js": "^1.13.18",
     "livekit-client": "^2.26.2",
     "livekit-server-sdk": "^2.20.1",
     "lucide-react": "^0.475.0",
@@ -33,7 +37,8 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwindcss": "^4.0.9",
-    "tesseract.js": "6.0.1"
+    "tesseract.js": "6.0.1",
+    "world-countries": "^5.1.0"
   },
   "devDependencies": {
     "@types/node": "^22.13.5",

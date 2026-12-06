@@ -2,6 +2,8 @@
 import { TranslatedText, LocalizedInput } from "@/components/translated-text";
 import { useEffect, useState } from "react";
 import { QuoteButton } from "./provider-detail";
+import { CountrySelect } from "./country-fields";
+import { countryFor } from "@/lib/geography";
 const countries = [
   "United Arab Emirates",
   "Saudi Arabia",
@@ -82,18 +84,19 @@ export function VisaChecklist() {
       <aside className="space-y-6">
         <label className="block text-sm">
           <TranslatedText text={"Passport country"} />
-          <select
-            className="editorial-field mt-2"
-            value={country}
-            onChange={(e) => {
-              setCountry(e.target.value);
-              setChecked((v) => v.filter((x) => x !== "eligibility"));
-            }}
-          >
-            {countries.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
+          <div className="mt-2">
+            <CountrySelect
+              value={country}
+              onChange={(code) => {
+                setCountry(countryFor(code)?.name || code);
+                setChecked((v) => v.filter((x) => x !== "eligibility"));
+              }}
+            />
+          </div>
+          <p className="mt-2 text-xs leading-6 text-slate-500">
+            Choose the country that issued your passport. Your current location
+            or country of residence does not establish your nationality.
+          </p>
         </label>
         <label className="block text-sm">
           <TranslatedText text={"Medical visa category"} />

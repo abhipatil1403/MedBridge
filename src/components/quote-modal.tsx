@@ -9,6 +9,8 @@ import Link from "@/components/workspace-link";
 import { submitInquiry } from "@/lib/report-upload";
 import { EditorialDialog } from "./editorial-dialog";
 import { usePathname } from "next/navigation";
+import { CountrySelect } from "./country-fields";
+import { ReportPicker } from "./report-picker";
 import {
   clearPortalActionHash,
   portalActionFromHash,
@@ -32,8 +34,18 @@ export function QuoteModal(props: QuoteModalProps) {
   const [error, setError] = useState("");
   const [created, setCreated] = useState<any>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const [patientCountry, setPatientCountry] = useState(""),
+    [patientProfile, setPatientProfile] = useState<any>(null),
+    [condition, setCondition] = useState(""),
+    [vaultIds, setVaultIds] = useState<string[]>([]),
+    [saveToVault, setSaveToVault] = useState(false);
   useEffect(() => {
     if (!open || created) return;
+    setPatientProfile(null);
+    setPatientCountry("");
+    setVaultIds([]);
+    setSaveToVault(false);
+    setCondition(target.procedure || "");
     const controller = new AbortController();
     fetch("/api/auth/current-user", { signal: controller.signal })
       .then((response) => (response.ok ? response.json() : null))
@@ -41,6 +53,8 @@ export function QuoteModal(props: QuoteModalProps) {
         if (data?.profile?.role !== "patient" || controller.signal.aborted)
           return;
         const profile = data.profile;
+        setPatientProfile(profile);
+        setPatientCountry(profile.country_code || profile.country || "");
         for (const [name, value] of Object.entries({
           patientName: profile.full_name,
           patientEmail: profile.email,
@@ -175,6 +189,8 @@ export function QuoteModal(props: QuoteModalProps) {
             setBusy(true);
             setError("");
             const data = new FormData(e.currentTarget);
+            data.set("vaultIds", JSON.stringify(vaultIds));
+            data.set("saveToVault", saveToVault ? "yes" : "no");
             for (const [key, value] of Object.entries({
               procedureName: target.procedure,
               targetSpecialty: target.specialty,
@@ -231,18 +247,21 @@ export function QuoteModal(props: QuoteModalProps) {
                 type={f.type}
                 autoComplete={f.auto}
                 required
+                readOnly={!!patientProfile}
                 className="mt-2 w-full rounded-lg border border-slate-200/80 px-3 py-3 text-base"
               />
             </label>
           ))}
           <label className="inquiry-half block text-sm font-medium text-slate-700">
             <TranslatedText text={"Country"} />
-            <LocalizedInput
-              name="patientCountry"
-              autoComplete="country-name"
-              required
-              className="mt-2 w-full rounded-lg border border-slate-200/80 px-3 py-3 text-base"
-            />
+            <div className="mt-2">
+              <CountrySelect
+                name="patientCountry"
+                value={patientCountry}
+                onChange={setPatientCountry}
+                disabled={!!patientProfile}
+              />
+            </div>
           </label>
           <label className="block text-sm font-medium text-slate-700">
             <TranslatedText text={"Treatment or question"} />
@@ -252,20 +271,19 @@ export function QuoteModal(props: QuoteModalProps) {
               required
               className="mt-2 w-full rounded-lg border border-slate-200/80 px-3 py-3 text-base"
               defaultValue={target.procedure || ""}
+              onChange={(e) => setCondition(e.target.value)}
             />
           </label>
-          <label className="block text-sm font-medium text-slate-700">
-            <TranslatedText text={"Reports"} />{" "}
-            <span className="font-normal text-slate-400">
-              <TranslatedText text={"(optional, up to 20 MB)"} />
-            </span>
-            <LocalizedInput
-              type="file"
-              name="file"
-              accept=".pdf,.png,.jpg,.jpeg,.txt"
-              className="mt-2 block w-full text-sm"
-            />
-          </label>
+          <ReportPicker
+            condition={[target.procedure, target.specialty, condition].join(
+              " ",
+            )}
+            onFile={() => {}}
+            selected={vaultIds}
+            onSelect={setVaultIds}
+            saveNew={saveToVault}
+            onSaveNew={setSaveToVault}
+          />
           <button
             disabled={busy}
             className="w-full rounded-full bg-[#0B5C4C] px-6 py-3 text-base font-medium text-white disabled:opacity-50"

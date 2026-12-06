@@ -24,10 +24,12 @@ const LINKS = [
   ["Specialists", "/doctors"],
   ["Cost Calculator", "/cost-comparison"],
   ["Visa & Travel", "/medical-visa"],
+  ["Partner with us", "/partner-with-us"],
 ];
 export function Navbar() {
   const pathname = usePathname();
   if (
+    pathname.startsWith("/profile/reports") ||
     /^\/(ai|consultations|patient|ops|provider|compliance|partner|admin|portal)(?:\/|$)/.test(
       pathname,
     )
@@ -130,14 +132,22 @@ function PublicNavbar() {
                   : "text-slate-600")
               }
             >
-              {label === "Cost Calculator" || label === "Visa & Travel" ? (
+              {label === "Cost Calculator" ||
+              label === "Visa & Travel" ||
+              label === "Partner with us" ? (
                 <>
                   <span className="public-nav-full">
                     <TranslatedText text={label} />
                   </span>
                   <span className="public-nav-short">
                     <TranslatedText
-                      text={label === "Cost Calculator" ? "Costs" : "Visa"}
+                      text={
+                        label === "Cost Calculator"
+                          ? "Costs"
+                          : label === "Partner with us"
+                            ? "Partners"
+                            : "Visa"
+                      }
                     />
                   </span>
                 </>

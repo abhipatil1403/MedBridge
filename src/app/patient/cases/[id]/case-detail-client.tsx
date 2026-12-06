@@ -1,5 +1,7 @@
 "use client";
 import { RecoveryCheckins } from "@/components/recovery-checkins";
+import { CaseReportReuse } from "@/components/case-report-reuse";
+import { formatZonedTime, browserTimezone } from "@/lib/geography";
 import { useWorkspaceTab } from "@/hooks/use-workspace-tab";
 import { uploadReport, responseJson } from "@/lib/report-upload";
 import { EditorialDialog } from "@/components/editorial-dialog";
@@ -129,6 +131,12 @@ export function CaseDetailClient({
     "overview",
   );
   const [currentCase, setCurrentCase] = useState<Case>(initialCase);
+  const [patientZone, setPatientZone] = useState(
+    initialCase.patient?.timezone || "UTC",
+  );
+  useEffect(() => {
+    setPatientZone(currentCase.patient?.timezone || browserTimezone());
+  }, [currentCase.patient?.timezone]);
   const [quotes, setQuotes] = useState<Quote[]>(initialQuotes);
   const [teleconsultations, setTeleconsultations] = useState<
     Teleconsultation[]
@@ -1072,7 +1080,7 @@ export function CaseDetailClient({
                     <h3>{tc.doctor?.full_name || "Specialist consultation"}</h3>
                     <p>
                       {tc.confirmed_slot
-                        ? new Date(tc.confirmed_slot).toLocaleString()
+                        ? formatZonedTime(tc.confirmed_slot, patientZone)
                         : "Waiting for your specialist to confirm a time"}
                     </p>
                     <p className="ai-small">
@@ -1128,6 +1136,13 @@ export function CaseDetailClient({
                   </button>
                 </div>
 
+                <CaseReportReuse
+                  caseId={currentCase.id}
+                  condition={[
+                    currentCase.target_specialty,
+                    currentCase.condition_summary,
+                  ].join(" ")}
+                />
                 {currentCase.visa_letter_url &&
                   currentCase.visa_invitation_status === "issued" && (
                     <a
@@ -1647,7 +1662,9 @@ export function CaseDetailClient({
                           <p className="text-slate-400 text-sm">
                             Scheduled:{" "}
                             {t.scheduled_at
-                              ? new Date(t.scheduled_at).toUTCString()
+                              ? formatZonedTime(t.scheduled_at, patientZone) +
+                                " / India: " +
+                                formatZonedTime(t.scheduled_at, "Asia/Kolkata")
                               : "To be scheduled"}{" "}
                             · Language: {t.language_required}
                           </p>

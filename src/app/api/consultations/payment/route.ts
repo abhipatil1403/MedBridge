@@ -7,7 +7,7 @@ import {
   consultFailure,
   db,
 } from "@/lib/consultations";
-import { ConsultationError, moneyInr } from "@/lib/consultation-policy";
+import { ConsultationError } from "@/lib/consultation-policy";
 import {
   razorpayConfig,
   razorpayRequest,
@@ -15,6 +15,16 @@ import {
   captureAndSave,
 } from "@/lib/razorpay";
 import { GET as fx } from "@/app/api/fx-rates/route";
+import {
+  checkoutAmount,
+  enabledCheckoutCurrencies,
+} from "@/lib/checkout-currency";
+export async function GET() {
+  return NextResponse.json(
+    { currencies: enabledCheckoutCurrencies() },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}
 export async function POST(req: NextRequest) {
   let creating: string | undefined;
   try {
@@ -96,15 +106,19 @@ export async function POST(req: NextRequest) {
         "The payment exchange rate is temporarily unavailable. Please try again shortly.",
         503,
       );
-    const amount = moneyInr(c.fee_usd, rates.rates.INR);
+    const requested = typeof b.currency === "string" ? b.currency : "INR";
+    const currency = enabledCheckoutCurrencies().includes(requested)
+      ? requested
+      : "INR";
+    const amount = checkoutAmount(c.fee_usd, rates.rates[currency]);
     const id = crypto.randomUUID();
     const inserted = await db.from("consultation_payments").insert({
       id,
       consultation_id: c.id,
       patient_id: a.id,
       amount,
-      currency: "INR",
-      fx_rate: rates.rates.INR,
+      currency,
+      fx_rate: rates.rates[currency],
       key_id: config.key,
       schedule_version: c.schedule_version,
       lease_until: new Date(Date.now() + 20 * 60_000).toISOString(),
@@ -117,7 +131,7 @@ export async function POST(req: NextRequest) {
     creating = id;
     const order = await razorpayRequest("/orders", {
       amount,
-      currency: "INR",
+      currency,
       receipt: id,
       notes: {
         consultation_id: c.id,
@@ -138,7 +152,7 @@ export async function POST(req: NextRequest) {
       orderId: order.id,
       key: config.key,
       amount,
-      currency: "INR",
+      currency,
       appointmentId: c.id,
     });
   } catch (e) {

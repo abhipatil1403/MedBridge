@@ -37,6 +37,12 @@ export async function GET() {
         .from("recovery_checkins")
         .select("*")
         .eq("patient_id", actor.id),
+      supabaseAdmin
+        .from("patient_vault_documents")
+        .select(
+          "id,file_name,label,group_name,tags,description,file_size,created_at",
+        )
+        .eq("owner_id", actor.id),
     ]);
     if (extra.some((r) => r.error))
       throw Error("Your assistant records could not be exported.");
@@ -45,6 +51,7 @@ export async function GET() {
       assistant_messages: extra[1].data,
       care_team_requests: extra[2].data,
       recovery_checkins: extra[3].data,
+      private_report_vault: extra[4].data,
     });
     await logAuditEvent({
       actorId: actor.id,

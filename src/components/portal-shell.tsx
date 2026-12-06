@@ -54,6 +54,7 @@ const NAV: Record<
     home: "/patient/cases",
     items: [
       { label: "My cases", href: "/patient/cases", icon: FileText },
+      { label: "My report vault", href: "/profile/reports", icon: FileText },
       {
         label: "Appointments",
         href: "/patient/tools/appointments",
@@ -155,7 +156,16 @@ const NAV: Record<
     title: "Transport",
     home: "/partner",
     items: [
-      { label: "My assignments", href: "/partner", icon: Truck },
+      {
+        label: "My assignments",
+        href: "/partner?view=assignments",
+        icon: Truck,
+      },
+      {
+        label: "My business & services",
+        href: "/partner/services",
+        icon: Building2,
+      },
       {
         label: "Hospital locations",
         href: "/partner/tools/hospitals",
@@ -168,6 +178,7 @@ const NAV: Record<
     home: "/admin",
     items: [
       { label: "Overview & settings", href: "/admin", icon: Settings },
+      { label: "Partner listings", href: "/admin/partners", icon: Building2 },
       { label: "Cases", href: "/admin/operations", icon: FileText },
       {
         label: "Appointments",

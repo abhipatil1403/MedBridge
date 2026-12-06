@@ -6,6 +6,7 @@ import { validateReport } from "@/lib/upload-policy";
 import { extractTextFromPdf } from "@/lib/pdf-parser";
 import { redactAgentText } from "@/lib/ai-engine";
 import { staffChatDocument } from "@/lib/ai-chat-documents";
+import { shareVaultDocument } from "@/lib/patient-vault";
 export const maxDuration = 60;
 export async function GET(req: NextRequest) {
   try {
@@ -54,6 +55,66 @@ export async function POST(req: NextRequest) {
       b = await req.json();
     const s = await ownSession(actor.id, b.sessionId);
     if (actor.role !== "patient") return await staffChatDocument(actor, s, b);
+    if (b.action === "from-vault") {
+      // Check ownership before creating a case or making any copy.
+      const report = await db
+        .from("patient_vault_documents")
+        .select("id")
+        .eq("id", b.vaultId)
+        .eq("owner_id", actor.id)
+        .maybeSingle();
+      if (report.error || !report.data)
+        throw new AiError("Saved report unavailable.", 404);
+      let caseId = s.case_id;
+      if (!caseId) {
+        const created = await db.rpc("mb_ai_case", {
+          p_actor: actor.id,
+          p_session: s.id,
+          p_summary: "Saved medical reports shared for hospital review",
+          p_specialty: "General Medicine",
+          p_city: "",
+        });
+        if (created.error) throw created.error;
+        caseId = created.data.id;
+      }
+      const doc = await shareVaultDocument(actor.id, b.vaultId, caseId);
+      let text = "";
+      try {
+        if (/\.(pdf|txt)$/i.test(doc.file_name)) {
+          const file = await db.storage
+            .from(doc.storage_bucket)
+            .download(doc.storage_path);
+          if (file.data)
+            text = /\.pdf$/i.test(doc.file_name)
+              ? await extractTextFromPdf(
+                  Buffer.from(await file.data.arrayBuffer()),
+                )
+              : await file.data.text();
+        }
+      } catch {}
+      const card = {
+        type: "document",
+        id: doc.id,
+        name: doc.file_name,
+        storagePath: doc.storage_path,
+        text: redactAgentText(text.slice(0, 12000), actor.full_name),
+        notice:
+          "A copy of this selected vault report is saved in this conversation's care case. Other vault files remain private.",
+      };
+      const saved = await db
+        .from("ai_messages")
+        .insert({
+          session_id: s.id,
+          user_id: actor.id,
+          role: "user",
+          content: "Shared saved report: " + doc.file_name,
+          cards: [card],
+        })
+        .select("id,role,content,cards,activity,created_at")
+        .single();
+      if (saved.error) throw saved.error;
+      return NextResponse.json({ document: doc, message: saved.data, caseId });
+    }
     if (b.action === "prepare") {
       validateReport({ name: b.name, size: b.size });
       let caseId = s.case_id;

@@ -40,7 +40,7 @@ export const getAiActor = cache(async () => {
   const { data, error } = await db
     .from("user_profiles")
     .select(
-      "id,full_name,role,is_active,country,preferred_language,affiliated_hospital_id,affiliated_doctor_id",
+      "id,full_name,role,is_active,country,country_code,phone,email,timezone,preferred_language,preferred_currency,affiliated_hospital_id,affiliated_doctor_id",
     )
     .eq("id", user.id)
     .maybeSingle();

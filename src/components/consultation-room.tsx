@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { roomWindow } from "@/lib/consultation-client-policy";
 import { useLanguage } from "@/context/language-context";
+import { formatZonedTime, browserTimezone } from "@/lib/geography";
 const meta = (value?: string) => {
   try {
     return JSON.parse(value || "{}");
@@ -38,9 +39,11 @@ const meta = (value?: string) => {
 export function ConsultationRoom({
   appointment,
   configured,
+  viewerTimezone,
 }: {
   appointment: any;
   configured: boolean;
+  viewerTimezone?: string;
 }) {
   const { t } = useLanguage();
   const [ticket, setTicket] = useState<any>(null),
@@ -54,10 +57,10 @@ export function ConsultationRoom({
   const [clock, setClock] = useState(() => Date.now());
   const [zone, setZone] = useState("UTC");
   useEffect(() => {
-    setZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    setZone(viewerTimezone || browserTimezone());
     const timer = setInterval(() => setClock(Date.now()), 30000);
     return () => clearInterval(timer);
-  }, []);
+  }, [viewerTimezone]);
   const availability = roomWindow(appointment, clock);
   const stopPreview = () => {
     media.current?.getTracks().forEach((t) => t.stop());
@@ -175,6 +178,21 @@ export function ConsultationRoom({
                 " · " +
                 zone
               : t("The appointment time has not been confirmed.")}
+          </p>
+          <p className="text-sm">
+            Patient time:{" "}
+            {formatZonedTime(
+              appointment.starts_at,
+              appointment.patient_timezone ||
+                appointment.patient?.timezone ||
+                "UTC",
+            )}
+            <br />
+            Specialist / scheduling time:{" "}
+            {formatZonedTime(
+              appointment.starts_at,
+              appointment.timezone || "Asia/Kolkata",
+            )}
           </p>
           <div className="consult-device-choices">
             <label>

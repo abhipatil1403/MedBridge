@@ -18,7 +18,7 @@ export async function readConsultation(actor: any, id: unknown) {
   const { data, error } = await db
     .from("teleconsultations")
     .select(
-      "*,patient:user_profiles!patient_id(id,full_name,email,phone,country),doctor:doctors(id,full_name,specialty,primary_hospital_id),hospital:hospitals(id,name),case:cases(id,case_number,documents:case_documents(id,file_name,created_at))",
+      "*,patient:user_profiles!patient_id(id,full_name,email,phone,country,timezone),doctor:doctors(id,full_name,specialty,primary_hospital_id),hospital:hospitals(id,name),case:cases(id,case_number,documents:case_documents(id,file_name,created_at))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -32,7 +32,7 @@ export async function consultationList(actor: any, caseId?: string) {
   let query = db
     .from("teleconsultations")
     .select(
-      "*,patient:user_profiles!patient_id(id,full_name,email,phone,country),doctor:doctors(id,full_name,specialty),hospital:hospitals(id,name),case:cases(id,case_number)",
+      "*,patient:user_profiles!patient_id(id,full_name,email,phone,country,timezone),doctor:doctors(id,full_name,specialty),hospital:hospitals(id,name),case:cases(id,case_number)",
     )
     .order("created_at", { ascending: false })
     .limit(100);

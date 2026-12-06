@@ -126,6 +126,12 @@ export function LanguageSelector() {
               disabled={pending}
               onClick={async () => {
                 await setLanguage(l.code);
+                void fetch("/api/profile/preferences", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ language: l.code }),
+                  keepalive: true,
+                }).catch(() => {});
                 close();
               }}
             >

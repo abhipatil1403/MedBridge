@@ -4,6 +4,12 @@ import { EditorialDialog } from "@/components/editorial-dialog";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 import { responseJson } from "@/lib/http-response";
 import { PriceDisplay } from "@/components/price-display";
+import {
+  formatZonedTime,
+  localDateToUtc,
+  utcToLocalInput,
+} from "@/lib/geography";
+import { TimezoneSelect } from "@/components/country-fields";
 
 type Task = {
   id: string;
@@ -27,12 +33,15 @@ export function PartnerClient({
   canManage = false,
   partners = [],
   bookedCases = [],
+  timezone,
 }: {
   initialTasks: Task[];
   canManage?: boolean;
   partners?: Partner[];
   bookedCases?: { id: string; case_number: string }[];
+  timezone?: string | null;
 }) {
+  const [zone, setZone] = useState(timezone || "Asia/Kolkata");
   const [tasks, setTasks] = useState(initialTasks),
     [filter, setFilter] = useState("all"),
     [error, setError] = useState(""),
@@ -66,11 +75,7 @@ export function PartnerClient({
     const d = t.scheduled_at ? new Date(t.scheduled_at) : null;
     setDraft({
       partnerId: t.partner_id || "",
-      scheduledAt: d
-        ? new Date(d.getTime() - d.getTimezoneOffset() * 60000)
-            .toISOString()
-            .slice(0, 16)
-        : "",
+      scheduledAt: d ? utcToLocalInput(d.toISOString(), zone) : "",
       flightNumber: t.flight_number || "",
       terminal: t.terminal || "",
       hotel: t.hotel || "",
@@ -92,7 +97,7 @@ export function PartnerClient({
             ...draft,
             taskId: editing.id,
             scheduledAt: draft.scheduledAt
-              ? new Date(draft.scheduledAt).toISOString()
+              ? localDateToUtc(draft.scheduledAt, zone)
               : null,
           }),
         }),
@@ -291,7 +296,7 @@ export function PartnerClient({
                   <dt className="text-slate-500">Schedule</dt>
                   <dd className="mt-1">
                     {t.scheduled_at
-                      ? new Date(t.scheduled_at).toLocaleString()
+                      ? formatZonedTime(t.scheduled_at, zone)
                       : "To be scheduled"}
                   </dd>
                 </div>
@@ -420,6 +425,27 @@ export function PartnerClient({
               }
             />
           </label>
+          <div className="space-y-2 text-sm">
+            Scheduling timezone
+            <TimezoneSelect value={zone} onChange={setZone} />
+          </div>
+          {draft.scheduledAt && (
+            <p className="text-xs leading-6 text-slate-500">
+              {(() => {
+                try {
+                  return (
+                    "India time: " +
+                    formatZonedTime(
+                      localDateToUtc(draft.scheduledAt, zone),
+                      "Asia/Kolkata",
+                    )
+                  );
+                } catch (e) {
+                  return (e as Error).message;
+                }
+              })()}
+            </p>
+          )}
           {[
             ["flightNumber", "Flight number"],
             ["terminal", "Terminal"],

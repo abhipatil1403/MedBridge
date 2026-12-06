@@ -15,12 +15,20 @@ import {
 } from "lucide-react";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 import { useLanguage } from "@/context/language-context";
+import { useCurrency } from "@/context/currency-context";
 import { PriceDisplay } from "./price-display";
 import { EditorialDialog } from "./editorial-dialog";
 import { ConsultBookingModal } from "./consult-booking-modal";
 import { DocumentPreviews } from "./document-previews";
 import { OpinionBriefView } from "./opinion-brief-view";
 import { parseOpinionBrief } from "@/lib/second-opinion";
+import {
+  browserTimezone,
+  formatZonedTime,
+  localDateToUtc,
+  utcToLocalInput,
+} from "@/lib/geography";
+import { TimezoneSelect } from "./country-fields";
 import {
   mayManageConsultation,
   roomWindow,
@@ -107,9 +115,12 @@ export function ConsultationDesk({
       cancelled: "Cancelled",
     })[state] || state.replace(/_/g, " ");
   const [viewerZone, setViewerZone] = useState("UTC");
+  const [scheduleZone, setScheduleZone] = useState("Asia/Kolkata");
+  const { selectedCurrency } = useCurrency();
+  const [paymentReview, setPaymentReview] = useState<any>(null);
   useEffect(
-    () => setViewerZone(Intl.DateTimeFormat().resolvedOptions().timeZone),
-    [],
+    () => setViewerZone(actor.timezone || browserTimezone()),
+    [actor.timezone],
   );
   const displayDate = (value: string) => dateTime(value, viewerZone);
   const refresh = useCallback(async () => {
@@ -155,21 +166,32 @@ export function ConsultationDesk({
       setBusy("");
     }
   }
-  async function pay(c: any) {
+  async function pay(c: any, accepted = false) {
     setBusy(c.id);
     setError("");
     try {
-      const r = await fetch("/api/consultations/payment", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: c.id, action: "order" }),
-      });
-      const d = await r.json();
-      if (!r.ok) throw Error(d.error);
-      if (d.paid || d.status === "captured") {
-        await refresh();
+      let d = paymentReview?.order;
+      if (!accepted) {
+        const r = await fetch("/api/consultations/payment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: c.id,
+            action: "order",
+            currency: selectedCurrency,
+          }),
+        });
+        d = await r.json();
+        if (!r.ok) throw Error(d.error);
+        if (d.paid || d.status === "captured") {
+          await refresh();
+          return;
+        }
+        setPaymentReview({ appointment: c, order: d });
         return;
       }
+      if (!d || paymentReview?.appointment.id !== c.id)
+        throw Error("Review the payment amount before continuing.");
       await loadCheckout();
       await new Promise<void>((resolve, reject) => {
         let finished = false;
@@ -202,6 +224,7 @@ export function ConsultationDesk({
                   "Payment was received after the appointment changed. Your refund is pending; please contact the care team.",
                 );
               await refresh();
+              setPaymentReview(null);
               resolve();
             } catch (e) {
               reject(e);
@@ -209,6 +232,7 @@ export function ConsultationDesk({
           },
           modal: {
             ondismiss: () => {
+              setPaymentReview(null);
               if (!finished) resolve();
             },
           },
@@ -231,6 +255,55 @@ export function ConsultationDesk({
   }
   return (
     <section className="consultation-desk">
+      <EditorialDialog
+        open={!!paymentReview}
+        title="Review your payment"
+        onClose={() => !busy && setPaymentReview(null)}
+        busy={!!busy}
+      >
+        {paymentReview && (
+          <div className="space-y-5">
+            <p className="text-sm text-slate-500">
+              Specialist consultation with{" "}
+              {paymentReview.appointment.doctor?.full_name || "your specialist"}
+            </p>
+            <p className="text-3xl font-medium">
+              {new Intl.NumberFormat("en", {
+                style: "currency",
+                currency: paymentReview.order.currency,
+              }).format(paymentReview.order.amount / 100)}{" "}
+              <span className="text-sm text-slate-500">
+                {paymentReview.order.currency}
+              </span>
+            </p>
+            <p className="text-sm leading-7 text-slate-600">
+              This is the exact amount sent to Razorpay.{" "}
+              {paymentReview.order.currency === "INR"
+                ? "Your card issuer may convert this INR charge into your card's billing currency and apply its own exchange rate or fees. Eligible international cards can pay when cross-border payments are supported."
+                : "Your card issuer may apply conversion or international transaction fees if your card bills in another currency."}
+            </p>
+            {selectedCurrency !== paymentReview.order.currency && (
+              <p className="rounded-xl bg-[#f2f6f3] p-3 text-sm text-slate-600">
+                Your display preference is {selectedCurrency}. This checkout
+                uses {paymentReview.order.currency}; the amount above is what
+                you will authorize.
+              </p>
+            )}
+            {error && (
+              <p role="alert" className="text-sm text-rose-700">
+                {error}
+              </p>
+            )}
+            <button
+              className="editorial-button w-full"
+              disabled={!!busy}
+              onClick={() => void pay(paymentReview.appointment, true)}
+            >
+              {busy ? "Opening checkout…" : "Continue to secure checkout"}
+            </button>
+          </div>
+        )}
+      </EditorialDialog>
       {error && (
         <p className="ai-inline-error" role="alert">
           {error}
@@ -385,6 +458,23 @@ export function ConsultationDesk({
                     </dt>
                     <dd>{displayDate(c.starts_at || c.preferred_slot)}</dd>
                     <small>{viewerZone}</small>
+                    {(c.starts_at || c.preferred_slot) && (
+                      <small className="block">
+                        {actor.role === "patient"
+                          ? "Specialist time: " +
+                            formatZonedTime(
+                              c.starts_at || c.preferred_slot,
+                              c.timezone || "Asia/Kolkata",
+                            )
+                          : "Patient time: " +
+                            formatZonedTime(
+                              c.starts_at || c.preferred_slot,
+                              c.patient_timezone ||
+                                c.patient?.timezone ||
+                                "UTC",
+                            )}
+                      </small>
+                    )}
                   </div>
                   <div>
                     <dt>
@@ -503,15 +593,12 @@ export function ConsultationDesk({
                         onClick={() => {
                           setError("");
                           setSchedule(c);
+                          const schedulingZone =
+                            actor.timezone || "Asia/Kolkata";
+                          setScheduleZone(schedulingZone);
                           setStart(
                             c.starts_at
-                              ? new Date(
-                                  Date.parse(c.starts_at) -
-                                    new Date(c.starts_at).getTimezoneOffset() *
-                                      60_000,
-                                )
-                                  .toISOString()
-                                  .slice(0, 16)
+                              ? utcToLocalInput(c.starts_at, schedulingZone)
                               : "",
                           );
                         }}
@@ -619,12 +706,20 @@ export function ConsultationDesk({
           className="space-y-5"
           onSubmit={(e) => {
             e.preventDefault();
-            void action("schedule", schedule, {
-              startsAt: new Date(start).toISOString(),
-              timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-            });
+            try {
+              void action("schedule", schedule, {
+                startsAt: localDateToUtc(start, scheduleZone),
+                timezone: scheduleZone,
+              });
+            } catch (e) {
+              setError((e as Error).message);
+            }
           }}
         >
+          <div className="space-y-2 text-sm">
+            Scheduling timezone
+            <TimezoneSelect value={scheduleZone} onChange={setScheduleZone} />
+          </div>
           <label className="block text-sm">
             {t("Date and time")}
             <input
@@ -636,11 +731,36 @@ export function ConsultationDesk({
             />
           </label>
           <p className="ai-small">
-            {Intl.DateTimeFormat().resolvedOptions().timeZone}.{" "}
+            {scheduleZone}.{" "}
             {t(
               "The patient receives the offered time and a secure payment step. A private room is created after payment is verified.",
             )}
           </p>
+          {start && schedule && (
+            <p className="rounded-xl bg-[#f2f6f3] p-3 text-sm leading-6 text-slate-600">
+              {(() => {
+                try {
+                  const instant = localDateToUtc(start, scheduleZone);
+                  return (
+                    <>
+                      Specialist / scheduling time:{" "}
+                      {formatZonedTime(instant, scheduleZone)}
+                      <br />
+                      Patient's time:{" "}
+                      {formatZonedTime(
+                        instant,
+                        schedule.patient_timezone ||
+                          schedule.patient?.timezone ||
+                          "UTC",
+                      )}
+                    </>
+                  );
+                } catch (e) {
+                  return (e as Error).message;
+                }
+              })()}
+            </p>
+          )}
           <button className="editorial-button" disabled={!!busy}>
             {t(busy ? "Saving…" : "Confirm time and notify")}
           </button>

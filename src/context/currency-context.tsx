@@ -8,18 +8,9 @@ import React, {
   useCallback,
   useMemo,
 } from "react";
+import currencyRegions from "@/data/region-currencies.json";
 
-export type SupportedCurrency =
-  | "USD"
-  | "AED"
-  | "SAR"
-  | "GBP"
-  | "EUR"
-  | "INR"
-  | "BDT"
-  | "KES"
-  | "NGN"
-  | "RUB";
+export type SupportedCurrency = string;
 
 export interface CurrencyMeta {
   code: SupportedCurrency;
@@ -29,7 +20,7 @@ export interface CurrencyMeta {
   flag: string;
 }
 
-export const CURRENCIES: CurrencyMeta[] = [
+const FEATURED_CURRENCIES: CurrencyMeta[] = [
   {
     code: "USD",
     symbol: "$",
@@ -100,6 +91,19 @@ export const CURRENCIES: CurrencyMeta[] = [
     country: "Russia",
     flag: "/images/flags/rub.webp",
   },
+  {
+    code: "SGD",
+    symbol: "S$",
+    label: "SGD (S$)",
+    country: "Singapore",
+    flag: "/images/flags/sgd.webp",
+  },
+];
+export const CURRENCIES: CurrencyMeta[] = [
+  ...FEATURED_CURRENCIES,
+  ...currencyRegions.currencies.filter(
+    (c) => !FEATURED_CURRENCIES.some((f) => f.code === c.code),
+  ),
 ];
 
 export const FALLBACK_RATES: Record<SupportedCurrency, number> = {
@@ -113,6 +117,7 @@ export const FALLBACK_RATES: Record<SupportedCurrency, number> = {
   KES: 129.5,
   NGN: 1485.0,
   RUB: 97.2,
+  SGD: 1.35,
 };
 
 interface CurrencyContextValue {
@@ -145,7 +150,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
       const saved = localStorage.getItem(
         "medbridge_selected_currency",
       ) as SupportedCurrency;
-      if (saved && FALLBACK_RATES[saved]) {
+      if (saved && CURRENCIES.some((c) => c.code === saved)) {
         setSelectedCurrency(saved);
       }
     } catch {
@@ -169,7 +174,10 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
 
     const handleCurrencyEvent = (e: Event) => {
       const custom = e as CustomEvent<{ currency?: SupportedCurrency }>;
-      if (custom.detail?.currency && FALLBACK_RATES[custom.detail.currency]) {
+      if (
+        custom.detail?.currency &&
+        CURRENCIES.some((c) => c.code === custom.detail.currency)
+      ) {
         setSelectedCurrency(custom.detail.currency);
       }
     };
@@ -178,7 +186,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
       if (
         e.key === "medbridge_selected_currency" &&
         e.newValue &&
-        FALLBACK_RATES[e.newValue as SupportedCurrency]
+        CURRENCIES.some((c) => c.code === e.newValue)
       ) {
         setSelectedCurrency(e.newValue as SupportedCurrency);
       }
@@ -197,7 +205,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setCurrency = useCallback((code: SupportedCurrency) => {
-    if (!FALLBACK_RATES[code]) return;
+    if (!CURRENCIES.some((c) => c.code === code)) return;
     setSelectedCurrency(code);
     try {
       localStorage.setItem("medbridge_selected_currency", code);
@@ -215,7 +223,8 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
   const convertPrice = useCallback(
     (amountUsd: number) => {
       if (amountUsd == null || isNaN(amountUsd)) return 0;
-      const rate = rates[selectedCurrency] || 1.0;
+      const rate = rates[selectedCurrency];
+      if (!Number.isFinite(rate) || rate <= 0) return NaN;
       return Math.round(amountUsd * rate);
     },
     [rates, selectedCurrency],
@@ -228,6 +237,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
   const formatAmount = useCallback(
     (amountUsd: number, options?: { maximumFractionDigits?: number }) => {
       const converted = convertPrice(amountUsd);
+      if (!Number.isFinite(converted)) return "Exchange rate unavailable";
       const isIntegerCurrency = [
         "INR",
         "BDT",

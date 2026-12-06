@@ -53,6 +53,7 @@ export function loginDestination(role: string, requested?: unknown) {
   )
     return requested;
   if (segment === "profile") return requested;
+  if (segment === "partner-with-us") return requested;
   const allowedRoles = WORKSPACE_ROLES[segment];
   if (!Array.isArray(allowedRoles) || !allowedRoles.includes(role)) return home;
   return requested;

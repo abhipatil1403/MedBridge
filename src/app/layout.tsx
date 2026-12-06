@@ -13,6 +13,7 @@ import { CompareTray } from "@/components/compare-tray";
 import { FloatingAILauncher } from "@/components/floating-ai-launcher";
 import { QuoteModal } from "@/components/quote-modal";
 import { PageHeadingProvider } from "@/components/page-heading";
+import { RegionalPreferences } from "@/components/regional-preferences";
 
 const dmSans = localFont({
   src: "./fonts/dm-sans-latin-variable.woff2",
@@ -79,6 +80,7 @@ export default async function RootLayout({
             <PageHeadingProvider>
               {/* Top Main Navigation (Sticky at top-0 flush) */}
               <Navbar />
+              <RegionalPreferences />
 
               {/* Main Content Area */}
               <main id="main-content" className="flex-1">

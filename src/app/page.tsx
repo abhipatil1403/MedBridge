@@ -23,11 +23,7 @@ import { catalogueSuggestions } from "@/lib/hero-search";
 import { getPublicTreatments } from "@/lib/public-catalogue";
 import type { Doctor } from "@/types/database";
 import { RealtimeAutoSync } from "@/components/realtime-auto-sync";
-import {
-  FileText,
-  HeartHandshake,
-  Plane as PlaneIcon,
-} from "lucide-react";
+import { FileText, HeartHandshake, Plane as PlaneIcon } from "lucide-react";
 export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const [hospitals, doctors, hCount, dCount, catalogue, hospitalCities] =
@@ -171,6 +167,7 @@ export default async function HomePage() {
             ["Destinations", "#destinations"],
             ["Online consultations", "#online-consultations"],
             ["Procedures", "#procedures"],
+            ["Why MedBridge", "#why-medbridge"],
           ].map(([label, href]) => (
             <a href={href} key={href}>
               <TranslatedText text={label || ""} />

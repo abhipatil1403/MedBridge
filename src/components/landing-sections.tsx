@@ -368,49 +368,93 @@ export function ProceduresSection({
 }
 export function CarePromises() {
   return (
-    <section className="landing-section" aria-labelledby="promises-heading">
+    <section
+      className="landing-section landing-section-muted"
+      id="why-medbridge"
+      aria-labelledby="promises-heading"
+    >
       <div className="container-custom">
         <p className="landing-eyebrow">
-          <TranslatedText text={"The details behind your decision"} />
+          <TranslatedText text={"Why MedBridge"} />
         </p>
         <h2 id="promises-heading" className="landing-title mb-9">
-          <TranslatedText text={"Care should come"} />
+          <TranslatedText text={"Your care journey, connected."} />
           <br />
-          <TranslatedText text={"with clarity."} />
+          <TranslatedText text={"Your choices, always yours."} />
         </h2>
-        <div className="landing-promises-grid">
+        <p className="mb-8 max-w-3xl text-base leading-7 text-slate-500">
+          From your first question to life back home, keep the decisions,
+          documents and people involved in your care together. Here is what you
+          can actually use in MedBridge today.
+        </p>
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {[
             {
               icon: ShieldCheck,
-              title: "Know who provides your care",
-              text: "Explore hospital profiles, specialist qualifications and the information available in the directory.",
+              title: "Make an informed choice",
+              text: "Compare published hospital details, specialist qualifications and itemised quotes. Partner discounts are shown separately; they do not determine the order of the care directory.",
             },
             {
               icon: FileText,
-              title: "See the quote before you commit",
-              text: "Review your hospital's itemised quote, inclusions and exclusions in your case workspace.",
+              title: "Know what you are agreeing to",
+              text: "Review a hospital's quote, inclusions and exclusions before accepting. Confirm consultation time, timezone, fee and exact payment currency before checkout.",
             },
             {
               icon: MessagesSquare,
-              title: "A place for every conversation",
-              text: "Keep care-team messages, reports and travel details together throughout the journey.",
+              title: "One case, fewer loose ends",
+              text: "Keep your questions, quotes, appointments and care-team messages in one workspace. Your private report vault lets you reuse only the records you choose to share.",
             },
             {
               icon: HeartHandshake,
-              title: "Support beyond the return flight",
-              text: "Keep using your recovery workspace and reconnect with the care team after your trip.",
+              title: "Stay connected for life after treatment",
+              text: "Keep your records, send recovery check-ins and reconnect with your care team after returning home. Your recovery workspace has no fixed week-based expiry.",
+            },
+            {
+              icon: Plane,
+              title: "Plan the practical journey too",
+              text: "Coordinate visa invitations, arrival details, local transport and accommodation alongside your care plan. Confirm each service and its terms before committing.",
+            },
+            {
+              icon: Video,
+              title: "Human expertise, with useful preparation",
+              text: "Talk to a specialist by video or request a written opinion. The care assistant helps organise your search and questions; clinical reviews come from the specialist.",
             },
           ].map(({ icon: Icon, title, text }) => (
-            <article key={title}>
-              <Icon size={24} strokeWidth={1.25} />
-              <h3>
+            <article
+              key={title}
+              className="rounded-2xl border border-[#dce6df] bg-white p-6"
+            >
+              <Icon
+                size={24}
+                strokeWidth={1.25}
+                className="mb-5 text-[#0b5c4c]"
+              />
+              <h3 className="mb-3 text-xl font-medium">
                 <TranslatedText text={title || ""} />{" "}
               </h3>
-              <p>
+              <p className="text-sm leading-7 text-slate-500">
                 <TranslatedText text={text || ""} />{" "}
               </p>
             </article>
           ))}
+        </div>
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-[#0b5c4c] p-6 text-white">
+          <div className="max-w-2xl">
+            <h3 className="text-lg font-medium">
+              Clear boundaries. A lasting connection.
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-white/80">
+              Lifetime support means access to your workspace, records and
+              recovery communication. Clinical consultations, rehabilitation and
+              travel services are quoted separately by the relevant provider.
+              You stay in control of the next step.
+            </p>
+          </div>
+          <span className="[&_button]:border-white [&_button]:bg-white [&_button]:text-[#0b5c4c]">
+            <LandingInquiryButton>
+              <TranslatedText text="Start my care plan" />
+            </LandingInquiryButton>
+          </span>
         </div>
       </div>
     </section>

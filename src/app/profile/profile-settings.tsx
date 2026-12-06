@@ -15,6 +15,7 @@ import { ROLE_HOMES } from "@/lib/auth-navigation";
 import { EditorialDialog } from "@/components/editorial-dialog";
 import { CurrencySelector } from "@/components/currency-selector";
 import { responseJson } from "@/lib/http-response";
+import { TimezonePreference } from "@/components/timezone-preference";
 const ROLE_NAMES: Record<string, string> = {
   patient: "Patient",
   family_co_decider: "Family companion",
@@ -194,9 +195,16 @@ export function ProfileSettings({
               </div>
               <CurrencySelector />
             </div>
+            <TimezonePreference initial={profile.timezone} />
           </section>
           {patient && (
             <section aria-labelledby="your-records-title">
+              <Link
+                href="/profile/reports"
+                className="editorial-button-outline mb-6"
+              >
+                Open my private report vault →
+              </Link>
               <div className="flex items-center gap-2 text-[#0B5C4C]">
                 <ShieldCheck className="h-5 w-5" />
                 <h2

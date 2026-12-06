@@ -110,6 +110,9 @@ export interface CostEstimate {
 }
 
 export interface UserProfile {
+  country_code?: string | null;
+  timezone?: string | null;
+  preferred_currency?: string | null;
   id: string;
   full_name: string;
   email: string;

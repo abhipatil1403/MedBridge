@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { countryFor } from "@/lib/geography";
 import {
   resolveInquiryPatient,
   setGuestSession,
@@ -38,7 +39,8 @@ export async function POST(req: NextRequest) {
       name: text("patientName"),
       email: text("patientEmail"),
       phone: text("patientPhone"),
-      country: text("patientCountry"),
+      country:
+        countryFor(text("patientCountry"))?.name || text("patientCountry"),
     });
     const c = await workflowRpc("mb_workflow", {
       p_action: "inquiry",

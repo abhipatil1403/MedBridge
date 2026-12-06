@@ -15,6 +15,7 @@ export function CurrencySelector({
 }) {
   const { selectedCurrency, setCurrency, currentMeta, rates } = useCurrency();
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const optionsId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -167,7 +168,23 @@ export function CurrencySelector({
             role="menu"
             aria-label="Display currency"
           >
-            {CURRENCIES.map((curr) => {
+            <input
+              aria-label="Search currencies"
+              placeholder="Search currency or country"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="editorial-field mb-2"
+              onKeyDown={(e) => {
+                if (!["Escape", "ArrowDown", "ArrowUp"].includes(e.key))
+                  e.stopPropagation();
+              }}
+            />
+            {CURRENCIES.filter((c) =>
+              [c.code, c.country, c.label]
+                .join(" ")
+                .toLowerCase()
+                .includes(query.toLowerCase()),
+            ).map((curr) => {
               const selected = curr.code === selectedCurrency;
               const rate = curr.code === "USD" ? 1 : rates[curr.code];
               return (
@@ -180,6 +197,12 @@ export function CurrencySelector({
                   className="currency-option"
                   onClick={() => {
                     setCurrency(curr.code);
+                    void fetch("/api/profile/preferences", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ currency: curr.code }),
+                      keepalive: true,
+                    }).catch(() => {});
                     close();
                   }}
                 >

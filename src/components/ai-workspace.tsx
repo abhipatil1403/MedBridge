@@ -32,6 +32,7 @@ import { careAnswer } from "@/lib/ai-answer";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 import { ROLE_HOMES } from "@/lib/auth-navigation";
 import { validateReport } from "@/lib/upload-policy";
+import { ReportPicker } from "./report-picker";
 type Message = {
   id: string;
   role: string;
@@ -101,6 +102,8 @@ export function AiWorkspace({
     [renaming, setRenaming] = useState(""),
     [title, setTitle] = useState("");
   const [ready, setReady] = useState(false);
+  const [vaultOpen, setVaultOpen] = useState(false),
+    [vaultIds, setVaultIds] = useState<string[]>([]);
   const [isImported, setIsImported] = useState(false);
   const loadVersion = useRef(0);
   const sid = useRef(initialSession || ""),
@@ -602,6 +605,69 @@ export function AiWorkspace({
         </aside>
       )}
       <section className="ai-main">
+        <EditorialDialog
+          open={vaultOpen}
+          onClose={() => !busy && setVaultOpen(false)}
+          title="Choose saved reports"
+          busy={busy}
+          wide
+        >
+          <div className="space-y-4">
+            <ReportPicker
+              condition={prompt}
+              selected={vaultIds}
+              onSelect={setVaultIds}
+            />
+            {error && (
+              <p role="alert" className="text-sm text-rose-700">
+                {error}
+              </p>
+            )}
+            <button
+              type="button"
+              className="editorial-button w-full"
+              disabled={busy || !vaultIds.length}
+              onClick={async () => {
+                if (locked.current) return;
+                locked.current = true;
+                setBusy(true);
+                setError("");
+                try {
+                  const id = await ensure();
+                  for (const vaultId of vaultIds) {
+                    const d = await json(
+                      await fetch("/api/ai/documents", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          action: "from-vault",
+                          sessionId: id,
+                          vaultId,
+                        }),
+                      }),
+                    );
+                    if (d.message) setMessages((m) => [...m, d.message]);
+                    if (d.caseId) setSelectedCase(d.caseId);
+                  }
+                  await refresh();
+                  setVaultOpen(false);
+                  setPrompt(
+                    "Help me organise the selected reports and prepare my care questions.",
+                  );
+                } catch (e) {
+                  setError((e as Error).message);
+                } finally {
+                  locked.current = false;
+                  setBusy(false);
+                }
+              }}
+            >
+              {busy
+                ? "Attaching selected reports…"
+                : "Attach selected reports to this care conversation"}
+            </button>
+          </div>
+        </EditorialDialog>
         <header
           className="ai-chat-header"
           aria-label={t("Your care assistant")}
@@ -812,6 +878,20 @@ export function AiWorkspace({
               }}
             />
             <div className="ai-composer-actions">
+              {actor.role === "patient" && (
+                <button
+                  type="button"
+                  className="ai-upload-button"
+                  disabled={busy || loading || !ready}
+                  onClick={() => {
+                    setVaultIds([]);
+                    setVaultOpen(true);
+                  }}
+                >
+                  <Paperclip size={17} />
+                  Use my vault
+                </button>
+              )}
               <label
                 className="ai-upload-button"
                 title={t("Attach a medical report")}

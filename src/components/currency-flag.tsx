@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import assets from "@/data/currency-flag-assets.json";
+import currencyRegions from "@/data/region-currencies.json";
 const available: readonly string[] = assets;
 export function CurrencyFlag({ code }: { code: string }) {
   const [failed, setFailed] = useState(false);
@@ -35,7 +36,9 @@ export function CurrencyFlag({ code }: { code: string }) {
           className="h-full w-full object-contain"
         />
       ) : (
-        countries[code] || code
+        countries[code] ||
+        currencyRegions.currencies.find((c) => c.code === code)?.countryCode ||
+        code
       )}
     </span>
   );

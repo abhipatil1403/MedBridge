@@ -2,10 +2,40 @@
 import { PageHeading } from "@/components/page-heading";
 
 import { TranslatedText, LocalizedInput } from "@/components/translated-text";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Link from "@/components/workspace-link";
+import {
+  CountrySelect,
+  TimezoneSelect,
+  detectCountry,
+} from "@/components/country-fields";
+import { SearchableSelect } from "@/components/searchable-select";
+import { COUNTRIES, browserTimezone, countryFor } from "@/lib/geography";
 export default function Page() {
   const [next, setNext] = useState("");
+  const [country, setCountry] = useState(""),
+    [phoneCountry, setPhoneCountry] = useState(""),
+    [phone, setPhone] = useState(""),
+    [timezone, setTimezone] = useState("UTC"),
+    [locating, setLocating] = useState(false),
+    [locationNote, setLocationNote] = useState("");
+  const countryEdited = useRef(false);
+  useEffect(() => {
+    setTimezone(browserTimezone());
+    detectCountry()
+      .then((d) => {
+        if (d.country && !countryEdited.current) {
+          setCountry(d.country);
+          setPhoneCountry(d.country);
+          setLocationNote(
+            "Suggested from your " +
+              d.source +
+              ". Check or change these details before creating your account.",
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
   useEffect(() => {
     const value = new URLSearchParams(window.location.search).get("next");
     if (
@@ -88,18 +118,9 @@ export default function Page() {
           {[
             ["name", "Full name", "text"],
             ["email", "Email", "email"],
-            ["phone", "Phone", "tel"],
-            ["country", "Country", "text"],
             ["password", "Password", "password"],
           ].map(([name, label, type]) => (
-            <label
-              key={name}
-              className={
-                name === "phone" || name === "country"
-                  ? "auth-half text-sm"
-                  : "block text-sm"
-              }
-            >
+            <label key={name} className="block text-sm">
               <TranslatedText text={label || ""} />
               <LocalizedInput
                 name={name}
@@ -107,31 +128,114 @@ export default function Page() {
                 required
                 minLength={name === "password" ? 8 : 1}
                 maxLength={name === "email" ? 254 : 160}
-                autoComplete={
-                  name === "password"
-                    ? "new-password"
-                    : name === "phone"
-                      ? "tel"
-                      : name === "country"
-                        ? "country-name"
-                        : name
-                }
+                autoComplete={name === "password" ? "new-password" : name}
                 readOnly={busy}
                 placeholder={
                   name === "name"
                     ? "Your full name"
                     : name === "email"
                       ? "you@example.com"
-                      : name === "phone"
-                        ? "Include country code"
-                        : name === "country"
-                          ? "Your country"
-                          : "At least 8 characters"
+                      : "At least 8 characters"
                 }
                 className="editorial-field mt-2"
               />
             </label>
           ))}
+          <div className="auth-half space-y-2 text-sm">
+            <span>Country of residence</span>
+            <CountrySelect
+              value={country}
+              onChange={(code) => {
+                countryEdited.current = true;
+                setCountry(code);
+                setPhoneCountry(code);
+              }}
+              disabled={busy}
+            />
+          </div>
+          <label className="auth-half block text-sm">
+            Phone number
+            <div className="mt-2 grid grid-cols-[120px_1fr] gap-2">
+              <SearchableSelect
+                label="Calling code"
+                value={phoneCountry}
+                onChange={(code) => {
+                  countryEdited.current = true;
+                  setPhoneCountry(code);
+                }}
+                options={COUNTRIES.filter((c) => c.dial).map((c) => ({
+                  value: c.code,
+                  label: c.dial + " · " + c.code,
+                  search: c.name,
+                }))}
+                placeholder="Code"
+                disabled={busy}
+              />
+              <input
+                type="tel"
+                autoComplete="tel-national"
+                required
+                maxLength={25}
+                className="editorial-field"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="Phone number"
+                readOnly={busy}
+              />
+            </div>
+            <input
+              type="hidden"
+              name="phone"
+              value={
+                phone.startsWith("+")
+                  ? phone
+                  : (countryFor(phoneCountry)?.dial || "") + phone
+              }
+            />
+          </label>
+          <div className="space-y-2 text-sm">
+            <span>Your appointment timezone</span>
+            <TimezoneSelect value={timezone} onChange={setTimezone} />
+            <p className="text-xs leading-6 text-slate-500">
+              Choose your actual timezone. Countries such as the US have
+              several. Appointments will show your time and the specialist's
+              time.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="text-start text-sm text-[#0b5c4c]"
+            disabled={busy || locating}
+            onClick={async () => {
+              setLocating(true);
+              try {
+                const d = await detectCountry(true);
+                if (!d.country)
+                  throw Error("No country found. Please choose it manually.");
+                setCountry(d.country);
+                setPhoneCountry(d.country);
+                setTimezone(d.timezone);
+                setLocationNote(
+                  "Country and calling code filled from your location. Review them before signup. Precise coordinates are not saved.",
+                );
+              } catch {
+                setLocationNote(
+                  "Location was unavailable or not permitted. You can choose your country and calling code manually.",
+                );
+              } finally {
+                setLocating(false);
+              }
+            }}
+          >
+            {locating
+              ? "Checking location…"
+              : "Use my location to fill country & calling code"}
+          </button>
+          {locationNote && (
+            <p role="status" className="text-xs leading-6 text-slate-500">
+              {locationNote}
+            </p>
+          )}
           <label className="auth-consent">
             <LocalizedInput required type="checkbox" disabled={busy} />
             <span>
@@ -165,12 +269,6 @@ export default function Page() {
               <TranslatedText text={"Sign in"} />
             </Link>
           </p>
-          <Link
-            href="/ccp"
-            className="block border-t border-slate-200/80 pt-5 text-sm text-[#0B5C4C]"
-          >
-            <TranslatedText text={"Apply as a hospital or care partner →"} />
-          </Link>
         </form>
       )}
     </div>

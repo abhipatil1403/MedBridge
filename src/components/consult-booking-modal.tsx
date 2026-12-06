@@ -8,6 +8,18 @@ import { PriceDisplay } from "./price-display";
 import { uploadReport, responseJson } from "@/lib/report-upload";
 import { useLanguage } from "@/context/language-context";
 import { bookingIdentity } from "@/lib/booking-identity";
+import { TimezoneSelect } from "./country-fields";
+import {
+  browserTimezone,
+  formatZonedTime,
+  localDateToUtc,
+} from "@/lib/geography";
+import { ReportPicker } from "./report-picker";
+import {
+  attachVaultReports,
+  savePersonalReport,
+} from "@/lib/personal-vault-client";
+import { validateReport } from "@/lib/upload-policy";
 export function ConsultBookingModal({
   isOpen,
   onClose,
@@ -38,11 +50,13 @@ export function ConsultBookingModal({
     [error, setError] = useState(""),
     [saved, setSaved] = useState<any>(null);
   const request = useRef("");
+  const [vaultIds, setVaultIds] = useState<string[]>([]),
+    [saveToVault, setSaveToVault] = useState(false);
   const current = availableDoctors.find((d) => d.id === docId) || doctor;
   const [zone, setZone] = useState("UTC");
   useEffect(() => {
-    setZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
-  }, []);
+    setZone(actor?.timezone || browserTimezone());
+  }, [actor?.timezone]);
   const video = consultType === "video";
   useEffect(() => {
     if (isOpen && initialNotes) setNotes(initialNotes);
@@ -87,6 +101,7 @@ export function ConsultBookingModal({
     setBusy(true);
     setError("");
     try {
+      if (file) validateReport(file);
       request.current ||= crypto.randomUUID();
       const r = await fetch("/api/cases/book-consult", {
         method: "POST",
@@ -95,7 +110,7 @@ export function ConsultBookingModal({
           doctorId: current.id,
           consultType,
           requestId: request.current,
-          preferredStart: video ? new Date(date).toISOString() : undefined,
+          preferredStart: video ? localDateToUtc(date, zone) : undefined,
           timezone: zone,
           conditionNotes: notes,
         }),
@@ -112,6 +127,17 @@ export function ConsultBookingModal({
             ),
           );
         }
+      try {
+        if (vaultIds.length) await attachVaultReports(vaultIds, d.caseId);
+        if (file && saveToVault)
+          await savePersonalReport(file, {
+            group: "Consultation reports",
+            tags: [current.specialty],
+            description: "Saved when requesting a consultation",
+          });
+      } catch (e) {
+        setError("Your request is saved. " + (e as Error).message);
+      }
       setSaved(d);
     } catch (e) {
       setError(
@@ -232,20 +258,45 @@ export function ConsultBookingModal({
             )}
           </p>
           {video && (
-            <label className="block text-sm">
-              {t("Preferred date and time")}
-              <input
-                type="datetime-local"
-                required
-                className="editorial-field mt-2"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-              />
-              <span className="mt-2 block text-xs text-slate-500">
-                {zone} ·{" "}
-                {t("The specialist confirms the final time before payment.")}
-              </span>
-            </label>
+            <div className="space-y-3">
+              <div className="space-y-2 text-sm">
+                Your timezone
+                <TimezoneSelect value={zone} onChange={setZone} />
+              </div>
+              <label className="block text-sm">
+                {t("Preferred date and time")}
+                <input
+                  type="datetime-local"
+                  required
+                  className="editorial-field mt-2"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                />
+                <span className="mt-2 block text-xs text-slate-500">
+                  {zone} ·{" "}
+                  {t("The specialist confirms the final time before payment.")}
+                </span>
+              </label>
+              {date && (
+                <p className="rounded-xl bg-[#f2f6f3] p-3 text-sm leading-6 text-slate-600">
+                  {(() => {
+                    try {
+                      const instant = localDateToUtc(date, zone);
+                      return (
+                        <>
+                          Your time: {formatZonedTime(instant, zone)}
+                          <br />
+                          Specialist in India:{" "}
+                          {formatZonedTime(instant, "Asia/Kolkata")}
+                        </>
+                      );
+                    } catch (e) {
+                      return (e as Error).message;
+                    }
+                  })()}
+                </p>
+              )}
+            </div>
           )}
           <label className="block text-sm">
             {t("Your question")}
@@ -258,22 +309,14 @@ export function ConsultBookingModal({
               onChange={(e) => setNotes(e.target.value)}
             />
           </label>
-          <label className="block text-sm">
-            {t("Medical report (optional)")}
-            <input
-              type="file"
-              className="editorial-field mt-2"
-              accept=".pdf,.png,.jpg,.jpeg,.txt"
-              onChange={(e) => {
-                const f = e.target.files?.[0] || null;
-                if (f && f.size > 20 * 1024 * 1024) {
-                  setError(t("Choose a report smaller than 20 MB"));
-                  e.target.value = "";
-                  setFile(null);
-                } else setFile(f);
-              }}
-            />
-          </label>
+          <ReportPicker
+            condition={[current?.specialty, notes].join(" ")}
+            onFile={setFile}
+            selected={vaultIds}
+            onSelect={setVaultIds}
+            saveNew={saveToVault}
+            onSaveNew={setSaveToVault}
+          />
           <label className="flex gap-3 items-start text-sm text-slate-600">
             <input
               type="checkbox"

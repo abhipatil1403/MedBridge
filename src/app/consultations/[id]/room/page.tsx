@@ -25,5 +25,11 @@ export default async function RoomPage({
     notFound();
   }
   if (!mayJoinConsultation(actor, c)) notFound();
-  return <ConsultationRoom appointment={c} configured={livekitConfigured()} />;
+  return (
+    <ConsultationRoom
+      appointment={c}
+      configured={livekitConfigured()}
+      viewerTimezone={actor.timezone || undefined}
+    />
+  );
 }

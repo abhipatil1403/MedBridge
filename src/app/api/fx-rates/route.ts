@@ -1,20 +1,7 @@
 import { NextResponse } from "next/server";
+import currencyRegions from "@/data/region-currencies.json";
 
 export const revalidate = 43200; // Cache for 12 hours
-
-// Supported currencies matching PRD Section 5.1 top international patient source geographies
-const SUPPORTED_CURRENCIES = [
-  "USD",
-  "AED",
-  "SAR",
-  "GBP",
-  "EUR",
-  "INR",
-  "BDT",
-  "KES",
-  "NGN",
-  "RUB",
-] as const;
 
 // Hardcoded resilient fallback exchange rates (Base USD = 1.0)
 const FALLBACK_RATES: Record<string, number> = {
@@ -28,6 +15,7 @@ const FALLBACK_RATES: Record<string, number> = {
   KES: 129.5,
   NGN: 1485.0,
   RUB: 97.2,
+  SGD: 1.35,
 };
 
 let cachedRates: {
@@ -60,8 +48,9 @@ export async function GET() {
       const data = await res.json();
       if (data && data.rates) {
         const rates: Record<string, number> = {};
-        for (const curr of SUPPORTED_CURRENCIES) {
-          rates[curr] = data.rates[curr] || FALLBACK_RATES[curr];
+        for (const curr of currencyRegions.currencies.map((c) => c.code)) {
+          const rate = Number(data.rates[curr]);
+          if (Number.isFinite(rate) && rate > 0) rates[curr] = rate;
         }
         cachedRates = { rates, timestamp: now, source: "live_api" };
         return NextResponse.json({

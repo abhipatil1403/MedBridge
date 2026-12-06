@@ -1,0 +1,2550 @@
+{
+  "countries": [
+    {
+      "code": "AW",
+      "name": "Aruba"
+    },
+    {
+      "code": "AF",
+      "name": "Afghanistan"
+    },
+    {
+      "code": "AO",
+      "name": "Angola"
+    },
+    {
+      "code": "AI",
+      "name": "Anguilla"
+    },
+    {
+      "code": "AX",
+      "name": "Åland Islands"
+    },
+    {
+      "code": "AL",
+      "name": "Albania"
+    },
+    {
+      "code": "AD",
+      "name": "Andorra"
+    },
+    {
+      "code": "AE",
+      "name": "United Arab Emirates"
+    },
+    {
+      "code": "AR",
+      "name": "Argentina"
+    },
+    {
+      "code": "AM",
+      "name": "Armenia"
+    },
+    {
+      "code": "AS",
+      "name": "American Samoa"
+    },
+    {
+      "code": "AQ",
+      "name": "Antarctica"
+    },
+    {
+      "code": "TF",
+      "name": "French Southern and Antarctic Lands"
+    },
+    {
+      "code": "AG",
+      "name": "Antigua and Barbuda"
+    },
+    {
+      "code": "AU",
+      "name": "Australia"
+    },
+    {
+      "code": "AT",
+      "name": "Austria"
+    },
+    {
+      "code": "AZ",
+      "name": "Azerbaijan"
+    },
+    {
+      "code": "BI",
+      "name": "Burundi"
+    },
+    {
+      "code": "BE",
+      "name": "Belgium"
+    },
+    {
+      "code": "BJ",
+      "name": "Benin"
+    },
+    {
+      "code": "BF",
+      "name": "Burkina Faso"
+    },
+    {
+      "code": "BD",
+      "name": "Bangladesh"
+    },
+    {
+      "code": "BG",
+      "name": "Bulgaria"
+    },
+    {
+      "code": "BH",
+      "name": "Bahrain"
+    },
+    {
+      "code": "BS",
+      "name": "Bahamas"
+    },
+    {
+      "code": "BA",
+      "name": "Bosnia and Herzegovina"
+    },
+    {
+      "code": "BL",
+      "name": "Saint Barthélemy"
+    },
+    {
+      "code": "SH",
+      "name": "Saint Helena, Ascension and Tristan da Cunha"
+    },
+    {
+      "code": "BY",
+      "name": "Belarus"
+    },
+    {
+      "code": "BZ",
+      "name": "Belize"
+    },
+    {
+      "code": "BM",
+      "name": "Bermuda"
+    },
+    {
+      "code": "BO",
+      "name": "Bolivia"
+    },
+    {
+      "code": "BQ",
+      "name": "Caribbean Netherlands"
+    },
+    {
+      "code": "BR",
+      "name": "Brazil"
+    },
+    {
+      "code": "BB",
+      "name": "Barbados"
+    },
+    {
+      "code": "BN",
+      "name": "Brunei"
+    },
+    {
+      "code": "BT",
+      "name": "Bhutan"
+    },
+    {
+      "code": "BV",
+      "name": "Bouvet Island"
+    },
+    {
+      "code": "BW",
+      "name": "Botswana"
+    },
+    {
+      "code": "CF",
+      "name": "Central African Republic"
+    },
+    {
+      "code": "CA",
+      "name": "Canada"
+    },
+    {
+      "code": "CC",
+      "name": "Cocos (Keeling) Islands"
+    },
+    {
+      "code": "CH",
+      "name": "Switzerland"
+    },
+    {
+      "code": "CL",
+      "name": "Chile"
+    },
+    {
+      "code": "CN",
+      "name": "China"
+    },
+    {
+      "code": "CI",
+      "name": "Ivory Coast"
+    },
+    {
+      "code": "CM",
+      "name": "Cameroon"
+    },
+    {
+      "code": "CD",
+      "name": "DR Congo"
+    },
+    {
+      "code": "CG",
+      "name": "Republic of the Congo"
+    },
+    {
+      "code": "CK",
+      "name": "Cook Islands"
+    },
+    {
+      "code": "CO",
+      "name": "Colombia"
+    },
+    {
+      "code": "KM",
+      "name": "Comoros"
+    },
+    {
+      "code": "CV",
+      "name": "Cape Verde"
+    },
+    {
+      "code": "CR",
+      "name": "Costa Rica"
+    },
+    {
+      "code": "CU",
+      "name": "Cuba"
+    },
+    {
+      "code": "CW",
+      "name": "Curaçao"
+    },
+    {
+      "code": "CX",
+      "name": "Christmas Island"
+    },
+    {
+      "code": "KY",
+      "name": "Cayman Islands"
+    },
+    {
+      "code": "CY",
+      "name": "Cyprus"
+    },
+    {
+      "code": "CZ",
+      "name": "Czechia"
+    },
+    {
+      "code": "DE",
+      "name": "Germany"
+    },
+    {
+      "code": "DJ",
+      "name": "Djibouti"
+    },
+    {
+      "code": "DM",
+      "name": "Dominica"
+    },
+    {
+      "code": "DK",
+      "name": "Denmark"
+    },
+    {
+      "code": "DO",
+      "name": "Dominican Republic"
+    },
+    {
+      "code": "DZ",
+      "name": "Algeria"
+    },
+    {
+      "code": "EC",
+      "name": "Ecuador"
+    },
+    {
+      "code": "EG",
+      "name": "Egypt"
+    },
+    {
+      "code": "ER",
+      "name": "Eritrea"
+    },
+    {
+      "code": "EH",
+      "name": "Western Sahara"
+    },
+    {
+      "code": "ES",
+      "name": "Spain"
+    },
+    {
+      "code": "EE",
+      "name": "Estonia"
+    },
+    {
+      "code": "ET",
+      "name": "Ethiopia"
+    },
+    {
+      "code": "FI",
+      "name": "Finland"
+    },
+    {
+      "code": "FJ",
+      "name": "Fiji"
+    },
+    {
+      "code": "FK",
+      "name": "Falkland Islands"
+    },
+    {
+      "code": "FR",
+      "name": "France"
+    },
+    {
+      "code": "FO",
+      "name": "Faroe Islands"
+    },
+    {
+      "code": "FM",
+      "name": "Micronesia"
+    },
+    {
+      "code": "GA",
+      "name": "Gabon"
+    },
+    {
+      "code": "GB",
+      "name": "United Kingdom"
+    },
+    {
+      "code": "GE",
+      "name": "Georgia"
+    },
+    {
+      "code": "GG",
+      "name": "Guernsey"
+    },
+    {
+      "code": "GH",
+      "name": "Ghana"
+    },
+    {
+      "code": "GI",
+      "name": "Gibraltar"
+    },
+    {
+      "code": "GN",
+      "name": "Guinea"
+    },
+    {
+      "code": "GP",
+      "name": "Guadeloupe"
+    },
+    {
+      "code": "GM",
+      "name": "Gambia"
+    },
+    {
+      "code": "GW",
+      "name": "Guinea-Bissau"
+    },
+    {
+      "code": "GQ",
+      "name": "Equatorial Guinea"
+    },
+    {
+      "code": "GR",
+      "name": "Greece"
+    },
+    {
+      "code": "GD",
+      "name": "Grenada"
+    },
+    {
+      "code": "GL",
+      "name": "Greenland"
+    },
+    {
+      "code": "GT",
+      "name": "Guatemala"
+    },
+    {
+      "code": "GF",
+      "name": "French Guiana"
+    },
+    {
+      "code": "GU",
+      "name": "Guam"
+    },
+    {
+      "code": "GY",
+      "name": "Guyana"
+    },
+    {
+      "code": "HK",
+      "name": "Hong Kong"
+    },
+    {
+      "code": "HM",
+      "name": "Heard Island and McDonald Islands"
+    },
+    {
+      "code": "HN",
+      "name": "Honduras"
+    },
+    {
+      "code": "HR",
+      "name": "Croatia"
+    },
+    {
+      "code": "HT",
+      "name": "Haiti"
+    },
+    {
+      "code": "HU",
+      "name": "Hungary"
+    },
+    {
+      "code": "ID",
+      "name": "Indonesia"
+    },
+    {
+      "code": "IM",
+      "name": "Isle of Man"
+    },
+    {
+      "code": "IN",
+      "name": "India"
+    },
+    {
+      "code": "IO",
+      "name": "British Indian Ocean Territory"
+    },
+    {
+      "code": "IE",
+      "name": "Ireland"
+    },
+    {
+      "code": "IR",
+      "name": "Iran"
+    },
+    {
+      "code": "IQ",
+      "name": "Iraq"
+    },
+    {
+      "code": "IS",
+      "name": "Iceland"
+    },
+    {
+      "code": "IL",
+      "name": "Israel"
+    },
+    {
+      "code": "IT",
+      "name": "Italy"
+    },
+    {
+      "code": "JM",
+      "name": "Jamaica"
+    },
+    {
+      "code": "JE",
+      "name": "Jersey"
+    },
+    {
+      "code": "JO",
+      "name": "Jordan"
+    },
+    {
+      "code": "JP",
+      "name": "Japan"
+    },
+    {
+      "code": "KZ",
+      "name": "Kazakhstan"
+    },
+    {
+      "code": "KE",
+      "name": "Kenya"
+    },
+    {
+      "code": "KG",
+      "name": "Kyrgyzstan"
+    },
+    {
+      "code": "KH",
+      "name": "Cambodia"
+    },
+    {
+      "code": "KI",
+      "name": "Kiribati"
+    },
+    {
+      "code": "KN",
+      "name": "Saint Kitts and Nevis"
+    },
+    {
+      "code": "KR",
+      "name": "South Korea"
+    },
+    {
+      "code": "XK",
+      "name": "Kosovo"
+    },
+    {
+      "code": "KW",
+      "name": "Kuwait"
+    },
+    {
+      "code": "LA",
+      "name": "Laos"
+    },
+    {
+      "code": "LB",
+      "name": "Lebanon"
+    },
+    {
+      "code": "LR",
+      "name": "Liberia"
+    },
+    {
+      "code": "LY",
+      "name": "Libya"
+    },
+    {
+      "code": "LC",
+      "name": "Saint Lucia"
+    },
+    {
+      "code": "LI",
+      "name": "Liechtenstein"
+    },
+    {
+      "code": "LK",
+      "name": "Sri Lanka"
+    },
+    {
+      "code": "LS",
+      "name": "Lesotho"
+    },
+    {
+      "code": "LT",
+      "name": "Lithuania"
+    },
+    {
+      "code": "LU",
+      "name": "Luxembourg"
+    },
+    {
+      "code": "LV",
+      "name": "Latvia"
+    },
+    {
+      "code": "MO",
+      "name": "Macau"
+    },
+    {
+      "code": "MF",
+      "name": "Saint Martin"
+    },
+    {
+      "code": "MA",
+      "name": "Morocco"
+    },
+    {
+      "code": "MC",
+      "name": "Monaco"
+    },
+    {
+      "code": "MD",
+      "name": "Moldova"
+    },
+    {
+      "code": "MG",
+      "name": "Madagascar"
+    },
+    {
+      "code": "MV",
+      "name": "Maldives"
+    },
+    {
+      "code": "MX",
+      "name": "Mexico"
+    },
+    {
+      "code": "MH",
+      "name": "Marshall Islands"
+    },
+    {
+      "code": "MK",
+      "name": "North Macedonia"
+    },
+    {
+      "code": "ML",
+      "name": "Mali"
+    },
+    {
+      "code": "MT",
+      "name": "Malta"
+    },
+    {
+      "code": "MM",
+      "name": "Myanmar"
+    },
+    {
+      "code": "ME",
+      "name": "Montenegro"
+    },
+    {
+      "code": "MN",
+      "name": "Mongolia"
+    },
+    {
+      "code": "MP",
+      "name": "Northern Mariana Islands"
+    },
+    {
+      "code": "MZ",
+      "name": "Mozambique"
+    },
+    {
+      "code": "MR",
+      "name": "Mauritania"
+    },
+    {
+      "code": "MS",
+      "name": "Montserrat"
+    },
+    {
+      "code": "MQ",
+      "name": "Martinique"
+    },
+    {
+      "code": "MU",
+      "name": "Mauritius"
+    },
+    {
+      "code": "MW",
+      "name": "Malawi"
+    },
+    {
+      "code": "MY",
+      "name": "Malaysia"
+    },
+    {
+      "code": "YT",
+      "name": "Mayotte"
+    },
+    {
+      "code": "NA",
+      "name": "Namibia"
+    },
+    {
+      "code": "NC",
+      "name": "New Caledonia"
+    },
+    {
+      "code": "NE",
+      "name": "Niger"
+    },
+    {
+      "code": "NF",
+      "name": "Norfolk Island"
+    },
+    {
+      "code": "NG",
+      "name": "Nigeria"
+    },
+    {
+      "code": "NI",
+      "name": "Nicaragua"
+    },
+    {
+      "code": "NU",
+      "name": "Niue"
+    },
+    {
+      "code": "NL",
+      "name": "Netherlands"
+    },
+    {
+      "code": "NO",
+      "name": "Norway"
+    },
+    {
+      "code": "NP",
+      "name": "Nepal"
+    },
+    {
+      "code": "NR",
+      "name": "Nauru"
+    },
+    {
+      "code": "NZ",
+      "name": "New Zealand"
+    },
+    {
+      "code": "OM",
+      "name": "Oman"
+    },
+    {
+      "code": "PK",
+      "name": "Pakistan"
+    },
+    {
+      "code": "PA",
+      "name": "Panama"
+    },
+    {
+      "code": "PN",
+      "name": "Pitcairn Islands"
+    },
+    {
+      "code": "PE",
+      "name": "Peru"
+    },
+    {
+      "code": "PH",
+      "name": "Philippines"
+    },
+    {
+      "code": "PW",
+      "name": "Palau"
+    },
+    {
+      "code": "PG",
+      "name": "Papua New Guinea"
+    },
+    {
+      "code": "PL",
+      "name": "Poland"
+    },
+    {
+      "code": "PR",
+      "name": "Puerto Rico"
+    },
+    {
+      "code": "KP",
+      "name": "North Korea"
+    },
+    {
+      "code": "PT",
+      "name": "Portugal"
+    },
+    {
+      "code": "PY",
+      "name": "Paraguay"
+    },
+    {
+      "code": "PS",
+      "name": "Palestine"
+    },
+    {
+      "code": "PF",
+      "name": "French Polynesia"
+    },
+    {
+      "code": "QA",
+      "name": "Qatar"
+    },
+    {
+      "code": "RE",
+      "name": "Réunion"
+    },
+    {
+      "code": "RO",
+      "name": "Romania"
+    },
+    {
+      "code": "RU",
+      "name": "Russia"
+    },
+    {
+      "code": "RW",
+      "name": "Rwanda"
+    },
+    {
+      "code": "SA",
+      "name": "Saudi Arabia"
+    },
+    {
+      "code": "SD",
+      "name": "Sudan"
+    },
+    {
+      "code": "SN",
+      "name": "Senegal"
+    },
+    {
+      "code": "SG",
+      "name": "Singapore"
+    },
+    {
+      "code": "GS",
+      "name": "South Georgia"
+    },
+    {
+      "code": "SJ",
+      "name": "Svalbard and Jan Mayen"
+    },
+    {
+      "code": "SB",
+      "name": "Solomon Islands"
+    },
+    {
+      "code": "SL",
+      "name": "Sierra Leone"
+    },
+    {
+      "code": "SV",
+      "name": "El Salvador"
+    },
+    {
+      "code": "SM",
+      "name": "San Marino"
+    },
+    {
+      "code": "SO",
+      "name": "Somalia"
+    },
+    {
+      "code": "PM",
+      "name": "Saint Pierre and Miquelon"
+    },
+    {
+      "code": "RS",
+      "name": "Serbia"
+    },
+    {
+      "code": "SS",
+      "name": "South Sudan"
+    },
+    {
+      "code": "ST",
+      "name": "São Tomé and Príncipe"
+    },
+    {
+      "code": "SR",
+      "name": "Suriname"
+    },
+    {
+      "code": "SK",
+      "name": "Slovakia"
+    },
+    {
+      "code": "SI",
+      "name": "Slovenia"
+    },
+    {
+      "code": "SE",
+      "name": "Sweden"
+    },
+    {
+      "code": "SZ",
+      "name": "Eswatini"
+    },
+    {
+      "code": "SX",
+      "name": "Sint Maarten"
+    },
+    {
+      "code": "SC",
+      "name": "Seychelles"
+    },
+    {
+      "code": "SY",
+      "name": "Syria"
+    },
+    {
+      "code": "TC",
+      "name": "Turks and Caicos Islands"
+    },
+    {
+      "code": "TD",
+      "name": "Chad"
+    },
+    {
+      "code": "TG",
+      "name": "Togo"
+    },
+    {
+      "code": "TH",
+      "name": "Thailand"
+    },
+    {
+      "code": "TJ",
+      "name": "Tajikistan"
+    },
+    {
+      "code": "TK",
+      "name": "Tokelau"
+    },
+    {
+      "code": "TM",
+      "name": "Turkmenistan"
+    },
+    {
+      "code": "TL",
+      "name": "Timor-Leste"
+    },
+    {
+      "code": "TO",
+      "name": "Tonga"
+    },
+    {
+      "code": "TT",
+      "name": "Trinidad and Tobago"
+    },
+    {
+      "code": "TN",
+      "name": "Tunisia"
+    },
+    {
+      "code": "TR",
+      "name": "Türkiye"
+    },
+    {
+      "code": "TV",
+      "name": "Tuvalu"
+    },
+    {
+      "code": "TW",
+      "name": "Taiwan"
+    },
+    {
+      "code": "TZ",
+      "name": "Tanzania"
+    },
+    {
+      "code": "UG",
+      "name": "Uganda"
+    },
+    {
+      "code": "UA",
+      "name": "Ukraine"
+    },
+    {
+      "code": "UM",
+      "name": "United States Minor Outlying Islands"
+    },
+    {
+      "code": "UY",
+      "name": "Uruguay"
+    },
+    {
+      "code": "US",
+      "name": "United States"
+    },
+    {
+      "code": "UZ",
+      "name": "Uzbekistan"
+    },
+    {
+      "code": "VA",
+      "name": "Vatican City"
+    },
+    {
+      "code": "VC",
+      "name": "Saint Vincent and the Grenadines"
+    },
+    {
+      "code": "VE",
+      "name": "Venezuela"
+    },
+    {
+      "code": "VG",
+      "name": "British Virgin Islands"
+    },
+    {
+      "code": "VI",
+      "name": "United States Virgin Islands"
+    },
+    {
+      "code": "VN",
+      "name": "Vietnam"
+    },
+    {
+      "code": "VU",
+      "name": "Vanuatu"
+    },
+    {
+      "code": "WF",
+      "name": "Wallis and Futuna"
+    },
+    {
+      "code": "WS",
+      "name": "Samoa"
+    },
+    {
+      "code": "YE",
+      "name": "Yemen"
+    },
+    {
+      "code": "ZA",
+      "name": "South Africa"
+    },
+    {
+      "code": "ZM",
+      "name": "Zambia"
+    },
+    {
+      "code": "ZW",
+      "name": "Zimbabwe"
+    }
+  ],
+  "countryCurrencies": {
+    "AW": "AWG",
+    "AF": "AFN",
+    "AO": "AOA",
+    "AI": "XCD",
+    "AX": "EUR",
+    "AL": "ALL",
+    "AD": "EUR",
+    "AE": "AED",
+    "AR": "ARS",
+    "AM": "AMD",
+    "AS": "USD",
+    "TF": "EUR",
+    "AG": "XCD",
+    "AU": "AUD",
+    "AT": "EUR",
+    "AZ": "AZN",
+    "BI": "BIF",
+    "BE": "EUR",
+    "BJ": "XOF",
+    "BF": "XOF",
+    "BD": "BDT",
+    "BG": "BGN",
+    "BH": "BHD",
+    "BS": "BSD",
+    "BA": "BAM",
+    "BL": "EUR",
+    "SH": "GBP",
+    "BY": "BYN",
+    "BZ": "BZD",
+    "BM": "BMD",
+    "BO": "BOB",
+    "BQ": "USD",
+    "BR": "BRL",
+    "BB": "BBD",
+    "BN": "BND",
+    "BT": "BTN",
+    "BW": "BWP",
+    "CF": "XAF",
+    "CA": "CAD",
+    "CC": "AUD",
+    "CH": "CHF",
+    "CL": "CLP",
+    "CN": "CNY",
+    "CI": "XOF",
+    "CM": "XAF",
+    "CD": "CDF",
+    "CG": "XAF",
+    "CK": "CKD",
+    "CO": "COP",
+    "KM": "KMF",
+    "CV": "CVE",
+    "CR": "CRC",
+    "CU": "CUC",
+    "CW": "ANG",
+    "CX": "AUD",
+    "KY": "KYD",
+    "CY": "EUR",
+    "CZ": "CZK",
+    "DE": "EUR",
+    "DJ": "DJF",
+    "DM": "XCD",
+    "DK": "DKK",
+    "DO": "DOP",
+    "DZ": "DZD",
+    "EC": "USD",
+    "EG": "EGP",
+    "ER": "ERN",
+    "EH": "DZD",
+    "ES": "EUR",
+    "EE": "EUR",
+    "ET": "ETB",
+    "FI": "EUR",
+    "FJ": "FJD",
+    "FK": "FKP",
+    "FR": "EUR",
+    "FO": "DKK",
+    "GA": "XAF",
+    "GB": "GBP",
+    "GE": "GEL",
+    "GG": "GBP",
+    "GH": "GHS",
+    "GI": "GIP",
+    "GN": "GNF",
+    "GP": "EUR",
+    "GM": "GMD",
+    "GW": "XOF",
+    "GQ": "XAF",
+    "GR": "EUR",
+    "GD": "XCD",
+    "GL": "DKK",
+    "GT": "GTQ",
+    "GF": "EUR",
+    "GU": "USD",
+    "GY": "GYD",
+    "HK": "HKD",
+    "HN": "HNL",
+    "HR": "EUR",
+    "HT": "HTG",
+    "HU": "HUF",
+    "ID": "IDR",
+    "IM": "GBP",
+    "IN": "INR",
+    "IO": "USD",
+    "IE": "EUR",
+    "IR": "IRR",
+    "IQ": "IQD",
+    "IS": "ISK",
+    "IL": "ILS",
+    "IT": "EUR",
+    "JM": "JMD",
+    "JE": "GBP",
+    "JO": "JOD",
+    "JP": "JPY",
+    "KZ": "KZT",
+    "KE": "KES",
+    "KG": "KGS",
+    "KH": "KHR",
+    "KI": "AUD",
+    "KN": "XCD",
+    "KR": "KRW",
+    "XK": "EUR",
+    "KW": "KWD",
+    "LA": "LAK",
+    "LB": "LBP",
+    "LR": "LRD",
+    "LY": "LYD",
+    "LC": "XCD",
+    "LI": "CHF",
+    "LK": "LKR",
+    "LS": "LSL",
+    "LT": "EUR",
+    "LU": "EUR",
+    "LV": "EUR",
+    "MO": "MOP",
+    "MF": "EUR",
+    "MA": "MAD",
+    "MC": "EUR",
+    "MD": "MDL",
+    "MG": "MGA",
+    "MV": "MVR",
+    "MX": "MXN",
+    "MH": "USD",
+    "MK": "MKD",
+    "ML": "XOF",
+    "MT": "EUR",
+    "MM": "MMK",
+    "ME": "EUR",
+    "MN": "MNT",
+    "MP": "USD",
+    "MZ": "MZN",
+    "MR": "MRU",
+    "MS": "XCD",
+    "MQ": "EUR",
+    "MU": "MUR",
+    "MW": "MWK",
+    "MY": "MYR",
+    "YT": "EUR",
+    "NA": "NAD",
+    "NC": "XPF",
+    "NE": "XOF",
+    "NF": "AUD",
+    "NG": "NGN",
+    "NI": "NIO",
+    "NU": "NZD",
+    "NL": "EUR",
+    "NO": "NOK",
+    "NP": "NPR",
+    "NR": "AUD",
+    "NZ": "NZD",
+    "OM": "OMR",
+    "PK": "PKR",
+    "PA": "PAB",
+    "PN": "NZD",
+    "PE": "PEN",
+    "PH": "PHP",
+    "PW": "USD",
+    "PG": "PGK",
+    "PL": "PLN",
+    "PR": "USD",
+    "KP": "KPW",
+    "PT": "EUR",
+    "PY": "PYG",
+    "PS": "EGP",
+    "PF": "XPF",
+    "QA": "QAR",
+    "RE": "EUR",
+    "RO": "RON",
+    "RU": "RUB",
+    "RW": "RWF",
+    "SA": "SAR",
+    "SD": "SDG",
+    "SN": "XOF",
+    "SG": "SGD",
+    "GS": "SHP",
+    "SJ": "NOK",
+    "SB": "SBD",
+    "SL": "SLL",
+    "SV": "USD",
+    "SM": "EUR",
+    "SO": "SOS",
+    "PM": "EUR",
+    "RS": "RSD",
+    "SS": "SSP",
+    "ST": "STN",
+    "SR": "SRD",
+    "SK": "EUR",
+    "SI": "EUR",
+    "SE": "SEK",
+    "SZ": "SZL",
+    "SX": "ANG",
+    "SC": "SCR",
+    "SY": "SYP",
+    "TC": "USD",
+    "TD": "XAF",
+    "TG": "XOF",
+    "TH": "THB",
+    "TJ": "TJS",
+    "TK": "NZD",
+    "TM": "TMT",
+    "TL": "USD",
+    "TO": "TOP",
+    "TT": "TTD",
+    "TN": "TND",
+    "TR": "TRY",
+    "TV": "AUD",
+    "TW": "TWD",
+    "TZ": "TZS",
+    "UG": "UGX",
+    "UA": "UAH",
+    "UM": "USD",
+    "UY": "UYU",
+    "US": "USD",
+    "UZ": "UZS",
+    "VA": "EUR",
+    "VC": "XCD",
+    "VE": "VES",
+    "VG": "USD",
+    "VI": "USD",
+    "VN": "VND",
+    "VU": "VUV",
+    "WF": "XPF",
+    "WS": "WST",
+    "YE": "YER",
+    "ZA": "ZAR",
+    "ZM": "ZMW",
+    "ZW": "BWP"
+  },
+  "currencies": [
+    {
+      "code": "AED",
+      "symbol": "د.إ",
+      "label": "AED (د.إ)",
+      "country": "United Arab Emirates",
+      "countryCode": "AE",
+      "flag": "/images/flags/aed.webp"
+    },
+    {
+      "code": "AFN",
+      "symbol": "؋",
+      "label": "AFN (؋)",
+      "country": "Afghanistan",
+      "countryCode": "AF",
+      "flag": "/images/flags/afn.webp"
+    },
+    {
+      "code": "ALL",
+      "symbol": "L",
+      "label": "ALL (L)",
+      "country": "Albania",
+      "countryCode": "AL",
+      "flag": "/images/flags/all.webp"
+    },
+    {
+      "code": "AMD",
+      "symbol": "֏",
+      "label": "AMD (֏)",
+      "country": "Armenia",
+      "countryCode": "AM",
+      "flag": "/images/flags/amd.webp"
+    },
+    {
+      "code": "ANG",
+      "symbol": "ƒ",
+      "label": "ANG (ƒ)",
+      "country": "Curaçao",
+      "countryCode": "CW",
+      "flag": "/images/flags/ang.webp"
+    },
+    {
+      "code": "AOA",
+      "symbol": "Kz",
+      "label": "AOA (Kz)",
+      "country": "Angola",
+      "countryCode": "AO",
+      "flag": "/images/flags/aoa.webp"
+    },
+    {
+      "code": "ARS",
+      "symbol": "$",
+      "label": "ARS ($)",
+      "country": "Argentina",
+      "countryCode": "AR",
+      "flag": "/images/flags/ars.webp"
+    },
+    {
+      "code": "AUD",
+      "symbol": "$",
+      "label": "AUD ($)",
+      "country": "Australia",
+      "countryCode": "AU",
+      "flag": "/images/flags/aud.webp"
+    },
+    {
+      "code": "AWG",
+      "symbol": "ƒ",
+      "label": "AWG (ƒ)",
+      "country": "Aruba",
+      "countryCode": "AW",
+      "flag": "/images/flags/awg.webp"
+    },
+    {
+      "code": "AZN",
+      "symbol": "₼",
+      "label": "AZN (₼)",
+      "country": "Azerbaijan",
+      "countryCode": "AZ",
+      "flag": "/images/flags/azn.webp"
+    },
+    {
+      "code": "BAM",
+      "symbol": "KM",
+      "label": "BAM (KM)",
+      "country": "Bosnia and Herzegovina",
+      "countryCode": "BA",
+      "flag": "/images/flags/bam.webp"
+    },
+    {
+      "code": "BBD",
+      "symbol": "$",
+      "label": "BBD ($)",
+      "country": "Barbados",
+      "countryCode": "BB",
+      "flag": "/images/flags/bbd.webp"
+    },
+    {
+      "code": "BDT",
+      "symbol": "৳",
+      "label": "BDT (৳)",
+      "country": "Bangladesh",
+      "countryCode": "BD",
+      "flag": "/images/flags/bdt.webp"
+    },
+    {
+      "code": "BGN",
+      "symbol": "лв",
+      "label": "BGN (лв)",
+      "country": "Bulgaria",
+      "countryCode": "BG",
+      "flag": "/images/flags/bgn.webp"
+    },
+    {
+      "code": "BHD",
+      "symbol": ".د.ب",
+      "label": "BHD (.د.ب)",
+      "country": "Bahrain",
+      "countryCode": "BH",
+      "flag": "/images/flags/bhd.webp"
+    },
+    {
+      "code": "BIF",
+      "symbol": "Fr",
+      "label": "BIF (Fr)",
+      "country": "Burundi",
+      "countryCode": "BI",
+      "flag": "/images/flags/bif.webp"
+    },
+    {
+      "code": "BMD",
+      "symbol": "$",
+      "label": "BMD ($)",
+      "country": "Bermuda",
+      "countryCode": "BM",
+      "flag": "/images/flags/bmd.webp"
+    },
+    {
+      "code": "BND",
+      "symbol": "$",
+      "label": "BND ($)",
+      "country": "Brunei",
+      "countryCode": "BN",
+      "flag": "/images/flags/bnd.webp"
+    },
+    {
+      "code": "BOB",
+      "symbol": "Bs.",
+      "label": "BOB (Bs.)",
+      "country": "Bolivia",
+      "countryCode": "BO",
+      "flag": "/images/flags/bob.webp"
+    },
+    {
+      "code": "BRL",
+      "symbol": "R$",
+      "label": "BRL (R$)",
+      "country": "Brazil",
+      "countryCode": "BR",
+      "flag": "/images/flags/brl.webp"
+    },
+    {
+      "code": "BSD",
+      "symbol": "$",
+      "label": "BSD ($)",
+      "country": "Bahamas",
+      "countryCode": "BS",
+      "flag": "/images/flags/bsd.webp"
+    },
+    {
+      "code": "BTN",
+      "symbol": "Nu.",
+      "label": "BTN (Nu.)",
+      "country": "Bhutan",
+      "countryCode": "BT",
+      "flag": "/images/flags/btn.webp"
+    },
+    {
+      "code": "BWP",
+      "symbol": "P",
+      "label": "BWP (P)",
+      "country": "Botswana",
+      "countryCode": "BW",
+      "flag": "/images/flags/bwp.webp"
+    },
+    {
+      "code": "BYN",
+      "symbol": "Br",
+      "label": "BYN (Br)",
+      "country": "Belarus",
+      "countryCode": "BY",
+      "flag": "/images/flags/byn.webp"
+    },
+    {
+      "code": "BZD",
+      "symbol": "$",
+      "label": "BZD ($)",
+      "country": "Belize",
+      "countryCode": "BZ",
+      "flag": "/images/flags/bzd.webp"
+    },
+    {
+      "code": "CAD",
+      "symbol": "$",
+      "label": "CAD ($)",
+      "country": "Canada",
+      "countryCode": "CA",
+      "flag": "/images/flags/cad.webp"
+    },
+    {
+      "code": "CDF",
+      "symbol": "FC",
+      "label": "CDF (FC)",
+      "country": "DR Congo",
+      "countryCode": "CD",
+      "flag": "/images/flags/cdf.webp"
+    },
+    {
+      "code": "CHF",
+      "symbol": "Fr.",
+      "label": "CHF (Fr.)",
+      "country": "Switzerland",
+      "countryCode": "CH",
+      "flag": "/images/flags/chf.webp"
+    },
+    {
+      "code": "CKD",
+      "symbol": "$",
+      "label": "CKD ($)",
+      "country": "Cook Islands",
+      "countryCode": "CK",
+      "flag": "/images/flags/ckd.webp"
+    },
+    {
+      "code": "CLP",
+      "symbol": "$",
+      "label": "CLP ($)",
+      "country": "Chile",
+      "countryCode": "CL",
+      "flag": "/images/flags/clp.webp"
+    },
+    {
+      "code": "CNY",
+      "symbol": "¥",
+      "label": "CNY (¥)",
+      "country": "China",
+      "countryCode": "CN",
+      "flag": "/images/flags/cny.webp"
+    },
+    {
+      "code": "COP",
+      "symbol": "$",
+      "label": "COP ($)",
+      "country": "Colombia",
+      "countryCode": "CO",
+      "flag": "/images/flags/cop.webp"
+    },
+    {
+      "code": "CRC",
+      "symbol": "₡",
+      "label": "CRC (₡)",
+      "country": "Costa Rica",
+      "countryCode": "CR",
+      "flag": "/images/flags/crc.webp"
+    },
+    {
+      "code": "CUC",
+      "symbol": "$",
+      "label": "CUC ($)",
+      "country": "Cuba",
+      "countryCode": "CU",
+      "flag": "/images/flags/cuc.webp"
+    },
+    {
+      "code": "CUP",
+      "symbol": "$",
+      "label": "CUP ($)",
+      "country": "Cuba",
+      "countryCode": "CU",
+      "flag": "/images/flags/cup.webp"
+    },
+    {
+      "code": "CVE",
+      "symbol": "Esc",
+      "label": "CVE (Esc)",
+      "country": "Cape Verde",
+      "countryCode": "CV",
+      "flag": "/images/flags/cve.webp"
+    },
+    {
+      "code": "CZK",
+      "symbol": "Kč",
+      "label": "CZK (Kč)",
+      "country": "Czechia",
+      "countryCode": "CZ",
+      "flag": "/images/flags/czk.webp"
+    },
+    {
+      "code": "DJF",
+      "symbol": "Fr",
+      "label": "DJF (Fr)",
+      "country": "Djibouti",
+      "countryCode": "DJ",
+      "flag": "/images/flags/djf.webp"
+    },
+    {
+      "code": "DKK",
+      "symbol": "kr",
+      "label": "DKK (kr)",
+      "country": "Denmark",
+      "countryCode": "DK",
+      "flag": "/images/flags/dkk.webp"
+    },
+    {
+      "code": "DOP",
+      "symbol": "$",
+      "label": "DOP ($)",
+      "country": "Dominican Republic",
+      "countryCode": "DO",
+      "flag": "/images/flags/dop.webp"
+    },
+    {
+      "code": "DZD",
+      "symbol": "د.ج",
+      "label": "DZD (د.ج)",
+      "country": "Algeria",
+      "countryCode": "DZ",
+      "flag": "/images/flags/dzd.webp"
+    },
+    {
+      "code": "EGP",
+      "symbol": "£",
+      "label": "EGP (£)",
+      "country": "Egypt",
+      "countryCode": "EG",
+      "flag": "/images/flags/egp.webp"
+    },
+    {
+      "code": "ERN",
+      "symbol": "Nfk",
+      "label": "ERN (Nfk)",
+      "country": "Eritrea",
+      "countryCode": "ER",
+      "flag": "/images/flags/ern.webp"
+    },
+    {
+      "code": "ETB",
+      "symbol": "Br",
+      "label": "ETB (Br)",
+      "country": "Ethiopia",
+      "countryCode": "ET",
+      "flag": "/images/flags/etb.webp"
+    },
+    {
+      "code": "EUR",
+      "symbol": "€",
+      "label": "EUR (€)",
+      "country": "European Union",
+      "countryCode": "AX",
+      "flag": "/images/flags/eur.webp"
+    },
+    {
+      "code": "FJD",
+      "symbol": "$",
+      "label": "FJD ($)",
+      "country": "Fiji",
+      "countryCode": "FJ",
+      "flag": "/images/flags/fjd.webp"
+    },
+    {
+      "code": "FKP",
+      "symbol": "£",
+      "label": "FKP (£)",
+      "country": "Falkland Islands",
+      "countryCode": "FK",
+      "flag": "/images/flags/fkp.webp"
+    },
+    {
+      "code": "FOK",
+      "symbol": "kr",
+      "label": "FOK (kr)",
+      "country": "Faroe Islands",
+      "countryCode": "FO",
+      "flag": "/images/flags/fok.webp"
+    },
+    {
+      "code": "GBP",
+      "symbol": "£",
+      "label": "GBP (£)",
+      "country": "United Kingdom",
+      "countryCode": "SH",
+      "flag": "/images/flags/gbp.webp"
+    },
+    {
+      "code": "GEL",
+      "symbol": "₾",
+      "label": "GEL (₾)",
+      "country": "Georgia",
+      "countryCode": "GE",
+      "flag": "/images/flags/gel.webp"
+    },
+    {
+      "code": "GGP",
+      "symbol": "£",
+      "label": "GGP (£)",
+      "country": "Guernsey",
+      "countryCode": "GG",
+      "flag": "/images/flags/ggp.webp"
+    },
+    {
+      "code": "GHS",
+      "symbol": "₵",
+      "label": "GHS (₵)",
+      "country": "Ghana",
+      "countryCode": "GH",
+      "flag": "/images/flags/ghs.webp"
+    },
+    {
+      "code": "GIP",
+      "symbol": "£",
+      "label": "GIP (£)",
+      "country": "Gibraltar",
+      "countryCode": "GI",
+      "flag": "/images/flags/gip.webp"
+    },
+    {
+      "code": "GMD",
+      "symbol": "D",
+      "label": "GMD (D)",
+      "country": "Gambia",
+      "countryCode": "GM",
+      "flag": "/images/flags/gmd.webp"
+    },
+    {
+      "code": "GNF",
+      "symbol": "Fr",
+      "label": "GNF (Fr)",
+      "country": "Guinea",
+      "countryCode": "GN",
+      "flag": "/images/flags/gnf.webp"
+    },
+    {
+      "code": "GTQ",
+      "symbol": "Q",
+      "label": "GTQ (Q)",
+      "country": "Guatemala",
+      "countryCode": "GT",
+      "flag": "/images/flags/gtq.webp"
+    },
+    {
+      "code": "GYD",
+      "symbol": "$",
+      "label": "GYD ($)",
+      "country": "Guyana",
+      "countryCode": "GY",
+      "flag": "/images/flags/gyd.webp"
+    },
+    {
+      "code": "HKD",
+      "symbol": "$",
+      "label": "HKD ($)",
+      "country": "Hong Kong",
+      "countryCode": "HK",
+      "flag": "/images/flags/hkd.webp"
+    },
+    {
+      "code": "HNL",
+      "symbol": "L",
+      "label": "HNL (L)",
+      "country": "Honduras",
+      "countryCode": "HN",
+      "flag": "/images/flags/hnl.webp"
+    },
+    {
+      "code": "HTG",
+      "symbol": "G",
+      "label": "HTG (G)",
+      "country": "Haiti",
+      "countryCode": "HT",
+      "flag": "/images/flags/htg.webp"
+    },
+    {
+      "code": "HUF",
+      "symbol": "Ft",
+      "label": "HUF (Ft)",
+      "country": "Hungary",
+      "countryCode": "HU",
+      "flag": "/images/flags/huf.webp"
+    },
+    {
+      "code": "IDR",
+      "symbol": "Rp",
+      "label": "IDR (Rp)",
+      "country": "Indonesia",
+      "countryCode": "ID",
+      "flag": "/images/flags/idr.webp"
+    },
+    {
+      "code": "ILS",
+      "symbol": "₪",
+      "label": "ILS (₪)",
+      "country": "Israel",
+      "countryCode": "IL",
+      "flag": "/images/flags/ils.webp"
+    },
+    {
+      "code": "IMP",
+      "symbol": "£",
+      "label": "IMP (£)",
+      "country": "Isle of Man",
+      "countryCode": "IM",
+      "flag": "/images/flags/imp.webp"
+    },
+    {
+      "code": "INR",
+      "symbol": "₹",
+      "label": "INR (₹)",
+      "country": "India",
+      "countryCode": "BT",
+      "flag": "/images/flags/inr.webp"
+    },
+    {
+      "code": "IQD",
+      "symbol": "ع.د",
+      "label": "IQD (ع.د)",
+      "country": "Iraq",
+      "countryCode": "IQ",
+      "flag": "/images/flags/iqd.webp"
+    },
+    {
+      "code": "IRR",
+      "symbol": "﷼",
+      "label": "IRR (﷼)",
+      "country": "Iran",
+      "countryCode": "IR",
+      "flag": "/images/flags/irr.webp"
+    },
+    {
+      "code": "ISK",
+      "symbol": "kr",
+      "label": "ISK (kr)",
+      "country": "Iceland",
+      "countryCode": "IS",
+      "flag": "/images/flags/isk.webp"
+    },
+    {
+      "code": "JEP",
+      "symbol": "£",
+      "label": "JEP (£)",
+      "country": "Jersey",
+      "countryCode": "JE",
+      "flag": "/images/flags/jep.webp"
+    },
+    {
+      "code": "JMD",
+      "symbol": "$",
+      "label": "JMD ($)",
+      "country": "Jamaica",
+      "countryCode": "JM",
+      "flag": "/images/flags/jmd.webp"
+    },
+    {
+      "code": "JOD",
+      "symbol": "د.ا",
+      "label": "JOD (د.ا)",
+      "country": "Jordan",
+      "countryCode": "JO",
+      "flag": "/images/flags/jod.webp"
+    },
+    {
+      "code": "JPY",
+      "symbol": "¥",
+      "label": "JPY (¥)",
+      "country": "Japan",
+      "countryCode": "JP",
+      "flag": "/images/flags/jpy.webp"
+    },
+    {
+      "code": "KES",
+      "symbol": "Sh",
+      "label": "KES (Sh)",
+      "country": "Kenya",
+      "countryCode": "KE",
+      "flag": "/images/flags/kes.webp"
+    },
+    {
+      "code": "KGS",
+      "symbol": "с",
+      "label": "KGS (с)",
+      "country": "Kyrgyzstan",
+      "countryCode": "KG",
+      "flag": "/images/flags/kgs.webp"
+    },
+    {
+      "code": "KHR",
+      "symbol": "៛",
+      "label": "KHR (៛)",
+      "country": "Cambodia",
+      "countryCode": "KH",
+      "flag": "/images/flags/khr.webp"
+    },
+    {
+      "code": "KID",
+      "symbol": "$",
+      "label": "KID ($)",
+      "country": "Kiribati",
+      "countryCode": "KI",
+      "flag": "/images/flags/kid.webp"
+    },
+    {
+      "code": "KMF",
+      "symbol": "Fr",
+      "label": "KMF (Fr)",
+      "country": "Comoros",
+      "countryCode": "KM",
+      "flag": "/images/flags/kmf.webp"
+    },
+    {
+      "code": "KPW",
+      "symbol": "₩",
+      "label": "KPW (₩)",
+      "country": "North Korea",
+      "countryCode": "KP",
+      "flag": "/images/flags/kpw.webp"
+    },
+    {
+      "code": "KRW",
+      "symbol": "₩",
+      "label": "KRW (₩)",
+      "country": "South Korea",
+      "countryCode": "KR",
+      "flag": "/images/flags/krw.webp"
+    },
+    {
+      "code": "KWD",
+      "symbol": "د.ك",
+      "label": "KWD (د.ك)",
+      "country": "Kuwait",
+      "countryCode": "KW",
+      "flag": "/images/flags/kwd.webp"
+    },
+    {
+      "code": "KYD",
+      "symbol": "$",
+      "label": "KYD ($)",
+      "country": "Cayman Islands",
+      "countryCode": "KY",
+      "flag": "/images/flags/kyd.webp"
+    },
+    {
+      "code": "KZT",
+      "symbol": "₸",
+      "label": "KZT (₸)",
+      "country": "Kazakhstan",
+      "countryCode": "KZ",
+      "flag": "/images/flags/kzt.webp"
+    },
+    {
+      "code": "LAK",
+      "symbol": "₭",
+      "label": "LAK (₭)",
+      "country": "Laos",
+      "countryCode": "LA",
+      "flag": "/images/flags/lak.webp"
+    },
+    {
+      "code": "LBP",
+      "symbol": "ل.ل",
+      "label": "LBP (ل.ل)",
+      "country": "Lebanon",
+      "countryCode": "LB",
+      "flag": "/images/flags/lbp.webp"
+    },
+    {
+      "code": "LKR",
+      "symbol": "Rs  රු",
+      "label": "LKR (Rs  රු)",
+      "country": "Sri Lanka",
+      "countryCode": "LK",
+      "flag": "/images/flags/lkr.webp"
+    },
+    {
+      "code": "LRD",
+      "symbol": "$",
+      "label": "LRD ($)",
+      "country": "Liberia",
+      "countryCode": "LR",
+      "flag": "/images/flags/lrd.webp"
+    },
+    {
+      "code": "LSL",
+      "symbol": "L",
+      "label": "LSL (L)",
+      "country": "Lesotho",
+      "countryCode": "LS",
+      "flag": "/images/flags/lsl.webp"
+    },
+    {
+      "code": "LYD",
+      "symbol": "ل.د",
+      "label": "LYD (ل.د)",
+      "country": "Libya",
+      "countryCode": "LY",
+      "flag": "/images/flags/lyd.webp"
+    },
+    {
+      "code": "MAD",
+      "symbol": "DH",
+      "label": "MAD (DH)",
+      "country": "Western Sahara",
+      "countryCode": "EH",
+      "flag": "/images/flags/mad.webp"
+    },
+    {
+      "code": "MDL",
+      "symbol": "L",
+      "label": "MDL (L)",
+      "country": "Moldova",
+      "countryCode": "MD",
+      "flag": "/images/flags/mdl.webp"
+    },
+    {
+      "code": "MGA",
+      "symbol": "Ar",
+      "label": "MGA (Ar)",
+      "country": "Madagascar",
+      "countryCode": "MG",
+      "flag": "/images/flags/mga.webp"
+    },
+    {
+      "code": "MKD",
+      "symbol": "den",
+      "label": "MKD (den)",
+      "country": "North Macedonia",
+      "countryCode": "MK",
+      "flag": "/images/flags/mkd.webp"
+    },
+    {
+      "code": "MMK",
+      "symbol": "Ks",
+      "label": "MMK (Ks)",
+      "country": "Myanmar",
+      "countryCode": "MM",
+      "flag": "/images/flags/mmk.webp"
+    },
+    {
+      "code": "MNT",
+      "symbol": "₮",
+      "label": "MNT (₮)",
+      "country": "Mongolia",
+      "countryCode": "MN",
+      "flag": "/images/flags/mnt.webp"
+    },
+    {
+      "code": "MOP",
+      "symbol": "P",
+      "label": "MOP (P)",
+      "country": "Macau",
+      "countryCode": "MO",
+      "flag": "/images/flags/mop.webp"
+    },
+    {
+      "code": "MRU",
+      "symbol": "UM",
+      "label": "MRU (UM)",
+      "country": "Western Sahara",
+      "countryCode": "EH",
+      "flag": "/images/flags/mru.webp"
+    },
+    {
+      "code": "MUR",
+      "symbol": "₨",
+      "label": "MUR (₨)",
+      "country": "Mauritius",
+      "countryCode": "MU",
+      "flag": "/images/flags/mur.webp"
+    },
+    {
+      "code": "MVR",
+      "symbol": ".ރ",
+      "label": "MVR (.ރ)",
+      "country": "Maldives",
+      "countryCode": "MV",
+      "flag": "/images/flags/mvr.webp"
+    },
+    {
+      "code": "MWK",
+      "symbol": "MK",
+      "label": "MWK (MK)",
+      "country": "Malawi",
+      "countryCode": "MW",
+      "flag": "/images/flags/mwk.webp"
+    },
+    {
+      "code": "MXN",
+      "symbol": "$",
+      "label": "MXN ($)",
+      "country": "Mexico",
+      "countryCode": "MX",
+      "flag": "/images/flags/mxn.webp"
+    },
+    {
+      "code": "MYR",
+      "symbol": "RM",
+      "label": "MYR (RM)",
+      "country": "Malaysia",
+      "countryCode": "MY",
+      "flag": "/images/flags/myr.webp"
+    },
+    {
+      "code": "MZN",
+      "symbol": "MT",
+      "label": "MZN (MT)",
+      "country": "Mozambique",
+      "countryCode": "MZ",
+      "flag": "/images/flags/mzn.webp"
+    },
+    {
+      "code": "NAD",
+      "symbol": "$",
+      "label": "NAD ($)",
+      "country": "Namibia",
+      "countryCode": "NA",
+      "flag": "/images/flags/nad.webp"
+    },
+    {
+      "code": "NGN",
+      "symbol": "₦",
+      "label": "NGN (₦)",
+      "country": "Nigeria",
+      "countryCode": "NG",
+      "flag": "/images/flags/ngn.webp"
+    },
+    {
+      "code": "NIO",
+      "symbol": "C$",
+      "label": "NIO (C$)",
+      "country": "Nicaragua",
+      "countryCode": "NI",
+      "flag": "/images/flags/nio.webp"
+    },
+    {
+      "code": "NOK",
+      "symbol": "kr",
+      "label": "NOK (kr)",
+      "country": "Norway",
+      "countryCode": "NO",
+      "flag": "/images/flags/nok.webp"
+    },
+    {
+      "code": "NPR",
+      "symbol": "₨",
+      "label": "NPR (₨)",
+      "country": "Nepal",
+      "countryCode": "NP",
+      "flag": "/images/flags/npr.webp"
+    },
+    {
+      "code": "NZD",
+      "symbol": "$",
+      "label": "NZD ($)",
+      "country": "Cook Islands",
+      "countryCode": "CK",
+      "flag": "/images/flags/nzd.webp"
+    },
+    {
+      "code": "OMR",
+      "symbol": "ر.ع.",
+      "label": "OMR (ر.ع.)",
+      "country": "Oman",
+      "countryCode": "OM",
+      "flag": "/images/flags/omr.webp"
+    },
+    {
+      "code": "PAB",
+      "symbol": "B/.",
+      "label": "PAB (B/.)",
+      "country": "Panama",
+      "countryCode": "PA",
+      "flag": "/images/flags/pab.webp"
+    },
+    {
+      "code": "PEN",
+      "symbol": "S/.",
+      "label": "PEN (S/.)",
+      "country": "Peru",
+      "countryCode": "PE",
+      "flag": "/images/flags/pen.webp"
+    },
+    {
+      "code": "PGK",
+      "symbol": "K",
+      "label": "PGK (K)",
+      "country": "Papua New Guinea",
+      "countryCode": "PG",
+      "flag": "/images/flags/pgk.webp"
+    },
+    {
+      "code": "PHP",
+      "symbol": "₱",
+      "label": "PHP (₱)",
+      "country": "Philippines",
+      "countryCode": "PH",
+      "flag": "/images/flags/php.webp"
+    },
+    {
+      "code": "PKR",
+      "symbol": "₨",
+      "label": "PKR (₨)",
+      "country": "Pakistan",
+      "countryCode": "PK",
+      "flag": "/images/flags/pkr.webp"
+    },
+    {
+      "code": "PLN",
+      "symbol": "zł",
+      "label": "PLN (zł)",
+      "country": "Poland",
+      "countryCode": "PL",
+      "flag": "/images/flags/pln.webp"
+    },
+    {
+      "code": "PYG",
+      "symbol": "₲",
+      "label": "PYG (₲)",
+      "country": "Paraguay",
+      "countryCode": "PY",
+      "flag": "/images/flags/pyg.webp"
+    },
+    {
+      "code": "QAR",
+      "symbol": "ر.ق",
+      "label": "QAR (ر.ق)",
+      "country": "Qatar",
+      "countryCode": "QA",
+      "flag": "/images/flags/qar.webp"
+    },
+    {
+      "code": "RON",
+      "symbol": "lei",
+      "label": "RON (lei)",
+      "country": "Romania",
+      "countryCode": "RO",
+      "flag": "/images/flags/ron.webp"
+    },
+    {
+      "code": "RSD",
+      "symbol": "дин.",
+      "label": "RSD (дин.)",
+      "country": "Serbia",
+      "countryCode": "RS",
+      "flag": "/images/flags/rsd.webp"
+    },
+    {
+      "code": "RUB",
+      "symbol": "₽",
+      "label": "RUB (₽)",
+      "country": "Russia",
+      "countryCode": "RU",
+      "flag": "/images/flags/rub.webp"
+    },
+    {
+      "code": "RWF",
+      "symbol": "Fr",
+      "label": "RWF (Fr)",
+      "country": "Rwanda",
+      "countryCode": "RW",
+      "flag": "/images/flags/rwf.webp"
+    },
+    {
+      "code": "SAR",
+      "symbol": "ر.س",
+      "label": "SAR (ر.س)",
+      "country": "Saudi Arabia",
+      "countryCode": "SA",
+      "flag": "/images/flags/sar.webp"
+    },
+    {
+      "code": "SBD",
+      "symbol": "$",
+      "label": "SBD ($)",
+      "country": "Solomon Islands",
+      "countryCode": "SB",
+      "flag": "/images/flags/sbd.webp"
+    },
+    {
+      "code": "SCR",
+      "symbol": "₨",
+      "label": "SCR (₨)",
+      "country": "Seychelles",
+      "countryCode": "SC",
+      "flag": "/images/flags/scr.webp"
+    },
+    {
+      "code": "SDG",
+      "symbol": "PT",
+      "label": "SDG (PT)",
+      "country": "Sudan",
+      "countryCode": "SD",
+      "flag": "/images/flags/sdg.webp"
+    },
+    {
+      "code": "SEK",
+      "symbol": "kr",
+      "label": "SEK (kr)",
+      "country": "Sweden",
+      "countryCode": "SE",
+      "flag": "/images/flags/sek.webp"
+    },
+    {
+      "code": "SGD",
+      "symbol": "$",
+      "label": "SGD ($)",
+      "country": "Singapore",
+      "countryCode": "BN",
+      "flag": "/images/flags/sgd.webp"
+    },
+    {
+      "code": "SHP",
+      "symbol": "£",
+      "label": "SHP (£)",
+      "country": "Saint Helena, Ascension and Tristan da Cunha",
+      "countryCode": "SH",
+      "flag": "/images/flags/shp.webp"
+    },
+    {
+      "code": "SLL",
+      "symbol": "Le",
+      "label": "SLL (Le)",
+      "country": "Sierra Leone",
+      "countryCode": "SL",
+      "flag": "/images/flags/sll.webp"
+    },
+    {
+      "code": "SOS",
+      "symbol": "Sh",
+      "label": "SOS (Sh)",
+      "country": "Somalia",
+      "countryCode": "SO",
+      "flag": "/images/flags/sos.webp"
+    },
+    {
+      "code": "SRD",
+      "symbol": "$",
+      "label": "SRD ($)",
+      "country": "Suriname",
+      "countryCode": "SR",
+      "flag": "/images/flags/srd.webp"
+    },
+    {
+      "code": "SSP",
+      "symbol": "£",
+      "label": "SSP (£)",
+      "country": "South Sudan",
+      "countryCode": "SS",
+      "flag": "/images/flags/ssp.webp"
+    },
+    {
+      "code": "STN",
+      "symbol": "Db",
+      "label": "STN (Db)",
+      "country": "São Tomé and Príncipe",
+      "countryCode": "ST",
+      "flag": "/images/flags/stn.webp"
+    },
+    {
+      "code": "SYP",
+      "symbol": "£",
+      "label": "SYP (£)",
+      "country": "Syria",
+      "countryCode": "SY",
+      "flag": "/images/flags/syp.webp"
+    },
+    {
+      "code": "SZL",
+      "symbol": "L",
+      "label": "SZL (L)",
+      "country": "Eswatini",
+      "countryCode": "SZ",
+      "flag": "/images/flags/szl.webp"
+    },
+    {
+      "code": "THB",
+      "symbol": "฿",
+      "label": "THB (฿)",
+      "country": "Thailand",
+      "countryCode": "TH",
+      "flag": "/images/flags/thb.webp"
+    },
+    {
+      "code": "TJS",
+      "symbol": "ЅМ",
+      "label": "TJS (ЅМ)",
+      "country": "Tajikistan",
+      "countryCode": "TJ",
+      "flag": "/images/flags/tjs.webp"
+    },
+    {
+      "code": "TMT",
+      "symbol": "m",
+      "label": "TMT (m)",
+      "country": "Turkmenistan",
+      "countryCode": "TM",
+      "flag": "/images/flags/tmt.webp"
+    },
+    {
+      "code": "TND",
+      "symbol": "د.ت",
+      "label": "TND (د.ت)",
+      "country": "Tunisia",
+      "countryCode": "TN",
+      "flag": "/images/flags/tnd.webp"
+    },
+    {
+      "code": "TOP",
+      "symbol": "T$",
+      "label": "TOP (T$)",
+      "country": "Tonga",
+      "countryCode": "TO",
+      "flag": "/images/flags/top.webp"
+    },
+    {
+      "code": "TRY",
+      "symbol": "₺",
+      "label": "TRY (₺)",
+      "country": "Türkiye",
+      "countryCode": "TR",
+      "flag": "/images/flags/try.webp"
+    },
+    {
+      "code": "TTD",
+      "symbol": "$",
+      "label": "TTD ($)",
+      "country": "Trinidad and Tobago",
+      "countryCode": "TT",
+      "flag": "/images/flags/ttd.webp"
+    },
+    {
+      "code": "TVD",
+      "symbol": "$",
+      "label": "TVD ($)",
+      "country": "Tuvalu",
+      "countryCode": "TV",
+      "flag": "/images/flags/tvd.webp"
+    },
+    {
+      "code": "TWD",
+      "symbol": "$",
+      "label": "TWD ($)",
+      "country": "Taiwan",
+      "countryCode": "TW",
+      "flag": "/images/flags/twd.webp"
+    },
+    {
+      "code": "TZS",
+      "symbol": "Sh",
+      "label": "TZS (Sh)",
+      "country": "Tanzania",
+      "countryCode": "TZ",
+      "flag": "/images/flags/tzs.webp"
+    },
+    {
+      "code": "UAH",
+      "symbol": "₴",
+      "label": "UAH (₴)",
+      "country": "Ukraine",
+      "countryCode": "UA",
+      "flag": "/images/flags/uah.webp"
+    },
+    {
+      "code": "UGX",
+      "symbol": "Sh",
+      "label": "UGX (Sh)",
+      "country": "Uganda",
+      "countryCode": "UG",
+      "flag": "/images/flags/ugx.webp"
+    },
+    {
+      "code": "USD",
+      "symbol": "$",
+      "label": "USD ($)",
+      "country": "United States",
+      "countryCode": "AS",
+      "flag": "/images/flags/usd.webp"
+    },
+    {
+      "code": "UYU",
+      "symbol": "$",
+      "label": "UYU ($)",
+      "country": "Uruguay",
+      "countryCode": "UY",
+      "flag": "/images/flags/uyu.webp"
+    },
+    {
+      "code": "UZS",
+      "symbol": "so'm",
+      "label": "UZS (so'm)",
+      "country": "Uzbekistan",
+      "countryCode": "UZ",
+      "flag": "/images/flags/uzs.webp"
+    },
+    {
+      "code": "VES",
+      "symbol": "Bs.S.",
+      "label": "VES (Bs.S.)",
+      "country": "Venezuela",
+      "countryCode": "VE",
+      "flag": "/images/flags/ves.webp"
+    },
+    {
+      "code": "VND",
+      "symbol": "₫",
+      "label": "VND (₫)",
+      "country": "Vietnam",
+      "countryCode": "VN",
+      "flag": "/images/flags/vnd.webp"
+    },
+    {
+      "code": "VUV",
+      "symbol": "Vt",
+      "label": "VUV (Vt)",
+      "country": "Vanuatu",
+      "countryCode": "VU",
+      "flag": "/images/flags/vuv.webp"
+    },
+    {
+      "code": "WST",
+      "symbol": "T",
+      "label": "WST (T)",
+      "country": "Samoa",
+      "countryCode": "WS",
+      "flag": "/images/flags/wst.webp"
+    },
+    {
+      "code": "XAF",
+      "symbol": "Fr",
+      "label": "XAF (Fr)",
+      "country": "Central African Republic",
+      "countryCode": "CF",
+      "flag": "/images/flags/xaf.webp"
+    },
+    {
+      "code": "XCD",
+      "symbol": "$",
+      "label": "XCD ($)",
+      "country": "Anguilla",
+      "countryCode": "AI",
+      "flag": "/images/flags/xcd.webp"
+    },
+    {
+      "code": "XOF",
+      "symbol": "Fr",
+      "label": "XOF (Fr)",
+      "country": "Benin",
+      "countryCode": "BJ",
+      "flag": "/images/flags/xof.webp"
+    },
+    {
+      "code": "XPF",
+      "symbol": "₣",
+      "label": "XPF (₣)",
+      "country": "New Caledonia",
+      "countryCode": "NC",
+      "flag": "/images/flags/xpf.webp"
+    },
+    {
+      "code": "YER",
+      "symbol": "﷼",
+      "label": "YER (﷼)",
+      "country": "Yemen",
+      "countryCode": "YE",
+      "flag": "/images/flags/yer.webp"
+    },
+    {
+      "code": "ZAR",
+      "symbol": "R",
+      "label": "ZAR (R)",
+      "country": "Lesotho",
+      "countryCode": "LS",
+      "flag": "/images/flags/zar.webp"
+    },
+    {
+      "code": "ZMW",
+      "symbol": "ZK",
+      "label": "ZMW (ZK)",
+      "country": "Zambia",
+      "countryCode": "ZM",
+      "flag": "/images/flags/zmw.webp"
+    },
+    {
+      "code": "ZWB",
+      "symbol": "$",
+      "label": "ZWB ($)",
+      "country": "Zimbabwe",
+      "countryCode": "ZW",
+      "flag": "/images/flags/zwb.webp"
+    }
+  ]
+}

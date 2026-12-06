@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -35,19 +35,7 @@ writeFileSync(
 console.log(
   `Landing artwork: ${available.length}/${expected.length} custom assets; remaining entries use illustrations.`,
 );
-const currencyCodes = [
-  "usd",
-  "aed",
-  "sar",
-  "gbp",
-  "eur",
-  "inr",
-  "bdt",
-  "kes",
-  "ngn",
-  "rub",
-  "sgd",
-];
+const currencyCodes = JSON.parse(readFileSync(path.join(root,"src/data/region-currencies.json"),"utf8")).currencies.map(c=>c.code.toLowerCase());
 const flagAssets = currencyCodes
   .map((code) => `/images/flags/${code}.webp`)
   .filter((asset) => existsSync(path.join(root, "public", asset)));

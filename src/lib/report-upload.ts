@@ -2,6 +2,10 @@
 import { createClient } from "@/lib/supabase/client";
 import { validateReport } from "@/lib/upload-policy";
 import { responseJson } from "@/lib/http-response";
+import {
+  attachVaultReports,
+  savePersonalReport,
+} from "./personal-vault-client";
 export { responseJson };
 
 export async function uploadReport(
@@ -67,6 +71,22 @@ export async function submitInquiry(form: FormData) {
           ? e.message
           : "Report upload failed. Retry in your case’s Documents tab.");
     }
+  }
+  try {
+    const saved = JSON.parse(String(form.get("vaultIds") || "[]"));
+    if (Array.isArray(saved) && saved.length)
+      await attachVaultReports(saved, result.caseId);
+    if (file instanceof File && file.size && form.get("saveToVault") === "yes")
+      await savePersonalReport(file, {
+        group: "Quote request reports",
+        description: "Saved with a treatment enquiry",
+      });
+  } catch (e) {
+    result.documentWarning =
+      "Case created. " +
+      (e instanceof Error
+        ? e.message
+        : "Saved reports could not be attached. Retry from your case workspace.");
   }
   return result;
 }

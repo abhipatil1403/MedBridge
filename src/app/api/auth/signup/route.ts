@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { signupErrorResponse } from "@/lib/signup-errors";
 import { loginDestination } from "@/lib/auth-navigation";
+import { countryFor, normalizePhone, validTimezone } from "@/lib/geography";
 export async function POST(req: NextRequest) {
   try {
     const b = await req.json();
@@ -10,14 +11,29 @@ export async function POST(req: NextRequest) {
     const email =
       typeof b.email === "string" ? b.email.trim().toLowerCase() : "";
     const password = typeof b.password === "string" ? b.password : "";
-    const phone =
-      typeof b.phone === "string" ? b.phone.trim().slice(0, 160) : "";
-    const country =
-      typeof b.country === "string" ? b.country.trim().slice(0, 160) : "";
+    const selectedCountry = countryFor(b.country);
+    const country = selectedCountry?.name || "";
+    let phone = "";
+    try {
+      phone = normalizePhone(
+        typeof b.phone === "string" ? b.phone : "",
+        country,
+      );
+    } catch {
+      return NextResponse.json(
+        {
+          error:
+            "Enter a valid phone number and select its country calling code.",
+        },
+        { status: 400 },
+      );
+    }
+    const timezone = validTimezone(b.timezone) ? b.timezone : null;
     if (
       !name ||
       !phone ||
       !country ||
+      !timezone ||
       password.length < 8 ||
       password.length > 160 ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
@@ -34,7 +50,13 @@ export async function POST(req: NextRequest) {
       email,
       password,
       options: {
-        data: { full_name: name, phone, country },
+        data: {
+          full_name: name,
+          phone,
+          country,
+          country_code: selectedCountry?.code,
+          timezone,
+        },
         emailRedirectTo: new URL(
           "/auth/callback?next=" +
             encodeURIComponent(loginDestination("patient", b.next)),
@@ -71,6 +93,18 @@ export async function POST(req: NextRequest) {
           {
             error:
               "Account created, but your care profile needs support before signing in.",
+          },
+          { status: 503 },
+        );
+      const preferences = await supabaseAdmin
+        .from("user_profiles")
+        .update({ country_code: selectedCountry!.code, timezone })
+        .eq("id", data.user.id);
+      if (preferences.error)
+        return NextResponse.json(
+          {
+            error:
+              "Your account was created, but timezone preferences could not be saved. Contact the care team before booking.",
           },
           { status: 503 },
         );

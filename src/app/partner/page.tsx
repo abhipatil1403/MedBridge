@@ -3,16 +3,32 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { PartnerClient } from "./partner-client";
 import { PortalShell } from "@/components/portal-shell";
 import { Lock } from "lucide-react";
+import { redirect } from "next/navigation";
 
 export const revalidate = 0; // Dynamic partner portal
 
-export default async function PartnerPortalPage() {
+export default async function PartnerPortalPage({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | undefined>>;
+}) {
   const actor = await requireRole([
     "local_partner",
     "admin",
     "coordinator",
     "case_manager",
   ]);
+  const view = (await searchParams)?.view;
+  if (actor.role === "local_partner" && view !== "assignments") {
+    const business = await supabaseAdmin
+      .from("partner_businesses")
+      .select("id")
+      .eq("owner_id", actor.id)
+      .maybeSingle();
+    if (business.error)
+      throw Error("Your partner workspace could not be loaded.");
+    if (business.data) redirect("/partner/services");
+  }
   // Transport fields only; never join cases or patient profiles.
   let taskQuery = supabaseAdmin
     .from("logistics_tasks")
@@ -73,6 +89,7 @@ export default async function PartnerPortalPage() {
         canManage={canManage}
         partners={partners || []}
         bookedCases={bookedCases || []}
+        timezone={actor.timezone}
       />
     </PortalShell>
   );
