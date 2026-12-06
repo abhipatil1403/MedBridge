@@ -2,10 +2,13 @@
 import {
   createContext,
   useContext,
+  useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
+  type CSSProperties,
 } from "react";
 import { X } from "lucide-react";
 import { useLanguage } from "@/context/language-context";
@@ -39,11 +42,37 @@ export function notify(message: string, tone?: Tone) {
 }
 export function FeedbackProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<Notice[]>([]);
+  const [heights, setHeights] = useState<Record<number, number>>({});
+  const stackRef = useRef<HTMLDivElement>(null);
+  const [hovered, setHovered] = useState(false),
+    [focused, setFocused] = useState(false);
+  const expanded = hovered || focused;
+  const measure = useCallback(
+    (id: number, height: number) =>
+      setHeights((old) =>
+        old[id] === height ? old : { ...old, [id]: height },
+      ),
+    [],
+  );
   const push = useRef((message: ReactNode, tone: Tone = "info") => {
     const id = ++sequence;
-    setItems((old) => [...old.slice(-3), { id, message, tone }]);
+    setItems((old) => [...old, { id, message, tone }]);
     return id;
   }).current;
+  useEffect(() => {
+    if (!stackRef.current?.contains(document.activeElement)) setFocused(false);
+    setHeights((old) =>
+      Object.fromEntries(
+        Object.entries(old).filter(([id]) =>
+          items.some((item) => item.id === Number(id)),
+        ),
+      ),
+    );
+    if (!items.length) {
+      setHovered(false);
+      setFocused(false);
+    }
+  }, [items]);
   useEffect(() => {
     const receive = (event: Event) => {
       const d = (event as CustomEvent).detail;
@@ -60,52 +89,124 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
   return (
     <FeedbackContext.Provider value={push}>
       {children}
-      <div className="feedback-stack" aria-label="Messages">
-        {items.map((item) => (
-          <Toast
+      <div
+        ref={stackRef}
+        className="feedback-stack"
+        aria-label="Messages"
+        data-expanded={expanded}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        onFocus={() => setFocused(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+        }}
+        style={{
+          height: items.length
+            ? expanded
+              ? items
+                  .slice(-4)
+                  .reduce((sum, item) => sum + (heights[item.id] || 58) + 8, -8)
+              : (heights[items[items.length - 1].id] || 58) +
+                Math.min(items.length - 1, 3) * 14
+            : 0,
+        }}
+      >
+        {items.map((item, index) => (
+          <div
             key={item.id}
-            {...item}
-            dismiss={() =>
-              setItems((old) => old.filter((n) => n.id !== item.id))
+            className="feedback-toast-layer"
+            hidden={index < items.length - 4}
+            style={
+              {
+                "--toast-depth": Math.min(items.length - 1 - index, 3),
+                "--toast-offset":
+                  items
+                    .slice(index + 1)
+                    .reduce(
+                      (sum, next) => sum + (heights[next.id] || 58) + 8,
+                      0,
+                    ) + "px",
+                zIndex: index + 1,
+              } as CSSProperties
             }
-          />
+          >
+            <Toast
+              {...item}
+              paused={expanded}
+              measure={measure}
+              dismiss={() =>
+                setItems((old) => old.filter((n) => n.id !== item.id))
+              }
+            />
+          </div>
         ))}
       </div>
     </FeedbackContext.Provider>
   );
 }
-function Toast({ message, tone, dismiss }: Notice & { dismiss: () => void }) {
+function Toast({
+  id,
+  message,
+  tone,
+  dismiss,
+  paused,
+  measure,
+}: Notice & {
+  dismiss: () => void;
+  paused: boolean;
+  measure: (id: number, height: number) => void;
+}) {
   const { t } = useLanguage();
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const paused = hovered || focused;
+  const [leaving, setLeaving] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const startExit = useCallback(() => setLeaving(true), []);
+  useLayoutEffect(() => {
+    const update = () =>
+      measure(id, Math.ceil(ref.current?.getBoundingClientRect().height || 58));
+    update();
+    if (typeof ResizeObserver === "undefined" || !ref.current) return;
+    const observer = new ResizeObserver(update);
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [id, measure]);
   const remaining = useRef(tone === "error" ? 12000 : 7000);
+  const remove = useRef(dismiss);
+  remove.current = dismiss;
   const close = useRef(dismiss);
-  close.current = dismiss;
+  close.current = startExit;
   useEffect(() => {
-    if (paused) return;
+    if (paused || leaving) return;
     const start = Date.now();
     const timer = setTimeout(() => close.current(), remaining.current);
     return () => {
       clearTimeout(timer);
       remaining.current = Math.max(0, remaining.current - (Date.now() - start));
     };
-  }, [paused]);
+  }, [paused, leaving]);
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = setTimeout(
+      () => remove.current(),
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 0 : 180,
+    );
+    return () => clearTimeout(timer);
+  }, [leaving]);
   return (
     <div
-      className={`feedback-toast feedback-${tone}`}
+      ref={ref}
+      className={`feedback-toast feedback-${tone}${leaving ? " feedback-toast-exit" : ""}`}
       role={tone === "error" ? "alert" : "status"}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
-      }}
+      aria-hidden={leaving || undefined}
     >
       <div className="feedback-copy">
         {typeof message === "string" ? t(message) : message}
       </div>
-      <button type="button" aria-label={t("Dismiss message")} onClick={dismiss}>
+      <button
+        type="button"
+        disabled={leaving}
+        aria-label={t("Dismiss message")}
+        onClick={startExit}
+      >
         <X size={17} />
       </button>
     </div>

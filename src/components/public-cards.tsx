@@ -158,7 +158,7 @@ export function SpecialistRow({ doctor: d }: { doctor: Doctor }) {
   const [booking, setBooking] = useState(false);
   return (
     <>
-      <article className="flex flex-wrap items-center gap-4 border-b border-slate-200 bg-white py-6 sm:flex-nowrap">
+      <article className="specialist-directory-row">
         <Link href={"/doctor/" + d.slug}>
           <SmartMedicalImage
             src={d.image_url}
@@ -168,7 +168,7 @@ export function SpecialistRow({ doctor: d }: { doctor: Doctor }) {
             wrapperClassName="h-16 w-16 shrink-0 rounded-full"
           />
         </Link>
-        <div className="min-w-0 flex-1 basis-[55%]">
+        <div className="specialist-directory-info">
           <h3 className="text-lg font-semibold text-[#0B1F3A]">
             <Link href={"/doctor/" + d.slug}>{d.full_name}</Link>
           </h3>
@@ -199,26 +199,26 @@ export function SpecialistRow({ doctor: d }: { doctor: Doctor }) {
               .join(" · ")}
           </p>
         </div>
-        <div className="ml-20 shrink-0 text-right sm:ml-0">
-          <p className="text-base font-semibold text-[#0B1F3A]">
-            {d.teleconsult_fee_usd != null ? (
-              <PriceDisplay amountUsd={d.teleconsult_fee_usd} size="sm" />
-            ) : (
-              "Fee on request"
-            )}
-          </p>
-          <p className="text-sm text-slate-500">
-            <TranslatedText text={"Video consult"} />
-          </p>
+        <div className="specialist-booking-panel">
+          <div className="specialist-fee-line">
+            <span>
+              <TranslatedText text="Video consultation" />
+            </span>
+            <strong>
+              {d.teleconsult_fee_usd != null ? (
+                <PriceDisplay amountUsd={d.teleconsult_fee_usd} size="sm" />
+              ) : (
+                "Fee on request"
+              )}
+            </strong>
+          </div>
           <button
             onClick={() => setBooking(true)}
-            className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-[#0B5C4C] underline underline-offset-4"
+            className="specialist-book-button"
           >
             <Video size={16} strokeWidth={1.6} aria-hidden="true" />
-            <TranslatedText text={"Book"} />
+            <TranslatedText text="Book consult" />
           </button>
-        </div>
-        <div className="w-full sm:w-auto">
           <HomeCardActions
             id={d.id}
             type="doctor"
@@ -228,6 +228,7 @@ export function SpecialistRow({ doctor: d }: { doctor: Doctor }) {
             specialty={d.specialty}
             imageUrl={d.image_url}
             compact
+            appearance="buttons"
           />
         </div>
       </article>

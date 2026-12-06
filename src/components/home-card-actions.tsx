@@ -2,6 +2,7 @@
 import { notify } from "@/components/feedback";
 import { useState, useEffect } from "react";
 import Link from "@/components/workspace-link";
+import { Check, Plus, ArrowUpRight } from "lucide-react";
 import { CompareItem } from "./compare-tray";
 export function HomeCardActions({
   id,
@@ -14,6 +15,7 @@ export function HomeCardActions({
   publicRating,
   imageUrl,
   compact = false,
+  appearance = "text",
 }: {
   id: string;
   type: "hospital" | "doctor";
@@ -25,6 +27,7 @@ export function HomeCardActions({
   publicRating?: number | null;
   imageUrl?: string | null;
   compact?: boolean;
+  appearance?: "text" | "buttons";
 }) {
   const [compared, setCompared] = useState(false);
   useEffect(() => {
@@ -81,23 +84,42 @@ export function HomeCardActions({
   return (
     <div
       className={
-        "flex flex-wrap items-center gap-4 text-sm font-medium " +
+        (appearance === "buttons"
+          ? "provider-quick-actions "
+          : "flex flex-wrap items-center gap-4 text-sm font-medium ") +
         (compact ? "" : "mt-4")
       }
     >
       <button
         onClick={toggle}
         aria-pressed={compared}
-        className="text-slate-500 hover:text-[#0B5C4C]"
+        className={
+          appearance === "buttons"
+            ? "provider-compare-button"
+            : "text-slate-500 hover:text-[#0B5C4C]"
+        }
       >
+        {appearance === "buttons" &&
+          (compared ? (
+            <Check size={15} aria-hidden="true" />
+          ) : (
+            <Plus size={15} aria-hidden="true" />
+          ))}
         {compared ? "Compared" : "Compare"}
       </button>
       {slug && (
         <Link
           href={"/" + type + "/" + slug}
-          className="text-slate-500 hover:text-[#0B5C4C]"
+          className={
+            appearance === "buttons"
+              ? "provider-profile-button"
+              : "text-slate-500 hover:text-[#0B5C4C]"
+          }
         >
-          View
+          {appearance === "buttons" ? "View profile" : "View"}
+          {appearance === "buttons" && (
+            <ArrowUpRight size={15} aria-hidden="true" />
+          )}
         </Link>
       )}
       {!compact && (

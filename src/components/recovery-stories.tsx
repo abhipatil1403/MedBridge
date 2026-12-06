@@ -1,12 +1,20 @@
 "use client";
 import { TranslatedText } from "@/components/translated-text";
 import { useState } from "react";
-import { Check, MessageCircle } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { recoveryStories } from "@/data/landing-page";
 import Link from "@/components/workspace-link";
 export function RecoveryStories() {
-  const [selected, setSelected] = useState(0);
-  const story = recoveryStories[selected];
+  const [active, setActive] = useState("");
+  const excerpts: Record<string, string> = {
+    "a-new-routine":
+      "Amina keeps plans, appointments and recovery updates in one place, from the first enquiry to life back home.",
+    "clarity-before-a-decision":
+      "Daniel brings a written specialist opinion to his doctor before deciding whether to travel.",
+    "care-across-borders":
+      "Fatima keeps discharge records and follow-up questions together, with a way to reconnect after returning home.",
+  };
+  const stories = [recoveryStories[1], recoveryStories[0], recoveryStories[2]];
   return (
     <section
       className="landing-stories landing-section"
@@ -14,93 +22,105 @@ export function RecoveryStories() {
       aria-labelledby="stories-heading"
     >
       <div className="container-custom">
-        <div className="landing-section-heading">
-          <div>
-            <p className="landing-eyebrow">
-              <TranslatedText text={"Life beyond the hospital"} />
-            </p>
-            <h2 id="stories-heading">
-              <TranslatedText text={"Every recovery has"} />
-              <br />
-              <TranslatedText text={"a journey behind it."} />
-            </h2>
-          </div>
-          <p className="max-w-md text-base leading-7 text-slate-300">
-            <TranslatedText
-              text={
-                "The details that matter: feeling prepared, having someone to ask and knowing where your records are when you return home."
-              }
-            />
+        <div className="journey-section-heading">
+          <p className="landing-eyebrow">
+            <TranslatedText text="Life beyond the hospital" />
+          </p>
+          <h2 id="stories-heading">
+            <TranslatedText text="Every recovery has" />
+            <br />
+            <TranslatedText text="a journey behind it." />
+          </h2>
+          <p>
+            <TranslatedText text="The details that matter: feeling prepared, having someone to ask and knowing where your records are when you return home." />
           </p>
         </div>
-        <div className="landing-story-grid">
-          <article className="landing-story-feature">
-            <div className="flex items-center gap-3">
-              <span className="landing-story-avatar">{story.initials}</span>
-              <div>
-                <span className="block text-sm text-emerald-200">
-                  <TranslatedText text={story.care} />
-                </span>
-                <span className="block mt-1 text-sm text-slate-300">
-                  <TranslatedText text={story.person} />
-                </span>
-              </div>
-            </div>
-            <h3>
-              <TranslatedText text={story.name} />
-            </h3>
-            <p className="text-base text-slate-300 leading-7">
-              <TranslatedText text={story.summary} />
-            </p>
-            <ul className="mt-6 space-y-3">
-              {story.milestones.map((m) => (
-                <li
-                  key={m}
-                  className="flex items-start gap-3 text-sm leading-6 text-slate-200"
-                >
-                  <Check size={16} className="shrink-0 text-emerald-200 mt-1" />
-                  <TranslatedText text={m} />
-                </li>
-              ))}
-            </ul>
-            <Link
-              href="/patient/cases"
-              className="mt-8 inline-flex text-sm font-medium text-emerald-200"
-            >
-              <TranslatedText text={"Explore your care workspace"} />
-            </Link>
-          </article>
-          <div
-            className="landing-story-options"
-            aria-label="Illustrative patient journeys"
-          >
-            {recoveryStories.map((item, i) => (
-              <button
-                type="button"
-                key={item.id}
-                aria-pressed={selected === i}
-                onClick={() => setSelected(i)}
+        <div
+          className="journey-deck"
+          aria-label="Illustrative patient journeys"
+          onMouseLeave={(e) => {
+            if (!e.currentTarget.contains(document.activeElement))
+              setActive("");
+          }}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) setActive("");
+          }}
+        >
+          {stories.map((story, index) => {
+            const expanded = active === story.id;
+            return (
+              <article
+                key={story.id}
+                className={`journey-card journey-card-${index}${index === 1 ? " is-featured" : ""}${expanded ? " is-active" : ""}`}
+                onMouseEnter={() => setActive(story.id)}
+                onFocusCapture={() => setActive(story.id)}
               >
-                <MessageCircle size={20} strokeWidth={1.3} />
-                <span>
-                  <strong>
-                    <TranslatedText text={item.name} />
-                  </strong>
-                  <small>
-                    <TranslatedText text={item.focus} />
-                  </small>
-                </span>
-              </button>
-            ))}
-            <p className="text-sm text-slate-400 leading-6 pt-3">
-              <TranslatedText
-                text={
-                  "Illustrative stories using fictional names. These examples explain the care journey; they are not verified patient testimonials or clinical outcomes."
-                }
-              />
-            </p>
-          </div>
+                <div className="journey-person">
+                  <span className="journey-monogram" aria-hidden="true">
+                    {story.initials}
+                  </span>
+                  <div>
+                    <p>
+                      <TranslatedText text={story.person} />
+                    </p>
+                    <span>
+                      <TranslatedText text={story.care} />
+                    </span>
+                  </div>
+                </div>
+                <h3>
+                  <TranslatedText text={story.name} />
+                </h3>
+                <p className="journey-summary">
+                  <TranslatedText text={excerpts[story.id]} />
+                </p>
+                <button
+                  type="button"
+                  className="journey-read"
+                  aria-expanded={expanded}
+                  aria-controls={`journey-${story.id}`}
+                  onClick={() => setActive(story.id)}
+                >
+                  <TranslatedText
+                    text={expanded ? "Journey details" : "Read the journey"}
+                  />
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </button>
+                <div
+                  className="journey-card-details"
+                  id={`journey-${story.id}`}
+                  inert={!expanded}
+                  aria-hidden={!expanded}
+                >
+                  <div>
+                    <ol>
+                      {story.milestones.map((milestone, i) => (
+                        <li key={milestone}>
+                          <span aria-hidden="true">
+                            {String(i + 1).padStart(2, "0")}
+                          </span>
+                          <p>
+                            <TranslatedText text={milestone} />
+                          </p>
+                        </li>
+                      ))}
+                    </ol>
+                    <Link
+                      href="/patient/cases"
+                      className="journey-workspace-link"
+                    >
+                      <TranslatedText text="Explore your care workspace" />
+                      <ArrowUpRight size={16} aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
+        <p className="journey-disclosure">
+          <TranslatedText text="Illustrative stories using fictional names. These examples explain the care journey; they are not verified patient testimonials or clinical outcomes." />
+        </p>
       </div>
     </section>
   );
