@@ -34,6 +34,8 @@ export async function GET(req: NextRequest) {
       !card.storagePath?.startsWith(`ai-chats/${actor.id}/${session.id}/`)
     )
       throw new AiError("Report unavailable.", 404);
+    const { assertReportSafe } = await import("@/lib/report-safety");
+    await assertReportSafe("case-documents", card.storagePath);
     const signed = await db.storage
       .from("case-documents")
       .createSignedUrl(card.storagePath, 60);
@@ -174,6 +176,8 @@ export async function POST(req: NextRequest) {
       throw new AiError(
         "The uploaded report could not be verified. Please choose it again.",
       );
+    const { scanReport } = await import("@/lib/report-safety");
+    await scanReport("case-documents", ticket.path, ticket.name);
     const { data: doc, error } = await db
       .from("case_documents")
       .insert({

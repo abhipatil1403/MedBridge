@@ -27,6 +27,8 @@ export async function shareVaultDocument(
   if (!report.data || !own.data)
     throw Object.assign(Error("Report or case unavailable."), { status: 404 });
   const doc = report.data;
+  const { assertReportSafe } = await import("./report-safety");
+  await assertReportSafe(doc.storage_bucket, doc.storage_path);
   const existing = await db
     .from("case_documents")
     .select("id,file_name,storage_path,storage_bucket")
@@ -65,5 +67,12 @@ export async function shareVaultDocument(
     throw Error(
       "The report was copied but could not be linked. Retry attaching it.",
     );
+  await db.from("document_access_events").insert({
+    owner_id: ownerId,
+    actor_id: ownerId,
+    document_id: saved.data.id,
+    case_id: caseId,
+    action: "shared_case_copy",
+  });
   return saved.data;
 }

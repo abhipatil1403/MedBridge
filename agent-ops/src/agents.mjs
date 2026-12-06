@@ -272,7 +272,40 @@ export async function finance(ctx) {
     }
     return { due_obligations: entries.length, reminder_drafts: reminders };
   });
-  return { ...due, ...reconcile, ...ledger };
+  const portalObligations = await ctx.step("portal-obligations", async () => {
+    const items = await rows(() =>
+      ctx.db
+        .from("workspace_items")
+        .select("id,status,due_at,data,updated_at")
+        .eq("kind", "obligation")
+        .not("status", "in", "(settled,cancelled)")
+        .order("created_at"),
+    );
+    for (const item of items)
+      await ctx.finding({
+        key: "portal-obligation:" + item.id,
+        title: "Portal obligation needs finance review",
+        detail:
+          "Review the recorded amount, evidence and current status in the portal. This finding does not establish a payment or move money.",
+        priority:
+          item.status === "disputed"
+            ? 90
+            : Date.parse(item.due_at) < Date.now()
+              ? 80
+              : 50,
+        entityType: "portal_obligation",
+        entityId: item.id,
+        evidence: {
+          status: item.status,
+          due_at: item.due_at,
+          amount: item.data?.amount,
+          currency: item.data?.currency,
+          link: "/workspace/finance?item=" + item.id,
+        },
+      });
+    return { portal_obligations: items.length };
+  });
+  return { ...due, ...reconcile, ...ledger, ...portalObligations };
 }
 export async function enquiries(ctx) {
   return ctx.step("two-sided-care-queue", async () => {
@@ -727,6 +760,36 @@ export async function content(ctx) {
 }
 export async function quality(ctx) {
   return ctx.step("operational-health", async () => {
+    const portal = value(
+      await ctx.db
+        .from("workspace_items")
+        .select("id,kind,status,due_at,assignee_id")
+        .lt("due_at", iso())
+        .not(
+          "status",
+          "in",
+          "(completed,cancelled,closed,resolved,rejected,verified,settled)",
+        )
+        .order("due_at")
+        .limit(500),
+    );
+    for (const item of portal)
+      await ctx.finding({
+        key: "portal-work:" + item.id,
+        title: "Care action overdue",
+        detail:
+          "Open the portal exception queue, assign an owner and record an outcome. No clinical interpretation or automatic closure was performed.",
+        priority: item.kind === "aftercare" ? 95 : 80,
+        entityType: "care_action",
+        entityId: item.id,
+        evidence: {
+          kind: item.kind,
+          status: item.status,
+          due_at: item.due_at,
+          assigned: !!item.assignee_id,
+          link: "/workspace/care?item=" + item.id,
+        },
+      });
     const failed = value(
       await ctx.db
         .from("agent_ops_jobs")

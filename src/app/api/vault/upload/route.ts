@@ -41,6 +41,8 @@ export async function POST(req: NextRequest) {
         "Report size does not match the upload. Choose a report up to 20 MB.",
       );
     }
+    const { scanReport } = await import("@/lib/report-safety");
+    await scanReport("case-vault", storagePath, fileName);
     const { data: newDoc, error: docErr } = await supabaseAdmin
       .from("case_documents")
       .insert({

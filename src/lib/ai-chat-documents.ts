@@ -56,6 +56,8 @@ export async function staffChatDocument(actor: any, session: any, body: any) {
     throw new AiError(
       "The uploaded report could not be verified. Choose it again.",
     );
+  const { scanReport } = await import("./report-safety");
+  await scanReport("case-documents", ticket.path, ticket.name);
   let extracted = "";
   try {
     if (/\.(pdf|txt)$/i.test(ticket.name)) {

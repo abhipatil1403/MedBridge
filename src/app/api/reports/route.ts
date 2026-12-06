@@ -55,6 +55,14 @@ export async function GET(req: NextRequest) {
         .maybeSingle();
       if (r.error || !r.data)
         throw Object.assign(Error("Report unavailable."), { status: 404 });
+      const { assertReportSafe } = await import("@/lib/report-safety");
+      await assertReportSafe(r.data.storage_bucket, r.data.storage_path);
+      await db.from("document_access_events").insert({
+        owner_id: actor.id,
+        actor_id: actor.id,
+        document_id: id,
+        action: "vault_view",
+      });
       const signed = await db.storage
         .from(r.data.storage_bucket)
         .createSignedUrl(r.data.storage_path, 60);
@@ -125,6 +133,8 @@ export async function POST(req: NextRequest) {
       const info = await db.storage.from("case-documents").info(t.path);
       if (info.error || info.data?.size !== t.size)
         throw Error("The uploaded file could not be verified.");
+      const { scanReport } = await import("@/lib/report-safety");
+      await scanReport("case-documents", t.path, t.name);
       const saved = await db
         .from("patient_vault_documents")
         .insert({

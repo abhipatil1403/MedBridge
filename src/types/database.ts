@@ -61,6 +61,7 @@ export interface Hospital {
 }
 
 export interface Doctor {
+  consultations_available?: boolean;
   professional_summary?: string | null;
   id: string;
   full_name: string;

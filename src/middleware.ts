@@ -12,6 +12,7 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
   "/partner": ["local_partner", "admin"],
   "/admin": ["admin"],
   "/profile": Object.keys(ROLE_HOMES),
+  "/workspace": Object.keys(ROLE_HOMES),
 };
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -34,12 +35,13 @@ export async function middleware(req: NextRequest) {
   )
     return res;
   const allowDemo =
-    process.env.NODE_ENV !== "production" ||
+    process.env.NODE_ENV !== "production" &&
     process.env.MEDBRIDGE_ENABLE_DEMO_AUTH === "true";
   const demoId = allowDemo
     ? req.cookies.get("medbridge_user_id")?.value
     : undefined;
   let id: string | undefined;
+  let assurance: unknown;
   try {
     const client = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -61,6 +63,12 @@ export async function middleware(req: NextRequest) {
     );
     const { data } = await client.auth.getClaims();
     id = data?.claims?.sub || demoId;
+    assurance = data?.claims?.aal;
+    if (pathname !== "/profile/security" && id && assurance !== "aal2") {
+      const verified = await client.auth.getUser();
+      if (verified.data.user?.factors?.some((f) => f.status === "verified"))
+        return redirect("/profile/security");
+    }
   } catch {
     id = demoId;
   }
@@ -77,6 +85,20 @@ export async function middleware(req: NextRequest) {
     .maybeSingle();
   if (error) return redirect("/login?error=connection");
   if (!profile || !profile.is_active) return redirect("/login?error=profile");
+  if (
+    pathname !== "/profile/security" &&
+    process.env.MEDBRIDGE_REQUIRE_STAFF_MFA === "true" &&
+    [
+      "admin",
+      "coordinator",
+      "case_manager",
+      "provider_owner",
+      "doctor",
+      "compliance_reviewer",
+    ].includes(profile.role) &&
+    assurance !== "aal2"
+  )
+    return redirect("/profile/security");
   if (!ROLE_PERMISSIONS[prefix].includes(profile.role))
     return redirect(ROLE_HOMES[profile.role] || "/profile");
   return res;
@@ -92,5 +114,6 @@ export const config = {
     "/profile/:path*",
     "/ai/:path*",
     "/consultations/:path*",
+    "/workspace/:path*",
   ],
 };

@@ -1,0 +1,12 @@
+services:
+  backup:
+    build: .
+    command: ["node", "backup.mjs", "worker"]
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      [
+        "${BACKUP_HOST_DIRECTORY:?Choose an encrypted off-site mounted directory}:/backups",
+      ]
+    read_only: true
+    tmpfs: ["/tmp"]

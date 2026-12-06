@@ -32,10 +32,9 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
-  title:
-    "MedBridge India | Trusted Medical Tourism, Accredited Hospitals & Care Concierge",
+  title: "MedBridge India | Care Planning, Specialists & Recovery Support",
   description:
-    "Search 105+ JCI & NABH accredited hospitals, vetted Indian surgeons, non-binding transparent surgical cost packages, and AI-assisted medical visa logistics.",
+    "Explore hospital and specialist listings, request itemised estimates, arrange consultations and keep your care records connected through recovery.",
   icons: {
     icon: "/medbridge-logo.webp",
     shortcut: "/medbridge-logo.webp",

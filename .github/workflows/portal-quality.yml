@@ -1,0 +1,53 @@
+name: Portal quality
+on:
+  push:
+    branches: [main]
+    paths:
+      [
+        "src/**",
+        "public/**",
+        "scripts/**",
+        "supabase/**",
+        "package*.json",
+        "next.config.ts",
+        ".github/workflows/portal-quality.yml",
+      ]
+  pull_request:
+    paths:
+      [
+        "src/**",
+        "public/**",
+        "scripts/**",
+        "supabase/**",
+        "package*.json",
+        "next.config.ts",
+        ".github/workflows/portal-quality.yml",
+      ]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: portal-quality-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: synthetic-ci-anon-key
+      SUPABASE_SERVICE_ROLE_KEY: synthetic-ci-service-key
+      GROQ_API_KEY: synthetic-ci-model-key
+      NEXT_PUBLIC_APP_URL: https://example.invalid
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high

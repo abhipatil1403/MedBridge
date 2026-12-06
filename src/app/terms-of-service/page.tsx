@@ -1,187 +1,88 @@
-import { PageHeading } from "@/components/page-heading";
-import Link from "@/components/workspace-link";
-import {
-  FileText,
-  ShieldCheck,
-  Scale,
-  CheckCircle2,
-  AlertCircle,
-  ArrowLeft,
-  Building2,
-} from "lucide-react";
-import { Metadata } from "next";
-
-export const metadata: Metadata = {
-  title: "Terms of Service & Facilitation Agreement | MedBridge India",
-  description:
-    "Review the terms governing MedBridge India medical travel discovery, surgical cost estimates, hospital quote requests, and care coordination services.",
-};
-
-export default function TermsOfServicePage() {
+import { PolicyPage } from "@/components/policy-page";
+export const metadata = { title: "Service terms | MedBridge India" };
+export default function Page() {
   return (
-    <div className="bg-[#FAFAF9] min-h-screen py-12">
-      <div className="container-custom max-w-4xl space-y-8">
-        {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-slate-500">
-          <Link
-            href="/"
-            className="hover:text-slate-900 flex items-center gap-1"
-          >
-            <ArrowLeft strokeWidth={1.35} className="w-3.5 h-3.5" />
-            <span>Home</span>
-          </Link>
-          <span>/</span>
-          <span className="text-slate-900 font-semibold">Terms of Service</span>
-        </div>
-
-        {/* Hero Header */}
-        <div className="border-t border-slate-200/80 pt-8 sm:pt-10 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 text-[#0B5C4C] text-xs font-medium uppercase tracking-wider border-t border-slate-200/80">
-            <Scale strokeWidth={1.35} className="w-3.5 h-3.5" />
-            <span>Facilitation Agreement</span>
-          </div>
-          <PageHeading className="text-3xl sm:text-4xl font-medium text-[#0B1F3A] tracking-tight">
-            Terms of Service & Medical Travel Facilitation
-          </PageHeading>
-          <p className="text-sm text-slate-600 leading-relaxed max-w-2xl">
-            Last Updated: November 20, 2026 · Governing all international
-            patient inquiries, quotes, and care coordination on MedBridge India.
-          </p>
-        </div>
-
-        {/* Main Body */}
-        <div className="border-t border-slate-200/80 pt-8 sm:pt-10 space-y-8 text-base text-slate-700 leading-relaxed">
-          {/* Section 1 */}
-          <section className="space-y-3">
-            <h2 className="text-xl font-medium text-[#0B1F3A] flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-[#f0fdfa] text-[#0B5C4C] text-xs font-medium flex items-center justify-center">
-                1
-              </span>
-              <span>Nature of Platform & Non-Clinical Status</span>
-            </h2>
-            <p>
-              MedBridge India Technologies Pvt. Ltd. operates exclusively as a
-              digital medical travel facilitation and administrative concierge
-              platform. MedBridge India is{" "}
-              <strong>
-                NOT a hospital, clinic, nursing home, or licensed medical
-                healthcare provider
-              </strong>
-              . No doctor-patient relationship is formed between MedBridge India
-              and any user. All clinical diagnostics, medical evaluations,
-              surgical procedures, and post-operative care are provided
-              exclusively by independent accredited healthcare institutions and
-              licensed physicians.
-            </p>
-          </section>
-
-          {/* Section 2 */}
-          <section className="space-y-3">
-            <h2 className="text-xl font-medium text-[#0B1F3A] flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-[#f0fdfa] text-[#0B5C4C] text-xs font-medium flex items-center justify-center">
-                2
-              </span>
-              <span>Indicative Cost Estimates vs. Hospital Binding Quotes</span>
-            </h2>
-            <p>
-              Costs presented on our public website (including the Cost
-              Comparison Engine and Treatment Catalog) represent non-binding
-              indicative benchmarks based on historical package averages:
-            </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-xs text-slate-600">
-              <li>
-                Actual surgical fees depend upon in-person pre-operative
-                evaluations, comorbid conditions, chosen implant specifications,
-                and length of ICU/ward stay.
-              </li>
-              <li>
-                A financial estimate becomes legally binding only when a formal
-                itemized quote is issued by the treating hospital&apos;s
-                International Patient Department (IPD) and verified by a
-                MedBridge Care Coordinator.
-              </li>
-              <li>
-                The treating hospital reserves the right to revise estimates if
-                pre-admission diagnostic work reveals unexpected medical
-                complexities.
-              </li>
-            </ul>
-          </section>
-
-          {/* Section 3 */}
-          <section className="space-y-3">
-            <h2 className="text-xl font-medium text-[#0B1F3A] flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-[#f0fdfa] text-[#0B5C4C] text-xs font-medium flex items-center justify-center">
-                3
-              </span>
-              <span>Teleconsultations & Second Opinion Guidelines</span>
-            </h2>
-            <p>
-              Virtual video consultations and written second opinions arranged
-              through MedBridge India are for guidance and informational review
-              only:
-            </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-xs text-slate-600">
-              <li>
-                Teleconsultations adhere to the{" "}
-                <strong>Telemedicine Practice Guidelines (2020)</strong> issued
-                by the Medical Council of India / National Medical Commission.
-              </li>
-              <li>
-                Online opinions do not replace in-person physical clinical
-                examination.
-              </li>
-              <li>
-                Specialists reserve the professional right to decline an opinion
-                if uploaded diagnostic imaging is degraded, incomplete, or
-                inconclusive.
-              </li>
-            </ul>
-          </section>
-
-          {/* Section 4 */}
-          <section className="space-y-3">
-            <h2 className="text-xl font-medium text-[#0B1F3A] flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-[#f0fdfa] text-[#0B5C4C] text-xs font-medium flex items-center justify-center">
-                4
-              </span>
-              <span>Cancellation & Refund Policy</span>
-            </h2>
-            <div className="space-y-2 text-xs text-slate-600">
-              <p>
-                <strong>Teleconsultations:</strong> Cancellations made at least
-                24 hours prior to the scheduled slot are eligible for a 100%
-                refund. Cancellations within 24 hours or patient no-shows are
-                subject to a nominal administrative fee.
-              </p>
-              <p>
-                <strong>Care Concierge Packages ($99 / $499 tiers):</strong>{" "}
-                Concierge facilitation fees cover coordinator case management,
-                hospital RFQ dispatch, and visa invitation handling. They are
-                fully refundable if requested prior to hospital quote dispatch.
-              </p>
-            </div>
-          </section>
-
-          {/* Section 5 */}
-          <section className="space-y-3">
-            <h2 className="text-xl font-medium text-[#0B1F3A] flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-[#f0fdfa] text-[#0B5C4C] text-xs font-medium flex items-center justify-center">
-                5
-              </span>
-              <span>Governing Law & Dispute Jurisdiction</span>
-            </h2>
-            <p>
-              These Terms shall be governed by and construed in accordance with
-              the laws of the Republic of India. Any dispute, claim, or
-              controversy arising out of or relating to these Terms or the use
-              of MedBridge India services shall be subject to the exclusive
-              jurisdiction of the competent courts located in{" "}
-              <strong>New Delhi, India</strong>.
-            </p>
-          </section>
-        </div>
-      </div>
-    </div>
+    <PolicyPage title="Service terms">
+      <section>
+        <h2>Care coordination and listings</h2>
+        <p>
+          MedBridge supports discovery, care coordination, records and
+          communication. Hospitals and qualified clinicians provide medical
+          assessment and treatment. A directory listing does not mean the
+          provider is onboarded, currently available or independently accredited
+          by MedBridge. Published attributes and fees need confirmation with the
+          provider.
+        </p>
+      </section>
+      <section>
+        <h2>Estimates and confirmation</h2>
+        <p>
+          Planning benchmarks are illustrative. An itemised provider quote sets
+          out its own inclusions, exclusions, validity and payment conditions.
+          Care-plan upgrade requests ask the team to confirm scope and charges;
+          they do not activate a paid package or represent a completed purchase.
+        </p>
+      </section>
+      <section>
+        <h2>Consultations and time changes</h2>
+        <p>
+          A booking request is not a confirmed appointment. Review the proposed
+          date, timezone, specialist and exact charge before paying. A patient
+          time-change request keeps the existing appointment until the provider
+          accepts it. Your account and emails show the applicable time
+          information. Provider availability can change; contact the team if a
+          provider fails to attend.
+        </p>
+      </section>
+      <section>
+        <h2>Payments, cancellations and refunds</h2>
+        <p>
+          The currently implemented consultation cancellation flow requests a
+          full refund of captured consultation payments. No late-cancellation or
+          no-show fee is currently applied. Refund processing depends on the
+          payment gateway and issuer. Test-mode payments do not transfer real
+          money. Review the exact checkout currency; your card issuer may apply
+          conversion charges. Hospital invoices, treatment balances and
+          separately arranged partner services follow the expressly agreed
+          provider terms. A manually recorded obligation or settlement reference
+          does not move money.
+        </p>
+      </section>
+      <section>
+        <h2>Partner services and travel</h2>
+        <p>
+          A partner service request can lead to a quote and acceptance. It does
+          not automatically purchase a flight, hotel, cab or visa. External
+          booking websites operate their own terms. Coupon codes and branded
+          partnerships are displayed only when submitted and approved with
+          applicable conditions. Visa decisions remain with the responsible
+          authority.
+        </p>
+      </section>
+      <section>
+        <h2>Recovery and support</h2>
+        <p>
+          Lifetime recovery support describes continued access to records,
+          recovery check-ins and care-team communication. It does not promise
+          continuous medical monitoring, unlimited clinical services or a
+          medical outcome. Further consultations and services require suitable
+          providers and agreed fees. For urgent symptoms, contact local
+          emergency services rather than waiting for a portal reply.
+        </p>
+      </section>
+      <section>
+        <h2>Concerns and service disputes</h2>
+        <p>
+          Use Support & resolutions to record a concern and follow the response.
+          You may reopen an unresolved support resolution. Before public
+          clinical-service launch, the operator must confirm and publish its
+          legal identity, jurisdiction, service responsibilities and applicable
+          customer policies with professional review.
+        </p>
+        <a className="editorial-button mt-4" href="/workspace/support">
+          Open support
+        </a>
+      </section>
+    </PolicyPage>
   );
 }

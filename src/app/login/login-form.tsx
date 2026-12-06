@@ -147,6 +147,11 @@ export default function LoginForm({
           )}
         </button>
       </form>
+      <p className="mt-4 text-sm">
+        <Link href="/forgot-password" className="text-[#0b5c4c]">
+          <TranslatedText text="Forgot password?" />
+        </Link>
+      </p>
       <p className="auth-links">
         <TranslatedText text={"New to MedBridge?"} />{" "}
         <Link

@@ -28,6 +28,15 @@ const c: MailAppointment = {
   hospital: { name: "Synthetic Hospital" },
   case: { case_number: "MB-TEST-001" },
 };
+
+test("each email recipient receives the appointment in their own saved timezone",()=>{
+  const profile:MailProfile={id:"staff",role:"doctor",full_name:"Synthetic Specialist",is_active:true,affiliated_doctor_id:"specialist",timezone:"America/New_York"};
+  const recipient=consultationMailRecipient(c,profile);
+  assert.equal(recipient?.timezone,"America/New_York");
+  const email=consultationEmail({...c,starts_at:"2026-12-06T13:00:00Z",status:"confirmed",payment_status:"paid"},"confirmed","https://example.invalid/appointment",recipient!);
+  assert.match(email.text,/8:00\s*AM/);
+  assert.match(email.text,/America\/New_York/);
+});
 const url = "https://example.test/consultations/appointment";
 const patient: MailRecipient = { role: "patient", name: "Synthetic Patient" };
 const specialist: MailRecipient = {

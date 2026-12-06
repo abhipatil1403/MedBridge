@@ -27,3 +27,9 @@ Thumbs.db
 
 # Copied OCR runtime assets are generated from pinned dependencies.
 /public/ocr/
+
+# Encrypted snapshots and temporary recovery dumps stay outside source control.
+/backups/
+/infra/backup/backups/
+*.dump
+*.dump.partial

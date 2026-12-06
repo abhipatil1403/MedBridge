@@ -30,7 +30,7 @@ export function Navbar() {
   const pathname = usePathname();
   if (
     pathname.startsWith("/profile/reports") ||
-    /^\/(ai|consultations|patient|ops|provider|compliance|partner|admin|portal)(?:\/|$)/.test(
+    /^\/(workspace|ai|consultations|patient|ops|provider|compliance|partner|admin|portal)(?:\/|$)/.test(
       pathname,
     )
   )

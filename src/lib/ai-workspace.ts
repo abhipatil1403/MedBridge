@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { needsMfa } from "./request-security";
 import { createHmac } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
@@ -50,7 +51,22 @@ export const getAiActor = cache(async () => {
       503,
     );
   if (!data?.is_active) throw new AiError("Your account is unavailable.", 401);
-  return data;
+  const { data: claims } = await (await createClient()).auth.getClaims();
+  const assurance = claims?.claims?.aal;
+  if (
+    needsMfa(data.role, assurance) ||
+    (user.factors?.some((f) => f.status === "verified") && assurance !== "aal2")
+  )
+    throw new AiError(
+      "Complete two-step verification at /profile/security.",
+      403,
+    );
+  const grants = await db
+    .from("staff_permissions")
+    .select("hospital_id,capability,is_active")
+    .eq("user_id", data.id)
+    .eq("is_active", true);
+  return { ...data, staff_capabilities: grants.data || [] };
 });
 export async function ownCase(actorId: string, caseId: unknown) {
   if (!uuid(caseId)) throw new AiError("Choose one of your cases.", 404);

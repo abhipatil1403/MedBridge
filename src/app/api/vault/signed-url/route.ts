@@ -1,4 +1,4 @@
-import { accessibleCase } from "@/lib/workflow";
+import { getActor, accessibleCase } from "@/lib/workflow";
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -17,7 +17,8 @@ export async function POST(req: NextRequest) {
 
     const { data: doc } = await supabaseAdmin
       .from("case_documents")
-      .select("case_id,storage_bucket")
+      .select("id,case_id,storage_bucket")
+      .is("revoked_at", null)
       .eq("storage_path", storagePath)
       .maybeSingle();
     if (!doc)
@@ -25,13 +26,21 @@ export async function POST(req: NextRequest) {
         { error: "Document not found" },
         { status: 404 },
       );
-    await accessibleCase(doc.case_id);
+    const careCase = await accessibleCase(doc.case_id);
+    const actor = await getActor();
+    const { assertReportSafe } = await import("@/lib/report-safety");
+    await assertReportSafe(doc.storage_bucket || "case-vault", storagePath);
+    if (actor)
+      await supabaseAdmin.from("document_access_events").insert({
+        owner_id: careCase.patient_id,
+        actor_id: actor.id,
+        document_id: doc.id,
+        case_id: doc.case_id,
+        action: "case_view",
+      });
     const { data, error } = await supabaseAdmin.storage
       .from(doc.storage_bucket || "case-vault")
-      .createSignedUrl(
-        storagePath,
-        Math.min(3600, Math.max(60, Number(expiresIn) || 3600)),
-      );
+      .createSignedUrl(storagePath, 60);
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });

@@ -177,4 +177,4 @@ Do not include any markdown backticks or commentary outside the JSON object.`;
   }
 }
 
-export const POST = withAiSession(handlePOST);
+export const POST = withAiSession(handlePOST, ["compliance_reviewer", "admin"]);

@@ -21,6 +21,7 @@ export interface MailAppointment {
   case?: { case_number?: string | null } | null;
 }
 export interface MailProfile extends Named {
+  timezone?: string | null;
   id: string;
   role: string;
   is_active: boolean;
@@ -29,6 +30,7 @@ export interface MailProfile extends Named {
 }
 export type MailRole = "patient" | "doctor" | "hospital";
 export interface MailRecipient {
+  timezone?: string;
   role: MailRole;
   name: string;
 }
@@ -56,11 +58,13 @@ export function consultationMailRecipient(
   if (profile.id === c.patient_id)
     return {
       role: "patient",
+      ...(profile.timezone ? { timezone: profile.timezone } : {}),
       name: name || clean(c.patient?.full_name) || "there",
     };
   if (profile.role === "doctor" && profile.affiliated_doctor_id === c.doctor_id)
     return {
       role: "doctor",
+      ...(profile.timezone ? { timezone: profile.timezone } : {}),
       name: name || clean(c.doctor?.full_name) || "Doctor",
     };
   if (
@@ -68,7 +72,11 @@ export function consultationMailRecipient(
     c.hospital_id &&
     profile.affiliated_hospital_id === c.hospital_id
   )
-    return { role: "hospital", name: name || "hospital team" };
+    return {
+      role: "hospital",
+      name: name || "hospital team",
+      ...(profile.timezone ? { timezone: profile.timezone } : {}),
+    };
   return null;
 }
 
@@ -165,7 +173,8 @@ export function consultationEmail(
   const written = c.consult_type === "written_second_opinion";
   const kind = written ? "written second-opinion review" : "video consultation";
   const timezone =
-    role === "patient" ? c.patient_timezone || c.timezone : c.timezone;
+    recipient.timezone ||
+    (role === "patient" ? c.patient_timezone || c.timezone : c.timezone);
   const when = appointmentTime(c.starts_at, timezone || "Asia/Kolkata");
   const preferred =
     !when && event === "requested"

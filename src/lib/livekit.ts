@@ -2,6 +2,7 @@ import { AccessToken, RoomServiceClient } from "livekit-server-sdk";
 import {
   ConsultationError,
   mayManageConsultation,
+  mayJoinConsultation,
 } from "./consultation-policy";
 export function livekitConfigured() {
   return Boolean(
@@ -32,7 +33,7 @@ export async function roomToken(actor: any, c: any) {
       "Video consultations are being set up. Contact your care team before the appointment.",
       503,
     );
-  const host = mayManageConsultation(actor, c);
+  const host = mayJoinConsultation(actor, c) && actor.id !== c.patient_id;
   const token = new AccessToken(
     process.env.LIVEKIT_API_KEY!,
     process.env.LIVEKIT_API_SECRET!,

@@ -863,7 +863,9 @@ export async function runAiTurn(
           reasoning_effort: "low",
           max_completion_tokens: 2800,
         },
-        ctx.signal,
+        ctx.signal
+          ? AbortSignal.any([ctx.signal, AbortSignal.timeout(18000)])
+          : AbortSignal.timeout(18000),
       );
     } catch (e) {
       if (cards.length)
@@ -873,7 +875,36 @@ export async function runAiTurn(
           cards,
           activity,
         };
-      throw e;
+      // Keep operational self-service available during a model outage. Read-only
+      // fallbacks never create a booking, case, payment or clinical recommendation.
+      if (
+        /\b(appointment|consultation|video|booking|rendez-vous|consultations)\b|موعد|استشارة|परामर्श/i.test(
+          ctx.message,
+        )
+      )
+        await tool("consultation_info", {});
+      return {
+        content: cards.length
+          ? "The language service is temporarily unavailable. You can continue with your appointments or specialist options below; no booking or payment was made."
+          : "The language service is temporarily unavailable. Your care records are still available. Open your workspace or contact the care team using the links below.",
+        cards: cards.length
+          ? cards
+          : [
+              {
+                type: "navigation",
+                title: "Open your workspace",
+                href: ROLE_HOMES[ctx.actor.role] || "/profile",
+                auto: false,
+              },
+              {
+                type: "navigation",
+                title: "Contact care team",
+                href: "/workspace/support",
+                auto: false,
+              },
+            ],
+        activity,
+      };
     }
     const reply = result.choices[0]?.message;
     if (!reply)

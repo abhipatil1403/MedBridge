@@ -1,4 +1,5 @@
 "use client";
+import { AssistantFeedback } from "./assistant-feedback";
 import { importBrowserChats } from "@/lib/import-browser-chats";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -816,6 +817,9 @@ export function AiWorkspace({
                     onAsk={(s) => void send(s)}
                     onNavigate={navigate}
                   />
+                  {m.role === "assistant" && (
+                    <AssistantFeedback messageId={m.id} />
+                  )}
                 </article>
               ))}
             </div>

@@ -1,31 +1,37 @@
-import { MetadataRoute } from 'next';
+import { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://medbridge.in';
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://medbridge.in";
 
   return {
     rules: [
       {
-        userAgent: '*',
+        userAgent: "*",
         allow: [
-          '/',
-          '/hospitals',
-          '/doctors',
-          '/treatments',
-          '/cost-comparison',
-          '/book-flights',
-          '/privacy-policy',
-          '/terms-of-service',
-          '/medical-disclaimer',
+          "/",
+          "/hospitals",
+          "/doctors",
+          "/treatments",
+          "/cost-comparison",
+          "/book-flights",
+          "/privacy-policy",
+          "/terms-of-service",
+          "/medical-disclaimer",
         ],
         disallow: [
-          '/ops/',
-          '/admin/',
-          '/patient/',
-          '/provider/',
-          '/partner/',
-          '/compliance/',
-          '/api/',
+          "/workspace/",
+          "/profile/",
+          "/ai/",
+          "/consultations/",
+          "/auth/",
+          "/reset-password",
+          "/ops/",
+          "/admin/",
+          "/patient/",
+          "/provider/",
+          "/partner/",
+          "/compliance/",
+          "/api/",
         ],
       },
     ],

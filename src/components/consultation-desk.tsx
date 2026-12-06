@@ -1,4 +1,5 @@
 "use client";
+import { ConsultationFollowthrough } from "./consultation-followthrough";
 import { useEffect, useState, useCallback } from "react";
 import Link from "@/components/workspace-link";
 import { useRouter } from "next/navigation";
@@ -31,6 +32,7 @@ import {
 import { TimezoneSelect } from "./country-fields";
 import {
   mayManageConsultation,
+  mayCompleteConsultation,
   roomWindow,
 } from "@/lib/consultation-client-policy";
 let checkoutPromise: Promise<void> | null = null;
@@ -556,6 +558,11 @@ export function ConsultationDesk({
                     )}
                   </p>
                 )}
+                <ConsultationFollowthrough
+                  appointment={c}
+                  actor={actor}
+                  manage={manage}
+                />
                 <div className="consultation-actions">
                   {!detail && (
                     <Link
@@ -625,7 +632,7 @@ export function ConsultationDesk({
                         </a>
                       </>
                     )}
-                  {manage &&
+                  {mayCompleteConsultation(actor, c) &&
                     ((c.status === "confirmed" &&
                       c.payment_status === "paid") ||
                       (c.consult_type === "written_second_opinion" &&

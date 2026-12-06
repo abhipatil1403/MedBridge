@@ -1,3 +1,4 @@
+import currencyRegions from "@/data/region-currencies.json";
 import { languageCode } from "@/lib/languages";
 import { NextRequest, NextResponse } from "next/server";
 import {
@@ -121,18 +122,9 @@ export async function POST(req: NextRequest) {
             caseId: session.case_id,
             message: body.message,
             language: languageCode(body.language),
-            currency: [
-              "USD",
-              "AED",
-              "SAR",
-              "GBP",
-              "EUR",
-              "INR",
-              "BDT",
-              "KES",
-              "NGN",
-              "RUB",
-            ].includes(body.currency)
+            currency: currencyRegions.currencies.some(
+              (c) => c.code === body.currency,
+            )
               ? body.currency
               : "USD",
             signal: AbortSignal.any([req.signal, AbortSignal.timeout(48000)]),

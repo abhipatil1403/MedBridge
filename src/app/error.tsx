@@ -66,7 +66,9 @@ export default function GlobalError({
         <div className="pt-6 border-t border-slate-200/80 space-y-2 text-xs text-slate-500">
           <div className="flex items-center justify-center gap-2 text-slate-700 font-semibold">
             <PhoneCall strokeWidth={1.35} className="w-4 h-4 text-[#0B5C4C]" />
-            <span>24/7 International Care Desk: +91 11 4084 4500</span>
+            <Link href="/workspace/support">
+              Contact the care team through Support &amp; resolutions
+            </Link>
           </div>
           <p className="text-xs text-slate-400">
             In case of an urgent acute emergency in India, please dial{" "}

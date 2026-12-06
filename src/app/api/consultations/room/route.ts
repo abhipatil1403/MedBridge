@@ -41,7 +41,11 @@ export async function POST(req: NextRequest) {
     const window = roomWindow(c);
     if (!window.open) throw new ConsultationError(window.reason, 409);
     if (b.action === "admit") {
-      requireManager(a, c);
+      if (a.id === c.patient_id)
+        throw new ConsultationError(
+          "Only a clinical host can admit participants.",
+          403,
+        );
       if (b.identity !== c.patient_id)
         throw new ConsultationError(
           "Only this appointment’s patient can be admitted.",

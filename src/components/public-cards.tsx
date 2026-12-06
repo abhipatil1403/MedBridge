@@ -172,6 +172,17 @@ export function SpecialistRow({ doctor: d }: { doctor: Doctor }) {
           <h3 className="text-lg font-semibold text-[#0B1F3A]">
             <Link href={"/doctor/" + d.slug}>{d.full_name}</Link>
           </h3>
+          {d.consultations_available !== undefined && (
+            <p className="mt-1 text-xs text-[#0b5c4c]">
+              <TranslatedText
+                text={
+                  d.consultations_available
+                    ? "Consultation requests available"
+                    : "Directory listing · request a care-team introduction"
+                }
+              />
+            </p>
+          )}
           <p className="mt-1 text-sm text-slate-600">
             {[
               d.qualifications,

@@ -446,6 +446,38 @@ try {
       .like("link_url", "%" + c.id + "%");
   }
   if (users.length) {
+    const work = await db
+      .from("workspace_items")
+      .select("id")
+      .in("owner_id", users);
+    if (work.data?.length) {
+      await db
+        .from("workspace_events")
+        .delete()
+        .in(
+          "item_id",
+          work.data.map((w) => w.id),
+        );
+      await db
+        .from("workspace_items")
+        .delete()
+        .in(
+          "id",
+          work.data.map((w) => w.id),
+        );
+    }
+    const versions = await db
+      .from("teleconsultations")
+      .select("id")
+      .in("patient_id", users);
+    if (versions.data?.length)
+      await db
+        .from("consultation_note_versions")
+        .delete()
+        .in(
+          "consultation_id",
+          versions.data.map((c) => c.id),
+        );
     const appointments = await db
       .from("teleconsultations")
       .select("id")
@@ -455,7 +487,13 @@ try {
         .from("notifications")
         .delete()
         .like("link_url", "%" + c.id + "%");
-    await db.from("cases").delete().in("patient_id", users);
+    assert.ifError(
+      (await db.from("document_access_events").delete().in("owner_id", users))
+        .error,
+    );
+    assert.ifError(
+      (await db.from("cases").delete().in("patient_id", users)).error,
+    );
     await db.from("notifications").delete().in("user_id", users);
     await db.from("ai_sessions").delete().in("user_id", users);
     const auditCleanup = await db

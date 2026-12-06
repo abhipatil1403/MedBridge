@@ -186,15 +186,37 @@ function showLogin() {
     const b = e.currentTarget.querySelector("button");
     b.disabled = true;
     try {
-      await api(
+      const loginResult = await api(
         "/api/login",
         Object.fromEntries(new FormData(e.currentTarget)),
       );
+      if (loginResult.mfa_required) {
+        showMfa();
+        return;
+      }
       await refresh();
     } catch (err) {
       $("#login-error").textContent = err.message;
     } finally {
       b.disabled = false;
+    }
+  });
+}
+function showMfa() {
+  $("#app").innerHTML =
+    `<main class="auth">${brand}<h1>Verify your sign-in</h1><p>Enter the six-digit code from your authenticator app.</p><form id="mfa"><label class="field">Code<input name="code" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" required></label><p id="mfa-error" role="alert"></p><button class="primary">Verify</button></form><button id="mfa-back">Back to sign in</button></main>`;
+  $("#mfa-back").addEventListener("click", showLogin);
+  $("#mfa").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const button = e.currentTarget.querySelector("button");
+    button.disabled = true;
+    try {
+      await api("/api/mfa", Object.fromEntries(new FormData(e.currentTarget)));
+      await refresh();
+    } catch (err) {
+      $("#mfa-error").textContent = err.message;
+    } finally {
+      button.disabled = false;
     }
   });
 }

@@ -1,3 +1,4 @@
+import { localizeMail } from "./localized-mail";
 import nodemailer from "nodemailer";
 import { supabaseAdmin as db } from "./supabase/admin";
 import { baseUrl } from "./consultations";
@@ -24,6 +25,7 @@ export async function processConsultationMail() {
   });
   let sent = 0;
   for (const job of jobs || []) {
+    let dispatchStarted = false;
     try {
       const [appointment, auth, profile] = await Promise.all([
         db
@@ -37,7 +39,7 @@ export async function processConsultationMail() {
         db
           .from("user_profiles")
           .select(
-            "id,role,full_name,is_active,affiliated_doctor_id,affiliated_hospital_id",
+            "id,role,full_name,is_active,affiliated_doctor_id,affiliated_hospital_id,preferred_language,timezone",
           )
           .eq("id", job.recipient_id)
           .maybeSingle(),
@@ -47,6 +49,8 @@ export async function processConsultationMail() {
       if (auth.error && auth.error.status !== 404)
         throw Error("The email account could not be verified.");
       const c = appointment.data;
+      if (c?.patient_subject_name && c.patient)
+        c.patient.full_name = c.patient_subject_name;
       const recipient = c ? consultationMailRecipient(c, profile.data) : null;
       const email = auth.data?.user?.email;
       const reminder = job.event.startsWith("reminder");
@@ -70,10 +74,16 @@ export async function processConsultationMail() {
         baseUrl() + "/consultations/" + c.id,
         recipient,
       );
+      dispatchStarted = true;
       const result = await transport.sendMail({
         from: `MedBridge India <${gmailSettings().user}>`,
         to: email,
-        ...content,
+        ...localizeMail(
+          content,
+          profile.data?.preferred_language,
+          job.event,
+          baseUrl() + "/consultations/" + c.id,
+        ),
         messageId: `<consultation-${job.id}@medbridge>`,
         ...(reminder || job.event === "confirmed"
           ? {
@@ -102,7 +112,11 @@ export async function processConsultationMail() {
       await db
         .from("consultation_email_queue")
         .update({
-          status: job.attempts >= 8 ? "failed" : "pending",
+          status: dispatchStarted
+            ? "unknown"
+            : job.attempts >= 8
+              ? "failed"
+              : "pending",
           due_at: new Date(
             Date.now() + Math.min(60, 2 ** job.attempts) * 60_000,
           ).toISOString(),

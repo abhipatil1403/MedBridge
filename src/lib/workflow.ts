@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { cache } from "react";
+import { needsMfa } from "./request-security";
 
 export const GUEST_COOKIE = "medbridge_guest_session";
 // Deduplicate identity/profile reads within one server render, never across users.
@@ -10,7 +11,7 @@ export const getActor = cache(async function getActor() {
   const client = await createClient();
   const { data: claimsData } = await client.auth.getClaims();
   const allowDemo =
-    process.env.NODE_ENV !== "production" ||
+    process.env.NODE_ENV !== "production" &&
     process.env.MEDBRIDGE_ENABLE_DEMO_AUTH === "true";
   const id =
     claimsData?.claims?.sub ||
@@ -22,6 +23,20 @@ export const getActor = cache(async function getActor() {
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;
+  const verifiedUser =
+    claimsData?.claims?.aal !== "aal2"
+      ? (await client.auth.getUser()).data.user
+      : null;
+  if (
+    data &&
+    (needsMfa(data.role, claimsData?.claims?.aal) ||
+      (verifiedUser?.factors?.some((f) => f.status === "verified") &&
+        claimsData?.claims?.aal !== "aal2"))
+  )
+    throw Object.assign(
+      Error("Complete two-step verification at /profile/security."),
+      { status: 403 },
+    );
   return data;
 });
 export async function requireRole(roles: string[]) {
@@ -155,6 +170,8 @@ export async function storeReport(
       contentType: file.type || "application/octet-stream",
     });
   if (error) throw error;
+  const { scanReport } = await import("./report-safety");
+  await scanReport("case-vault", path, file.name);
   const { data, error: dbError } = await supabaseAdmin
     .from("case_documents")
     .insert({

@@ -36,6 +36,18 @@ export async function POST(req: NextRequest) {
   try {
     const a = await consultationActor(),
       b = await req.json();
+    if (b.action === "attendance") {
+      await readConsultation(a, b.id);
+      const { db } = await import("@/lib/consultations");
+      const r = await db.rpc("mb_attendance", {
+        p_actor: a.id,
+        p_id: b.id,
+        p_status: b.status,
+        p_note: typeof b.note === "string" ? b.note : "",
+      });
+      if (r.error) throw Error(r.error.message);
+      return NextResponse.json({ saved: true });
+    }
     if (!["schedule", "cancel", "complete"].includes(b.action))
       throw Error("Choose an appointment action.");
     const existing = await readConsultation(a, b.id);
@@ -49,6 +61,17 @@ export async function POST(req: NextRequest) {
     }
     if (b.action === "complete" && (!b.notes?.trim() || b.notes.length > 10000))
       throw Error("Enter a consultation summary of up to 10,000 characters.");
+    if (
+      b.action === "complete" &&
+      a.role !== "admin" &&
+      a.role !== "doctor" &&
+      a.role !== "provider_owner" &&
+      !(a.staff_capabilities || []).some(
+        (g: any) =>
+          g.hospital_id === existing.hospital_id && g.capability === "clinical",
+      )
+    )
+      throw Error("Clinical completion permission required.");
     const appointment = await consultAction(a, b.action, b);
     if (["cancel", "complete", "schedule"].includes(b.action)) {
       const { closeLiveRoom } = await import("@/lib/livekit");

@@ -77,7 +77,25 @@ export async function POST(req: NextRequest) {
         403,
       );
     }
-    return json({ redirectUrl: loginDestination(profile.role, body.next) });
+    const claims = await client.auth.getClaims();
+    const requireSetup =
+      process.env.MEDBRIDGE_REQUIRE_STAFF_MFA === "true" &&
+      [
+        "admin",
+        "coordinator",
+        "case_manager",
+        "doctor",
+        "provider_owner",
+        "compliance_reviewer",
+      ].includes(profile.role);
+    return json({
+      redirectUrl:
+        (data.user.factors?.some((f) => f.status === "verified") ||
+          requireSetup) &&
+        claims.data?.claims?.aal !== "aal2"
+          ? "/profile/security"
+          : loginDestination(profile.role, body.next),
+    });
   } catch {
     return json(
       { error: "Unable to connect. Please try signing in again." },

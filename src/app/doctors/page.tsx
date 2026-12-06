@@ -1,3 +1,4 @@
+import { annotateProviderReadiness } from "@/lib/provider-readiness";
 import { PageHeading } from "@/components/page-heading";
 import { TranslatedText } from "@/components/translated-text";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -52,7 +53,7 @@ export default async function DoctorsPage({
         </header>
 
         <DoctorsDirectoryClient
-          initialDoctors={doctors || []}
+          initialDoctors={await annotateProviderReadiness(doctors || [])}
           initialSpecialty={initialSpecialty}
           initialCity={initialCity}
           initialSearch={initialSearch}

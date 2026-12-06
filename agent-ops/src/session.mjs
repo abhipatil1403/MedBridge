@@ -86,5 +86,17 @@ export async function authenticate(req, config, db) {
     throw Object.assign(Error("Administrator access required."), {
       status: 403,
     });
+  const assurance = JSON.parse(
+    Buffer.from(session.access.split(".")[1], "base64url").toString(),
+  ).aal;
+  if (
+    assurance !== "aal2" &&
+    (process.env.AGENTOPS_REQUIRE_MFA === "true" ||
+      user.factors?.some((f) => f.status === "verified"))
+  )
+    throw Object.assign(
+      Error("Two-step verification required. Sign in again."),
+      { status: 401 },
+    );
   return { actor, renewed };
 }

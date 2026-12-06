@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "@/components/workspace-link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
+  Clock as ClockIcon,
   FileText,
   PhoneCall,
   ShieldCheck,
@@ -337,7 +338,94 @@ export function PortalShell({
   }
   const nav = (compact = false) => (
     <nav aria-label="Workspace navigation" className="workspace-nav">
-      {config.items.map((item) => {
+      {[
+        ...config.items,
+        {
+          label: "Care plan & next steps",
+          href: "/workspace/care",
+          icon: FileText,
+        },
+        {
+          label: "Support & resolutions",
+          href: "/workspace/support",
+          icon: PhoneCall,
+        },
+        {
+          label: "Payments & obligations",
+          href: "/workspace/finance",
+          icon: Scale,
+        },
+        ...(role === "patient"
+          ? [
+              {
+                label: "Patient intake",
+                href: "/workspace/intake",
+                icon: FileText,
+              },
+              {
+                label: "Family access",
+                href: "/workspace/caregivers",
+                icon: Users,
+              },
+              {
+                label: "Sharing history",
+                href: "/workspace/sharing",
+                icon: ShieldCheck,
+              },
+              {
+                label: "Privacy requests",
+                href: "/workspace/privacy",
+                icon: ShieldCheck,
+              },
+            ]
+          : []),
+        ...(["doctor", "provider_owner", "admin"].includes(role)
+          ? [
+              {
+                label: "Availability",
+                href: "/workspace/availability",
+                icon: ClockIcon,
+              },
+              {
+                label: "Credentials",
+                href: "/workspace/credentials",
+                icon: ShieldCheck,
+              },
+            ]
+          : []),
+        ...(["admin", "coordinator"].includes(role)
+          ? [
+              {
+                label: "Exceptions & performance",
+                href: "/workspace/operations",
+                icon: LayoutDashboard,
+              },
+            ]
+          : []),
+        ...(["admin", "provider_owner"].includes(role)
+          ? [
+              {
+                label: "Team permissions",
+                href: "/workspace/team",
+                icon: Users,
+              },
+            ]
+          : []),
+        ...(role === "local_partner"
+          ? [
+              {
+                label: "Service bookings",
+                href: "/workspace/services",
+                icon: Truck,
+              },
+            ]
+          : []),
+        {
+          label: "Account security",
+          href: "/profile/security",
+          icon: ShieldCheck,
+        },
+      ].map((item) => {
         const active =
           navIsActive(
             pathname,

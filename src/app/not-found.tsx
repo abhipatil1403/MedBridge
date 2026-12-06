@@ -149,12 +149,9 @@ export default function NotFound() {
               strokeWidth={1.35}
               className="w-3.5 h-3.5 text-[#0B5C4C]"
             />
-            24/7 International Desk: <strong>+91 11 4084 4500</strong>
-          </span>
-          <span>·</span>
-          <span>
-            WhatsApp:{" "}
-            <strong className="text-emerald-700">+91 98111 22222</strong>
+            <Link href="/workspace/support">
+              Open Support &amp; resolutions
+            </Link>
           </span>
           <span>·</span>
           <span className="text-slate-400">Emergency in India: Dial 112</span>

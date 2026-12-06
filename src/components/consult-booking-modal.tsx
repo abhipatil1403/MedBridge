@@ -58,6 +58,25 @@ export function ConsultBookingModal({
     setZone(actor?.timezone || browserTimezone());
   }, [actor?.timezone]);
   const video = consultType === "video";
+  const [availability, setAvailability] = useState<any>(null);
+  useEffect(() => {
+    if (!isOpen || !current?.id) return;
+    let active = true;
+    setAvailability(null);
+    fetch("/api/consultations/availability?doctorId=" + current.id)
+      .then(async (r) => {
+        const b = await r.json();
+        if (!r.ok) throw Error(b.error);
+        if (active) setAvailability(b);
+      })
+      .catch((e) => {
+        if (active) setAvailability({ error: e.message });
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOpen, current?.id]);
+
   useEffect(() => {
     if (isOpen && initialNotes) setNotes(initialNotes);
   }, [isOpen, initialNotes]);
@@ -98,6 +117,14 @@ export function ConsultBookingModal({
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (busy || !current) return;
+    if (availability && !availability.onboarded) {
+      setError(
+        t(
+          "This specialist needs onboarding before booking. Please contact the care team.",
+        ),
+      );
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -257,6 +284,32 @@ export function ConsultBookingModal({
               "Emails and reminders use the email address on your signed-in account.",
             )}
           </p>
+          {current && (
+            <div className="rounded-xl bg-[#f2f6f3] p-3 text-sm leading-6">
+              <strong>
+                {t(
+                  availability?.onboarded
+                    ? "Consultation requests available"
+                    : availability
+                      ? "Directory listing — care team introduction required"
+                      : "Checking provider readiness…",
+                )}
+              </strong>
+              {availability?.error && <p>{availability.error}</p>}
+              {availability?.availability
+                ?.filter((s: any) => s.kind === "available")
+                .slice(0, 5)
+                .map((s: any) => (
+                  <p key={s.starts_at}>
+                    {formatZonedTime(s.starts_at, zone)} —{" "}
+                    {formatZonedTime(s.ends_at, zone)}
+                  </p>
+                ))}
+              <a href="/workspace/intake" className="underline">
+                {t("Review patient intake before your consultation")}
+              </a>
+            </div>
+          )}
           {video && (
             <div className="space-y-3">
               <div className="space-y-2 text-sm">

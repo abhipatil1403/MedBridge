@@ -6,6 +6,7 @@ import {
   consultUuid,
   mayReadConsultation,
   mayManageConsultation,
+  mayReadClinicalDetails,
 } from "./consultation-policy";
 import { NextResponse } from "next/server";
 export { db };
@@ -26,7 +27,26 @@ export async function readConsultation(actor: any, id: unknown) {
     throw new ConsultationError("Appointments could not be loaded.", 503);
   if (!data || !mayReadConsultation(actor, data))
     throw new ConsultationError("Appointment unavailable.", 404);
-  return data;
+  return {
+    ...data,
+    clinical_details_allowed: mayReadClinicalDetails(actor, data),
+    ...(!mayReadClinicalDetails(actor, data)
+      ? {
+          patient_questions: null,
+          doctor_summary_notes: null,
+          case: data.case
+            ? { id: data.case.id, case_number: data.case.case_number }
+            : null,
+        }
+      : {}),
+    patient: data.patient
+      ? {
+          ...data.patient,
+          account_holder_name: data.patient.full_name,
+          full_name: data.patient_subject_name || data.patient.full_name,
+        }
+      : data.patient,
+  };
 }
 export async function consultationList(actor: any, caseId?: string) {
   let query = db
@@ -51,7 +71,20 @@ export async function consultationList(actor: any, caseId?: string) {
   const { data, error } = await query;
   if (error)
     throw new ConsultationError("Appointments could not be loaded.", 503);
-  return data || [];
+  return (data || []).map((c) => ({
+    ...c,
+    clinical_details_allowed: mayReadClinicalDetails(actor, c),
+    ...(!mayReadClinicalDetails(actor, c)
+      ? { patient_questions: null, doctor_summary_notes: null }
+      : {}),
+    patient: c.patient
+      ? {
+          ...c.patient,
+          account_holder_name: c.patient.full_name,
+          full_name: c.patient_subject_name || c.patient.full_name,
+        }
+      : c.patient,
+  }));
 }
 export function consultFailure(e: unknown) {
   return NextResponse.json(
@@ -81,7 +114,15 @@ export async function consultAction(actor: any, action: string, payload: any) {
   return data;
 }
 export function requireManager(actor: any, c: any) {
-  if (!mayManageConsultation(actor, c))
+  if (
+    !mayManageConsultation(actor, c) &&
+    !(actor.staff_capabilities || []).some(
+      (g: any) =>
+        g.hospital_id === c.hospital_id &&
+        g.capability === "billing" &&
+        g.is_active,
+    )
+  )
     throw new ConsultationError(
       "Only the assigned specialist or hospital can manage this appointment.",
       403,

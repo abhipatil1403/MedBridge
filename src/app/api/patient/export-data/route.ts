@@ -43,6 +43,28 @@ export async function GET() {
           "id,file_name,label,group_name,tags,description,file_size,created_at",
         )
         .eq("owner_id", actor.id),
+      supabaseAdmin
+        .from("clinical_intakes")
+        .select("*")
+        .eq("owner_id", actor.id),
+      supabaseAdmin
+        .from("clinical_intake_versions")
+        .select("version,snapshot,created_at")
+        .eq("owner_id", actor.id),
+      supabaseAdmin
+        .from("caregiver_grants")
+        .select(
+          "id,caregiver_id,case_id,scope,expires_at,revoked_at,created_at",
+        )
+        .eq("patient_id", actor.id),
+      supabaseAdmin
+        .from("document_access_events")
+        .select("document_id,case_id,action,actor_id,created_at")
+        .eq("owner_id", actor.id),
+      supabaseAdmin
+        .from("workspace_items")
+        .select("*")
+        .eq("owner_id", actor.id),
     ]);
     if (extra.some((r) => r.error))
       throw Error("Your assistant records could not be exported.");
@@ -52,7 +74,22 @@ export async function GET() {
       care_team_requests: extra[2].data,
       recovery_checkins: extra[3].data,
       private_report_vault: extra[4].data,
+      confirmed_patient_intake: extra[5].data,
+      intake_versions: extra[6].data,
+      family_access_grants: extra[7].data,
+      report_access_history: extra[8].data,
+      care_and_support_requests: extra[9].data,
     });
+    const workIds = (extra[9].data || []).map((w: any) => w.id);
+    if (workIds.length) {
+      const events = await supabaseAdmin
+        .from("workspace_events")
+        .select("item_id,from_status,to_status,note,created_at")
+        .in("item_id", workIds);
+      if (events.error)
+        throw Error("Your care request history could not be exported.");
+      Object.assign(data, { care_request_history: events.data });
+    }
     await logAuditEvent({
       actorId: actor.id,
       action: "dpdp_data_exported",

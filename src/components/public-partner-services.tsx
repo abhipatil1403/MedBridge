@@ -189,20 +189,23 @@ export function PublicPartnerServices({
               setError("");
               try {
                 await responseJson(
-                  await fetch("/api/partners", {
+                  await fetch("/api/workspace", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                      action: "enquire",
-                      listingId: selected.id,
-                      message,
+                      action: "create",
+                      section: "services",
+                      kind: "partner_order",
+                      title: "Service request",
+                      description: message,
+                      data: { listingId: selected.id },
                       consent,
                     }),
                   }),
                 );
                 setSelected(null);
                 setNotice(
-                  "Your enquiry is saved in the partner's dashboard. They can contact you using the details you agreed to share.",
+                  "Your service request is saved. Follow the partner quote, acceptance and delivery in Service bookings in your care workspace.",
                 );
               } catch (e) {
                 setError((e as Error).message);

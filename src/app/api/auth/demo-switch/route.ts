@@ -6,8 +6,16 @@ import { cookies } from "next/headers";
 export async function POST(req: NextRequest) {
   try {
     const allowDemo =
-      process.env.NODE_ENV !== "production" ||
+      process.env.NODE_ENV !== "production" &&
       process.env.MEDBRIDGE_ENABLE_DEMO_AUTH === "true";
+    if (!allowDemo)
+      return NextResponse.json(
+        {
+          error:
+            "Demo role switching is disabled. Use your own account to sign in.",
+        },
+        { status: 403 },
+      );
     const {
       data: { user },
     } = await (await createClient()).auth.getUser();

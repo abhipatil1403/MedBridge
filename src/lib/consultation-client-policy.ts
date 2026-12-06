@@ -1,21 +1,71 @@
+export function hasHospitalCapability(actor: any, c: any, capability: string) {
+  return (
+    Array.isArray(actor.staff_capabilities) &&
+    actor.staff_capabilities.some(
+      (g: any) =>
+        g.hospital_id === c.hospital_id &&
+        g.capability === capability &&
+        g.is_active,
+    )
+  );
+}
 export function mayManageConsultation(actor: any, c: any) {
   return (
     actor.role === "admin" ||
-    (actor.role === "doctor" && actor.affiliated_doctor_id === c.doctor_id) ||
+    hasHospitalCapability(actor, c, "scheduling") ||
+    (actor.role === "doctor" &&
+      !!c.doctor_id &&
+      actor.affiliated_doctor_id === c.doctor_id) ||
     (actor.role === "provider_owner" &&
       !!c.hospital_id &&
       actor.affiliated_hospital_id === c.hospital_id)
   );
 }
+export function mayReadClinicalDetails(actor: any, c: any) {
+  return (
+    (!!actor.id && actor.id === c.patient_id) ||
+    ["admin", "coordinator", "case_manager"].includes(actor.role) ||
+    (actor.role === "doctor" &&
+      !!c.doctor_id &&
+      actor.affiliated_doctor_id === c.doctor_id) ||
+    (actor.role === "provider_owner" &&
+      !!c.hospital_id &&
+      actor.affiliated_hospital_id === c.hospital_id) ||
+    hasHospitalCapability(actor, c, "clinical")
+  );
+}
+export function mayCompleteConsultation(actor: any, c: any) {
+  return (
+    actor.role === "admin" ||
+    (actor.role === "doctor" &&
+      !!c.doctor_id &&
+      actor.affiliated_doctor_id === c.doctor_id) ||
+    (actor.role === "provider_owner" &&
+      !!c.hospital_id &&
+      actor.affiliated_hospital_id === c.hospital_id) ||
+    hasHospitalCapability(actor, c, "clinical")
+  );
+}
 export function mayReadConsultation(actor: any, c: any) {
   return (
     mayManageConsultation(actor, c) ||
-    actor.id === c.patient_id ||
+    hasHospitalCapability(actor, c, "clinical") ||
+    (!!actor.id && actor.id === c.patient_id) ||
     ["coordinator", "case_manager"].includes(actor.role)
   );
 }
 export function mayJoinConsultation(actor: any, c: any) {
-  return mayManageConsultation(actor, c) || actor.id === c.patient_id;
+  return (
+    (!!actor.id && actor.id === c.patient_id) ||
+    actor.role === "admin" ||
+    (actor.role === "doctor" &&
+      !!c.doctor_id &&
+      actor.affiliated_doctor_id === c.doctor_id) ||
+    (actor.role === "provider_owner" &&
+      !!c.hospital_id &&
+      actor.affiliated_hospital_id === c.hospital_id) ||
+    hasHospitalCapability(actor, c, "clinical")
+  );
 }
 export function roomWindow(c: any, now = Date.now()) {
   if (

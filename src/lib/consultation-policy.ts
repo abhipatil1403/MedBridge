@@ -30,6 +30,8 @@ export function validStart(value: unknown, now = Date.now()) {
   return new Date(ms).toISOString();
 }
 export {
+  mayReadClinicalDetails,
+  mayCompleteConsultation,
   mayManageConsultation,
   mayReadConsultation,
   mayJoinConsultation,

@@ -12,7 +12,13 @@ import {
   errorCode,
   log,
 } from "./config.mjs";
-import { authenticate, cookie, revokeSession } from "./session.mjs";
+import {
+  authenticate,
+  cookie,
+  revokeSession,
+  sealSession,
+  openSession,
+} from "./session.mjs";
 import { records, overview, mutate } from "./api.mjs";
 import { hash, email, uuid } from "./policy.mjs";
 const config = configuration(),
@@ -149,12 +155,78 @@ const server = http.createServer(async (req, res) => {
         send(res, 403, { error: "Use an active administrator account." });
         return;
       }
+      const factors = await client.auth.mfa.listFactors();
+      const factor = factors.data?.totp?.find((f) => f.status === "verified");
+      if (factor) {
+        const token = sealSession(
+          {
+            access: r.data.session.access_token,
+            refresh: r.data.session.refresh_token,
+            factorId: factor.id,
+            until: Date.now() + 300000,
+          },
+          config.sessionSecret,
+        );
+        send(res, 202, { mfa_required: true }, undefined, {
+          "Set-Cookie": `medbridge_agent_mfa=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=300${config.production ? "; Secure" : ""}`,
+        });
+        return;
+      }
+      if (process.env.AGENTOPS_REQUIRE_MFA === "true") {
+        send(res, 403, {
+          error:
+            "Set up an authenticator in MedBridge Account security before opening Agent Operations.",
+        });
+        return;
+      }
       send(res, 200, { signed_in: true }, undefined, {
         "Set-Cookie": cookie(config, {
           access: r.data.session.access_token,
           refresh: r.data.session.refresh_token,
           until: Date.now() + 8 * 3600000,
         }),
+      });
+      return;
+    }
+    if (p === "/api/mfa" && method === "POST") {
+      checkOrigin(req);
+      const raw = req.headers.cookie
+        ?.split(";")
+        .map((x) => x.trim())
+        .find((x) => x.startsWith("medbridge_agent_mfa="))
+        ?.split("=")[1];
+      const pending = openSession(raw, config.sessionSecret),
+        b = await body(req);
+      if (!pending || !/^\d{6}$/.test(b.code || ""))
+        throw Object.assign(
+          Error("Sign in again and enter a six-digit code."),
+          { status: 401 },
+        );
+      const client = authClient(config);
+      await client.auth.setSession({
+        access_token: pending.access,
+        refresh_token: pending.refresh,
+      });
+      const result = await client.auth.mfa.challengeAndVerify({
+        factorId: pending.factorId,
+        code: b.code,
+      });
+      if (result.error)
+        throw Object.assign(
+          Error("Verification failed. Check your authenticator code."),
+          { status: 401 },
+        );
+      const current = await client.auth.getSession();
+      if (!current.data.session) throw Error("Session unavailable");
+      send(res, 200, { signed_in: true }, undefined, {
+        "Set-Cookie": [
+          cookie(config, {
+            access: current.data.session.access_token,
+            refresh: current.data.session.refresh_token,
+            until: Date.now() + 8 * 3600000,
+          }),
+          `medbridge_agent_mfa=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${config.production ? "; Secure" : ""}`,
+        ],
       });
       return;
     }

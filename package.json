@@ -14,7 +14,10 @@
     "accounts:provision": "node scripts/provision-role-accounts.mjs",
     "prebuild": "node scripts/sync-landing-assets.mjs",
     "predev": "node scripts/sync-landing-assets.mjs",
-    "consultations:prepare-reminders": "node scripts/prepare-consultation-reminders.mjs"
+    "consultations:prepare-reminders": "node scripts/prepare-consultation-reminders.mjs",
+    "test": "tsx --test scripts/*.test.ts scripts/*.test.tsx",
+    "typecheck": "tsc --noEmit",
+    "verify:readiness": "node scripts/verify-readiness-http.mjs"
   },
   "dependencies": {
     "@js-temporal/polyfill": "^0.5.1",

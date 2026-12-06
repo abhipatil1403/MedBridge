@@ -1,3 +1,4 @@
+import { annotateProviderReadiness } from "@/lib/provider-readiness";
 import { TranslatedText } from "@/components/translated-text";
 import Link from "@/components/workspace-link";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -90,7 +91,9 @@ export default async function HomePage() {
     )
   )
     throw new Error("Care options could not be loaded. Please try again.");
-  const specialists = (doctors.data || []) as Doctor[];
+  const specialists = (await annotateProviderReadiness(
+    doctors.data || [],
+  )) as Doctor[];
   const treatments = await getPublicTreatments();
   if (treatments.error) throw Error("Treatment directory unavailable");
   return (
