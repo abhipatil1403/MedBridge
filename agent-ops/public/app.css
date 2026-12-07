@@ -1155,3 +1155,41 @@ svg {
   width: 23px;
   height: 23px;
 }
+
+/* Match the portal's navigation, canvas and review hierarchy. */
+body { background:#f5f4f0; }
+.sidebar { background:#10283f; border-color:#263e52; color:#e3ebef; scrollbar-color:#536879 #10283f; }
+.sidebar .brand,.sidebar .brand em { color:#f2f6f8; }
+.sidebar .brand img { width:32px; height:32px; background:#fff; border-radius:8px; padding:4px; }
+.sidebar .subbrand,.sidebar .section-label,.sidebar-foot { color:#aebfcb; }
+.sidebar-foot a { color:#e5cfa2; }
+.sidebar .nav-item { border:1px solid transparent; color:#cbd8e1; }
+.sidebar .nav-item:hover { background:#ffffff0c; border-color:#ffffff15; }
+.sidebar .nav-item.active { color:#f1d9a9; background:#ffffff0d; border-color:#d5b8795e; }
+.sidebar .nav-item .count { background:#ffffff12; color:#e7d5b1; }
+.sidebar .nav-item:focus-visible,.sidebar-foot a:focus-visible { outline:2px solid #e1c48a; }
+.stat,.panel,.agent-card,.document-card { border-color:#daddd9; box-shadow:0 4px 16px #10283f04; }
+.stat.featured { background:#10283f; border-color:#10283f; color:#fff; }
+.stat.featured .label,.stat.featured small { color:#c4d2dc; }
+.stat:nth-child(2) { background:#f1eadc; border-color:#e1d4bb; }
+.stat .label,.stat small,.intro,.muted,.mini-meta,.metric-line,.agent-card p { color:#596f7b; }
+.stat .number { font-weight:550; }
+.panel-header { background:#eff2f2; border-bottom-color:#dce3e3; flex-wrap:wrap; }
+.agent-card { background:#fff; }
+.agent-card[data-agent=finance] { background:#f8f3e9; border-color:#e3d7bf; }
+.agent-card[data-agent=research] { background:#edf2f5; border-color:#cddbe3; }
+.agent-card[data-agent=content] { background:#efedf5; border-color:#d8d2e4; }
+.agent-icon { background:#e9eef2; color:#285570; }
+.agent-card footer { border-color:#0b1f3a1f; flex-wrap:wrap; }
+.agent-card footer .text-button { border:1px solid #c9d4d6; border-radius:8px; padding:9px 14px; background:#ffffffb0; }
+.insight-card { background:#10283f; }
+.insight-card .eyebrow { color:#e4cd9d; }
+.insight-card p { color:#d0dde6; }
+th { background:#e9eeef; color:#345266; border-bottom-color:#d4dee1; }
+tbody tr:nth-child(even) { background:#fafbf9; }
+tbody tr:hover { background:#f0f4f4; }
+input,textarea,select { background:#fcfcfa; border-color:#c7d2d2; color:#17394b; }
+input:focus,textarea:focus,select:focus { outline-color:#7b9cae; }
+.detail-grid dt,.field small,.session-state { color:#627987; }
+.check-stack,.json { background:#edf1f2; }
+@media(max-width:760px) { .agent-card { padding:20px; } .panel-header { padding:18px; } }
