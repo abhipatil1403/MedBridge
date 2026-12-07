@@ -2,7 +2,7 @@
 import { TranslatedText, LocalizedInput } from "@/components/translated-text";
 import { useMemo, useState } from "react";
 import { Doctor } from "@/types/database";
-import { SpecialistRow } from "@/components/public-cards";
+import { SpecialistCard } from "@/components/public-cards";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 export function DoctorsDirectoryClient({
   initialDoctors,
@@ -116,9 +116,11 @@ export function DoctorsDirectoryClient({
         <p className="text-sm text-slate-500" aria-live="polite">
           {filtered.length} <TranslatedText text={"specialists"} />
         </p>
-        {filtered.map((d) => (
-          <SpecialistRow key={d.id} doctor={d} />
-        ))}
+        <div className="specialist-directory-grid">
+          {filtered.map((d) => (
+            <SpecialistCard key={d.id} doctor={d} />
+          ))}
+        </div>
         {!filtered.length && (
           <p className="py-16 text-base text-slate-500">
             <TranslatedText

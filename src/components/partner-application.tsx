@@ -54,13 +54,23 @@ export function PartnerApplication({
         </p>
         <button
           className="editorial-button-outline mt-5"
+          disabled={busy}
           onClick={async () => {
-            const r = await fetch("/api/auth/logout", { method: "POST" });
-            if (r.ok) window.location.assign("/partner-with-us#apply");
+            setBusy(true);
+            setError("");
+            try {
+              const r = await fetch("/api/auth/logout", { method: "POST" });
+              if (!r.ok) throw Error("We could not switch accounts. Please try again.");
+              window.location.assign("/partner-with-us#apply");
+            } catch (e) {
+              setError((e as Error).message);
+              setBusy(false);
+            }
           }}
         >
-          Sign out and create a partner account
+          {busy ? "Switching accounts…" : "Sign out and create a partner account"}
         </button>
+        {error && <FeedbackMessage role="alert" inline className="mt-4 text-sm text-rose-700">{error}</FeedbackMessage>}
       </section>
     );
   if (done)

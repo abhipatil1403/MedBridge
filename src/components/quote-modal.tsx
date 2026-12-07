@@ -37,20 +37,27 @@ export function QuoteModal(props: QuoteModalProps) {
   const formRef = useRef<HTMLFormElement>(null);
   const [patientCountry, setPatientCountry] = useState(""),
     [patientProfile, setPatientProfile] = useState<any>(null),
+    [identityReady, setIdentityReady] = useState(false),
     [condition, setCondition] = useState(""),
     [vaultIds, setVaultIds] = useState<string[]>([]),
     [saveToVault, setSaveToVault] = useState(false);
   useEffect(() => {
     if (!open || created) return;
     setPatientProfile(null);
+    setIdentityReady(false);
     setPatientCountry("");
     setVaultIds([]);
     setSaveToVault(false);
     setCondition(target.procedure || "");
     const controller = new AbortController();
     fetch("/api/auth/current-user", { signal: controller.signal })
-      .then((response) => (response.ok ? response.json() : null))
+      .then((response) => {
+        if (!response.ok) throw Error("Your saved details could not be checked. Close this window and try again.");
+        return response.json();
+      })
       .then((data) => {
+        if (controller.signal.aborted) return;
+        setIdentityReady(true);
         if (data?.profile?.role !== "patient" || controller.signal.aborted)
           return;
         const profile = data.profile;
@@ -69,7 +76,9 @@ export function QuoteModal(props: QuoteModalProps) {
             input.value = value;
         }
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (!controller.signal.aborted) setError(err.message);
+      });
     return () => controller.abort();
   }, [open, created]);
   const previousPath = useRef(pathname);
@@ -190,6 +199,12 @@ export function QuoteModal(props: QuoteModalProps) {
             setBusy(true);
             setError("");
             const data = new FormData(e.currentTarget);
+            if (patientProfile) {
+              data.set("patientName", patientProfile.full_name || "");
+              data.set("patientEmail", patientProfile.email || "");
+              data.set("patientPhone", patientProfile.phone || "");
+              data.set("patientCountry", patientProfile.country || "");
+            }
             data.set("vaultIds", JSON.stringify(vaultIds));
             data.set("saveToVault", saveToVault ? "yes" : "no");
             for (const [key, value] of Object.entries({
@@ -218,6 +233,9 @@ export function QuoteModal(props: QuoteModalProps) {
             >
               {error}
             </FeedbackMessage>
+          )}
+          {!identityReady && !error && (
+            <p role="status" className="inquiry-saved-note">Checking your saved account details…</p>
           )}
           {[
             {
@@ -250,7 +268,9 @@ export function QuoteModal(props: QuoteModalProps) {
                 autoComplete={f.auto}
                 required
                 readOnly={!!patientProfile}
-                className="mt-2 w-full rounded-lg border border-slate-200/80 px-3 py-3 text-base"
+                disabled={!identityReady || !!patientProfile}
+                aria-describedby={patientProfile ? "inquiry-saved-details" : undefined}
+                className="inquiry-contact-field mt-2 w-full rounded-lg border border-slate-200/80 px-3 py-3 text-base"
               />
             </label>
           ))}
@@ -261,10 +281,15 @@ export function QuoteModal(props: QuoteModalProps) {
                 name="patientCountry"
                 value={patientCountry}
                 onChange={setPatientCountry}
-                disabled={!!patientProfile}
+                disabled={!identityReady || !!patientProfile}
               />
             </div>
           </label>
+          {patientProfile && (
+            <p id="inquiry-saved-details" className="inquiry-saved-note">
+              <TranslatedText text="These details come from your saved account and are locked for this request." />
+            </p>
+          )}
           <label className="block text-sm font-medium text-slate-700">
             <TranslatedText text={"Treatment or question"} />
             <LocalizedTextarea
@@ -287,7 +312,7 @@ export function QuoteModal(props: QuoteModalProps) {
             onSaveNew={setSaveToVault}
           />
           <button
-            disabled={busy}
+            disabled={busy || !identityReady}
             className="w-full rounded-full bg-[#0B5C4C] px-6 py-3 text-base font-medium text-white disabled:opacity-50"
           >
             {busy

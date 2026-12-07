@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 let locks = 0;
 let previousOverflow = "";
+let previousGutter = "";
 export function EditorialDialog({
   open,
   onClose,
@@ -39,10 +40,15 @@ export function EditorialDialog({
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
     if (locks++ === 0) {
-      previousOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
+      // Lock the viewport, not the body: body overflow changes the scroll
+      // container used by sticky portal sidebars on an already-scrolled page.
+      previousOverflow = document.documentElement.style.overflow;
+      previousGutter = document.documentElement.style.scrollbarGutter;
+      if (window.innerWidth > document.documentElement.clientWidth)
+        document.documentElement.style.scrollbarGutter = "stable";
+      document.documentElement.style.overflow = "hidden";
     }
-    const frame = requestAnimationFrame(() => ref.current?.focus());
+    const frame = requestAnimationFrame(() => ref.current?.focus({ preventScroll: true }));
     const key = (event: KeyboardEvent) => {
       if (!ref.current?.contains(document.activeElement)) return;
       if (event.key === "Escape" && !busy) {
@@ -83,8 +89,11 @@ export function EditorialDialog({
     return () => {
       cancelAnimationFrame(frame);
       document.removeEventListener("keydown", key);
-      if (--locks === 0) document.body.style.overflow = previousOverflow;
-      previous?.focus();
+      if (--locks === 0) {
+        document.documentElement.style.overflow = previousOverflow;
+        document.documentElement.style.scrollbarGutter = previousGutter;
+      }
+      previous?.focus({ preventScroll: true });
     };
   }, [open, busy]);
   if (

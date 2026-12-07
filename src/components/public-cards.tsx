@@ -43,6 +43,11 @@ export function SpecialistCard({ doctor: d }: { doctor: Doctor }) {
       <p className="mt-3 text-sm leading-6 text-slate-500">
         {[d.hospital_affiliation_name, d.city].filter(Boolean).join(" · ")}
       </p>
+      {d.consultations_available !== undefined && (
+        <p className="mt-3 text-xs leading-5 text-[#0b5c4c]">
+          <TranslatedText text={d.consultations_available ? "Consultation requests available" : "Directory listing · care-team introduction"} />
+        </p>
+      )}
       <div className="specialist-card-footer">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>

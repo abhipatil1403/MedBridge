@@ -11,6 +11,7 @@ import {
   MessagesSquare,
   CalendarDays,
   ArrowUpRight,
+  Plus,
 } from "lucide-react";
 import { LandingInquiryButton, WrittenOpinionPreview } from "./landing-actions";
 import { DestinationArtwork, ProcedureArtwork } from "./landing-artwork";
@@ -509,14 +510,15 @@ export function LandingQuestions() {
         </div>
         <div className="landing-faq">
           {questions.map((item) => (
-            <section key={item.q}>
-              <header>
-                <TranslatedText text={item.q} />
-              </header>
+            <details key={item.q}>
+              <summary>
+                <span><TranslatedText text={item.q} /></span>
+                <Plus size={18} strokeWidth={1.5} aria-hidden="true" />
+              </summary>
               <p>
                 <TranslatedText text={item.a} />
               </p>
-            </section>
+            </details>
           ))}
         </div>
       </div>
