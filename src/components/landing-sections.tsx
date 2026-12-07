@@ -14,8 +14,9 @@ import {
   Plus,
 } from "lucide-react";
 import { LandingInquiryButton, WrittenOpinionPreview } from "./landing-actions";
-import { DestinationArtwork, ProcedureArtwork } from "./landing-artwork";
-import { PriceDisplay } from "./price-display";
+import { DestinationArtwork } from "./landing-artwork";
+import { ProcedureDeck } from "./procedure-deck";
+import procedureStyles from "./procedure-deck.module.css";
 import {
   destinations,
   procedureHighlights,
@@ -302,7 +303,7 @@ export function ProceduresSection({
 }) {
   return (
     <section
-      className="landing-section landing-soft-section"
+      className={`landing-section landing-soft-section ${procedureStyles.section}`}
       id="procedures"
       aria-labelledby="procedures-heading"
     >
@@ -329,38 +330,11 @@ export function ProceduresSection({
             <TranslatedText text={"Explore all procedures"} />
           </Link>
         </div>
-        <div className="landing-procedures-grid">
-          {procedureHighlights(costs)
-            .filter((p) => !activeSlugs || activeSlugs.includes(p.slug))
-            .map((p) => (
-              <Link
-                key={p.slug}
-                href={p.href}
-                className="landing-procedure-card"
-                data-tone={p.tone}
-              >
-                <div className="landing-procedure-topline">
-                  <span className="landing-procedure-category"><TranslatedText text={p.category} /></span>
-                  <ArrowUpRight size={19} aria-hidden="true" />
-                </div>
-                <ProcedureArtwork slug={p.slug} icon={p.icon} />
-                <h3>
-                  <TranslatedText text={p.name || ""} />{" "}
-                </h3>
-                <p>
-                  {p.fromUsd != null ? (
-                    <>
-                      <TranslatedText text={"Estimates from"} />{" "}
-                      <PriceDisplay amountUsd={p.fromUsd} size="sm" />
-                    </>
-                  ) : (
-                    "Request an estimate"
-                  )}
-                </p>
-                <span className="landing-procedure-action"><TranslatedText text="Explore options" /> <span aria-hidden="true">→</span></span>
-              </Link>
-            ))}
-        </div>
+        <ProcedureDeck
+          procedures={procedureHighlights(costs).filter(
+            (p) => !activeSlugs || activeSlugs.includes(p.slug),
+          )}
+        />
         <p className="mt-5 text-sm text-slate-500">
           <TranslatedText
             text={
@@ -512,7 +486,9 @@ export function LandingQuestions() {
           {questions.map((item) => (
             <details key={item.q}>
               <summary>
-                <span><TranslatedText text={item.q} /></span>
+                <span>
+                  <TranslatedText text={item.q} />
+                </span>
                 <Plus size={18} strokeWidth={1.5} aria-hidden="true" />
               </summary>
               <p>

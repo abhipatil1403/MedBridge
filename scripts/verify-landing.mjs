@@ -37,7 +37,9 @@ assert.ok(
 );
 const tags = [...html.matchAll(/<a\b[^>]*>/g)].map((m) => m[0]);
 const links = tags
-  .filter((tag) => /class="landing-(?:destination|procedure)-card"/.test(tag))
+  .filter((tag) =>
+    /class="landing-destination-card"|data-procedure-link/.test(tag),
+  )
   .map((tag) => tag.match(/href="([^"]+)"/)?.[1]?.replaceAll("&amp;", "&"))
   .filter(Boolean);
 assert.equal(
