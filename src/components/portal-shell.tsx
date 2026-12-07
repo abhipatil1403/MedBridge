@@ -474,7 +474,7 @@ export function PortalShell({
     </nav>
   );
   return (
-    <div className="portal-workspace">
+    <div className="portal-workspace" data-role={role}>
       <header className="workspace-topbar">
         <div className="flex min-w-0 items-center gap-3">
           <button
@@ -613,8 +613,8 @@ export function PortalShell({
           )}
         </aside>
         {mobile && (
-          <div className="fixed inset-0 top-16 z-40 flex lg:hidden">
-            <div className="w-[min(320px,85vw)] bg-white border-r p-4 overflow-y-auto">
+          <div className="workspace-mobile-overlay fixed inset-0 top-16 z-40 flex lg:hidden">
+            <div className="workspace-mobile-panel w-[min(320px,85vw)] border-r p-4 overflow-y-auto">
               {nav()}
               {cases.length > 0 && (
                 <div className="mt-5 border-t pt-4">

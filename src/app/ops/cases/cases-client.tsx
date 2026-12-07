@@ -380,7 +380,7 @@ export function OpsCasesClient({
           <strong>{missingLogisticsCases.length}</strong>
         </div>
       </div>
-      <section className="rounded-xl border border-slate-200 bg-white group">
+      <section className="portal-panel rounded-xl border border-slate-200 bg-white group">
         <header className=" flex flex-wrap items-center justify-between gap-3 p-5">
           <div>
             <h2 className="text-lg font-medium">Needs attention</h2>
@@ -610,7 +610,7 @@ export function OpsCasesClient({
             ).map((stage) => (
               <section
                 key={stage.key}
-                className="rounded-xl border border-slate-200 p-5 bg-[#f8faf9]"
+                className="portal-panel rounded-xl border border-slate-200 p-5 bg-[#f8faf9]"
               >
                 <h3 className="mb-4 flex justify-between">
                   {stage.title.replace(/^\d+\. /, "")}

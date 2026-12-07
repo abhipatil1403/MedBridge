@@ -1,31 +1,34 @@
 import Link from "@/components/workspace-link";
 import { formatZonedTime } from "@/lib/geography";
+import { Building2, ClipboardCheck, ShieldCheck, Plane, Users, Handshake } from "lucide-react";
 export function AdminOverview({ data }: { data: any }) {
   const cards = [
-    ["Hospital replies pending", data.pendingRequests, "/admin/providers"],
-    ["Quotes to verify", data.draftQuotes, "/admin/operations"],
-    ["Reviews awaiting decision", data.pendingReviews, "/admin/reviews"],
-    ["Travel tasks unassigned", data.unassignedTasks, "/admin/transport"],
-    ["Active hospital accounts", data.providerAccounts, "/admin/accounts"],
-    ["Active ground partners", data.partnerAccounts, "/admin/accounts"],
+    ["Hospital replies pending", data.pendingRequests, "/admin/providers", Building2],
+    ["Quotes to verify", data.draftQuotes, "/admin/operations", ClipboardCheck],
+    ["Reviews awaiting decision", data.pendingReviews, "/admin/reviews", ShieldCheck],
+    ["Travel tasks unassigned", data.unassignedTasks, "/admin/transport", Plane],
+    ["Active hospital accounts", data.providerAccounts, "/admin/accounts", Users],
+    ["Active ground partners", data.partnerAccounts, "/admin/accounts", Handshake],
   ] as const;
   return (
     <div className="space-y-8">
       <section>
         <h2 className="text-xl font-medium mb-5">Across your care network</h2>
         <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
-          {cards.map(([label, count, href]) => (
+          {cards.map(([label, count, href, Icon], index) => (
             <Link
               key={label}
               href={href}
-              className="rounded-xl border border-slate-200 p-5 hover:border-[#9cbcaf]"
+              data-kind={index < 4 && count > 0 ? "attention" : "network"}
+              className="portal-metric-link rounded-xl border border-slate-200 p-5 hover:border-[#9cbcaf]"
             >
+              <Icon size={21} strokeWidth={1.4} className="portal-metric-icon" aria-hidden="true" />
               <p className="text-sm text-slate-500">{label}</p>
               <strong className="block mt-3 text-3xl font-medium">
                 {count}
               </strong>
               <span className="block text-sm text-[#0B5C4C] mt-4">
-                Open queue
+                {index < 4 ? "Open queue" : "View accounts"}
               </span>
             </Link>
           ))}

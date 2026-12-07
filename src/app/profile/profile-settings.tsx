@@ -126,7 +126,7 @@ export function ProfileSettings({
     }
   }
   return (
-    <div className="editorial-page">
+    <div className="profile-settings editorial-page">
       <header className="flex flex-col justify-between gap-6 border-b border-slate-200/80 pb-10 sm:flex-row sm:items-end">
         <div className="max-w-2xl">
           <p className="editorial-eyebrow">Account & preferences</p>

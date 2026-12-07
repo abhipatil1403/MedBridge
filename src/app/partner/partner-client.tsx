@@ -210,7 +210,7 @@ export function PartnerClient({
         </div>
       </div>
       {canManage && (
-        <section className="rounded-xl border border-slate-200 p-5">
+        <section className="portal-panel rounded-xl border border-slate-200 p-5">
           <h2 className="text-lg font-medium mb-2">Plan travel support</h2>
           <p className="text-sm text-slate-500 mb-4">
             Prepare tasks for a confirmed booking, then assign a ground partner.
@@ -281,7 +281,7 @@ export function PartnerClient({
           {shown.map((t) => (
             <article
               key={t.id}
-              className="rounded-xl border border-slate-200 p-6 space-y-5"
+              className="portal-panel rounded-xl border border-slate-200 p-6 space-y-5"
             >
               <div className="flex flex-wrap justify-between gap-3">
                 <div>

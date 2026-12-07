@@ -116,6 +116,14 @@ export default async function PatientCasesPage() {
         ]}
       />
       <div className="space-y-4">
+        {!!cases?.length && (
+          <div className="workspace-stats" aria-label="Your case overview">
+            <div><p>Total care requests</p><strong>{cases.length}</strong></div>
+            <div><p>Active journeys</p><strong>{cases.filter(c => c.stage !== "10_closed").length}</strong></div>
+            <div><p>Completed journeys</p><strong>{cases.filter(c => c.stage === "10_closed").length}</strong></div>
+            <div><p>With a coordinator</p><strong>{cases.filter(c => !!c.assigned_coordinator_id).length}</strong></div>
+          </div>
+        )}
         {cases && cases.length > 0 ? (
           cases.map((c) => {
             const stageInfo =
@@ -124,7 +132,7 @@ export default async function PatientCasesPage() {
             return (
               <div
                 key={c.id}
-                className="bg-white rounded-xl border border-slate-200/80 p-5 space-y-3.5 hover:border-[#0B5C4C]/40 transition"
+                className="patient-case-card portal-panel bg-white rounded-xl border border-slate-200/80 p-5 space-y-3.5 hover:border-[#0B5C4C]/40 transition"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
                   <div className="flex items-center gap-3">
@@ -132,7 +140,7 @@ export default async function PatientCasesPage() {
                       <FileText strokeWidth={1.35} className="w-4 h-4" />
                     </div>
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-medium text-sm text-[#0B1F3A]">
                           {c.case_number}
                         </h3>

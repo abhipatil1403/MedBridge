@@ -15,6 +15,7 @@ import {
 } from "@/lib/portal-actions";
 export function FloatingAILauncher() {
   const { t } = useLanguage();
+  const pathname = usePathname();
   const [invitation, setInvitation] = useState(false);
   const dismissInvitation = () => {
     setInvitation(false);
@@ -39,6 +40,22 @@ export function FloatingAILauncher() {
   const [returnChat, setReturnChat] = useState("");
   const router = useRouter();
   const launching = useRef(false);
+  useEffect(() => {
+    if (!invitation || pathname !== "/") return;
+    const onScroll = () => {
+      if (window.scrollY > 160) setInvitation(false);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    const timer = window.setTimeout(() => {
+      if (!document.activeElement?.closest(".assistant-invitation"))
+        setInvitation(false);
+    }, 12000);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(timer);
+    };
+  }, [invitation, pathname]);
   const showAuthenticated = async (details: PortalActionDetails = {}) => {
     if (launching.current) return;
     dismissInvitation();
@@ -83,7 +100,6 @@ export function FloatingAILauncher() {
   const [prompt, setPrompt] = useState<string>();
   const [key, setKey] = useState(0);
   const [caseId, setCaseId] = useState<string>();
-  const pathname = usePathname();
   const previousPath = useRef(pathname);
   useEffect(() => {
     if (previousPath.current !== pathname) {
@@ -142,7 +158,7 @@ export function FloatingAILauncher() {
           </button>
         </div>
       )}
-      {invitation && !open && !returnChat && (
+      {pathname === "/" && invitation && !open && !returnChat && (
         <aside
           className="assistant-invitation"
           aria-label={t("Care assistant")}
@@ -154,16 +170,13 @@ export function FloatingAILauncher() {
           >
             <X size={15} strokeWidth={1.35} />
           </button>
-          <p>{t("A little help with your next step?")}</p>
-          <span>
-            {t("Find hospitals, understand costs or plan your care.")}
-          </span>
+          <p>{t("Need a hand planning your care?")}</p>
           <button
             className="assistant-invitation-action"
             disabled={checking}
             onClick={() => void showAuthenticated()}
           >
-            {t("Talk to the care assistant")}{" "}
+            {checking ? t("Opening your workspace…") : t("Ask your care assistant")}{" "}
             <ArrowUpRight size={15} strokeWidth={1.35} />
           </button>
         </aside>

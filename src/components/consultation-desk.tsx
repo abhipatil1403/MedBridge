@@ -320,6 +320,14 @@ export function ConsultationDesk({
         </p>
       )}
       {!detail && (
+        <div className="workspace-stats" aria-label={t("Appointment overview")}>
+          <div><p>{t("Total appointments")}</p><strong>{items.length}</strong></div>
+          <div><p>{t("Needs scheduling")}</p><strong>{items.filter(c => (c.workflow_state || c.status) === "requested").length}</strong></div>
+          <div><p>{t("Confirmed")}</p><strong>{items.filter(c => ["scheduled", "confirmed"].includes(c.workflow_state || c.status)).length}</strong></div>
+          <div><p>{t("Completed")}</p><strong>{items.filter(c => c.status === "completed").length}</strong></div>
+        </div>
+      )}
+      {!detail && (
         <div className="consultation-toolbar">
           <p>
             {items.length} {t("appointments")}

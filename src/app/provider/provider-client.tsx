@@ -445,7 +445,7 @@ export function ProviderClient({
         </FeedbackMessage>
       )}
       {/* Hospital Identity Header Card */}
-      <div className="bg-white rounded-xl p-5 border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="provider-summary bg-white rounded-xl p-5 border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-lg bg-[#0B5C4C]/10 text-[#0B5C4C] border border-[#0B5C4C]/20 flex items-center justify-center">
             <Building2 className="w-6 h-6" strokeWidth={1.35} />
@@ -474,7 +474,7 @@ export function ProviderClient({
         </div>
 
         {/* Quick Summary Badges */}
-        <div className="flex items-center gap-2.5 text-sm">
+        <div className="provider-summary-metrics flex items-center gap-2.5 text-sm">
           <div className="px-3 py-1.5 text-center border-t border-slate-200/80">
             <span className="text-sm text-slate-500 block font-medium">
               Awaiting response
@@ -615,7 +615,7 @@ export function ProviderClient({
             {doctors.map((doc) => (
               <div
                 key={doc.id}
-                className="bg-white rounded-xl p-5 border border-slate-200/80 flex flex-col justify-between space-y-4 hover: transition"
+                className="portal-panel bg-white rounded-xl p-5 border border-slate-200/80 flex flex-col justify-between space-y-4 hover: transition"
               >
                 <div className="space-y-3">
                   <div className="flex items-start gap-3">
@@ -744,7 +744,7 @@ export function ProviderClient({
                 return (
                   <div
                     key={rfq.id}
-                    className="bg-white rounded-xl p-6 border border-slate-200/80 space-y-4 hover:border-slate-200/80 transition"
+                    className="portal-panel bg-white rounded-xl p-6 border border-slate-200/80 space-y-4 hover:border-slate-200/80 transition"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-slate-200/80">
                       <div>
@@ -885,7 +885,7 @@ export function ProviderClient({
               return (
                 <div
                   key={vc.id}
-                  className="bg-white rounded-xl p-6 border border-slate-200/80 space-y-4 hover:border-slate-200/80 transition"
+                  className="portal-panel bg-white rounded-xl p-6 border border-slate-200/80 space-y-4 hover:border-slate-200/80 transition"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-slate-200/80">
                     <div>
@@ -1011,7 +1011,7 @@ export function ProviderClient({
             {hospitals.map((h) => (
               <div
                 key={h.id}
-                className="bg-white rounded-xl p-6 border border-slate-200/80 space-y-4"
+                className="portal-panel bg-white rounded-xl p-6 border border-slate-200/80 space-y-4"
               >
                 <div className="flex items-start justify-between">
                   <div>

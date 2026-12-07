@@ -47,6 +47,8 @@ export const destinations = [
 export const procedureCategories = [
   {
     slug: "knee-replacement",
+    category: "Orthopaedics",
+    tone: "sand",
     name: "Knee replacement",
     search: "Knee Replacement",
     pattern: /knee.*replacement/i,
@@ -54,6 +56,8 @@ export const procedureCategories = [
   },
   {
     slug: "hip-replacement",
+    category: "Orthopaedics",
+    tone: "sand",
     name: "Hip replacement",
     search: "Hip Replacement",
     pattern: /hip.*replacement/i,
@@ -61,6 +65,8 @@ export const procedureCategories = [
   },
   {
     slug: "cardiac-bypass",
+    category: "Cardiology",
+    tone: "rose",
     name: "Cardiac bypass",
     search: "CABG",
     pattern: /cabg|coronary.*bypass/i,
@@ -68,6 +74,8 @@ export const procedureCategories = [
   },
   {
     slug: "cancer-treatment",
+    category: "Oncology",
+    tone: "lavender",
     name: "Cancer treatment",
     search: "Oncology",
     pattern: /oncolog|cancer|tumou?r/i,
@@ -75,6 +83,8 @@ export const procedureCategories = [
   },
   {
     slug: "liver-transplant",
+    category: "Transplant care",
+    tone: "sage",
     name: "Liver transplant",
     search: "Liver Transplant",
     pattern: /liver.*transplant/i,
@@ -82,6 +92,8 @@ export const procedureCategories = [
   },
   {
     slug: "kidney-transplant",
+    category: "Transplant care",
+    tone: "sage",
     name: "Kidney transplant",
     search: "Kidney Transplant",
     pattern: /kidney.*transplant|renal.*transplant/i,
@@ -89,6 +101,8 @@ export const procedureCategories = [
   },
   {
     slug: "spine-surgery",
+    category: "Spinal care",
+    tone: "blue",
     name: "Spine surgery",
     search: "Spine",
     pattern: /spine|spinal/i,
@@ -96,6 +110,8 @@ export const procedureCategories = [
   },
   {
     slug: "ivf",
+    category: "Fertility care",
+    tone: "rose",
     name: "IVF & fertility",
     search: "IVF",
     pattern: /ivf|fertility/i,
@@ -177,6 +193,8 @@ export function procedureHighlights(costs: CatalogueCost[]) {
       slug: category.slug,
       name: category.name,
       icon: category.icon,
+      category: category.category,
+      tone: category.tone,
       href: exact
         ? "/treatments/" + slugifyTreatment(exact.treatment_name)
         : "/hospitals?search=" + encodeURIComponent(category.search),

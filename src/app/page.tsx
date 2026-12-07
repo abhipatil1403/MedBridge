@@ -18,6 +18,7 @@ import {
   CarePromises,
   LandingQuestions,
 } from "@/components/landing-sections";
+import { LandingServiceNav } from "@/components/landing-service-nav";
 import { RecoveryStories } from "@/components/recovery-stories";
 import { LandingInquiryButton } from "@/components/landing-actions";
 import { catalogueSuggestions } from "@/lib/hero-search";
@@ -161,23 +162,7 @@ export default async function HomePage() {
           </figure>
         </div>
       </section>
-      <nav className="landing-section-nav" aria-label="Explore care services">
-        <div className="container-custom">
-          {[
-            ["Care plans", "#care-plans"],
-            ["Patient journeys", "#patient-stories"],
-            ["Second opinion", "#second-opinion"],
-            ["Destinations", "#destinations"],
-            ["Online consultations", "#online-consultations"],
-            ["Procedures", "#procedures"],
-            ["Why MedBridge", "#why-medbridge"],
-          ].map(([label, href]) => (
-            <a href={href} key={href}>
-              <TranslatedText text={label || ""} />
-            </a>
-          ))}
-        </div>
-      </nav>
+      <LandingServiceNav />
       <CareJourneyPlans />
       <RecoveryStories />
       <SecondOpinionSection doctors={specialists} />

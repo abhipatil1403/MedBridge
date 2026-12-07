@@ -122,7 +122,7 @@ export function ReportVault() {
         {shown.map((d) => (
           <article
             key={d.id}
-            className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5"
+            className="portal-panel flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5"
           >
             <div className="mb-4 flex items-start justify-between gap-3">
               <div className="min-w-0">

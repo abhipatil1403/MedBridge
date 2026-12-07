@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   MessagesSquare,
   CalendarDays,
+  ArrowUpRight,
 } from "lucide-react";
 import { LandingInquiryButton, WrittenOpinionPreview } from "./landing-actions";
 import { DestinationArtwork, ProcedureArtwork } from "./landing-artwork";
@@ -90,11 +91,7 @@ export function CareJourneyPlans() {
               />
             </p>
             <h2 id="plans-heading">
-              <TranslatedText text={"Plan with confidence."} />
-              <br />
-              <TranslatedText
-                text={"Treat with clarity. Recover with support."}
-              />
+              <TranslatedText text={"Plan. Treat. Recover."} />
             </h2>
           </div>
           <p className="max-w-md text-base text-slate-500 leading-7">
@@ -115,28 +112,30 @@ export function CareJourneyPlans() {
               features,
               action,
               highlight,
-            }) => (
+            }, index) => (
               <article
                 key={title}
+                data-plan={title.toLowerCase()}
                 className={
                   "landing-plan " + (highlight ? "landing-plan-highlight" : "")
                 }
               >
-                <div className="flex items-center justify-between gap-4">
-                  <Icon size={25} strokeWidth={1.25} />
+                <div className="landing-plan-topline">
+                  <span className="landing-phase-icon"><Icon size={25} strokeWidth={1.4} /></span>
+                  <span className="landing-phase-number" aria-hidden="true">0{index + 1}</span>
+                </div>
+                <div className="landing-plan-caption">
+                  <p className="landing-plan-when"><TranslatedText text={when} /></p>
                   {highlight && (
                     <span className="landing-lifetime-badge">
                       <TranslatedText text={"Lifetime recovery"} />
                     </span>
                   )}
                 </div>
-                <p className="mt-6 text-sm text-slate-500">
-                  <TranslatedText text={when || ""} />{" "}
-                </p>
                 <h3>
                   <TranslatedText text={title || ""} />{" "}
                 </h3>
-                <p className="text-base leading-7 text-slate-600">
+                <p className="landing-plan-intro">
                   <TranslatedText text={intro || ""} />{" "}
                 </p>
                 <ul>
@@ -337,7 +336,12 @@ export function ProceduresSection({
                 key={p.slug}
                 href={p.href}
                 className="landing-procedure-card"
+                data-tone={p.tone}
               >
+                <div className="landing-procedure-topline">
+                  <span className="landing-procedure-category"><TranslatedText text={p.category} /></span>
+                  <ArrowUpRight size={19} aria-hidden="true" />
+                </div>
                 <ProcedureArtwork slug={p.slug} icon={p.icon} />
                 <h3>
                   <TranslatedText text={p.name || ""} />{" "}
@@ -352,6 +356,7 @@ export function ProceduresSection({
                     "Request an estimate"
                   )}
                 </p>
+                <span className="landing-procedure-action"><TranslatedText text="Explore options" /> <span aria-hidden="true">→</span></span>
               </Link>
             ))}
         </div>
@@ -422,7 +427,7 @@ export function CarePromises() {
           ].map(({ icon: Icon, title, text }) => (
             <article
               key={title}
-              className="rounded-2xl border border-[#dce6df] bg-white p-6"
+              className="landing-promise-card rounded-2xl border border-[#dce6df] bg-white p-6"
             >
               <Icon
                 size={24}

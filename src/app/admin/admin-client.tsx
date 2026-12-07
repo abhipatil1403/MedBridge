@@ -210,7 +210,7 @@ export function AdminClient({
         </FeedbackMessage>
       )}
       {/* Dense KPI Telemetry Strip */}
-      <div className="rounded-xl border border-slate-200/80 bg-white grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80">
+      <div className="admin-summary-grid rounded-xl border border-slate-200/80 bg-white grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80">
         <div className="p-4 space-y-0.5">
           <span className="text-sm font-medium uppercase tracking-wider text-slate-400">
             Hospitals

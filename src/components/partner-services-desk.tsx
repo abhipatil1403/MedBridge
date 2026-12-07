@@ -65,7 +65,7 @@ export function PartnerServicesDesk({
   };
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-5 rounded-2xl border border-[#dce6df] bg-[#f5f8f6] p-6">
+      <div className="provider-summary flex flex-wrap items-start justify-between gap-5 rounded-2xl border border-[#dce6df] bg-[#f5f8f6] p-6">
         <div>
           <p className="editorial-eyebrow">Your business</p>
           <h2 className="text-2xl font-medium">{business.name}</h2>
@@ -114,7 +114,7 @@ export function PartnerServicesDesk({
           const I = Icon as typeof Building2;
           return (
             <div
-              className="rounded-2xl border border-slate-200 p-5"
+              className="portal-panel rounded-2xl border border-slate-200 p-5"
               key={String(label)}
             >
               <I size={21} className="text-[#0b5c4c]" />
@@ -159,7 +159,7 @@ export function PartnerServicesDesk({
           {listings.map((l: any) => (
             <article
               key={l.id}
-              className="space-y-3 rounded-2xl border border-slate-200 p-5"
+              className="portal-panel space-y-3 rounded-2xl border border-slate-200 p-5"
             >
               <div className="flex justify-between gap-3">
                 <h3 className="text-lg font-medium">{l.title}</h3>
@@ -228,7 +228,7 @@ export function PartnerServicesDesk({
           {enquiries.map((lead: any) => (
             <article
               key={lead.id}
-              className="rounded-2xl border border-slate-200 p-5"
+              className="portal-panel rounded-2xl border border-slate-200 p-5"
             >
               <div className="flex flex-wrap justify-between gap-3">
                 <div>
