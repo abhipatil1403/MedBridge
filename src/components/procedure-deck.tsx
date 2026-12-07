@@ -37,12 +37,15 @@ export function ProcedureDeck({ procedures }: { procedures: Procedure[] }) {
   const id = useId();
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastPointer = useRef<{ x: number; y: number } | null>(null);
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const suppressClick = useRef(0);
   const selectorRail = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [artworkReady, setArtworkReady] = useState(false);
   const { t } = useLanguage();
+
+  useEffect(() => {
+    // Narrow screens start at the beginning of the finite, scrollable row.
+    if (window.matchMedia("(max-width: 800px)").matches) setSelected(0);
+  }, []);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -104,10 +107,16 @@ export function ProcedureDeck({ procedures }: { procedures: Procedure[] }) {
   }, [active, procedures.length]);
 
   if (!procedures.length) return null;
-  const choose = (index: number, focus = false) => {
+  const choose = (index: number, focus = false, reveal = false) => {
     clearHover();
-    const next = (index + procedures.length) % procedures.length;
+    const next = Math.max(0, Math.min(index, procedures.length - 1));
     setSelected(next);
+    // Explicit navigation may reveal an off-screen card, but never centres it.
+    // Hover only changes scale; every card keeps its original horizontal anchor.
+    if (reveal)
+      stageRef.current
+        ?.querySelector<HTMLElement>(`[data-procedure-index="${next}"]`)
+        ?.scrollIntoView({ block: "nearest", inline: "nearest" });
     if (focus)
       requestAnimationFrame(() =>
         document
@@ -120,7 +129,6 @@ export function ProcedureDeck({ procedures }: { procedures: Procedure[] }) {
     <div
       className={styles.deck}
       role="group"
-      aria-roledescription="carousel"
       aria-label={t("Frequently explored procedures")}
       onKeyDown={(event) => {
         if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -136,13 +144,13 @@ export function ProcedureDeck({ procedures }: { procedures: Procedure[] }) {
                   : null;
         if (next == null) return;
         event.preventDefault();
-        choose(next, true);
+        choose(next, true, true);
       }}
     >
       <div
         ref={stageRef}
         className={styles.stage}
-        data-procedure-coverflow
+        data-procedure-row
         onPointerMove={(event) => {
           if (event.pointerType !== "mouse") return;
           const previous = lastPointer.current;
@@ -168,146 +176,135 @@ export function ProcedureDeck({ procedures }: { procedures: Procedure[] }) {
           clearHover();
           lastPointer.current = null;
         }}
-        onPointerDown={(event) => {
-          suppressClick.current = 0;
-          clearHover();
-          if (event.pointerType === "touch")
-            touchStart.current = { x: event.clientX, y: event.clientY };
-        }}
-        onPointerCancel={() => {
-          touchStart.current = null;
-        }}
-        onPointerUp={(event) => {
-          const start = touchStart.current;
-          touchStart.current = null;
-          if (!start) return;
-          const dx = event.clientX - start.x,
-            dy = event.clientY - start.y;
-          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-            suppressClick.current = Date.now() + 350;
-            choose(active + (dx < 0 ? 1 : -1));
-          }
-        }}
-        onClickCapture={(event) => {
-          if (Date.now() < suppressClick.current) {
-            event.preventDefault();
-            event.stopPropagation();
-          }
-        }}
+        onPointerDown={clearHover}
       >
-        {procedures.map((procedure, index) => {
-          let offset = (index - active + procedures.length) % procedures.length;
-          if (offset > procedures.length / 2) offset -= procedures.length;
-          const distance = Math.abs(offset),
-            current = distance === 0;
-          const shift = distance
-            ? Math.sign(offset) * (0.58 + (distance - 1) * 0.22)
-            : 0;
-          const scale = [1, 0.82, 0.66, 0.52][distance] ?? 0.4;
-          return (
-            <article
-              key={procedure.slug}
-              className={styles.card}
-              data-procedure={procedure.slug}
-              data-procedure-index={index}
-              data-active={current}
-              data-side={offset < 0 ? "left" : "right"}
-              data-distance={distance}
-              style={
-                {
-                  "--shift": shift,
-                  "--scale": scale,
-                  zIndex: procedures.length - distance,
-                } as CSSProperties
-              }
-              aria-label={`${t(procedure.name)} (${index + 1}/${procedures.length})`}
-            >
-              {!current && (
-                <button
-                  type="button"
-                  className={styles.preview}
-                  tabIndex={-1}
-                  onClick={() => choose(index)}
-                  aria-label={`${t("View")}: ${t(procedure.name)}`}
-                >
-                  <ProcedureArtwork
-                    slug={procedure.slug}
-                    icon={procedure.icon}
-                    size={96}
-                    eager={artworkReady}
-                  />
-                  {distance === 1 && (
+        <div
+          className={styles.track}
+          style={{ "--steps": procedures.length - 1 } as CSSProperties}
+        >
+          {procedures.map((procedure, index) => {
+            const middle = (procedures.length - 1) / 2;
+            const offset = index - middle;
+            const distance = Math.abs(offset),
+              current = index === active;
+            const restingScale = 0.56 + 0.22 * (1 - distance / Math.max(middle, 1));
+            return (
+              <article
+                key={procedure.slug}
+                className={styles.card}
+                data-procedure={procedure.slug}
+                data-procedure-index={index}
+                data-active={current}
+                data-side={offset < 0 ? "left" : "right"}
+                data-distance={distance}
+                style={
+                  {
+                    "--position":
+                      procedures.length > 1 ? index / (procedures.length - 1) : 0.5,
+                    "--scale": current ? 1 : restingScale,
+                    zIndex: current
+                      ? procedures.length + 1
+                      : Math.round(procedures.length - distance),
+                  } as CSSProperties
+                }
+                aria-label={`${t(procedure.name)} (${index + 1}/${procedures.length})`}
+              >
+                {!current && (
+                  <button
+                    type="button"
+                    className={styles.preview}
+                    tabIndex={-1}
+                    onClick={(event) => {
+                      choose(index);
+                      if (event.detail === 0)
+                        requestAnimationFrame(() =>
+                          stageRef.current
+                            ?.querySelector<HTMLAnchorElement>(
+                              `[data-procedure-index="${index}"] [data-procedure-link]`,
+                            )
+                            ?.focus({ preventScroll: true }),
+                        );
+                    }}
+                    aria-label={`${t("View")}: ${t(procedure.name)}`}
+                  >
+                    <ProcedureArtwork
+                      slug={procedure.slug}
+                      icon={procedure.icon}
+                      size={96}
+                      eager={artworkReady}
+                    />
                     <span className={styles.previewTitle}>
                       <TranslatedText text={procedure.name} />
                     </span>
-                  )}
-                </button>
-              )}
-              <div
-                className={styles.content}
-                inert={!current}
-                aria-hidden={!current}
-              >
-                <div className={styles.heading}>
-                  <ProcedureArtwork
-                    slug={procedure.slug}
-                    icon={procedure.icon}
-                    size={96}
-                    eager={artworkReady}
-                  />
-                  <div className={styles.identity}>
-                    <span className={styles.category}>
-                      <TranslatedText text={procedure.category} />
-                    </span>
-                    <h3>
-                      <TranslatedText text={procedure.name} />
-                    </h3>
-                  </div>
-                </div>
-                <p className={styles.description}>
-                  <TranslatedText
-                    text={
-                      descriptions[procedure.slug] ||
-                      "Find hospital options and ask for a personalised treatment quote."
-                    }
-                  />
-                </p>
-                <div className={styles.footer}>
-                  <div className={styles.estimate}>
-                    {procedure.fromUsd != null ? (
-                      <>
-                        <span>
-                          <TranslatedText text="Estimates from" />
-                        </span>
-                        <PriceDisplay amountUsd={procedure.fromUsd} size="sm" />
-                      </>
-                    ) : (
-                      <span>
-                        <TranslatedText text="Request an estimate" />
+                  </button>
+                )}
+                <div
+                  className={styles.content}
+                  inert={!current}
+                  aria-hidden={!current}
+                >
+                  <div className={styles.heading}>
+                    <ProcedureArtwork
+                      slug={procedure.slug}
+                      icon={procedure.icon}
+                      size={96}
+                      eager={artworkReady}
+                    />
+                    <div className={styles.identity}>
+                      <span className={styles.category}>
+                        <TranslatedText text={procedure.category} />
                       </span>
-                    )}
+                      <h3>
+                        <TranslatedText text={procedure.name} />
+                      </h3>
+                    </div>
                   </div>
-                  <Link
-                    href={procedure.href}
-                    className={styles.link}
-                    data-procedure-link
-                    tabIndex={current ? 0 : -1}
-                    aria-label={`${t("Explore options")}: ${t(procedure.name)}`}
-                  >
-                    <TranslatedText text="Explore options" />
-                    <ArrowUpRight size={17} aria-hidden="true" />
-                  </Link>
+                  <p className={styles.description}>
+                    <TranslatedText
+                      text={
+                        descriptions[procedure.slug] ||
+                        "Find hospital options and ask for a personalised treatment quote."
+                      }
+                    />
+                  </p>
+                  <div className={styles.footer}>
+                    <div className={styles.estimate}>
+                      {procedure.fromUsd != null ? (
+                        <>
+                          <span>
+                            <TranslatedText text="Estimates from" />
+                          </span>
+                          <PriceDisplay amountUsd={procedure.fromUsd} size="sm" />
+                        </>
+                      ) : (
+                        <span>
+                          <TranslatedText text="Request an estimate" />
+                        </span>
+                      )}
+                    </div>
+                    <Link
+                      href={procedure.href}
+                      className={styles.link}
+                      data-procedure-link
+                      tabIndex={current ? 0 : -1}
+                      aria-label={`${t("Explore options")}: ${t(procedure.name)}`}
+                    >
+                      <TranslatedText text="Explore options" />
+                      <ArrowUpRight size={17} aria-hidden="true" />
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            </article>
-          );
-        })}
+              </article>
+            );
+          })}
+        </div>
       </div>
       <div className={styles.navigation}>
         <button
           type="button"
           className={styles.arrow}
-          onClick={() => choose(active - 1)}
+          onClick={() => choose(active - 1, false, true)}
+          disabled={active === 0}
           aria-label={t("Previous")}
         >
           <ChevronLeft size={19} aria-hidden="true" />
@@ -321,8 +318,8 @@ export function ProcedureDeck({ procedures }: { procedures: Procedure[] }) {
               className={styles.choice}
               aria-pressed={active === index}
               tabIndex={active === index ? 0 : -1}
-              onClick={() => choose(index)}
-              onFocus={() => choose(index)}
+              onClick={() => choose(index, false, true)}
+              onFocus={() => choose(index, false, true)}
             >
               <TranslatedText text={procedure.name} />
             </button>
@@ -331,7 +328,8 @@ export function ProcedureDeck({ procedures }: { procedures: Procedure[] }) {
         <button
           type="button"
           className={styles.arrow}
-          onClick={() => choose(active + 1)}
+          onClick={() => choose(active + 1, false, true)}
+          disabled={active === procedures.length - 1}
           aria-label={t("Next")}
         >
           <ChevronRight size={19} aria-hidden="true" />
