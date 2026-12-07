@@ -29,9 +29,13 @@ const icons: Record<
 export function ProcedureArtwork({
   slug,
   icon,
+  size = 48,
+  eager = false,
 }: {
   slug: string;
   icon: string;
+  size?: number;
+  eager?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   const src = `/images/procedures/${slug}.webp`;
@@ -42,10 +46,10 @@ export function ProcedureArtwork({
         <Image
           src={src}
           alt=""
-          width={48}
-          height={48}
-          sizes="48px"
-          loading="lazy"
+          width={size}
+          height={size}
+          sizes={`${size}px`}
+          loading={eager ? "eager" : "lazy"}
           onError={() => setFailed(true)}
         />
       ) : (
