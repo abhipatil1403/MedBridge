@@ -852,43 +852,6 @@ dialog::backdrop {
   margin: 4px 0;
   font-size: 13px;
 }
-#toast {
-  position: fixed;
-  bottom: 22px;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: min(620px, 90vw);
-  padding: 13px 20px;
-  border-radius: 12px;
-  color: #344054;
-  background: #fff;
-  border: 1px solid #d8dde3;
-  box-shadow: 0 4px 16px #10182814;
-  z-index: 300;
-  display: none;
-}
-#toast.show {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-}
-#toast > span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-#toast button {
-  flex-shrink: 0;
-  background: transparent;
-  color: inherit;
-  border: 0;
-  cursor: pointer;
-  padding: 0 4px;
-  font-size: 22px;
-  line-height: 1;
-}
-#toast.error {
-  color: #a3342c;
-}
 .wrap {
   overflow-wrap: anywhere;
 }
@@ -1157,9 +1120,622 @@ svg {
 }
 
 /* Refreshed layouts retain the original MedBridge green-and-white palette. */
-.stat,.panel,.agent-card,.document-card { border-color:#dce6df; box-shadow:0 4px 16px #0b5c4c06; }
-.stat .number { font-weight:550; }
-.panel-header { background:#f7faf8; flex-wrap:wrap; }
-.agent-card footer { flex-wrap:wrap; }
-.agent-card footer .text-button { border:1px solid #cbded1; border-radius:8px; padding:9px 14px; background:#fff; }
-@media(max-width:760px) { .agent-card { padding:20px; } .panel-header { padding:18px; } }
+.stat,
+.panel,
+.agent-card,
+.document-card {
+  border-color: #dce6df;
+  box-shadow: 0 4px 16px #0b5c4c06;
+}
+.stat .number {
+  font-weight: 550;
+}
+.panel-header {
+  background: #f7faf8;
+  flex-wrap: wrap;
+}
+.agent-card footer {
+  flex-wrap: wrap;
+}
+.agent-card footer .text-button {
+  border: 1px solid #cbded1;
+  border-radius: 8px;
+  padding: 9px 14px;
+  background: #fff;
+}
+@media (max-width: 760px) {
+  .agent-card {
+    padding: 20px;
+  }
+  .panel-header {
+    padding: 18px;
+  }
+}
+
+/* Shared portal proportions and interaction treatment. */
+@font-face {
+  font-family: Inter;
+  src: url("/assets/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+body {
+  background: #fff;
+  font-size: 14px;
+}
+h1,
+h2 {
+  font-family:
+    Inter,
+    DM Sans,
+    system-ui,
+    sans-serif;
+}
+h1 {
+  font-size: 28px;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+}
+h2 {
+  font-size: 20px;
+}
+button,
+.action-link {
+  min-height: 42px;
+  font-size: 14px;
+}
+.text-button,
+.action-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #d5e2d9;
+  background: #fff;
+  border-radius: 999px;
+  padding: 8px 14px;
+  color: #0b5c4c;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.text-button:hover,
+.action-link:hover {
+  background: #f3f8f5;
+  border-color: #94b8a6;
+}
+.action-link svg,
+.header-reviews svg,
+.sidebar-heading svg,
+.account-menu svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.5;
+}
+.danger {
+  background: #fff;
+  color: #be123c;
+  border-color: #fecdd3;
+}
+.danger:hover {
+  background: #fff1f2;
+  border-color: #fda4af;
+}
+.topbar {
+  height: 64px;
+  padding: 0 28px;
+  z-index: 40;
+  gap: 20px;
+}
+.header-identity {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+.topbar .title {
+  padding-left: 20px;
+  border-left: 1px solid #e2e8e5;
+  font-size: 13px;
+  color: #5b7065;
+  white-space: nowrap;
+}
+.brand {
+  font-size: 17px;
+}
+.top-actions {
+  flex-shrink: 0;
+  gap: 14px;
+}
+.header-reviews {
+  position: relative;
+  width: 40px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: #f8fafb;
+  border-color: #e2e8ed;
+}
+.header-reviews span {
+  position: absolute;
+  right: -3px;
+  top: -4px;
+  min-width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #0b5c4c;
+  color: #fff;
+  font-size: 10px;
+  display: grid;
+  place-items: center;
+  padding: 0 3px;
+}
+.avatar {
+  width: 38px;
+  height: 38px;
+  font-size: 13px;
+  cursor: pointer;
+  list-style: none;
+}
+.avatar::-webkit-details-marker {
+  display: none;
+}
+.account-menu {
+  position: relative;
+}
+.account-menu > div {
+  position: absolute;
+  top: 49px;
+  right: 0;
+  width: 260px;
+  max-width: calc(100vw - 32px);
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #dce5df;
+  border-radius: 14px;
+  box-shadow: 0 8px 30px #10182812;
+  display: grid;
+  gap: 12px;
+}
+.account-menu strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.account-menu > div > span {
+  font-size: 12px;
+  color: #667b6e;
+}
+.account-menu a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+}
+.sidebar {
+  top: 64px;
+  width: 244px;
+  padding: 22px 14px 16px;
+  background: #f6f9f7;
+  z-index: 30;
+}
+.sidebar-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 10px 22px;
+  min-height: 34px;
+  gap: 8px;
+}
+.sidebar-heading > span {
+  font-size: 11px;
+  letter-spacing: 0.11em;
+  color: #6a8074;
+  text-transform: uppercase;
+}
+.sidebar-heading button {
+  padding: 4px;
+  min-height: 32px;
+  width: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+}
+.sidebar nav {
+  flex: 1;
+  align-content: start;
+  scrollbar-width: thin;
+}
+.nav-item {
+  font-size: 14px;
+  min-height: 48px;
+  padding: 12px 14px;
+  gap: 12px;
+}
+.sidebar-foot {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e0e9e3;
+  font-size: 13px;
+}
+.workspace {
+  margin-left: 244px;
+}
+main.content {
+  padding: 32px 40px 64px;
+}
+.sidebar-collapsed .sidebar {
+  width: 76px;
+  padding-inline: 10px;
+}
+.sidebar-collapsed .workspace {
+  margin-left: 76px;
+}
+.sidebar-collapsed .sidebar-heading {
+  margin-inline: 0;
+  justify-content: center;
+}
+.sidebar-collapsed .sidebar-heading > span,
+.sidebar-collapsed .nav-item > span,
+.sidebar-collapsed .sidebar-foot span {
+  display: none;
+}
+.sidebar-collapsed .nav-item {
+  justify-content: center;
+  padding-inline: 8px;
+}
+.sidebar-collapsed .sidebar-foot a {
+  justify-content: center;
+}
+.sidebar-collapsed .sidebar-heading svg {
+  transform: rotate(180deg);
+}
+.page-heading {
+  align-items: center;
+  margin-bottom: 28px;
+}
+.page-heading .intro {
+  font-size: 14px;
+  line-height: 1.8;
+  max-width: 800px;
+}
+.panel-header {
+  min-height: 62px;
+}
+th {
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #5d7466;
+}
+td {
+  font-size: 14px;
+}
+td .sub {
+  font-size: 13px;
+  max-width: 420px;
+  color: #6b7e72;
+}
+td > button + button {
+  margin-left: 8px;
+}
+.row-actions {
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 180px;
+  white-space: normal;
+}
+.row-actions button {
+  font-size: 13px;
+  padding: 8px 14px;
+}
+.field,
+.field input,
+.field select,
+.field textarea {
+  font-size: 14px;
+}
+.empty p,
+.toolbar p,
+.pagination,
+.detail-grid {
+  font-size: 13px;
+}
+.loading-state {
+  padding: 32px;
+  color: #63796c;
+}
+dialog {
+  max-height: calc(100dvh - 40px);
+  background: #fff;
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.dialog-head,
+.dialog-foot {
+  position: static;
+  flex-shrink: 0;
+}
+.dialog-head h2 {
+  font-size: 20px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.dialog-body {
+  min-height: 0;
+  overflow-y: auto;
+}
+.dialog-foot {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.confirmation-dialog {
+  width: min(520px, calc(100vw - 32px));
+}
+.review-check {
+  border: 1px solid #dce6df;
+  border-radius: 10px;
+  background: #f7faf8;
+  padding: 14px 16px;
+  color: #496454;
+  font-size: 14px;
+  line-height: 1.7;
+  margin-block: 20px;
+}
+.review-check.blocked {
+  background: #fff;
+  color: #9f1239;
+  border-color: #fecdd3;
+}
+.review-explanation {
+  margin-top: 0;
+}
+.draft-content {
+  padding: 20px;
+  border: 1px solid #dce6df;
+  border-radius: 12px;
+  background: #fafcfb;
+}
+.detail-grid {
+  margin-top: 18px;
+}
+.detail-grid dt {
+  text-transform: capitalize;
+  color: #60776a;
+}
+.detail-grid dd {
+  min-width: 0;
+}
+#toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: min(440px, calc(100vw - 32px));
+  z-index: 300;
+  pointer-events: none;
+  transition: height 0.2s;
+}
+.toast-message {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 16px 16px 16px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: #fff;
+  color: #344054;
+  border: 1px solid #d8dde3;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px #10182814;
+  font-size: 14px;
+  line-height: 1.65;
+  pointer-events: auto;
+  transform: translateY(calc(var(--toast-depth) * -14px))
+    scale(calc(1 - var(--toast-depth) * 0.035));
+  transform-origin: bottom center;
+  transition:
+    transform 0.22s,
+    opacity 0.18s;
+  animation: notice-enter 0.2s ease-out;
+}
+.toast-message[hidden] {
+  display: none;
+}
+.toast-message > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.toast-message button {
+  border: 0;
+  background: transparent;
+  color: #667085;
+  min-height: 28px;
+  width: 28px;
+  padding: 0;
+  margin: -2px -4px 0 0;
+  font-size: 22px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+#toast[data-expanded="true"] .toast-message {
+  transform: translateY(calc(var(--toast-offset) * -1));
+}
+.toast-message.leaving {
+  opacity: 0;
+  transform: translateY(12px) scale(0.97);
+}
+@keyframes notice-enter {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (max-width: 1100px) {
+  .topbar .title {
+    max-width: 210px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  main.content {
+    padding: 28px;
+  }
+}
+@media (max-width: 760px) {
+  .topbar {
+    padding: 0 18px;
+    height: 64px;
+  }
+  .header-identity {
+    gap: 12px;
+  }
+  .topbar .title {
+    display: none;
+  }
+  .top-actions {
+    gap: 12px;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  .sidebar,
+  .sidebar-collapsed .sidebar {
+    width: 244px;
+    top: 64px;
+    padding: 20px 14px;
+  }
+  .workspace,
+  .sidebar-collapsed .workspace {
+    margin: 0;
+  }
+  .sidebar-collapsed .sidebar-heading > span,
+  .sidebar-collapsed .nav-item > span,
+  .sidebar-collapsed .sidebar-foot span {
+    display: initial;
+  }
+  .sidebar-collapsed .nav-item,
+  .sidebar-collapsed .sidebar-heading {
+    justify-content: flex-start;
+  }
+  .sidebar-heading button {
+    display: none;
+  }
+  .menu-backdrop.open {
+    top: 64px;
+    z-index: 29;
+  }
+  main.content {
+    padding: 24px 18px 48px;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  .dialog-head,
+  .dialog-body,
+  .dialog-foot {
+    padding: 18px;
+  }
+  .dialog-foot > button {
+    flex: 1 1 auto;
+  }
+  .detail-grid {
+    grid-template-columns: minmax(90px, 110px) minmax(0, 1fr);
+    gap: 10px;
+  }
+  #toast {
+    right: 16px;
+    bottom: 16px;
+  }
+}
+@media (max-width: 360px) {
+  .topbar {
+    padding-inline: 12px;
+  }
+  .header-identity {
+    gap: 8px;
+  }
+  .brand {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .brand img {
+    width: 24px;
+    height: 24px;
+  }
+  .top-actions {
+    gap: 8px;
+  }
+  .header-reviews {
+    width: 34px;
+    min-height: 36px;
+  }
+  .avatar {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast-message,
+  #toast,
+  .sidebar {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* On phones each table row becomes a labelled record, keeping actions in reach. */
+@media (max-width: 760px) {
+  .table-scroll {
+    overflow: visible;
+  }
+  .table-scroll table,
+  .table-scroll tbody,
+  .table-scroll tr,
+  .table-scroll td {
+    display: block;
+    width: 100%;
+  }
+  .table-scroll thead {
+    display: none;
+  }
+  .table-scroll tr {
+    padding: 18px;
+    border-top: 1px solid #e3ebe5;
+  }
+  .table-scroll tr:first-child {
+    border-top: 0;
+  }
+  .table-scroll td {
+    padding: 9px 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  .table-scroll td::before {
+    content: attr(data-label);
+    display: block;
+    color: #6a8074;
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 7px;
+  }
+  .table-scroll td:first-child::before {
+    display: none;
+  }
+  .table-scroll td .sub {
+    max-width: none;
+  }
+  .table-scroll .row-actions {
+    min-width: 0;
+  }
+  .table-scroll .priority {
+    align-items: center;
+  }
+}

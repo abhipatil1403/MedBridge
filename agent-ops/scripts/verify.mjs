@@ -35,9 +35,12 @@ const config = configuration(),
   });
 const tag = "AGENT-QA-" + Date.now(),
   pass = randomUUID() + "Aa1!",
+  daytimeOffset = 12 - new Date().getUTCHours(),
+  daytimeZone = `Etc/GMT${daytimeOffset >= 0 ? "-" : "+"}${Math.abs(daytimeOffset)}`,
   users = [],
   jobs = [],
   actionIds = [],
+  caseIds = [],
   ledgerIds = [],
   findings = [],
   contacts = [],
@@ -62,7 +65,7 @@ async function account(role, label) {
         full_name: tag + " " + label,
         role,
         is_active: true,
-        timezone: "UTC",
+        timezone: daytimeZone,
         country: "India",
       })
       .eq("id", u.id),
@@ -278,7 +281,7 @@ try {
     "/api/actions",
     cookie,
     { id: a.id, revision: 1, action: "approve" },
-    400,
+    409,
   );
   await http("/api/actions", cookie, {
     id: a.id,
@@ -340,9 +343,116 @@ try {
     "/api/actions",
     cookie,
     { id: blocked.id, revision: 1, action: "approve" },
-    400,
+    422,
   );
   checks.push("Quality failures cannot be approved");
+  // Exercise the review failure reported by operators using only synthetic data.
+  const caseRecord = value(
+    await db
+      .from("cases")
+      .insert({
+        patient_id: patient.id,
+        condition_summary: "Synthetic review verification",
+        target_specialty: "General Medicine",
+        stage: "1_new_inquiry",
+      })
+      .select("id")
+      .single(),
+  );
+  caseIds.push(caseRecord.id);
+  const message = value(
+    await db
+      .from("case_messages")
+      .insert({
+        case_id: caseRecord.id,
+        sender_type: "patient",
+        message_text: "Can you help me choose an appointment time?",
+      })
+      .select("id")
+      .single(),
+  );
+  const payload = {
+    case_id: caseRecord.id,
+    message_id: message.id,
+    routes: ["appointment"],
+    language: "English",
+    preferred_language: "English",
+    consultation_snapshot: {
+      id: randomUUID(),
+      starts_at: "2026-12-09T04:00:00Z",
+      payment_status: "paid",
+      workflow_state: "scheduled",
+    },
+    quote_snapshot: null,
+    body: "Synthetic administrative draft based on a previously scheduled appointment.",
+  };
+  const caseAction = value(
+    await db
+      .from("agent_ops_actions")
+      .insert({
+        agent_id: "enquiries",
+        job_id: j.id,
+        dedupe_key: tag + ":case-review",
+        kind: "case_reply",
+        title: "Synthetic case reply",
+        priority: 50,
+        payload,
+        quality: qualityCheck("case_reply", payload),
+      })
+      .select("*")
+      .single(),
+  );
+  actionIds.push(caseAction.id);
+  const staleReview = (
+    await http("/api/action-recipient?id=" + caseAction.id, cookie)
+  ).data;
+  assert.equal(staleReview.review.can_approve, false);
+  assert.equal(staleReview.review.can_refresh, true);
+  await http(
+    "/api/actions",
+    cookie,
+    { id: caseAction.id, revision: 1, action: "approve" },
+    409,
+  );
+  await http("/api/actions", cookie, {
+    id: caseAction.id,
+    revision: 1,
+    action: "refresh",
+  });
+  const refreshedReview = (
+    await http("/api/action-recipient?id=" + caseAction.id, cookie)
+  ).data;
+  assert.equal(refreshedReview.action.revision, 2);
+  assert.equal(refreshedReview.action.status, "proposed");
+  assert.equal(refreshedReview.review.can_approve, true);
+  await http(
+    "/api/actions",
+    cookie,
+    { id: caseAction.id, revision: 1, action: "approve" },
+    409,
+  );
+  value(
+    await db
+      .from("agent_ops_actions")
+      .update({
+        payload: { ...refreshedReview.action.payload, case_id: randomUUID() },
+      })
+      .eq("id", caseAction.id),
+  );
+  const missingReview = (
+    await http("/api/action-recipient?id=" + caseAction.id, cookie)
+  ).data;
+  assert.equal(missingReview.review.code, "RECORD_UNAVAILABLE");
+  assert.equal(missingReview.review.can_approve, false);
+  await http("/api/actions", cookie, {
+    id: caseAction.id,
+    revision: 2,
+    action: "reject",
+  });
+  checks.push(
+    "Missing case reviews render without 400; stale context blocks approval; explicit refresh increments revision and remains proposed; obsolete drafts can be rejected",
+  );
+
   const ledger = await mutate(db, config, admin, "/api/ledger", {
     direction: "receivable",
     counterparty_id: patient.id,
@@ -483,6 +593,13 @@ try {
       2,
     ),
   );
+} catch (error) {
+  console.error(
+    "Synthetic verification failed:",
+    error.code || error.name,
+    error.message,
+  );
+  throw error;
 } finally {
   if (server) {
     server.kill();
@@ -529,6 +646,38 @@ try {
       await db.from("agent_ops_contacts").delete().in("id", contacts),
       "contacts",
     );
+  if (caseIds.length) {
+    const items = value(
+      await db.from("workspace_items").select("id").in("case_id", caseIds),
+    );
+    if (items.length) {
+      check(
+        await db
+          .from("workspace_events")
+          .delete()
+          .in(
+            "item_id",
+            items.map((x) => x.id),
+          ),
+        "workspace events",
+      );
+      check(
+        await db
+          .from("workspace_items")
+          .delete()
+          .in(
+            "id",
+            items.map((x) => x.id),
+          ),
+        "workspace items",
+      );
+    }
+    check(
+      await db.from("case_messages").delete().in("case_id", caseIds),
+      "case messages",
+    );
+    check(await db.from("cases").delete().in("id", caseIds), "cases");
+  }
   if (jobs.length)
     check(await db.from("agent_ops_jobs").delete().in("id", jobs), "jobs");
   await db

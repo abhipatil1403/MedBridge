@@ -15,3 +15,13 @@ await copyFile(
 console.log(
   "Copied existing MedBridge font and branding into independent app.",
 );
+
+await copyFile(
+  new URL("../../src/app/fonts/inter-latin-variable.woff2", import.meta.url),
+  new URL("../public/assets/inter.woff2", import.meta.url),
+);
+
+await copyFile(
+  new URL("../../public/licenses/fonts/inter-OFL.txt", import.meta.url),
+  new URL("../public/assets/inter-OFL.txt", import.meta.url),
+);

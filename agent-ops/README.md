@@ -48,6 +48,16 @@ Finally set **`AGENTOPS_DASHBOARD_URL=https://agents.your-domain` in Vercel** an
 
 A ready-to-use HTTPS stack is included as `compose.production.yaml` and `Caddyfile`. Point the hostname's DNS to the Docker host, allow inbound ports 80/443, set `AGENTOPS_DOMAIN` to the hostname, `AGENTOPS_APP_URL` to the matching HTTPS origin, `NODE_ENV=production`, `HOST=0.0.0.0` and `PORT=4100`. Set `AGENTOPS_IMAGE_TAG` to a published Git SHA. Run `docker compose -f compose.production.yaml pull` and `docker compose -f compose.production.yaml up -d`. Caddy handles HTTPS and forwards to the private dashboard service; the worker has no inbound public port. If the GHCR package is private, authenticate Docker using an account permitted to pull that package. Keep the Caddy data volume so certificates survive restarts. Do not run both the local and production Compose stacks against the same host ports.
 
+For a guided first deployment, see [HOSTING.md](HOSTING.md). The production environment helper generates a separate session secret and never prints credentials.
+
+## Understanding the review inbox
+
+A **case reply** posts an administrative message into the patient's case conversation as a coordinator reply; it is not an email or a medical opinion. `care_team` means the question needs care coordination. Priority is an operational score out of 100, not a diagnosis or assessment of clinical severity. Automated checks do not replace the reviewer.
+
+Opening a review resolves the current recipient and case. Missing records are shown as unavailable. Changed appointment/quote facts block approval. Use **Refresh case draft** to explicitly replace the old draft, then review the new text and revision. Closed, answered and emergency conversations cannot be refreshed. Editing or refreshing never sends a message; approval is version-bound and the worker checks the context again. Reject obsolete drafts to retain an audit trail without delivery.
+
+**Open portal** requires an administrator sign-in on the main website, independently of the agent console. It checks the record before opening it and displays a useful message for missing records or another signed-in role.
+
 ## Sources and permitted collection
 
 The default connectors use [Europe PMC's documented REST API](https://europepmc.org/RestfulWebService), [World Bank's Indicators API](https://datahelpdesk.worldbank.org/knowledgebase/articles/889392-about-the-indicators-api-documentation) and [ClinicalTrials.gov's API](https://clinicaltrials.gov/data-api/about-api). Default limits: Europe PMC 4 requests/day, others 1/day, max 40 records/request. Defaults collect short metadata rather than copyrighted articles or provider photographs. Attribution, year, original URL and review status travel with the evidence.

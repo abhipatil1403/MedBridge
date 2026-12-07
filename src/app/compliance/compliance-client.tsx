@@ -1,4 +1,5 @@
 "use client";
+import { confirmAction } from "@/components/confirmation-provider";
 import { FeedbackMessage } from "@/components/feedback";
 
 import { AccountRequestReviews } from "@/components/account-request-reviews";
@@ -60,6 +61,16 @@ export function ComplianceClient({
     flaggedText: string,
   ) => {
     if (processingId) return;
+    if (
+      action === "rejected" &&
+      !(await confirmAction({
+        title: "Reject and restrict this profile content?",
+        message:
+          "The reviewed content will be rejected and the profile may be blocked from public listings. Existing patient records will be retained.",
+        label: "Confirm rejection",
+      }))
+    )
+      return;
     setActionError("");
     setProcessingId(reviewId);
     try {
@@ -106,6 +117,19 @@ export function ComplianceClient({
     const targetStat = outcomeStats.find((s) => s.id === statId);
     if (!targetStat) return;
     const nextApproved = !targetStat.is_approved;
+    if (
+      !(await confirmAction({
+        title: nextApproved
+          ? "Publish this outcome statistic?"
+          : "Withdraw this outcome statistic?",
+        message: nextApproved
+          ? "This statistic will become visible to patients. Confirm that its source, population and period have been verified."
+          : "This statistic will be removed from public display. Its audit record will be retained.",
+        label: nextApproved ? "Confirm publication" : "Withdraw statistic",
+        danger: !nextApproved,
+      }))
+    )
+      return;
     setProcessingId(statId);
     setActionError("");
     try {

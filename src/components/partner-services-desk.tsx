@@ -1,4 +1,5 @@
 "use client";
+import { confirmAction } from "@/components/confirmation-provider";
 import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
 import {
@@ -35,6 +36,18 @@ export function PartnerServicesDesk({
     );
   }
   async function action(body: any) {
+    if (busy) return;
+    if (
+      body.action === "toggle" &&
+      !body.active &&
+      !(await confirmAction({
+        title: "Pause this service listing?",
+        message:
+          "Patients will no longer see this listing as available. Existing enquiries remain in your workspace.",
+        label: "Pause listing",
+      }))
+    )
+      return;
     setBusy(true);
     setError("");
     try {

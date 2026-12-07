@@ -1,3 +1,4 @@
+import { caseDraftContext } from "./case-context.mjs";
 import nodemailer from "nodemailer";
 import { value, iso, errorCode, log } from "./config.mjs";
 import {
@@ -9,6 +10,7 @@ import {
 import { signature } from "./engine.mjs";
 export async function currentActionContext(db, action, config) {
   const p = action.payload;
+  if (action.kind === "case_reply") await caseDraftContext(db, p);
   const quality = qualityCheck(action.kind, p);
   if (!quality.pass)
     throw plainError(
@@ -277,16 +279,14 @@ export async function executeAction(db, config, action) {
         .eq("lease_token", claimed.lease_token),
     );
     value(
-      await db
-        .from("agent_ops_effects")
-        .upsert(
-          {
-            action_id: claimed.id,
-            kind: "email",
-            result: { accepted_by_smtp: true, message_id: result.messageId },
-          },
-          { onConflict: "action_id", ignoreDuplicates: true },
-        ),
+      await db.from("agent_ops_effects").upsert(
+        {
+          action_id: claimed.id,
+          kind: "email",
+          result: { accepted_by_smtp: true, message_id: result.messageId },
+        },
+        { onConflict: "action_id", ignoreDuplicates: true },
+      ),
     );
     return { accepted_by_smtp: true };
   } catch (e) {
@@ -295,12 +295,11 @@ export async function executeAction(db, config, action) {
       await db
         .from("agent_ops_actions")
         .update({
-          status:
-            code === "ACTION_STALE"
-              ? "stale"
-              : smtpStarted || code === "LEASE_LOST"
-                ? "unknown"
-                : "failed",
+          status: ["ACTION_STALE", "RECORD_UNAVAILABLE"].includes(code)
+            ? "stale"
+            : smtpStarted || code === "LEASE_LOST"
+              ? "unknown"
+              : "failed",
           result: { code },
           finished_at: iso(),
           lease_until: null,
@@ -308,7 +307,7 @@ export async function executeAction(db, config, action) {
         .eq("id", claimed.id)
         .eq("lease_token", claimed.lease_token)
         .eq("status", "executing");
-    } else if (code === "ACTION_STALE") {
+    } else if (["ACTION_STALE", "RECORD_UNAVAILABLE"].includes(code)) {
       await db
         .from("agent_ops_actions")
         .update({ status: "stale", result: { code }, finished_at: iso() })

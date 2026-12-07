@@ -1,4 +1,5 @@
 "use client";
+import { confirmAction } from "@/components/confirmation-provider";
 import { Toggle } from "./toggle";
 import { FeedbackMessage } from "@/components/feedback";
 import {
@@ -58,6 +59,29 @@ export function AdminCatalogue({ kind }: { kind: CatalogueKind }) {
   }, [load]);
   async function save(action: string, row: any, changes?: any) {
     if (busy) return;
+    if (
+      action === "visibility" &&
+      row?.is_active &&
+      !(await confirmAction({
+        title: "Hide this catalogue record?",
+        message: `${catalogueName(row)} will be removed from public listings and new enquiries. Existing care records are retained.`,
+        label: "Hide record",
+      }))
+    )
+      return;
+    if (
+      action === "update" &&
+      changes &&
+      (changes.compliance === "BLOCKED" ||
+        changes.verification === "Disputed") &&
+      !(await confirmAction({
+        title: "Block this profile from public listings?",
+        message:
+          "Patients will no longer be able to make new enquiries through this profile. Existing care records are retained.",
+        label: "Confirm restriction",
+      }))
+    )
+      return;
     setBusy(true);
     setError("");
     try {

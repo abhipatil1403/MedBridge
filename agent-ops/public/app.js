@@ -30,6 +30,8 @@ const icon = (name) => {
     settings:
       '<path d="M4 7h16M4 17h16"/><circle cx="8" cy="7" r="3"/><circle cx="16" cy="17" r="3"/>',
     arrow: '<path d="M7 17 17 7M7 7h10v10"/>',
+    collapse:
+      '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m6-11-3 3 3 3"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   };
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">${paths[name] || paths.grid}</svg>`;
@@ -110,6 +112,9 @@ let state = {
     loading: false,
   },
   modalSave = null,
+  recordRequest = 0,
+  sidebarScroll = 0,
+  reviewedAction = null,
   polling = false;
 async function api(path, body) {
   const r = await fetch(path, {
@@ -127,53 +132,89 @@ async function api(path, body) {
     if (r.status === 401) {
       showLogin();
     }
-    throw Error(data.error || "The operation could not be completed");
+    throw Object.assign(
+      Error(data.error || "The operation could not be completed"),
+      { code: data.code, status: r.status },
+    );
   }
   return data;
 }
-let toastTimer,
-  toastStart = 0,
-  toastRemaining = 0;
-function toast(message) {
-  const el = $("#toast");
-  clearTimeout(toastTimer);
+const notices = [];
+let noticesPaused = false;
+function layoutToasts() {
+  const stack = $("#toast");
+  const expanded =
+    stack.matches(":hover") || stack.contains(document.activeElement);
+  if (expanded !== noticesPaused) {
+    noticesPaused = expanded;
+    for (const n of notices) {
+      clearTimeout(n.timer);
+      if (expanded)
+        n.remaining = Math.max(0, n.remaining - (Date.now() - n.started));
+      else startNotice(n);
+    }
+  }
+  let offset = 0;
+  [...notices].reverse().forEach((n, depth) => {
+    n.el.hidden = depth > 3;
+    n.el.style.setProperty("--toast-depth", Math.min(depth, 3));
+    n.el.style.setProperty("--toast-offset", offset + "px");
+    n.el.style.zIndex = notices.length - depth;
+    offset += depth < 4 ? (n.el.offsetHeight || 58) + 8 : 0;
+  });
+  stack.dataset.expanded = String(expanded);
+  stack.style.height = notices.length
+    ? (expanded
+        ? offset - 8
+        : (notices.at(-1).el.offsetHeight || 58) +
+          Math.min(notices.length - 1, 3) * 14) + "px"
+    : "0px";
+}
+function startNotice(n) {
+  n.started = Date.now();
+  n.timer = setTimeout(() => dismissNotice(n), n.remaining);
+}
+function dismissNotice(n) {
+  clearTimeout(n.timer);
+  if (n.leaving) return;
+  n.leaving = true;
+  n.el.classList.add("leaving");
+  setTimeout(() => {
+    n.el.remove();
+    notices.splice(notices.indexOf(n), 1);
+    layoutToasts();
+  }, 180);
+}
+function toast(message, isError = false) {
+  const stack = $("#toast"),
+    el = document.createElement("div");
   const error =
+    isError ||
     /error|failed|could not|couldn't|unable|unavailable|not permitted/i.test(
       message,
     );
-  el.replaceChildren();
+  el.className = "toast-message";
+  el.setAttribute("role", error ? "alert" : "status");
   const text = document.createElement("span");
   text.textContent = message;
   const close = document.createElement("button");
   close.type = "button";
   close.textContent = "×";
   close.setAttribute("aria-label", "Dismiss message");
-  close.onclick = () => {
-    clearTimeout(toastTimer);
-    el.classList.remove("show");
-  };
   el.append(text, close);
-  el.setAttribute("role", error ? "alert" : "status");
-  el.classList.toggle("error", error);
-  el.classList.add("show");
-  toastRemaining = error ? 12000 : 7000;
-  const resume = () => {
-    clearTimeout(toastTimer);
-    toastStart = Date.now();
-    toastTimer = setTimeout(() => el.classList.remove("show"), toastRemaining);
-  };
-  const pause = () => {
-    clearTimeout(toastTimer);
-    toastRemaining = Math.max(0, toastRemaining - (Date.now() - toastStart));
-  };
-  el.onmouseenter = pause;
-  el.onmouseleave = resume;
-  el.onfocusin = pause;
-  el.onfocusout = (event) => {
-    if (!el.contains(event.relatedTarget)) resume();
-  };
-  resume();
+  stack.append(el);
+  const n = { el, remaining: error ? 12000 : 7000, started: Date.now() };
+  close.onclick = () => dismissNotice(n);
+  notices.push(n);
+  if (!noticesPaused) startNotice(n);
+  stack.onmouseenter =
+    stack.onmouseleave =
+    stack.onfocusin =
+      () => layoutToasts();
+  stack.onfocusout = () => setTimeout(layoutToasts, 0);
+  layoutToasts();
 }
+window.addEventListener("resize", layoutToasts);
 const date = (v) =>
   v
     ? new Intl.DateTimeFormat(undefined, {
@@ -201,21 +242,26 @@ const json = (v) =>
   `<pre class="json">${esc(JSON.stringify(v, null, 2))}</pre>`;
 function portalLink(row) {
   const base = state.overview.readiness.portal;
-  const p =
-    row.entity_type === "consultation"
-      ? "/consultations/" + row.entity_id
-      : row.entity_type === "case"
-        ? "/ops/cases/" + row.entity_id
-        : row.entity_type === "business"
-          ? "/admin/partners"
-          : row.entity_type === "partner_enquiry"
-            ? "/admin/partners"
-            : null;
-  return p
-    ? `<a href="${esc(base + p)}" target="_blank" rel="noopener">Open portal ↗</a>`
-    : "";
+  if (
+    !["consultation", "case", "business", "partner_enquiry"].includes(
+      row.entity_type,
+    ) ||
+    !row.entity_id
+  )
+    return "";
+  const target =
+    base +
+    "/agent-context?" +
+    new URLSearchParams({ type: row.entity_type, id: row.entity_id });
+  return `<a class="action-link" href="${esc(target)}" target="_blank" rel="noopener" title="Sign in to the main portal as an administrator">Open portal ${icon("arrow")}</a>`;
 }
 function showLogin() {
+  for (const n of notices) {
+    clearTimeout(n.timer);
+    n.el.remove();
+  }
+  notices.splice(0);
+  layoutToasts();
   state.overview = null;
   $("#app").innerHTML =
     `<main class="auth">${brand}<p class="eyebrow top-gap">Agent Operations</p><h1>A clearer view of the work behind care.</h1><p>Sign in using your MedBridge administrator account. This workspace runs separately from the patient portal.</p><form id="login"><label class="field">Email<input name="email" type="email" autocomplete="username" required></label><label class="field">Password<input name="password" type="password" autocomplete="current-password" required></label><p class="login-error" id="login-error" role="alert"></p><button class="primary">Open operations workspace →</button></form><p class="text-xs">Patient, specialist and partner accounts cannot access this console.</p></main>`;
@@ -258,6 +304,37 @@ function showMfa() {
     }
   });
 }
+function setSidebarCollapsed(collapsed) {
+  document.body.classList.toggle("sidebar-collapsed", collapsed);
+  const control = $('[data-action="collapse-sidebar"]');
+  control?.setAttribute(
+    "aria-label",
+    collapsed ? "Expand sidebar" : "Collapse sidebar",
+  );
+  control?.setAttribute("aria-expanded", String(!collapsed));
+}
+function confirmDecision(title, message, label = "Confirm", danger = true) {
+  return new Promise((resolve) => {
+    const d = document.createElement("dialog");
+    d.className = "confirmation-dialog";
+    d.setAttribute("aria-labelledby", "confirmation-title");
+    d.innerHTML = `<div class="dialog-head"><h2 id="confirmation-title">${esc(title)}</h2></div><div class="dialog-body"><p class="prose">${esc(message)}</p></div><div class="dialog-foot"><button type="button" data-confirm-cancel>Keep unchanged</button><button type="button" data-confirm-accept class="${danger ? "danger" : "primary"}">${esc(label)}</button></div>`;
+    document.body.append(d);
+    const finish = (accepted) => {
+      d.close();
+      d.remove();
+      resolve(accepted);
+    };
+    d.querySelector("[data-confirm-cancel]").onclick = () => finish(false);
+    d.querySelector("[data-confirm-accept]").onclick = () => finish(true);
+    d.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      finish(false);
+    });
+    d.showModal();
+    d.querySelector("[data-confirm-cancel]").focus();
+  });
+}
 function shell() {
   const d = state.overview,
     live = d.workers.some(
@@ -265,19 +342,24 @@ function shell() {
         w.status !== "stopped" &&
         Date.now() - Date.parse(w.heartbeat_at) < 120000,
     );
+  sidebarScroll = $(".sidebar nav")?.scrollTop ?? sidebarScroll;
+  const title = NAV.find((n) => n[0] === state.tab)?.[1] || "Operations";
+  const initials = d.actor.name
+    .split(" ")
+    .map((s) => s[0])
+    .slice(0, 2)
+    .join("");
   $("#app").innerHTML =
-    `<div class="menu-backdrop"></div><aside class="sidebar">${brand}<p class="subbrand">Agent Operations</p><nav>${NAV.map(([id, label, i]) => `<button class="nav-item ${state.tab === id ? "active" : ""}" data-nav="${id}">${icon(i)}<span>${label}</span>${id === "actions" && d.counts.review ? `<span class="count">${d.counts.review}</span>` : ""}</button>`).join("")}</nav><footer class="sidebar-foot"><a href="${esc(d.readiness.portal + "/admin")}" target="_blank" rel="noopener">${icon("arrow")} Back to portal</a><span>Independent dashboard · v1.0</span></footer></aside><div class="workspace"><header class="topbar"><button class="mobile-toggle" data-action="menu" aria-label="Open navigation">☰</button><span class="title">${esc(NAV.find((n) => n[0] === state.tab)?.[1] || "Operations")}</span><div class="top-actions"><span class="live"><i class="dot ${live && !d.settings.paused ? "" : "off"}"></i>${d.settings.paused ? "System paused" : live ? "Worker connected" : "Worker offline"}</span><span class="session-state">${esc(d.actor.name)}</span><span class="avatar">${esc(
-      d.actor.name
-        .split(" ")
-        .map((s) => s[0])
-        .slice(0, 2)
-        .join(""),
-    )}</span>${button("Sign out", "logout")}</div></header><main id="main" class="content" tabindex="-1"></main></div>`;
+    `<header class="topbar"><div class="header-identity"><button class="mobile-toggle" data-action="menu" aria-label="Open navigation">☰</button><a href="#overview" aria-label="MedBridge operations overview">${brand}</a><span class="title">${esc(title)}</span></div><div class="top-actions"><span class="live"><i class="dot ${live && !d.settings.paused ? "" : "off"}"></i>${d.settings.paused ? "System paused" : live ? "Worker connected" : "Worker offline"}</span><button class="header-reviews" data-action="nav-reviews" aria-label="Open review inbox">${icon("check")}<span>${d.counts.review || 0}</span></button><details class="account-menu"><summary class="avatar" aria-label="Account menu">${esc(initials)}</summary><div><strong>${esc(d.actor.name)}</strong><span>Administrator · Agent operations</span><a href="${esc(d.readiness.portal + "/admin")}" target="_blank" rel="noopener">Open main portal ${icon("arrow")}</a>${button("Sign out", "logout")}</div></details></div></header><div class="menu-backdrop" data-action="menu"></div><aside class="sidebar"><div class="sidebar-heading"><span>Your workspace</span><button data-action="collapse-sidebar" aria-label="Collapse sidebar" aria-expanded="true">${icon("collapse")}</button></div><nav aria-label="Agent operations">${NAV.map(([id, label, i]) => `<button class="nav-item ${state.tab === id ? "active" : ""}" data-nav="${id}" title="${esc(label)}" ${state.tab === id ? 'aria-current="page"' : ""}>${icon(i)}<span>${label}</span>${id === "actions" && d.counts.review ? `<span class="count">${d.counts.review}</span>` : ""}</button>`).join("")}</nav><footer class="sidebar-foot"><a href="${esc(d.readiness.portal + "/admin")}" target="_blank" rel="noopener" title="Back to portal">${icon("arrow")}<span>Back to portal</span></a></footer></aside><div class="workspace"><main id="main" class="content" tabindex="-1"></main></div>`;
+  $(".sidebar nav").scrollTop = sidebarScroll;
+  setSidebarCollapsed(
+    localStorage.getItem("medbridge-agent-sidebar") === "collapsed",
+  );
   render();
 }
 function pageHeader(actions = "") {
   const h = headings[state.tab] || headings.overview;
-  return `<div class="page-heading"><div><p class="eyebrow">MedBridge operations</p><h1>${h[0]}</h1><p class="intro">${h[1]}</p></div>${actions ? `<div class="heading-actions">${actions}</div>` : ""}</div>`;
+  return `<div class="page-heading"><div><h1>${esc(NAV.find((n) => n[0] === state.tab)?.[1] || "Operations")}</h1><p class="intro">${h[1]}</p></div>${actions ? `<div class="heading-actions">${actions}</div>` : ""}</div>`;
 }
 function overview() {
   const d = state.overview,
@@ -367,7 +449,19 @@ function table(
   emptyTitle = "Nothing waiting here",
   emptyBody = "New records will appear after the relevant agent runs or you add them.",
 ) {
-  return `<section class="panel">${rows.length ? `<div class="table-scroll"><table><thead><tr>${headers.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>` : empty(emptyTitle, emptyBody)}</section>`;
+  return `<section class="panel">${
+    rows.length
+      ? `<div class="table-scroll"><table><thead><tr>${headers.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows
+          .map((row) => {
+            let index = 0;
+            return row.replace(
+              /<td>/g,
+              () => `<td data-label="${esc(headers[index++])}">`,
+            );
+          })
+          .join("")}</tbody></table></div>`
+      : empty(emptyTitle, emptyBody)
+  }</section>`;
 }
 function recordView() {
   const d = state.data?.records || [],
@@ -387,7 +481,7 @@ function recordView() {
       ["Proposed action", "Agent", "Priority", "State", "Review"],
       d.map(
         (r) =>
-          `<tr><td><strong>${esc(r.title)}</strong><div class="sub">${esc(r.kind.replaceAll("_", " "))} · ${date(r.created_at)}${r.quality?.pass === false ? " · Quality issues" : ""}</div></td><td>${esc(r.agent_id)}</td><td>${priority(r.priority)}</td><td>${badge(r.status)}</td><td>${button("Review →", "action-detail", r.id, "text-button")}</td></tr>`,
+          `<tr><td><strong>${esc(r.kind === "case_reply" ? "Patient reply ready for review" : r.title)}</strong><div class="sub">${esc(r.kind.replaceAll("_", " "))} · ${date(r.created_at)}${r.quality?.pass === false ? " · Quality issues" : ""}</div></td><td>${esc(r.agent_id)}</td><td>${priority(r.priority)}</td><td>${badge(r.status)}</td><td>${button("Review draft", "action-detail", r.id, "primary")}</td></tr>`,
       ),
       "No actions to review",
       "Agents prepare drafts and reminders from real portal work. No sample messages or recipients have been seeded.",
@@ -397,7 +491,7 @@ function recordView() {
       ["Finding", "Priority", "Evidence", "State", "Actions"],
       d.map(
         (r) =>
-          `<tr><td><strong>${esc(r.title)}</strong><div class="sub">${esc(r.detail)}</div></td><td>${priority(r.priority)}</td><td>${button("View evidence", "finding", r.id, "text-button")}</td><td>${badge(r.state)}</td><td>${portalLink(r)}${r.state === "open" ? button("Resolve", "resolve-finding", r.id, "text-button") : ""}</td></tr>`,
+          `<tr><td><strong>${esc(r.title)}</strong><div class="sub">${esc(r.detail)}</div></td><td>${priority(r.priority)}</td><td>${button("View evidence", "finding", r.id, "text-button")}</td><td>${badge(r.state)}</td><td><div class="row-actions">${portalLink(r)}${r.state === "open" ? button("Resolve", "resolve-finding", r.id) : ""}</div></td></tr>`,
       ),
     );
   else if (tab === "sources")
@@ -517,7 +611,7 @@ function settings() {
   return `<div class="settings-grid"><section class="panel"><div class="panel-header"><h2>System controls</h2></div><div class="panel-body"><form id="settings-form" class="form-grid"><label class="field wide checkbox-field"><input type="checkbox" name="paused" ${d.settings.paused ? "checked" : ""}><span>Pause all new runs and approved action dispatch</span></label><label class="field">Daily reserved model tokens<input type="number" min="0" max="1000000" name="model_tokens_per_day" value="${d.settings.model_tokens_per_day}" required></label><label class="field">Daily email cap<input type="number" min="0" max="200" name="emails_per_day" value="${d.settings.emails_per_day}" required></label><div class="wide"><button class="primary">Save controls</button></div></form><p class="muted text-xs top-gap">Budgets are global, transactional and reset by UTC day. The worker must also have email sending explicitly enabled. Each message still requires review.</p></div></section><section class="panel"><div class="panel-header"><h2>Worker health</h2></div><div class="panel-body">${d.workers.length ? d.workers.map((w) => `<div class="detail-section"><h3>${badge(w.status === "stopped" || Date.now() - Date.parse(w.heartbeat_at) > 120000 ? "paused" : "accepted", w.status)}</h3><p class="muted text-xs wrap">${esc(w.id)}</p><span class="text-xs">Heartbeat ${age(w.heartbeat_at)}</span></div>`).join("") : empty("No worker has connected", "Start the worker container to process scheduled jobs. The dashboard itself does not run background work.")}</div></section></div><div class="panel-header top-gap"><h2>Administrator audit history</h2></div>${recordView()}`;
 }
 function render() {
-  if (!state.overview) return;
+  if (!state.overview || !$("#main")) return;
   let markup;
   if (state.tab === "overview") markup = overview();
   else if (state.tab === "agents") markup = agents();
@@ -536,7 +630,13 @@ function render() {
               : "";
     markup =
       pageHeader(actions) +
-      (state.tab === "settings" ? settings() : recordView());
+      (state.tab === "settings"
+        ? settings()
+        : state.loading && !state.data
+          ? `<div class="panel loading-state" role="status">Loading records…</div>`
+          : state.loadError && !state.data
+            ? `<div class="note" role="alert">${esc(state.loadError)} ${button("Try again", "refresh")}</div>`
+            : recordView());
   }
   $("#main").innerHTML = markup;
   $("#status-filter")?.addEventListener("change", (e) => {
@@ -572,7 +672,10 @@ function render() {
   });
 }
 async function loadRecords() {
+  const request = ++recordRequest;
   const type = collection();
+  state.loading = true;
+  render();
   const agent = {
     finance: "finance",
     enquiries: "enquiries",
@@ -587,10 +690,18 @@ async function loadRecords() {
       ...(agent && type === "findings" ? { agent } : {}),
     });
   try {
-    state.data = await api(url);
+    const data = await api(url);
+    if (request !== recordRequest) return;
+    state.data = data;
+    state.loadError = "";
+    state.loading = false;
     render();
   } catch (e) {
-    toast(e.message);
+    if (request !== recordRequest) return;
+    state.loading = false;
+    state.loadError = e.message;
+    render();
+    toast(e.message, true);
   }
 }
 async function refresh() {
@@ -609,6 +720,7 @@ async function refresh() {
   }
 }
 async function nav(tab) {
+  if (!NAV.some((n) => n[0] === tab)) tab = "overview";
   state.tab = tab;
   state.page = 0;
   state.filter =
@@ -617,11 +729,16 @@ async function nav(tab) {
       : ["finance", "enquiries", "partners"].includes(tab)
         ? "open"
         : "";
+  sidebarScroll = $(".sidebar nav")?.scrollTop ?? sidebarScroll;
+  recordRequest++;
   state.data = null;
+  state.loadError = "";
+  state.loading = !["overview", "agents"].includes(tab);
   location.hash = tab;
-  if (!["overview", "agents"].includes(tab)) await loadRecords();
   shell();
-  $("#main")?.focus();
+  $("#main")?.focus({ preventScroll: true });
+  window.scrollTo({ top: 0, behavior: "instant" });
+  if (state.loading) await loadRecords();
 }
 const current = (id) => (state.data?.records || []).find((r) => r.id === id);
 function dialog(title, html, footer = "") {
@@ -666,26 +783,81 @@ const dataRows = (obj) =>
   `<dl class="detail-grid">${Object.entries(obj)
     .map(
       ([k, v]) =>
-        `<dt>${esc(k.replaceAll("_", " "))}</dt><dd>${typeof v === "object" ? json(v) : esc(v)}</dd>`,
+        `<dt>${esc({ full_name: "Name", preferred_language: "Preferred language", outreach_allowed: "Outreach permitted", suppressed_at: "Contact suppressed" }[k] || k.replaceAll("_", " "))}</dt><dd>${v == null ? "Not recorded" : typeof v === "boolean" ? (v ? "Yes" : "No") : typeof v === "object" ? json(v) : esc(v)}</dd>`,
     )
     .join("")}</dl>`;
 async function detail(action, id) {
   const r = current(id);
   if (!r) return;
   if (action === "action-detail") {
-    const p = r.payload,
-      recipient = (
-        await api("/api/action-recipient?id=" + encodeURIComponent(r.id))
-      ).recipient;
+    const response = await api(
+      "/api/action-recipient?id=" + encodeURIComponent(r.id),
+    );
+    const draft = response.action || r;
+    reviewedAction = draft;
+    const p = draft.payload,
+      recipient = response.recipient,
+      review = response.review || {
+        can_approve: false,
+        message:
+          "Current recipient checks are unavailable. Reopen this draft before approving.",
+      };
+    const labels = {
+      case_reply: [
+        "Reply to a patient",
+        "Posts the text below to this patient's case conversation as a coordinator reply. It does not send an email. This is an administrative draft; a specialist must answer clinical questions.",
+        "Approve case reply",
+      ],
+      portal_notification: [
+        "Portal notification",
+        "Creates a notification in the recipient's MedBridge account. It does not charge a payment or send an email.",
+        "Approve notification",
+      ],
+      email: [
+        "Outreach email",
+        "Sends this exact email to the contact shown below after approval and the worker's permission checks.",
+        "Approve email",
+      ],
+      content_publish: [
+        "Publish an article",
+        "Publishes this article on the portal's public care insights page after approval and a final source check.",
+        "Approve publication",
+      ],
+    };
+    const [title, explanation, approveLabel] = labels[draft.kind] || [
+      "Review proposed action",
+      "Check the full proposal before approving.",
+      "Approve action",
+    ];
+    const routes = {
+      care_team: "Care coordination",
+      payment: "Payments",
+      appointment: "Appointments",
+      travel: "Travel & arrival",
+      records: "Reports & records",
+    };
+    const context = {
+      ...(recipient || {}),
+      ...(p.routes
+        ? { topics: p.routes.map((v) => routes[v] || v).join(", ") }
+        : {}),
+      ...(p.language ? { draft_language: p.language } : {}),
+    };
+    delete context.is_active;
     dialog(
-      r.title,
-      `${dataRows({ kind: r.kind, agent: r.agent_id, status: r.status, priority: r.priority, created: date(r.created_at), reviewer: r.reviewed_by || "Not reviewed" })}<section class="detail-section"><h3>Exact proposed content</h3>${p.subject ? `<p><strong>${esc(p.subject)}</strong></p>` : ""}${p.title ? `<h3>${esc(p.title)}</h3>` : ""}<p class="prose">${esc(p.body)}</p></section><section class="detail-section"><h3>Recipient & context</h3>${recipient ? dataRows(recipient) : ""}${json(Object.fromEntries(Object.entries(p).filter(([k]) => !["body", "subject", "title", "summary"].includes(k))))}</section><section class="detail-section"><h3>Quality checks</h3>${badge(r.quality?.pass ? "accepted" : "failed", r.quality?.pass ? "Automated checks passed · human review required" : "Quality issues")}${r.quality?.issues?.length ? `<ul>${r.quality.issues.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}</section>${r.result?.code ? json(r.result) : ""}`,
-      r.status === "proposed"
-        ? button("Edit draft", "edit-action", r.id) +
-            button("Reject", "reject-action", r.id, "danger") +
-            button("Approve action", "approve-action", r.id, "primary")
-        : r.status === "unknown"
-          ? button("Record delivery outcome", "resolve-unknown", r.id)
+      title,
+      `<p class="prose review-explanation">${esc(explanation)}</p><div class="review-check ${review.can_approve ? "" : "blocked"}" role="status">${esc(review.message)}</div><section class="detail-section"><h3>${draft.kind === "content_publish" ? "Publication details" : "Recipient & destination"}</h3>${recipient || draft.kind === "content_publish" ? dataRows(context) : '<p class="muted">Recipient unavailable. This draft cannot be delivered.</p>'}${p.case_id ? portalLink({ entity_type: "case", entity_id: p.case_id }) : ""}</section>${response.question ? `<section class="detail-section"><h3>Patient’s question</h3><p class="prose">${esc(response.question)}</p></section>` : ""}<section class="detail-section"><h3>Exact proposed content</h3>${p.subject ? `<p><strong>${esc(p.subject)}</strong></p>` : ""}${p.title ? `<h3>${esc(p.title)}</h3>` : ""}<p class="prose draft-content">${esc(p.body)}</p>${p.citations?.length ? `<h3>Sources</h3><ul>${p.citations.map((c) => `<li>${esc(c.title || c.url)}</li>`).join("")}</ul>` : ""}</section><section class="detail-section"><h3>Review checks</h3><p>${draft.quality?.pass ? "Automated text checks passed. You must still verify the facts and suitability of this reply." : "Resolve the issues below before approving."}</p>${draft.quality?.issues?.length ? `<ul>${draft.quality.issues.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}${dataRows({ status: draft.status, prepared_by: draft.agent_id, created: date(draft.created_at), revision: draft.revision, priority: draft.priority + " / 100", reviewer: draft.reviewed_by ? "Reviewed by an administrator" : "Awaiting your review" })}</section><p id="review-error" class="login-error" role="alert"></p>`,
+      draft.status === "proposed"
+        ? (review.can_refresh
+            ? button("Refresh case draft", "refresh-action", draft.id)
+            : "") +
+            button("Edit draft", "edit-action", draft.id) +
+            button("Reject draft", "reject-action", draft.id, "danger") +
+            (review.can_approve
+              ? button(approveLabel, "approve-action", draft.id, "primary")
+              : "")
+        : draft.status === "unknown"
+          ? button("Record delivery outcome", "resolve-unknown", draft.id)
           : "",
     );
   } else if (action === "finding")
@@ -721,6 +893,19 @@ async function handle(action, id) {
   if (action === "menu") {
     $(".sidebar").classList.toggle("open");
     $(".menu-backdrop").classList.toggle("open");
+    return;
+  }
+  if (action === "collapse-sidebar") {
+    const collapsed = !document.body.classList.contains("sidebar-collapsed");
+    localStorage.setItem(
+      "medbridge-agent-sidebar",
+      collapsed ? "collapsed" : "expanded",
+    );
+    setSidebarCollapsed(collapsed);
+    return;
+  }
+  if (action === "nav-reviews") {
+    await nav("actions");
     return;
   }
   if (action === "logout") {
@@ -793,6 +978,15 @@ async function handle(action, id) {
     return;
   }
   if (["retry-job", "cancel-job"].includes(action)) {
+    if (
+      action === "cancel-job" &&
+      !(await confirmDecision(
+        "Cancel this run?",
+        "This queued run will not execute. Its history will be retained.",
+        "Cancel run",
+      ))
+    )
+      return;
     await api("/api/jobs", {
       id,
       action: action === "retry-job" ? "retry" : "cancel",
@@ -816,7 +1010,7 @@ async function handle(action, id) {
     return;
   }
   if (action === "edit-action") {
-    const r = current(id);
+    const r = reviewedAction?.id === id ? reviewedAction : current(id);
     form(
       "Edit proposed draft",
       field(
@@ -870,15 +1064,57 @@ async function handle(action, id) {
     );
     return;
   }
+  if (action === "refresh-action") {
+    const r = reviewedAction?.id === id ? reviewedAction : current(id);
+    if (
+      !(await confirmDecision(
+        "Refresh this draft?",
+        "This replaces the draft text, including manual edits, using the current case records. You will review the new version before approving it.",
+        "Refresh draft",
+        false,
+      ))
+    )
+      return;
+    await api("/api/actions", { id, revision: r.revision, action: "refresh" });
+    const context = await api(
+      "/api/action-recipient?id=" + encodeURIComponent(id),
+    );
+    if (context.action)
+      state.data.records = state.data.records.map((x) =>
+        x.id === id ? context.action : x,
+      );
+    toast("Draft refreshed. Review the new text before approving.");
+    await detail("action-detail", id);
+    return;
+  }
   if (action === "approve-action" || action === "reject-action") {
-    await api("/api/actions", {
-      id,
-      revision: current(id).revision,
-      action: action === "approve-action" ? "approve" : "reject",
-    });
+    const r = reviewedAction?.id === id ? reviewedAction : current(id),
+      approving = action === "approve-action";
+    if (
+      !(await confirmDecision(
+        approving ? "Approve this exact draft?" : "Reject this draft?",
+        approving
+          ? "The worker may deliver or publish this version after a final check. Confirm that the recipient, content and destination shown in your review are correct."
+          : "This draft will not be delivered. Its review history will be retained.",
+        approving ? "Confirm approval" : "Reject draft",
+        !approving,
+      ))
+    )
+      return;
+    try {
+      await api("/api/actions", {
+        id,
+        revision: r.revision,
+        action: approving ? "approve" : "reject",
+      });
+    } catch (error) {
+      if (error.status === 409) await detail("action-detail", id);
+      if ($("#review-error")) $("#review-error").textContent = error.message;
+      throw error;
+    }
     $("#dialog").close();
     toast(
-      action === "approve-action"
+      approving
         ? "Approved; the worker will recheck and execute it"
         : "Draft rejected",
     );
@@ -916,6 +1152,15 @@ async function handle(action, id) {
     return;
   }
   if (action === "accept-evidence" || action === "reject-evidence") {
+    if (
+      action === "reject-evidence" &&
+      !(await confirmDecision(
+        "Reject this evidence?",
+        "Agents will no longer use this record in new drafts. Existing drafts will be checked again before publication.",
+        "Reject evidence",
+      ))
+    )
+      return;
     await api("/api/evidence", {
       id,
       status: action === "accept-evidence" ? "accepted" : "rejected",
@@ -927,6 +1172,15 @@ async function handle(action, id) {
   }
   if (action === "source-toggle") {
     const r = current(id);
+    if (
+      r.enabled &&
+      !(await confirmDecision(
+        "Pause this source?",
+        "Scheduled collection will skip this source until you enable it again. Existing evidence is retained.",
+        "Pause source",
+      ))
+    )
+      return;
     await api("/api/sources", { id, action: "toggle", enabled: !r.enabled });
     await refresh();
     return;
@@ -1051,6 +1305,14 @@ async function handle(action, id) {
     return;
   }
   if (action === "suppress-contact") {
+    if (
+      !(await confirmDecision(
+        "Suppress this contact?",
+        "This contact will no longer receive outreach, including from already approved drafts.",
+        "Suppress contact",
+      ))
+    )
+      return;
     await api("/api/contacts", { id, action: "suppress" });
     await refresh();
     return;
@@ -1110,6 +1372,19 @@ async function handle(action, id) {
   }
   if (action === "campaign-toggle") {
     const r = current(id);
+    if (
+      !(await confirmDecision(
+        r.status === "active"
+          ? "Pause this campaign?"
+          : "Activate this campaign?",
+        r.status === "active"
+          ? "The worker will stop preparing and sending messages for this campaign."
+          : "The worker may prepare personalised drafts for permitted contacts. Each draft still requires your approval.",
+        r.status === "active" ? "Pause campaign" : "Activate campaign",
+        r.status === "active",
+      ))
+    )
+      return;
     await api("/api/campaigns", {
       id,
       status: r.status === "active" ? "paused" : "active",
@@ -1289,9 +1564,15 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-action]");
   if (!b) return;
   try {
-    await handle(b.dataset.action, b.dataset.id);
+    if (b.disabled) return;
+    b.disabled = true;
+    try {
+      await handle(b.dataset.action, b.dataset.id);
+    } finally {
+      if (b.isConnected) b.disabled = false;
+    }
   } catch (err) {
-    toast(err.message);
+    toast(err.message, true);
   }
 });
 window.addEventListener("hashchange", () => {

@@ -1,3 +1,4 @@
+import { reviewContext } from "./review.mjs";
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -255,49 +256,21 @@ const server = http.createServer(async (req, res) => {
             a = value(
               await db
                 .from("agent_ops_actions")
-                .select("kind,payload")
+                .select("*")
                 .eq("id", id)
-                .single(),
-            );
-          let recipient = null;
-          if (a.kind === "email")
-            recipient = value(
-              await db
-                .from("agent_ops_contacts")
-                .select(
-                  "name,organization,email,country,language,outreach_allowed,suppressed_at",
-                )
-                .eq("id", a.payload.contact_id)
                 .maybeSingle(),
             );
-          else if (a.kind === "portal_notification")
-            recipient = value(
-              await db
-                .from("user_profiles")
-                .select("full_name,email,role,country,timezone,is_active")
-                .eq("id", a.payload.user_id)
-                .maybeSingle(),
-            );
-          else if (a.kind === "case_reply") {
-            const c = value(
-              await db
-                .from("cases")
-                .select("patient_id,case_number")
-                .eq("id", a.payload.case_id)
-                .single(),
-            );
-            recipient = {
-              ...value(
-                await db
-                  .from("user_profiles")
-                  .select("full_name,country,timezone,preferred_language")
-                  .eq("id", c.patient_id)
-                  .single(),
-              ),
-              case_number: c.case_number,
-            };
+          if (!a) {
+            send(res, 404, {
+              error: "This draft no longer exists. Refresh the review inbox.",
+              code: "RECORD_UNAVAILABLE",
+            });
+            return;
           }
-          send(res, 200, { recipient });
+          send(res, 200, {
+            action: a,
+            ...(await reviewContext(db, a, config)),
+          });
           return;
         }
         if (p === "/api/job") {
@@ -365,10 +338,17 @@ const server = http.createServer(async (req, res) => {
       mime[path.extname(filename)] || "application/octet-stream",
     );
   } catch (e) {
-    const status = e.status || 400;
+    const status =
+      e.status ||
+      (["ACTION_STALE", "RECORD_UNAVAILABLE"].includes(e.code)
+        ? 409
+        : e.code === "QUALITY_BLOCKED"
+          ? 422
+          : 400);
     log("request_failed", { code: errorCode(e), status });
     const validation = e instanceof z.ZodError;
     send(res, status, {
+      code: e.code || (validation ? "VALIDATION" : "OPERATION_FAILED"),
       error: validation
         ? "Check the form fields: " +
           e.issues

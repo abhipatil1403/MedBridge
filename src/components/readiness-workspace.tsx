@@ -1,4 +1,5 @@
 "use client";
+import { confirmAction } from "@/components/confirmation-provider";
 import { FeedbackMessage } from "@/components/feedback";
 import Link from "@/components/workspace-link";
 import { SystemReadiness } from "./system-readiness";
@@ -100,6 +101,22 @@ export function ReadinessWorkspace({
     if (id) void open(id).catch((e) => setNotice(e.message));
   }, [search, section]);
   async function submit(body: any) {
+    if (
+      ["cancelled", "rejected"].includes(body.status) &&
+      !(await confirmAction({
+        title:
+          body.status === "cancelled"
+            ? "Cancel this request?"
+            : "Reject this request?",
+        message:
+          "This changes the request for everyone involved. Check the details and your reason before continuing. Its history will be retained.",
+        label:
+          body.status === "cancelled"
+            ? "Confirm cancellation"
+            : "Confirm rejection",
+      }))
+    )
+      return null;
     setBusy(true);
     setNotice("");
     try {

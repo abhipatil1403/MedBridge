@@ -1,4 +1,5 @@
 "use client";
+import { confirmAction } from "@/components/confirmation-provider";
 import { FeedbackMessage } from "@/components/feedback";
 import { Toggle } from "@/components/toggle";
 import { notify } from "@/components/feedback";
@@ -148,6 +149,16 @@ export function AdminClient({
     status: "approved" | "rejected",
   ) {
     if (reviewingApplication) return;
+    if (
+      status === "rejected" &&
+      !(await confirmAction({
+        title: "Reject this partner application?",
+        message:
+          "This application will be rejected and the applicant will be notified. Verify the application and your review before proceeding.",
+        label: "Reject application",
+      }))
+    )
+      return;
     setReviewingApplication(applicationId);
     setFeedback("");
     try {

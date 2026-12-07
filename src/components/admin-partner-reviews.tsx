@@ -1,4 +1,5 @@
 "use client";
+import { confirmAction } from "@/components/confirmation-provider";
 import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
 import { EditorialDialog } from "./editorial-dialog";
@@ -12,6 +13,21 @@ export function AdminPartnerReviews({ initial }: { initial: any }) {
     [tab, setTab] = useState("businesses"),
     [filter, setFilter] = useState("pending");
   async function action(path: string, body: any) {
+    if (busy) return;
+    const rejecting = body.status === "rejected";
+    if (
+      !(await confirmAction({
+        title: rejecting
+          ? "Reject this partner submission?"
+          : "Approve this partner submission?",
+        message: rejecting
+          ? "The submission will be rejected and will not be published. Verify your review note before continuing."
+          : "Approving a listing makes its services, rates and offer terms eligible for public display. Confirm that you have reviewed this submission.",
+        label: rejecting ? "Reject submission" : "Confirm approval",
+        danger: rejecting,
+      }))
+    )
+      return;
     setBusy(true);
     setError("");
     try {

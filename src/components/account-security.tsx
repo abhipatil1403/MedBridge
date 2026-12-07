@@ -1,4 +1,5 @@
 "use client";
+import { confirmAction } from "@/components/confirmation-provider";
 import { FeedbackMessage } from "@/components/feedback";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -147,6 +148,15 @@ export function AccountSecurity() {
             <button
               className="editorial-button-secondary"
               onClick={async () => {
+                if (
+                  !(await confirmAction({
+                    title: "Remove this authenticator?",
+                    message:
+                      "This authenticator will no longer protect your sign-in. You may need to set up another authenticator for staff access.",
+                    label: "Remove authenticator",
+                  }))
+                )
+                  return;
                 const r = await client.auth.mfa.unenroll({ factorId: f.id });
                 setMessage(r.error?.message || "Authenticator removed.");
                 await load();
@@ -306,6 +316,15 @@ export function AccountSecurity() {
         <button
           className="editorial-button-secondary mt-4 ms-3"
           onClick={async () => {
+            if (
+              !(await confirmAction({
+                title: "Sign out on all devices?",
+                message:
+                  "You and other devices using this account will need to sign in again.",
+                label: "Sign out everywhere",
+              }))
+            )
+              return;
             const { error } = await client.auth.signOut({ scope: "global" });
             if (error) {
               setMessage(error.message);

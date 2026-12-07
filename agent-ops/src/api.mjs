@@ -1,3 +1,4 @@
+import { refreshedCaseDraft } from "./review.mjs";
 import { z } from "zod";
 import { value, iso } from "./config.mjs";
 import {
@@ -9,6 +10,7 @@ import {
   briefSchema,
   ledgerSchema,
   qualityCheck,
+  plainError,
 } from "./policy.mjs";
 import { DEFAULT_SOURCES } from "./sources.mjs";
 import { currentActionContext } from "./actions.mjs";
@@ -46,14 +48,12 @@ const selectFor = {
 };
 async function audit(db, actor, event, id, details = {}) {
   value(
-    await db
-      .from("agent_ops_audit")
-      .insert({
-        actor_id: actor.id,
-        event,
-        entity_id: String(id || ""),
-        details,
-      }),
+    await db.from("agent_ops_audit").insert({
+      actor_id: actor.id,
+      event,
+      entity_id: String(id || ""),
+      details,
+    }),
   );
 }
 export async function records(db, url) {
@@ -233,14 +233,12 @@ export async function mutate(db, config, actor, path, b) {
     if (queued.count >= 3)
       throw Error("This agent already has work queued or running");
     value(
-      await db
-        .from("agent_ops_jobs")
-        .insert({
-          agent_id: id,
-          dedupe_key: "manual:" + crypto.randomUUID(),
-          priority: agent.priority,
-          max_attempts: agent.max_attempts,
-        }),
+      await db.from("agent_ops_jobs").insert({
+        agent_id: id,
+        dedupe_key: "manual:" + crypto.randomUUID(),
+        priority: agent.priority,
+        max_attempts: agent.max_attempts,
+      }),
     );
     await audit(db, actor, "agent_queued", id);
     return { queued: true };
@@ -280,11 +278,32 @@ export async function mutate(db, config, actor, path, b) {
   if (path === "/api/actions") {
     const id = uuid.parse(b.id),
       action = z
-        .enum(["approve", "reject", "edit", "resolve_unknown"])
+        .enum(["approve", "reject", "edit", "refresh", "resolve_unknown"])
         .parse(b.action),
       current = value(
-        await db.from("agent_ops_actions").select("*").eq("id", id).single(),
+        await db
+          .from("agent_ops_actions")
+          .select("*")
+          .eq("id", id)
+          .maybeSingle(),
       );
+    if (!current)
+      throw Object.assign(
+        Error("This draft no longer exists. Refresh the inbox."),
+        { code: "RECORD_UNAVAILABLE" },
+      );
+    if (action !== "resolve_unknown") {
+      if (
+        current.status !== "proposed" ||
+        z.number().int().positive().parse(b.revision) !== current.revision
+      )
+        throw Object.assign(
+          Error(
+            "This draft changed or was already reviewed. Reopen it to see its current version.",
+          ),
+          { code: "ACTION_STALE" },
+        );
+    }
     if (action === "resolve_unknown") {
       if (current.status !== "unknown")
         throw Error("Only uncertain deliveries can be reconciled");
@@ -305,6 +324,37 @@ export async function mutate(db, config, actor, path, b) {
       await audit(db, actor, "delivery_reconciled", id, { outcome, note });
       return { saved: true };
     }
+    if (action === "refresh") {
+      if (current.status !== "proposed" || current.kind !== "case_reply")
+        throw Error("Only proposed case replies can be refreshed.");
+      const revision = z.number().int().positive().parse(b.revision);
+      if (revision !== current.revision)
+        throw Object.assign(
+          Error("This draft changed. Reopen it before refreshing."),
+          { code: "ACTION_STALE" },
+        );
+      const updated = value(
+        await db
+          .from("agent_ops_actions")
+          .update({
+            ...(await refreshedCaseDraft(db, current)),
+            revision: revision + 1,
+            reviewed_by: null,
+            reviewed_at: null,
+          })
+          .eq("id", id)
+          .eq("status", "proposed")
+          .eq("revision", revision)
+          .select("id"),
+      );
+      if (!updated.length)
+        throw Object.assign(
+          Error("This draft changed. Reopen it before refreshing."),
+          { code: "ACTION_STALE" },
+        );
+      await audit(db, actor, "draft_refreshed", id);
+      return { saved: true };
+    }
     if (action === "edit") {
       if (current.status !== "proposed")
         throw Error("Only unreviewed drafts can be edited");
@@ -319,7 +369,10 @@ export async function mutate(db, config, actor, path, b) {
         .parse(b.edit);
       const revision = z.number().int().positive().parse(b.revision);
       if (revision !== current.revision)
-        throw Error("This draft changed. Reload it before editing.");
+        throw plainError(
+          "ACTION_STALE",
+          "This draft changed. Reload it before editing.",
+        );
       const payload = { ...current.payload, ...edit };
       const updated = value(
         await db
@@ -337,7 +390,10 @@ export async function mutate(db, config, actor, path, b) {
           .select("id"),
       );
       if (!updated.length)
-        throw Error("This draft changed. Reload before editing.");
+        throw plainError(
+          "ACTION_STALE",
+          "This draft changed. Reload before editing.",
+        );
       await audit(db, actor, "draft_edited", id, {
         content_hash: hash(payload),
       });
@@ -352,16 +408,22 @@ export async function mutate(db, config, actor, path, b) {
           "Email delivery is disabled in the worker configuration. Enable it only after reviewing sender and campaign rules.",
         );
     }
-    const result = value(
-      await db.rpc("mb_agent_review", {
-        p_actor: actor.id,
-        p_id: id,
-        p_decision: action === "approve" ? "approved" : "rejected",
-        p_expected_revision: z.number().int().positive().parse(b.revision),
-        p_note: String(b.note || "").slice(0, 1000),
-      }),
-    );
-    return { action: result };
+    const reviewResult = await db.rpc("mb_agent_review", {
+      p_actor: actor.id,
+      p_id: id,
+      p_decision: action === "approve" ? "approved" : "rejected",
+      p_expected_revision: z.number().int().positive().parse(b.revision),
+      p_note: String(b.note || "").slice(0, 1000),
+    });
+    if (
+      reviewResult.error?.code === "P0001" &&
+      /draft changed/i.test(reviewResult.error.message)
+    )
+      throw plainError(
+        "ACTION_STALE",
+        "This draft changed. Reopen it and review the current version.",
+      );
+    return { action: value(reviewResult) };
   }
   if (path === "/api/findings") {
     const id = uuid.parse(b.id),

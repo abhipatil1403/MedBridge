@@ -3,6 +3,7 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ROLE_HOMES } from "@/lib/auth-navigation";
 const ROLE_PERMISSIONS: Record<string, string[]> = {
+  "/agent-context": Object.keys(ROLE_HOMES),
   "/consultations": Object.keys(ROLE_HOMES),
   "/ai": Object.keys(ROLE_HOMES),
   "/patient": ["patient", "family_co_decider", "admin"],
@@ -105,6 +106,7 @@ export async function middleware(req: NextRequest) {
 }
 export const config = {
   matcher: [
+    "/agent-context",
     "/patient/:path*",
     "/ops/:path*",
     "/compliance/:path*",

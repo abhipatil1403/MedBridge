@@ -54,7 +54,7 @@ export function loginDestination(role: string, requested?: unknown) {
     return requested;
   if (["profile", "workspace", "reset-password"].includes(segment))
     return requested;
-  if (segment === "partner-with-us") return requested;
+  if (["partner-with-us", "agent-context"].includes(segment)) return requested;
   const allowedRoles = WORKSPACE_ROLES[segment];
   if (!Array.isArray(allowedRoles) || !allowedRoles.includes(role)) return home;
   return requested;

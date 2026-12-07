@@ -2,7 +2,7 @@
 # Requires an already-published image and a DNS name pointing to this host.
 services:
   dashboard:
-    image: ghcr.io/abhipatil1403/medbridge/agent-ops:${AGENTOPS_IMAGE_TAG:-latest}
+    image: ghcr.io/abhipatil1403/medbridge/agent-ops:${AGENTOPS_IMAGE_TAG:?Set AGENTOPS_IMAGE_TAG to the full published Git SHA}
     env_file: .env
     environment:
       NODE_ENV: production
@@ -21,7 +21,7 @@ services:
       timeout: 10s
       retries: 3
   worker:
-    image: ghcr.io/abhipatil1403/medbridge/agent-ops:${AGENTOPS_IMAGE_TAG:-latest}
+    image: ghcr.io/abhipatil1403/medbridge/agent-ops:${AGENTOPS_IMAGE_TAG:?Set AGENTOPS_IMAGE_TAG to the full published Git SHA}
     command: ["node", "src/worker.mjs"]
     env_file: .env
     environment:
