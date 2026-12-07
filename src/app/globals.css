@@ -5771,7 +5771,7 @@ body:has([data-compare-tray]) .feedback-stack { bottom:156px; }
 .partner-review-note svg { flex-shrink:0; color:#0b5c4c; margin-top:2px; }
 .partner-review-note p { font-size:12px; line-height:1.8; color:#536f5e; }
 .partner-apply-guide > .partner-commercial-note { font-size:11px!important; line-height:1.8!important; }
-.partner-application-panel { min-width:0; align-self:start; }
+.partner-application-panel { min-width:0; align-self:start; scroll-margin-top:96px; }
 .partner-application-panel > :is(form,section,div) { box-shadow:0 6px 24px #0b5c4c07; }
 .partner-existing-account { padding:28px; border:1px solid #dce6df; border-radius:18px; background:#fff; }
 .partner-existing-account h2 { font-size:26px; font-weight:500; letter-spacing:-.03em; }

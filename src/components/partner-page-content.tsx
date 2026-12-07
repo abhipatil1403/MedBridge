@@ -58,7 +58,7 @@ export function PartnerPageContent({ profile, business, listings }: { profile: a
         <ol>{steps.map(([title, description], index) => <li key={title}><span className="partner-step-number">0{index + 1}</span><h3>{title}</h3><p>{description}</p></li>)}</ol>
       </section>
 
-      <section className="partner-onboarding" id="partner-apply" aria-labelledby="partner-apply-title">
+      <section className="partner-onboarding" aria-labelledby="partner-apply-title">
         <div className="partner-apply-guide">
           <p className="editorial-eyebrow">Your partner workspace</p>
           <h2 id="partner-apply-title">Your services.<br />Your details, kept together.</h2>
@@ -73,7 +73,7 @@ export function PartnerPageContent({ profile, business, listings }: { profile: a
           <div className="partner-review-note"><ShieldCheck size={20} /><p>Business approval and listing approval are separate checks. New listings and updates are reviewed before publication.</p></div>
           <p className="partner-commercial-note">Commercial terms are agreed individually. A listing does not imply an API integration or a partnership with another brand. Offers appear only when submitted with terms and approved.</p>
         </div>
-        <div className="partner-application-panel">
+        <div className="partner-application-panel" id="partner-apply">
           {business ? (
             <section className="partner-existing-account">
               <p className="editorial-eyebrow">Your registered business</p>
