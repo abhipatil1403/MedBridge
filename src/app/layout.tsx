@@ -17,11 +17,11 @@ import { PageHeadingProvider } from "@/components/page-heading";
 import { FeedbackProvider } from "@/components/feedback";
 import { RegionalPreferences } from "@/components/regional-preferences";
 
-const plusJakartaSans = localFont({
-  src: "./fonts/plus-jakarta-sans-latin-variable.woff2",
-  weight: "200 800",
+const dmSans = localFont({
+  src: "./fonts/dm-sans-latin-variable.woff2",
+  weight: "100 1000",
   style: "normal",
-  variable: "--font-plus-jakarta-sans",
+  variable: "--font-dm-sans",
   display: "swap",
 });
 
@@ -65,7 +65,7 @@ export default async function RootLayout({
     <html
       lang={language}
       dir={language === "ar" ? "rtl" : "ltr"}
-      className={`${plusJakartaSans.variable} ${inter.variable}`}
+      className={`${dmSans.variable} ${inter.variable}`}
     >
       <body className="min-h-screen flex flex-col bg-white text-[#0B1F3A] antialiased">
         {/* Skip to main content accessibility link */}

@@ -14,9 +14,8 @@ import {
   Plus,
 } from "lucide-react";
 import { LandingInquiryButton, WrittenOpinionPreview } from "./landing-actions";
-import { DestinationArtwork } from "./landing-artwork";
-import { ProcedureDeck } from "./procedure-deck";
-import procedureStyles from "./procedure-deck.module.css";
+import { DestinationArtwork, ProcedureArtwork } from "./landing-artwork";
+import { PriceDisplay } from "./price-display";
 import {
   destinations,
   procedureHighlights,
@@ -303,7 +302,7 @@ export function ProceduresSection({
 }) {
   return (
     <section
-      className={`landing-section landing-soft-section ${procedureStyles.section}`}
+      className="landing-section landing-soft-section"
       id="procedures"
       aria-labelledby="procedures-heading"
     >
@@ -330,11 +329,39 @@ export function ProceduresSection({
             <TranslatedText text={"Explore all procedures"} />
           </Link>
         </div>
-        <ProcedureDeck
-          procedures={procedureHighlights(costs).filter(
-            (p) => !activeSlugs || activeSlugs.includes(p.slug),
-          )}
-        />
+        <div className="landing-procedures-grid">
+          {procedureHighlights(costs)
+            .filter((p) => !activeSlugs || activeSlugs.includes(p.slug))
+            .map((p) => (
+              <Link
+                key={p.slug}
+                href={p.href}
+                className="landing-procedure-card"
+                  data-procedure-link
+                data-tone={p.tone}
+              >
+                <div className="landing-procedure-topline">
+                  <span className="landing-procedure-category"><TranslatedText text={p.category} /></span>
+                  <ArrowUpRight size={19} aria-hidden="true" />
+                </div>
+                <ProcedureArtwork slug={p.slug} icon={p.icon} />
+                <h3>
+                  <TranslatedText text={p.name || ""} />{" "}
+                </h3>
+                <p>
+                  {p.fromUsd != null ? (
+                    <>
+                      <TranslatedText text={"Estimates from"} />{" "}
+                      <PriceDisplay amountUsd={p.fromUsd} size="sm" />
+                    </>
+                  ) : (
+                    "Request an estimate"
+                  )}
+                </p>
+                <span className="landing-procedure-action"><TranslatedText text="Explore options" /> <span aria-hidden="true">→</span></span>
+              </Link>
+            ))}
+        </div>
         <p className="mt-5 text-sm text-slate-500">
           <TranslatedText
             text={
@@ -418,19 +445,19 @@ export function CarePromises() {
             </article>
           ))}
         </div>
-        <div className="landing-care-callout mt-7 flex flex-wrap items-center justify-between gap-5 rounded-3xl border border-slate-200/80 bg-white p-6">
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-[#0b5c4c] p-6 text-white">
           <div className="max-w-2xl">
             <h3 className="text-lg font-medium">
               Clear boundaries. A lasting connection.
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+            <p className="mt-2 text-sm leading-6 text-white/80">
               Lifetime support means access to your workspace, records and
               recovery communication. Clinical consultations, rehabilitation and
               travel services are quoted separately by the relevant provider.
               You stay in control of the next step.
             </p>
           </div>
-          <span>
+          <span className="[&_button]:border-white [&_button]:bg-white [&_button]:text-[#0b5c4c]">
             <LandingInquiryButton>
               <TranslatedText text="Start my care plan" />
             </LandingInquiryButton>
@@ -459,30 +486,17 @@ export function LandingQuestions() {
       a: "Estimates vary by hospital and treatment. Review the itemised hospital quote for tests, procedure costs, stay, exclusions and any extra services before accepting it.",
     },
     {
-      q: "Can you help with e-Medical, M-1 and M-3 visa letters?",
-      a: "Your treating hospital issues the medical invitation letter; the care team can coordinate the request once your hospital plan is confirmed. M-1 covers conventional medical treatment, while M-3 covers AYUSH treatment. Confirm the correct visa category, eligibility and documents with the official Indian visa portal or your Indian mission. Visa approval rests with the authorities.",
-      href: "https://www.eoiparis.gov.in/page/Regular-Visa/",
-      source: "Check official medical visa guidance",
-    },
-    {
-      q: "How are my records kept separate, and what about DPDP privacy?",
-      a: "Your personal report vault is separate from records you choose to share with a care case. Access follows the case's assigned roles and sharing permissions. Review sharing history, manage access and raise a privacy request from your account. Our privacy notice explains retention, deletion and the limits of these safeguards; access controls alone are not a legal compliance certification.",
-      href: "/privacy-policy",
-      source: "Read our privacy notice",
-    },
-    {
       q: "Who arranges my visa invitation and airport pickup?",
       a: "Once a hospital booking is confirmed, the care team can coordinate an invitation request with that hospital and plan transport. A ground partner receives an assignment after your schedule and travel details are confirmed.",
     },
   ];
   return (
     <section
-      className="landing-section landing-questions"
-      id="care-questions"
+      className="landing-section border-t border-slate-200"
       aria-labelledby="questions-heading"
     >
-      <div className="container-custom grid gap-10 lg:grid-cols-12 lg:gap-16">
-        <div className="landing-faq-intro lg:col-span-5">
+      <div className="container-custom grid gap-10 lg:grid-cols-[.8fr_1.2fr]">
+        <div>
           <p className="landing-eyebrow">
             <TranslatedText text={"Before you begin"} />
           </p>
@@ -491,33 +505,22 @@ export function LandingQuestions() {
             <br />
             <TranslatedText text={"answered."} />
           </h2>
-          <p className="mt-5 mb-7 max-w-sm text-base leading-relaxed text-slate-600">
-            <TranslatedText text="Understand your quote, travel documents and privacy before you decide. Keep your care team close through recovery." />
-          </p>
           <LandingInquiryButton secondary>
             <TranslatedText text={"Ask the care team"} />
           </LandingInquiryButton>
         </div>
-        <div className="landing-faq lg:col-span-7">
+        <div className="landing-faq">
           {questions.map((item) => (
             <details key={item.q}>
               <summary>
                 <span>
                   <TranslatedText text={item.q} />
                 </span>
-                <Plus size={18} strokeWidth={1.35} aria-hidden="true" />
+                <Plus size={18} strokeWidth={1.5} aria-hidden="true" />
               </summary>
-              <div className="landing-faq-answer">
-                <p>
-                  <TranslatedText text={item.a} />
-                </p>
-                {item.href && (
-                  <a className="landing-faq-source" href={item.href}>
-                    <TranslatedText text={item.source || ""} />
-                    <ArrowUpRight size={16} strokeWidth={1.35} aria-hidden="true" />
-                  </a>
-                )}
-              </div>
+              <p>
+                <TranslatedText text={item.a} />
+              </p>
             </details>
           ))}
         </div>

@@ -1,11 +1,11 @@
 .section :global(.text-slate-500) {
-  color: #475569;
+  color: #405a4b;
 }
 .deck {
   min-width: 0;
 }
 .stage {
-  --card-width: min(360px, calc(100cqw - 40px));
+  --card-width: min(400px, calc(100cqw - 40px));
   container-type: inline-size;
   position: relative;
   height: 374px;
@@ -19,7 +19,7 @@
 .track {
   position: relative;
   width: 100%;
-  min-width: calc(var(--card-width) + var(--steps) * 92px);
+  min-width: calc(var(--card-width) + var(--steps) * 100px);
   height: 100%;
 }
 .card {
@@ -28,23 +28,23 @@
   top: 50%;
   width: var(--card-width);
   height: 304px;
-  border: 1px solid rgb(226 232 240 / 0.8);
-  border-radius: 16px;
-  background: #fff;
+  border: 1px solid #c8dcd0;
+  border-radius: 18px;
+  background: #edf5ef;
   color: #0b1f3a;
   transform: translate(-50%, -50%) scale(var(--scale));
   transform-origin: center;
   transition:
-    transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 300ms,
-    border-color 300ms,
-    box-shadow 300ms;
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 280ms,
+    border-color 280ms,
+    box-shadow 280ms;
   will-change: transform;
 }
 .card[data-active="true"] {
   background: #fff;
   border-color: #8eaf9b;
-  box-shadow: 0 8px 20px rgb(11 31 58 / 0.06);
+  box-shadow: 0 14px 28px #0b5c4c14;
 }
 .preview {
   direction: ltr;
@@ -183,7 +183,7 @@
   gap: 8px;
   flex-shrink: 0;
   min-height: 44px;
-  padding: 12px 24px;
+  padding: 10px 16px;
   border: 1px solid #0b5c4c;
   border-radius: 999px;
   color: #fff;
