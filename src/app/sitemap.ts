@@ -1,5 +1,7 @@
 import { MetadataRoute } from "next";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { recoveryPackages } from "@/data/recovery-packages";
+import { recoveryStories } from "@/data/landing-page";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://medbridge.in";
@@ -98,5 +100,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     }));
 
-  return [...staticRoutes, ...hospitalRoutes, ...doctorRoutes];
+  const careRoutes: MetadataRoute.Sitemap = [
+    "/about-us", "/medical-visa", "/recovery-packages", "/patient-stories",
+    ...recoveryPackages.map(p => `/recovery-packages/${p.slug}`),
+    ...recoveryStories.map(s => `/patient-stories/${s.id}`),
+  ].map(route => ({ url: `${baseUrl}${route}`, changeFrequency: "monthly" as const, priority: 0.6 }));
+  return [...staticRoutes, ...careRoutes, ...hospitalRoutes, ...doctorRoutes];
 }

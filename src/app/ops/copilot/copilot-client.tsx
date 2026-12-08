@@ -6,7 +6,7 @@ import Link from "@/components/workspace-link";
 import { PriceDisplay } from "@/components/price-display";
 import {
   PhoneCall,
-  Sparkles,
+  Bot as Sparkles,
   RefreshCw,
   Building2,
   UserSquare2,

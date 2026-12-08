@@ -6,12 +6,12 @@ import { submitInquiry } from "@/lib/report-upload";
 import {
   Building2,
   User,
-  Star,
+  MessageSquare as Star,
   CheckCircle2,
   XCircle,
   FileText,
   Clock,
-  Sparkles,
+  Plus as Sparkles,
   ShieldCheck,
   ArrowRight,
   Upload,
@@ -21,6 +21,7 @@ import {
   Copy,
   Check,
 } from "lucide-react";
+import { ProviderRating } from "@/components/provider-rating";
 import { TreatmentBenchmark } from "@/lib/treatment-benchmarks";
 import { PriceDisplay } from "@/components/price-display";
 import { SafeImage } from "@/components/safe-image";
@@ -325,12 +326,8 @@ export function TreatmentDetailClient({
                         <span className="bg-white text-emerald-800 text-xs font-medium px-2 py-0.5 rounded-md border border-emerald-200">
                           {hosp.city}, India
                         </span>
-                        <div className="flex items-center gap-1 text-amber-500 text-xs font-medium">
-                          <Star
-                            strokeWidth={1.35}
-                            className="w-3.5 h-3.5 fill-amber-400 text-amber-400"
-                          />
-                          <span>{hosp.public_rating || "4.8"}</span>
+                        <div className="text-xs font-medium text-[#0B5C4C]">
+                          <ProviderRating provider={hosp} />
                         </div>
                       </div>
                       <h4 className="font-medium text-sm text-slate-900 mt-2 line-clamp-1">

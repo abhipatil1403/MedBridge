@@ -109,10 +109,10 @@ export function VisaChecklist() {
             className="editorial-field mt-2"
           >
             <option value="e-M1 V">
-              <TranslatedText text={"e-M1 V · Medical"} />
+              <TranslatedText text={"M-1 / e-Medical · Conventional treatment"} />
             </option>
             <option value="e-M3 V">
-              <TranslatedText text={"e-M3 V · Medical"} />
+              <TranslatedText text={"M-3 / e-AYUSH · AYUSH treatment"} />
             </option>
           </select>
         </label>

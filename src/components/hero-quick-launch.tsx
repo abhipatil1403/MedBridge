@@ -3,7 +3,7 @@
 import Link from "@/components/workspace-link";
 import {
   Bot,
-  Sparkles,
+  Plus as Sparkles,
   Building2,
   ArrowRight,
   HeartPulse,

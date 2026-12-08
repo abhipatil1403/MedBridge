@@ -1,0 +1,5 @@
+import { PageHeading } from "@/components/page-heading";
+import { PatientStoriesDirectory } from "@/components/patient-stories-directory";
+import { CareContactPanel } from "@/components/care-editorial";
+export const metadata={title:"Patient journeys | MedBridge India",description:"Illustrative care journeys showing planning, travel and continuing recovery support."};
+export default function StoriesPage(){return <div className="editorial-page care-editorial-page"><header className="care-stories-hero"><p className="editorial-eyebrow">Patient journeys</p><PageHeading className="editorial-title">The details behind<br />a connected care journey.</PageHeading><p className="care-copy">What can planning, treatment coordination and returning home look like? Explore the practical steps in these example journeys.</p><p className="care-editorial-disclosure">These are illustrative stories with fictional names, not verified patient testimonials or clinical outcomes. Real patient stories will only be published with permission and editorial review.</p></header><PatientStoriesDirectory /><CareContactPanel /></div>;}

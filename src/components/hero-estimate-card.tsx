@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "@/components/workspace-link";
 import {
-  Sparkles,
+  Plus as Sparkles,
   Calendar,
   ShieldCheck,
   CheckCircle2,

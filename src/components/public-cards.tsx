@@ -9,6 +9,7 @@ import { PriceDisplay } from "@/components/price-display";
 import { HomeCardActions } from "@/components/home-card-actions";
 import { ConsultBookingModal } from "@/components/consult-booking-modal";
 import { hospitalProcedure } from "@/lib/catalogue-integrity";
+import { ProviderRating } from "./provider-rating";
 export type ListedHospital = Hospital & { cost_estimates?: CostEstimate[] };
 export function SpecialistCard({ doctor: d }: { doctor: Doctor }) {
   const [booking, setBooking] = useState(false);
@@ -31,6 +32,7 @@ export function SpecialistCard({ doctor: d }: { doctor: Doctor }) {
           </h3>
         </div>
       </div>
+      <ProviderRating provider={d} />
       <p className="mt-5 text-sm leading-6 text-slate-600">
         {d.qualifications || "Qualifications available on profile"}
         {d.years_of_experience != null && (
@@ -125,6 +127,7 @@ export function HospitalCard({ hospital: h }: { hospital: ListedHospital }) {
           <Link href={"/hospital/" + h.slug}>{h.name}</Link>
         </h3>
         <p className="mt-1 text-sm text-slate-500">{h.city}</p>
+        <ProviderRating provider={h} />
         <p className="mt-3 min-h-5 text-sm text-slate-500">
           {[h.bed_count ? h.bed_count + " beds" : null, ...specialties]
             .filter(Boolean)
@@ -198,6 +201,7 @@ export function SpecialistRow({ doctor: d }: { doctor: Doctor }) {
               .filter(Boolean)
               .join(" · ")}
           </p>
+          <ProviderRating provider={d} />
           <p className="mt-1 text-sm text-slate-500">
             {[d.specialty, d.hospital_affiliation_name, d.city]
               .filter(Boolean)

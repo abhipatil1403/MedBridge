@@ -10,7 +10,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   XCircle,
-  Sparkles,
+  Bot as Sparkles,
   ShieldCheck,
   TrendingUp,
   CopyCheck,

@@ -1,0 +1,58 @@
+MEDBRIDGE IMAGE BRIEF
+
+Save generated images as WebP under public/images/. No image generation was run by Codex.
+Use natural, editorial medical photography: soft daylight, believable Indian care settings,
+forest-green accents, off-white walls, warm natural skin tones. No gold/navy graphic panels,
+logos, written text, before/after comparisons or claims of recovery. Adults must appear
+comfortable and appropriately clothed. Show care coordination, never an invented clinical
+result. Generated people are illustrations, not actual MedBridge patients or staff.
+
+1. recovery-hero.webp — recovery landing hero, 4:3, at least 1400x1050
+Photorealistic editorial photograph of an older adult sitting with a rehabilitation
+professional in a calm, sunlit consultation room. A walking aid rests beside the chair.
+They discuss a paper care plan without readable text. Compassionate, professional body
+language, natural Indian clinic setting, off-white and pale sage interior, a subtle
+forest-green textile accent. Eye-level medium-wide framing, space around both people,
+soft window light, realistic skin texture. No text, logos or medical outcome symbolism.
+
+2. recovery-mobility.webp — joint/mobility card and detail hero, 4:3, 1200x900
+Photorealistic editorial image of a physiotherapist discussing a mobility plan with an
+older adult seated in a bright rehabilitation room. Walking aid visible, no strenuous
+exercise or dramatic recovery pose. Pale sage and off-white background, forest-green
+accent, natural Indian clinic, both faces within central 70% for 16:10 cropping.
+
+3. recovery-heart.webp — cardiac follow-up card/detail, 4:3, 1200x900
+Photorealistic editorial photograph of a middle-aged adult and a clinician reviewing a
+follow-up plan at a desk. A closed folder and stethoscope on the desk, no legible patient
+data or monitor readings. Relaxed but professional expressions, daylight, off-white
+clinic, restrained forest-green details. Balanced crop with people in the central 70%.
+
+4. recovery-cancer.webp — cancer support card/detail, 4:3, 1200x900
+Photorealistic editorial photograph of an adult and family companion talking with a
+care coordinator in a quiet clinic lounge. Focus on listening and organising the next
+appointment. No distress, invasive treatment, hair-loss stereotype or implied cure.
+Soft daylight, pale sage upholstery, off-white walls, subtle forest-green details.
+
+5. recovery-transplant.webp — transplant follow-up card/detail, 4:3, 1200x900
+Photorealistic editorial photograph of an adult reviewing a folder of discharge papers
+with a clinician in a clean outpatient consultation room. No visible surgical wounds,
+no readable medical data. Professional, calm atmosphere, realistic Indian setting,
+soft daylight, off-white and sage surfaces, forest-green detail. Central composition.
+
+6. recovery-spine.webp — spine support card/detail, 4:3, 1200x900
+Photorealistic editorial image of a rehabilitation professional speaking with an adult
+seated upright on a comfortable chair, reviewing guidance on a clipboard. No spinal
+manipulation, heavy exercise, before/after posture or claim of recovery. Sunlit room,
+off-white walls, sage textiles, subtle forest-green accents, central crop-safe subjects.
+
+7. recovery-home.webp — return-home support card/detail, 4:3, 1200x900
+Photorealistic editorial photograph of an adult and companion at a tidy home table,
+organising a care folder beside a laptop showing a distant clinician without readable
+text or patient information. Comfortable home setting, soft daylight, off-white and
+muted sage decor, small forest-green accent. Natural candid moment, central framing.
+
+CURRENT IMAGE BEHAVIOUR
+The new recovery slots use SmartMedicalImage: until these files are added, they use the
+existing scene fallback. About Us and the visa page reuse the supplied consultation and
+arrival photographs. No competitor pictures or fabricated patient portraits were copied.
+Patient journey pages use initials rather than presenting generated faces as real patients.

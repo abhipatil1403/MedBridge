@@ -6,7 +6,7 @@ import {
   ArrowRight,
   CheckCircle2,
   DollarSign,
-  Sparkles,
+  Plus as Sparkles,
   Building2,
   Calendar,
   ShieldCheck,

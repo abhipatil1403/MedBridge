@@ -19,7 +19,7 @@ import {
   User,
   LayoutGrid,
   List,
-  Sparkles,
+  Plus as Sparkles,
   Users,
   CopyCheck,
   X,

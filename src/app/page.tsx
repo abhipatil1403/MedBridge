@@ -21,6 +21,8 @@ import {
 import { LandingServiceNav } from "@/components/landing-service-nav";
 import { RecoveryStories } from "@/components/recovery-stories";
 import { LandingInquiryButton } from "@/components/landing-actions";
+import { AboutPreview } from "@/components/care-editorial";
+import { WhatsAppContact } from "@/components/care-contact";
 import { catalogueSuggestions } from "@/lib/hero-search";
 import { getPublicTreatments } from "@/lib/public-catalogue";
 import type { Doctor } from "@/types/database";
@@ -136,6 +138,7 @@ export default async function HomePage() {
                 <TranslatedText text={"Get a second opinion"} />
               </Link>
             </div>
+            <WhatsAppContact />
             <p className="text-sm leading-7 text-slate-500">
               {hCount.count ?? "—"} <TranslatedText text={"hospitals ·"} />
               {dCount.count ?? "—"} <TranslatedText text={"specialists"} />
@@ -305,6 +308,7 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      <AboutPreview />
       <LandingQuestions />
       <section className="landing-final-cta">
         <div className="container-custom flex flex-wrap items-center justify-between gap-8">

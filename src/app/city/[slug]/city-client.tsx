@@ -5,18 +5,19 @@ import Link from "@/components/workspace-link";
 import {
   Building2,
   User,
-  Star,
+  MessageSquare as Star,
   MapPin,
   Plane,
   ShieldCheck,
   CheckCircle2,
   Calendar,
-  Sparkles,
+  Plus as Sparkles,
   ArrowRight,
   PhoneCall,
   DollarSign,
   HeartHandshake,
 } from "lucide-react";
+import { ProviderRating } from "@/components/provider-rating";
 import { CityData } from "@/lib/city-data";
 import { PriceDisplay } from "@/components/price-display";
 import { SafeImage } from "@/components/safe-image";
@@ -83,12 +84,8 @@ export function CityClient({
                       <span className="bg-[#0B5C4C] text-xs font-medium px-2.5 py-0.5 rounded-full shadow">
                         {hosp.city}, India
                       </span>
-                      <div className="flex items-center gap-1 bg-black/50 backdrop-blur-xs px-2 py-0.5 rounded-full text-xs font-medium text-amber-300">
-                        <Star
-                          strokeWidth={1.35}
-                          className="w-3.5 h-3.5 fill-amber-300"
-                        />
-                        <span>{hosp.public_rating || "4.8"}</span>
+                      <div className="max-w-[70%] rounded-xl bg-white/95 px-3 py-2 text-[#0B5C4C]">
+                        <ProviderRating provider={hosp} />
                       </div>
                     </div>
                   </div>

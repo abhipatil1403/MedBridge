@@ -12,6 +12,7 @@ const services = [
   { label: "Online consultations", id: "online-consultations", icon: Video },
   { label: "Procedures", id: "procedures", icon: Activity },
   { label: "Why MedBridge", id: "why-medbridge", icon: ShieldCheck },
+  { label: "About us", id: "about-medbridge", icon: FileHeart },
 ];
 
 export function LandingServiceNav() {

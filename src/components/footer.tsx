@@ -3,6 +3,7 @@ import { TranslatedText } from "@/components/translated-text";
 import Link from "@/components/workspace-link";
 import { usePathname } from "next/navigation";
 import { PortalActionButton } from "./portal-action-button";
+import { WhatsAppContact } from "./care-contact";
 const COLUMNS = [
   {
     title: "Find care",
@@ -20,12 +21,15 @@ const COLUMNS = [
       ["Flights & stays", "/book-flights"],
       ["Travel concierge", "/travel-concierge"],
       ["Second opinion", "/second-opinion"],
+      ["Recovery support plans", "/recovery-packages"],
     ],
   },
   {
     title: "Stay connected",
     links: [
       ["Case tracker", "/patient/cases"],
+      ["About us", "/about-us"],
+      ["Patient journeys", "/patient-stories"],
       ["Partner with us", "/partner-with-us"],
       ["Care insights", "/insights"],
       ["Sign in", "/login"],
@@ -56,6 +60,7 @@ export function Footer() {
             <p className="mt-4 max-w-xs text-sm leading-6">
               <TranslatedText text={"A clearer path to care in India."} />
             </p>
+            <div className="mt-5"><WhatsAppContact compact /></div>
           </div>
           {COLUMNS.map((c) => (
             <div key={c.title} className="lg:px-8">

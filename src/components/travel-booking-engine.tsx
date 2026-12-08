@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   CheckCircle2,
   HeartPulse,
-  Sparkles,
+  Plus as Sparkles,
   Bed,
   Accessibility,
   ArrowRight,

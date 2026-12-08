@@ -12,7 +12,7 @@ import {
   CheckCircle2,
   ShieldCheck,
   ArrowRight,
-  Sparkles,
+  Plus as Sparkles,
   AlertTriangle,
   Plus,
   Send,

@@ -10,7 +10,7 @@ import {
   Plane,
   Building2,
   Calendar,
-  Sparkles,
+  Plus as Sparkles,
 } from "lucide-react";
 import { CaseStage } from "@/types/database";
 import { PortalShell } from "@/components/portal-shell";

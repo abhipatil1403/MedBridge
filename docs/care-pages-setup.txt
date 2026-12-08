@@ -1,0 +1,68 @@
+CARE PAGES — SETUP AND MANUAL CHECKS
+
+WhatsApp click-to-chat
+Business number: +91 9011019161. Optional deployment override:
+NEXT_PUBLIC_CARE_WHATSAPP=919011019161
+The browser opens wa.me; the visitor reviews the text and sends it themselves.
+Signed-in visitors get their display name in the message. No email address, phone,
+passport, medical documents or private case details are inserted. Guests get a general
+help message. This update does not activate automated WhatsApp sending or Business API.
+Existing verified WhatsApp webhook/inbound routing remains unchanged for later setup.
+
+Public pages
+/about-us
+/recovery-packages and six /recovery-packages/[slug] support-plan pages
+/patient-stories and three /patient-stories/[slug] illustrative journeys
+/medical-visa retains the saved checklist and secure invitation enquiry.
+All request buttons use the existing open_quote_modal flow; the recovery topic is saved
+through the same case enquiry handler. No made-up prices, sessions or provider contracts.
+About Us appears before landing FAQs, at the end of the landing service links and footer.
+
+Ratings
+Existing source-linked catalogue ratings appear only with a valid score, review count,
+HTTPS source URL and recorded date. Scores are public reviews, not clinical quality.
+Fake 4.8 fallback values were removed from city/treatment cards. Specialists with no
+source-backed rating do not get a fabricated score. No star graphic is used.
+
+To refresh source ratings, first check source terms and reuse permission, then run:
+node scripts/refresh-public-ratings.mjs --limit=10
+
+This command reads catalogue CSV URLs, honours a conservative robots policy, waits at
+least three seconds between pages, blocks redirects and non-allowlisted hosts, caps
+page sizes and checks exact provider name plus city in public JSON-LD before accepting
+a score. It skips unverifiable/blocked pages. It never logs in, bypasses restrictions,
+scrapes private API endpoints or writes to the database. Source pages without structured
+ratings will be reported rather than guessed. The source currently allowlisted is
+medigence.com, matching the existing CSV catalogue. Doctor pages may have no rating.
+
+Outputs: src/data/provider-ratings.json and public-ratings-review.json.
+Review the report before committing the snapshot and redeploying. The snapshot is
+checked into the site bundle; this is not a continuously scheduled scraper. I did not
+run the refresh or mutate live records because you asked to run commands yourself.
+
+Images: see docs/care-pages-image-prompts.txt. Add WebP files to public/images/.
+
+Commands to run from the project folder:
+npm run typecheck
+npm run build
+git diff --check
+git status --short
+
+Manual checks: landing Enquire now opens the existing form; WhatsApp draft includes
+the correct signed-in display name and no sensitive details; footer and new page links
+resolve; story search/filter/clear work; recovery enquiries carry the selected plan;
+visa checklist saves/restores and invitation requests reach the case workflow; layouts
+fit mobile; public ratings link to the source and missing ratings remain absent.
+
+No browser automation, build, image generation, live scraping, commit or push was run
+for this update. Only file edits, source reads and limited web research were used.
+
+Reference research:
+https://medigence.com/medical-visa
+https://medigence.com/products/care-packages
+Official category guidance: https://www.eoiparis.gov.in/page/Regular-Visa/
+Official application: https://indianvisaonline.gov.in/evisa/tvoa.html
+Hospital invitation portal: https://indianfrro.gov.in/frro/medicalvaluetravel
+Competitor layouts informed the requested sections, but MedBridge copy and scope are
+original. Competitor testimonials, people, prices, guaranteed response times and claims
+of certification were not reused.

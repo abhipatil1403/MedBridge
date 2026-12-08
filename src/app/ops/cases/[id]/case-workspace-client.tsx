@@ -27,7 +27,7 @@ import {
   Plus,
   ArrowRight,
   UserSquare2,
-  Sparkles,
+  Plus as Sparkles,
   Truck,
   HelpCircle,
   AlertTriangle,

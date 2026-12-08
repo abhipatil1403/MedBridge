@@ -16,6 +16,7 @@ import { QuoteModal } from "@/components/quote-modal";
 import { PageHeadingProvider } from "@/components/page-heading";
 import { FeedbackProvider } from "@/components/feedback";
 import { RegionalPreferences } from "@/components/regional-preferences";
+import { PublicEnquiryRail } from "@/components/care-contact";
 
 const dmSans = localFont({
   src: "./fonts/dm-sans-latin-variable.woff2",
@@ -95,6 +96,7 @@ export default async function RootLayout({
 
                   {/* Floating Bottom-Right AI Care Assistant Launcher */}
                   <FloatingAILauncher />
+                  <PublicEnquiryRail />
 
                   {/* Universal Medical Report & Itemized Quote Modal */}
                   <QuoteModal />
