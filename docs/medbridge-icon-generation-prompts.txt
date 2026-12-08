@@ -1,0 +1,1294 @@
+MEDBRIDGE — COMPLETE ICON GENERATION PROMPTS
+Source audit: 9 December 2026
+
+SCOPE
+Scanned 377 source TS/TSX/JS/JSX files under src/, Lucide imports and their references, dynamic icon maps, agent-ops/public/app.js, inline SVG controls and the eight procedure illustration assets. 110 unique glyph briefs below, plus one filled rating-star mate. Imported aliases are resolved to the real glyph: Plus as Sparkles is PLUS, not sparkles. Shared icons are listed once with all source locations. The scan records source references, not proof that every component is reachable on a deployed route. No browser, build, rendering or image generation was run.
+
+STYLE CONTRACT — APPLY TO EVERY GENERATION
+- One icon per output. 1:1, transparent alpha PNG, 512x512. No contact sheets or multiple options in one image.
+- Uniform 1.35/24 stroke weight = 28.8 px on 512px. Centre the glyph inside the 384x384 live area, leaving 64px optical margins. Rounded caps/joins; balanced geometry.
+- Transparent means alpha=0 outside the glyph. White is NOT a background; a visible checkerboard is NOT transparency.
+- No circular/square coloured wells, cards, shadows, gradients, 3D, glossy materials, tiny annotations, decorative sparkles or multiple unrelated symbols.
+- Status-bearing glyphs (e.g. FileCheck) must be ONE integrated glyph: use an internal mark/cutout, never a separate badge or a second floating icon. HeartHandshake is simplified to a heart alone.
+- Keep the same approved reference icon attached for all subsequent generations to reduce style drift. Image-generation prompts cannot guarantee pixel-exact consistency; inspect the exports together before replacing production SVGs.
+- Keep labels/tooltips in the application. Do not bake text into artwork. Preserve existing alt/aria names and handlers during a later integration.
+
+EXACT SITE PALETTE (from src/app/globals.css and agent-ops/public/app.css)
+#0B5C4C — primary forest green, brand accent, active controls.
+#14826D — existing teal hover/accent variant; export separately only where needed.
+#0B1F3A — navy text/ink; not a dark icon backing tile.
+#475569 — secondary slate copy.
+#64748B — muted slate.
+#FFFFFF — inverse icon on a solid green control; background still transparent.
+#DC2626 — error/danger semantic token.
+#B45309 — warning semantic token.
+#E5A100 — actual current rating-star fill.
+#D5DCE2 — actual current empty-star colour.
+#D99B26 — legacy brand-gold token exists, but is NOT used for the new generic icon pack.
+Current light surfaces include #FAFAF9, #FFFFFF, #F5F8F6 and #F4F5F4. These are context only; do NOT paint them into any icon background.
+Default prompt colour is forest green, with exceptions for semantic warning/error and rating icons. Colour variants are individual exports, never one multi-colour sample sheet.
+
+GENERATION ORDER
+Start with Search, FileText, Home, HeartHandshake, Plus, and MapPin. Approve their common weight and proportions, then generate the rest using an approved example as a visual reference. Filenames below are a new pack under public/images/ui-icons/; the app has NOT been switched to them. Export a variant as e.g. search-navy.png or search-white.png rather than putting variants side by side. Keep animated loaders and tiny fractional rating clipping in code.
+
+PROMPTS
+
+001. Accessibility
+Filename: accessibility.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/landing-artwork.tsx:21 [Accessibility]
+Prompt (copy this entire paragraph):
+Generate exactly ONE recognisable accessibility figure seated in a wheelchair, drawn as one unified accessibility glyph. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+002. Activity
+Filename: activity.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/hero-quick-launch.tsx:32 [Activity]
+  - src/components/landing-artwork.tsx:20,42 [Activity]
+  - src/components/landing-service-nav.tsx:13 [Activity]
+Prompt (copy this entire paragraph):
+Generate exactly ONE continuous heartbeat waveform, with one central peak and no enclosing heart. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+003. AgentRun
+Filename: agent-run.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - agent-ops/public/app.js [custom icon("run")]
+Prompt (copy this entire paragraph):
+Generate exactly ONE run-control glyph formed by a rightward play wedge beside a closely aligned leading stroke, a single unified control. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+004. AgentSliders
+Filename: agent-sliders.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - agent-ops/public/app.js [custom icon("settings")]
+Prompt (copy this entire paragraph):
+Generate exactly ONE settings-adjustment glyph formed from two horizontal rails with one circular handle each. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+005. AlertCircle
+Filename: alert-circle.png
+Colour: #DC2626
+Error/danger colour from the current semantic tokens. For neutral inactive states use a separate #64748B variant.
+Used in:
+  - src/app/doctor/[slug]/doctor-profile-client.tsx:149 [AlertCircle]
+  - src/app/hospital/[slug]/hospital-profile-client.tsx:170 [AlertCircle]
+  - src/app/medical-disclaimer/page.tsx:41 [AlertCircle]
+Prompt (copy this entire paragraph):
+Generate exactly ONE circular alert glyph with an exclamation integrated into its interior. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #DC2626; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+006. AlertTriangle
+Filename: alert-triangle.png
+Colour: #B45309
+Warning-text colour from the current semantic tokens. A separate #DC2626 error variant may be needed; never combine both colours in one glyph.
+Used in:
+  - src/app/error.tsx:30 [AlertTriangle]
+  - src/app/ops/cases/[id]/case-workspace-client.tsx:2181 [AlertTriangle]
+  - src/app/provider/provider-client.tsx:1233 [AlertTriangle]
+Prompt (copy this entire paragraph):
+Generate exactly ONE triangular caution glyph with a centred exclamation, no additional badges. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #B45309; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+007. ArrowLeft
+Filename: arrow-left.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/medical-disclaimer/page.tsx:29 [ArrowLeft]
+  - src/components/ai-workspace.tsx:530 [ArrowLeft]
+  - src/components/consultation-room.tsx:154 [ArrowLeft]
+Prompt (copy this entire paragraph):
+Generate exactly ONE simple arrow pointing left. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+008. ArrowRight
+Filename: arrow-right.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/hospital/[slug]/hospital-profile-client.tsx:145 [ArrowRight]
+  - src/app/not-found.tsx:49,71,93,115 [ArrowRight]
+  - src/app/ops/copilot/copilot-client.tsx:321 [ArrowRight]
+  - src/app/patient/cases/page.tsx:175 [ArrowRight]
+  - src/app/patient/cases/[id]/case-detail-client.tsx:636 [ArrowRight]
+  - src/app/second-opinion/second-opinion-client.tsx:188,393,536,684,902 [ArrowRight]
+  - src/components/compare-tray.tsx:70 [ArrowRight]
+  - src/components/cost-calculator-widget.tsx:242 [ArrowRight]
+  - src/components/hero-estimate-card.tsx:169 [ArrowRight]
+  - src/components/hero-quick-launch.tsx:118 [ArrowRight]
+Prompt (copy this entire paragraph):
+Generate exactly ONE simple arrow pointing right. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+009. ArrowUp
+Filename: arrow-up.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/ai-workspace.tsx:949 [ArrowUp]
+Prompt (copy this entire paragraph):
+Generate exactly ONE simple arrow pointing straight up. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+010. ArrowUpRight
+Filename: arrow-up-right.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/second-opinion/second-opinion-client.tsx:342,473,512,705 [ArrowUpRight]
+  - src/components/care-editorial.tsx:10 [ArrowUpRight]
+  - src/components/floating-ai-launcher.tsx:180 [ArrowUpRight]
+  - src/components/home-card-actions.tsx:121 [ArrowUpRight]
+  - src/components/landing-sections.tsx:366 [ArrowUpRight]
+  - src/components/partner-page-content.tsx:36,57,83 [ArrowUpRight]
+  - src/components/procedure-deck.tsx:293,343 [ArrowUpRight]
+  - src/components/recovery-stories.tsx:87,113 [ArrowUpRight]
+  - agent-ops/public/app.js [custom icon("arrow")]
+Prompt (copy this entire paragraph):
+Generate exactly ONE simple diagonal arrow pointing upper right. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+011. AssistantMark
+Filename: assistant-mark.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/assistant-mark.tsx [chatbot image / SVG fallback]
+Prompt (copy this entire paragraph):
+Generate exactly ONE simple softly rounded chat-bubble outline for the care assistant, empty interior, no heartbeat, cross or robot combined with it. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+012. Baby
+Filename: baby.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/hero-quick-launch.tsx:55 [Baby]
+  - src/components/landing-artwork.tsx:22 [Baby]
+  - public/images/procedures/ivf.webp
+Prompt (copy this entire paragraph):
+Generate exactly ONE simple front-facing baby-face outline with two small eyes and a gentle mouth. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+013. Bed
+Filename: bed.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/provider/provider-client.tsx:582 [Bed]
+Prompt (copy this entire paragraph):
+Generate exactly ONE single hospital-bed outline seen from the side, with a pillow and no patient or medical cross. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+014. BedDouble
+Filename: bed-double.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/partner-page-content.tsx:11 [BedDouble]
+Prompt (copy this entire paragraph):
+Generate exactly ONE double-bed outline with a wider headboard and two pillow divisions, no surrounding room. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+015. Bell
+Filename: bell.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/notification-bell.tsx:161,264 [Bell]
+Prompt (copy this entire paragraph):
+Generate exactly ONE notification bell with a simple clapper. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+016. Bone
+Filename: bone.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/landing-artwork.tsx:23 [Bone]
+Prompt (copy this entire paragraph):
+Generate exactly ONE simple anatomical long-bone outline. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+017. Bot
+Filename: bot.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/ops/cases/[id]/case-workspace-client.tsx:785,1911 [Bot]
+  - src/app/ops/copilot/copilot-client.tsx:141,328 [Sparkles]
+  - src/app/patient/cases/[id]/case-detail-client.tsx:1840 [Bot]
+  - src/components/hero-quick-launch.tsx:108 [Bot]
+  - agent-ops/public/app.js [custom icon("agent")]
+Prompt (copy this entire paragraph):
+Generate exactly ONE compact assistant robot head, a single rounded head silhouette with two eyes and a short antenna, no body or sparkle. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+018. Brain
+Filename: brain.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/hero-quick-launch.tsx:37 [Brain]
+Prompt (copy this entire paragraph):
+Generate exactly ONE simplified brain outline with a few clean internal folds. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+019. Building2
+Filename: building2.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/admin/admin-client.tsx:281,438 [Building2]
+  - src/app/not-found.tsx:43 [Building2]
+  - src/app/ops/cases/[id]/case-workspace-client.tsx:1058,1419 [Building2]
+  - src/app/ops/copilot/copilot-client.tsx:214 [Building2]
+  - src/app/patient/cases/[id]/case-detail-client.tsx:1055 [Building2]
+  - src/app/provider/provider-client.tsx:451 [Building2]
+  - src/components/admin-overview.tsx:6 [Building2]
+  - src/components/demo-role-switcher.tsx:63 [Building2]
+  - src/components/hero-quick-launch.tsx:116 [Building2]
+  - src/components/partner-page-content.tsx:8 [Building2]
+  - src/components/partner-services-desk.tsx:115,127 [Building2]
+  - src/components/portal-shell.tsx:88,104,124,160,176,181,190,208,214 [Building2]
+  - src/components/public-partner-services.tsx:84 [Building2]
+  - src/components/smart-image.tsx:150 [Building2]
+Prompt (copy this entire paragraph):
+Generate exactly ONE hospital-building outline with a clear entrance and a few windows, no cross floating above it. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+020. Calculator
+Filename: calculator.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/not-found.tsx:87 [Calculator]
+Prompt (copy this entire paragraph):
+Generate exactly ONE calculator with a blank display and a minimal regular keypad, no digits or text. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+021. Calendar
+Filename: calendar.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/consultation-desk.tsx:389 [Calendar]
+  - src/components/cost-calculator-widget.tsx:211 [Calendar]
+  - src/components/hero-estimate-card.tsx:259 [Calendar]
+Prompt (copy this entire paragraph):
+Generate exactly ONE calendar page with two binding tabs and an empty date grid, no check or clock overlay. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+022. CarFront
+Filename: car-front.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/partner-page-content.tsx:10 [CarFront]
+Prompt (copy this entire paragraph):
+Generate exactly ONE car seen directly from the front, no road or destination pin. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+023. Check
+Filename: check.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/second-opinion/second-opinion-client.tsx:380,383,386,407,410,413,434,437,440 [Check]
+  - src/app/treatments/[slug]/treatment-detail-client.tsx:611 [Check]
+  - src/components/ai-workspace.tsx:483,838 [Check]
+  - src/components/currency-selector.tsx:223 [Check]
+  - src/components/hero-triage-bar.tsx:324 [Check]
+  - src/components/home-card-actions.tsx:104 [Check]
+  - src/components/landing-sections.tsx:148 [Check]
+  - src/components/language-selector.tsx:146 [Check]
+  - src/components/partner-page-content.tsx:71 [Check]
+  - src/components/report-picker.tsx:91 [Check]
+  - src/components/searchable-select.tsx:142 [Check]
+  - src/components/voice-search-dialog.tsx:188 [Check]
+Prompt (copy this entire paragraph):
+Generate exactly ONE clear checkmark. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+024. CheckCheck
+Filename: check-check.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/notification-bell.tsx:192 [CheckCheck]
+Prompt (copy this entire paragraph):
+Generate exactly ONE unified double-tick acknowledgement glyph, connected visually as one read-status mark rather than two separate icons. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+025. CheckCircle2
+Filename: check-circle2.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/doctor/[slug]/doctor-profile-client.tsx:177 [CheckCircle2]
+  - src/app/hospital/[slug]/hospital-profile-client.tsx:198,282 [CheckCircle2]
+  - src/app/ops/cases/[id]/case-workspace-client.tsx:2267 [CheckCircle2]
+  - src/app/ops/copilot/copilot-client.tsx:294 [CheckCircle2]
+  - src/app/patient/cases/[id]/case-detail-client.tsx:990,1027,1041,1946,2023 [CheckCircle2]
+  - src/app/provider/provider-client.tsx:1243,1455 [CheckCircle2]
+  - src/app/treatments/[slug]/treatment-detail-client.tsx:180,234,589 [CheckCircle2]
+  - src/components/hero-estimate-card.tsx:153 [CheckCircle2]
+  - agent-ops/public/app.js [custom icon("check")]
+Prompt (copy this entire paragraph):
+Generate exactly ONE circular confirmation glyph with a single internal checkmark. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+026. CheckSquare
+Filename: check-square.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/ops/cases/[id]/case-workspace-client.tsx:1241,1527 [CheckSquare]
+Prompt (copy this entire paragraph):
+Generate exactly ONE square checkbox glyph with a single internal checkmark. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+027. ChevronDown
+Filename: chevron-down.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/ai-workspace.tsx:695 [ChevronDown]
+  - src/components/currency-selector.tsx:119 [ChevronDown]
+  - src/components/faq-accordion.tsx:60 [ChevronDown]
+  - src/components/hero-triage-bar.tsx:263 [ChevronDown]
+  - src/components/language-selector.tsx:79 [ChevronDown]
+  - src/components/navbar.tsx:203 [ChevronDown]
+  - src/components/searchable-select.tsx:71 [ChevronDown]
+Prompt (copy this entire paragraph):
+Generate exactly ONE thin downward chevron. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+028. ChevronLeft
+Filename: chevron-left.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/portal-shell.tsx:646,654 [ChevronLeft]
+  - src/components/procedure-deck.tsx:310 [ChevronLeft]
+Prompt (copy this entire paragraph):
+Generate exactly ONE thin leftward chevron. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+029. ChevronRight
+Filename: chevron-right.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/procedure-deck.tsx:335 [ChevronRight]
+Prompt (copy this entire paragraph):
+Generate exactly ONE thin rightward chevron. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+030. ClipboardCheck
+Filename: clipboard-check.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/second-opinion/second-opinion-client.tsx:217,580,829 [ClipboardCheck]
+  - src/components/admin-overview.tsx:7 [ClipboardCheck]
+Prompt (copy this entire paragraph):
+Generate exactly ONE clipboard outline with a check incorporated into the paper area, no detached check badge. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+031. Clock
+Filename: clock.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/ops/copilot/copilot-client.tsx:159 [Clock]
+  - src/app/patient/cases/[id]/case-detail-client.tsx:1535 [Clock]
+  - src/app/treatments/[slug]/treatment-detail-client.tsx:274 [Clock]
+  - src/components/consultation-desk.tsx:471 [Clock]
+  - src/components/portal-shell.tsx:403 [ClockIcon]
+  - agent-ops/public/app.js [custom icon("clock")]
+  - src/components/consultation-room.tsx [inline waiting-room clock]
+Prompt (copy this entire paragraph):
+Generate exactly ONE analogue clock face with two hands and no numerals. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+032. Compass
+Filename: compass.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/not-found.tsx:20 [Compass]
+Prompt (copy this entire paragraph):
+Generate exactly ONE simple compass face with a single directional needle. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+033. Copy
+Filename: copy.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/treatments/[slug]/treatment-detail-client.tsx:616 [Copy]
+Prompt (copy this entire paragraph):
+Generate exactly ONE unified overlapping-page silhouette representing copy, not two separate document icons spaced apart. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+034. CopyCheck
+Filename: copy-check.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/compliance/compliance-client.tsx:264 [CopyCheck]
+  - src/app/ops/cases/cases-client.tsx:657 [CopyCheck]
+Prompt (copy this entire paragraph):
+Generate exactly ONE copy-confirmation glyph formed from an overlapping-page outline with one small check inside the front page, no floating badge. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+035. CreditCard
+Filename: credit-card.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/consultation-desk.tsx:496 [CreditCard]
+  - agent-ops/public/app.js [custom icon("finance")]
+Prompt (copy this entire paragraph):
+Generate exactly ONE payment-card outline with one horizontal magnetic-strip detail and one short chip detail, no currency symbol. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+036. DollarSign
+Filename: dollar-sign.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/cost-calculator-widget.tsx:98 [DollarSign]
+Prompt (copy this entire paragraph):
+Generate exactly ONE conventional dollar currency glyph, a single S-shaped stroke with its vertical bar. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+037. Download
+Filename: download.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/ops/cases/[id]/case-workspace-client.tsx:1036 [Download]
+  - src/app/patient/cases/[id]/case-detail-client.tsx:1228,1528 [Download]
+  - src/app/profile/profile-settings.tsx:247 [Download]
+  - src/components/opinion-brief-view.tsx:63 [Download]
+Prompt (copy this entire paragraph):
+Generate exactly ONE downward arrow terminating in a shallow download tray, composed as one unified glyph. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+038. Edit
+Filename: edit.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/provider/provider-client.tsx:711,1046 [Edit]
+Prompt (copy this entire paragraph):
+Generate exactly ONE simple edit pencil angled diagonally, no paper or enclosing square. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+039. ExternalLink
+Filename: external-link.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/ops/cases/[id]/case-workspace-client.tsx:915 [ExternalLink]
+  - src/app/patient/cases/[id]/case-detail-client.tsx:1573 [ExternalLink]
+  - src/app/provider/provider-client.tsx:936 [ExternalLink]
+  - src/components/ai-workspace.tsx:717 [ExternalLink]
+  - src/components/document-previews.tsx:100 [ExternalLink]
+  - src/components/notification-bell.tsx:252 [ExternalLink]
+  - src/components/partner-services-desk.tsx:98 [ExternalLink]
+  - src/components/public-partner-services.tsx:156 [ExternalLink]
+Prompt (copy this entire paragraph):
+Generate exactly ONE external-link glyph: an open square corner whose upper-right contour becomes a diagonal outward arrow, no separate mini icon. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+040. FileCheck
+Filename: file-check.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/ops/cases/[id]/case-workspace-client.tsx:910,1129 [FileCheck]
+  - src/app/patient/cases/[id]/case-detail-client.tsx:659 [FileCheck]
+  - src/app/provider/provider-client.tsx:565,931,1604 [FileCheck]
+Prompt (copy this entire paragraph):
+Generate exactly ONE folded-corner document with a check integrated in the page interior. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+041. FileCheck2
+Filename: file-check2.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/demo-role-switcher.tsx:55 [FileCheck2]
+Prompt (copy this entire paragraph):
+Generate exactly ONE folded-corner approved document with a check integrated in the page interior; use the exact same glyph as FileCheck. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+042. FileHeart
+Filename: file-heart.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/landing-service-nav.tsx:8,15 [FileHeart]
+Prompt (copy this entire paragraph):
+Generate exactly ONE folded-corner care document with a small heart-shaped cutout integrated inside the page, no heart attached outside. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+043. FileText
+Filename: file-text.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/doctor/[slug]/doctor-profile-client.tsx:123 [FileText]
+  - src/app/ops/cases/[id]/case-workspace-client.tsx:983 [FileText]
+  - src/app/ops/copilot/page.tsx:19 [FileText]
+  - src/app/page.tsx:291 [FileText]
+  - src/app/patient/cases/page.tsx:140,233 [FileText]
+  - src/app/patient/cases/[id]/case-detail-client.tsx:1198 [FileText]
+  - src/app/second-opinion/second-opinion-client.tsx:370,770,839 [FileText]
+  - src/app/treatments/[slug]/treatment-detail-client.tsx:194 [FileText]
+  - src/components/care-editorial.tsx:23 [FileText]
+  - src/components/consultation-desk.tsx:519 [FileText]
+  - src/components/document-previews.tsx:25,59,66 [FileText]
+  - src/components/landing-sections.tsx:33,210,423 [FileText]
+  - src/components/portal-shell.tsx:65,66,96,113,196,362,379 [FileText]
+  - src/components/report-picker.tsx:80 [FileText]
+  - agent-ops/public/app.js [custom icon("file")]
+Prompt (copy this entire paragraph):
+Generate exactly ONE folded-corner document with three short horizontal content strokes, no readable text. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+044. FolderHeart
+Filename: folder-heart.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/landing-sections.tsx:215 [FolderHeart]
+  - src/components/report-picker.tsx:132 [FolderHeart]
+  - src/components/report-vault.tsx:74 [FolderHeart]
+Prompt (copy this entire paragraph):
+Generate exactly ONE folder silhouette with a heart-shaped cutout integrated into the folder face, no detached heart. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+045. Globe2
+Filename: globe2.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/admin/admin-client.tsx:285 [Globe2]
+  - src/app/second-opinion/second-opinion-client.tsx:205 [Globe2]
+  - agent-ops/public/app.js [custom icon("source")]
+Prompt (copy this entire paragraph):
+Generate exactly ONE globe outline with a vertical meridian and horizontal equator, no pin or arrow. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+046. Handshake
+Filename: handshake.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/admin-overview.tsx:11 [Handshake]
+  - agent-ops/public/app.js [custom icon("partner")]
+Prompt (copy this entire paragraph):
+Generate exactly ONE unified handshake silhouette with minimal hand detail and no heart or circular badge. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+047. HeartHandshake
+Filename: heart-handshake.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/page.tsx:292 [HeartHandshake]
+  - src/app/second-opinion/second-opinion-client.tsx:424,844 [HeartHandshake]
+  - src/components/care-editorial.tsx:11,24 [HeartHandshake]
+  - src/components/landing-sections.tsx:67,131,433 [HeartHandshake]
+  - src/components/partner-page-content.tsx:13,46 [HeartHandshake]
+Prompt (copy this entire paragraph):
+Generate exactly ONE simple continuous heart outline representing ongoing support; use the heart alone without hands, handshake, person or medical cross. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+048. HeartPulse
+Filename: heart-pulse.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/medical-disclaimer/page.tsx:59 [HeartPulse]
+  - src/components/hero-quick-launch.tsx:27 [HeartPulse]
+  - src/components/landing-artwork.tsx:24 [HeartPulse]
+  - public/images/procedures/cardiac-bypass.webp
+Prompt (copy this entire paragraph):
+Generate exactly ONE heart outline with a short heartbeat line integrated inside it, no separate waveform or badge. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+049. HelpCircle
+Filename: help-circle.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/faq-accordion.tsx:54 [HelpCircle]
+Prompt (copy this entire paragraph):
+Generate exactly ONE help glyph formed by a circle with a single question mark inside. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+050. HipJoint
+Filename: hip-joint.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - public/images/procedures/hip-replacement.webp
+Prompt (copy this entire paragraph):
+Generate exactly ONE recognisable hip socket and upper femur as a single anatomical hip-joint glyph, no standing person or walking aid. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+051. History
+Filename: history.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/admin/admin-client.tsx:300 [History]
+Prompt (copy this entire paragraph):
+Generate exactly ONE history-clock silhouette with the outer contour turning into a small backward arrow, no second clock or separate arrow icon. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+052. Home
+Filename: home.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/error.tsx:60 [Home]
+  - src/app/not-found.tsx:133 [Home]
+Prompt (copy this entire paragraph):
+Generate exactly ONE house outline with a pitched roof and simple doorway. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+053. ImageOff
+Filename: image-off.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/document-previews.tsx:64 [ImageOff]
+Prompt (copy this entire paragraph):
+Generate exactly ONE disabled-image glyph: a rectangular picture outline crossed by one integrated diagonal stroke, no detached X badge. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+054. Kidney
+Filename: kidney.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - public/images/procedures/kidney-transplant.webp
+Prompt (copy this entire paragraph):
+Generate exactly ONE kidney outline with a minimal inner hilum curve, no second organ or medical cross. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+055. KneeJoint
+Filename: knee-joint.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - public/images/procedures/knee-replacement.webp
+Prompt (copy this entire paragraph):
+Generate exactly ONE recognisable knee-joint contour showing the meeting of femur and tibia, simple frontal/three-quarter outline, no surrounding circle. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+056. Languages
+Filename: languages.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/language-selector.tsx:75 [Languages]
+  - src/components/partner-page-content.tsx:12 [Languages]
+Prompt (copy this entire paragraph):
+Generate exactly ONE open-book glyph representing language choice, with two balanced page halves and no letters, flags or globe. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+057. Layers
+Filename: layers.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/admin/admin-client.tsx:290 [Layers]
+  - src/app/second-opinion/second-opinion-client.tsx:267 [Layers]
+Prompt (copy this entire paragraph):
+Generate exactly ONE unified layered-stack glyph with three close parallel sheet contours, not separate floating cards. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+058. LayoutDashboard
+Filename: layout-dashboard.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/profile/profile-settings.tsx:289 [LayoutDashboard]
+  - src/components/navbar.tsx:182 [LayoutDashboard]
+  - src/components/portal-shell.tsx:81,194,417 [LayoutDashboard]
+  - agent-ops/public/app.js [custom icon("grid")]
+Prompt (copy this entire paragraph):
+Generate exactly ONE dashboard glyph using four balanced cells within a compact square footprint, no surrounding browser frame. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+059. Liver
+Filename: liver.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - public/images/procedures/liver-transplant.webp
+Prompt (copy this entire paragraph):
+Generate exactly ONE simple liver outline with one restrained lobe division, no medical cross or enclosing circle. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+060. LoaderCircle
+Filename: loader-circle.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/login/login-form.tsx:139 [LoaderCircle]
+  - src/components/hero-triage-bar.tsx:338 [LoaderCircle]
+Prompt (copy this entire paragraph):
+Generate exactly ONE incomplete circular loading ring with one clear gap; static art only, no motion blur. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+061. Lock
+Filename: lock.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/demo-role-switcher.tsx:79 [Lock]
+Prompt (copy this entire paragraph):
+Generate exactly ONE closed padlock with a simple curved shackle. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+062. LogOut
+Filename: log-out.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/profile/profile-settings.tsx:145 [LogOut]
+  - src/components/navbar.tsx:276 [LogOut]
+  - src/components/portal-shell.tsx:530 [LogOut]
+Prompt (copy this entire paragraph):
+Generate exactly ONE exit glyph with an open doorway contour and a right-pointing arrow crossing the opening, one integrated symbol. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+063. Mail
+Filename: mail.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/consultation-desk.tsx:455 [Mail]
+Prompt (copy this entire paragraph):
+Generate exactly ONE closed envelope with a clean folded flap. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+064. MapPin
+Filename: map-pin.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/patient/cases/[id]/case-detail-client.tsx:943 [MapPin]
+  - src/components/hero-triage-bar.tsx:259 [MapPin]
+  - src/components/landing-service-nav.tsx:11 [MapPin]
+  - src/components/regional-preferences.tsx:125 [MapPin]
+Prompt (copy this entire paragraph):
+Generate exactly ONE map-location pin with one circular opening. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+065. Menu
+Filename: menu.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/navbar.tsx:301 [Menu]
+  - src/components/portal-shell.tsx:486 [Menu]
+Prompt (copy this entire paragraph):
+Generate exactly ONE menu glyph made of three equal horizontal strokes. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+066. MessageCircle
+Filename: message-circle.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/ops/cases/[id]/case-workspace-client.tsx:774,1766,1885 [MessageCircle]
+Prompt (copy this entire paragraph):
+Generate exactly ONE rounded speech-bubble outline with a short tail, empty interior. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+067. MessageSquare
+Filename: message-square.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/patient/cases/[id]/case-detail-client.tsx:1706 [Star]
+  - src/components/consultation-room.tsx:586 [MessageSquare]
+  - agent-ops/public/app.js [custom icon("chat")]
+Prompt (copy this entire paragraph):
+Generate exactly ONE softly squared speech-bubble outline with a short tail, empty interior. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+068. MessagesSquare
+Filename: messages-square.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/second-opinion/second-opinion-client.tsx:272 [MessagesSquare]
+  - src/components/landing-sections.tsx:212,428 [MessagesSquare]
+  - src/components/landing-service-nav.tsx:9 [MessagesSquare]
+  - src/components/partner-page-content.tsx:42 [MessagesSquare]
+  - src/components/partner-services-desk.tsx:122 [MessagesSquare]
+Prompt (copy this entire paragraph):
+Generate exactly ONE unified conversation glyph made from closely overlapping speech contours, no independent separated bubbles. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+069. Mic
+Filename: mic.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/consultation-room.tsx:563 [Mic]
+  - src/components/hero-triage-bar.tsx:192 [Mic]
+  - src/components/voice-search-dialog.tsx:190 [Mic]
+Prompt (copy this entire paragraph):
+Generate exactly ONE upright microphone capsule with a simple stand. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+070. MicOff
+Filename: mic-off.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/consultation-room.tsx:563 [MicOff]
+Prompt (copy this entire paragraph):
+Generate exactly ONE microphone silhouette crossed by one integrated diagonal mute stroke, no detached cross. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+071. MonitorUp
+Filename: monitor-up.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/consultation-room.tsx:579 [MonitorUp]
+Prompt (copy this entire paragraph):
+Generate exactly ONE screen-sharing glyph with an upward arrow integrated into the centre of a monitor outline, no second display. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+072. PanelLeftClose
+Filename: panel-left-close.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/ai-workspace.tsx:540 [PanelLeftClose]
+  - src/components/portal-shell.tsx:575 [PanelLeftClose]
+  - agent-ops/public/app.js [custom icon("collapse")]
+Prompt (copy this entire paragraph):
+Generate exactly ONE split-panel rectangle with a narrow left sidebar and a leftward chevron inside the main area, one unified control glyph. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+073. PanelLeftOpen
+Filename: panel-left-open.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/ai-workspace.tsx:538 [PanelLeftOpen]
+  - src/components/portal-shell.tsx:573 [PanelLeftOpen]
+Prompt (copy this entire paragraph):
+Generate exactly ONE split-panel rectangle with a narrow left sidebar and a rightward chevron inside the main area, one unified control glyph. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+074. Paperclip
+Filename: paperclip.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/ai-workspace.tsx:900,908 [Paperclip]
+Prompt (copy this entire paragraph):
+Generate exactly ONE simple paperclip contour. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+075. Pencil
+Filename: pencil.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/ai-workspace.tsx:507 [Pencil]
+  - src/components/report-vault.tsx:163 [Pencil]
+  - agent-ops/public/app.js [custom icon("pen")]
+Prompt (copy this entire paragraph):
+Generate exactly ONE simple diagonal pencil with a recognisable nib, no accompanying paper. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+076. PersonStanding
+Filename: person-standing.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/landing-artwork.tsx:25 [PersonStanding]
+Prompt (copy this entire paragraph):
+Generate exactly ONE standing-person outline with a circular head and clear arms and legs, no surrounding ring. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+077. Phone
+Filename: phone.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/patient/cases/[id]/case-detail-client.tsx:862 [Phone]
+  - src/components/consultation-desk.tsx:461 [Phone]
+Prompt (copy this entire paragraph):
+Generate exactly ONE telephone handset tilted diagonally, no signal waves. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+078. PhoneCall
+Filename: phone-call.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/city/[slug]/city-client.tsx:321 [PhoneCall]
+  - src/app/error.tsx:68 [PhoneCall]
+  - src/app/not-found.tsx:148 [PhoneCall]
+  - src/app/ops/cases/page.tsx:48 [PhoneCall]
+  - src/app/ops/copilot/copilot-client.tsx:96 [PhoneCall]
+  - src/app/treatments/[slug]/treatment-detail-client.tsx:634,647 [PhoneCall]
+  - src/components/portal-shell.tsx:59,70,100,102,117,200,202,265,367 [PhoneCall]
+Prompt (copy this entire paragraph):
+Generate exactly ONE telephone handset with two short signal strokes integrated near its upper end, no detached phone or speech bubble. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+079. PhoneOff
+Filename: phone-off.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/consultation-room.tsx:602 [PhoneOff]
+Prompt (copy this entire paragraph):
+Generate exactly ONE telephone handset crossed by one integrated diagonal disconnect stroke. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+080. Plane
+Filename: plane.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/ops/cases/[id]/case-workspace-client.tsx:930 [Plane]
+  - src/app/page.tsx:290 [PlaneIcon]
+  - src/app/patient/cases/page.tsx:217 [Plane]
+  - src/components/admin-overview.tsx:9 [Plane]
+  - src/components/landing-sections.tsx:50,438 [Plane]
+  - src/components/partner-page-content.tsx:9 [Plane]
+  - src/components/portal-shell.tsx:72,86,120 [Plane]
+Prompt (copy this entire paragraph):
+Generate exactly ONE aeroplane silhouette viewed from above, no globe, route, ticket or cloud. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+081. Plus
+Filename: plus.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/admin/admin-client.tsx:391 [Plus]
+  - src/app/city/[slug]/city-client.tsx:287,309 [Sparkles]
+  - src/app/ops/cases/[id]/case-workspace-client.tsx:752,1071,1164 [Plus]
+  - src/app/ops/cases/[id]/case-workspace-client.tsx:808,1351,1369 [Sparkles]
+  - src/app/patient/cases/page.tsx:104,249 [Sparkles]
+  - src/app/patient/cases/[id]/case-detail-client.tsx:668,1133,1255,1485 [Sparkles]
+  - src/app/provider/provider-client.tsx:1206,1424,1441 [Sparkles]
+  - src/app/provider/provider-client.tsx:609,804,953 [Plus]
+  - src/app/treatments/[slug]/treatment-detail-client.tsx:160,580 [Sparkles]
+  - src/components/ai-workspace.tsx:550,702 [Plus]
+  - src/components/cost-calculator-widget.tsx:189 [Sparkles]
+  - src/components/hero-quick-launch.tsx:79 [Sparkles]
+  - src/components/home-card-actions.tsx:106 [Plus]
+  - src/components/landing-sections.tsx:537 [Plus]
+  - src/components/partner-services-desk.tsx:156 [Plus]
+  - src/components/report-vault.tsx:107 [Plus]
+Prompt (copy this entire paragraph):
+Generate exactly ONE plus sign with equal-length horizontal and vertical strokes. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+082. Printer
+Filename: printer.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/lib/consultation-receipt.ts [inline SVG print button]
+Prompt (copy this entire paragraph):
+Generate exactly ONE simple printer outline with a page-feed slot and a short sheet edge, no PDF badge or text. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+083. RefreshCw
+Filename: refresh-cw.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/error.tsx:52 [RefreshCw]
+  - src/app/ops/cases/[id]/case-workspace-client.tsx:806,1146 [RefreshCw]
+  - src/app/ops/copilot/copilot-client.tsx:136 [RefreshCw]
+Prompt (copy this entire paragraph):
+Generate exactly ONE circular refresh glyph whose contour forms a clockwise arrow, no central object. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+084. Ribbon
+Filename: ribbon.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/landing-artwork.tsx:26 [Ribbon]
+  - public/images/procedures/cancer-treatment.webp
+Prompt (copy this entire paragraph):
+Generate exactly ONE folded awareness ribbon silhouette, no heart, text or shield. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+085. Scale
+Filename: scale.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/doctor/[slug]/doctor-profile-client.tsx:136 [Scale]
+  - src/app/hospital/[slug]/hospital-profile-client.tsx:157 [Scale]
+  - src/app/ops/cases/[id]/case-workspace-client.tsx:1151,2112 [Scale]
+  - src/components/portal-shell.tsx:76,106,129,150,220,372 [Scale]
+Prompt (copy this entire paragraph):
+Generate exactly ONE balanced weighing-scale glyph with a central stem and two symmetrical pans, no gavel or currency. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+086. Search
+Filename: search.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/admin/admin-client.tsx:648 [Search]
+  - src/app/not-found.tsx:109 [Search]
+  - src/app/second-opinion/second-opinion-client.tsx:262,277,710,849 [Search]
+  - src/components/consultation-desk.tsx:360 [Search]
+  - src/components/hero-triage-bar.tsx:119 [Search]
+  - src/components/report-vault.tsx:86 [Search]
+  - src/components/searchable-select.tsx:84 [Search]
+Prompt (copy this entire paragraph):
+Generate exactly ONE magnifying-glass outline with a clean diagonal handle. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+087. Send
+Filename: send.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/doctor/[slug]/doctor-profile-client.tsx:227 [Send]
+  - src/app/hospital/[slug]/hospital-profile-client.tsx:249 [Send]
+  - src/app/ops/cases/[id]/case-workspace-client.tsx:743,1340,2083 [Send]
+  - src/app/patient/cases/[id]/case-detail-client.tsx:1791,1899 [Send]
+  - src/app/provider/provider-client.tsx:520,837,1390 [Send]
+  - src/components/hero-estimate-card.tsx:310 [Send]
+  - agent-ops/public/app.js [custom icon("send")]
+Prompt (copy this entire paragraph):
+Generate exactly ONE paper aeroplane outline pointing upper right, no motion trail. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+088. Settings
+Filename: settings.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/portal-shell.tsx:189 [Settings]
+Prompt (copy this entire paragraph):
+Generate exactly ONE simple settings cog with a single circular opening and evenly spaced teeth. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+089. ShieldAlert
+Filename: shield-alert.png
+Colour: #B45309
+Warning-text colour from the current semantic tokens. A separate #DC2626 error variant may be needed; never combine both colours in one glyph.
+Used in:
+  - src/components/hero-quick-launch.tsx:43 [ShieldAlert]
+Prompt (copy this entire paragraph):
+Generate exactly ONE shield silhouette with an internal exclamation, no detached alert badge. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #B45309; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+090. ShieldCheck
+Filename: shield-check.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/compliance/compliance-client.tsx:257,265 [ShieldCheck]
+  - src/app/patient/cases/[id]/case-detail-client.tsx:1842 [ShieldCheck]
+  - src/app/profile/profile-settings.tsx:207 [ShieldCheck]
+  - src/app/second-opinion/second-opinion-client.tsx:199,834 [ShieldCheck]
+  - src/app/treatments/[slug]/treatment-detail-client.tsx:223 [ShieldCheck]
+  - src/components/admin-overview.tsx:8 [ShieldCheck]
+  - src/components/care-editorial.tsx:22 [ShieldCheck]
+  - src/components/cost-calculator-widget.tsx:224 [ShieldCheck]
+  - src/components/demo-role-switcher.tsx:47 [ShieldCheck]
+  - src/components/landing-sections.tsx:418 [ShieldCheck]
+  - src/components/landing-service-nav.tsx:14 [ShieldCheck]
+  - src/components/partner-page-content.tsx:40,73 [ShieldCheck]
+  - src/components/portal-shell.tsx:145,203,389,394,408,442 [ShieldCheck]
+  - src/components/report-vault.tsx:134 [ShieldCheck]
+Prompt (copy this entire paragraph):
+Generate exactly ONE shield silhouette with a check integrated into its interior, no detached check badge. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+091. ShieldPlus
+Filename: shield-plus.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/landing-artwork.tsx:27 [ShieldPlus]
+Prompt (copy this entire paragraph):
+Generate exactly ONE medical-shield silhouette with a plus-shaped cutout inside, no detached cross badge. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+092. Spine
+Filename: spine.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - public/images/procedures/spine-surgery.webp
+Prompt (copy this entire paragraph):
+Generate exactly ONE simplified vertical spine contour with a few clear vertebral divisions, no full skeleton or person. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+093. Square
+Filename: square.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/ai-workspace.tsx:938 [Square]
+Prompt (copy this entire paragraph):
+Generate exactly ONE compact rounded-square stop glyph; outline only, no background tile. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+094. Star
+Filename: star.png
+Colour: #E5A100
+Actual rating-star yellow from globals.css. Generate only one OUTLINE star; the filled mate is a separate prompt below. The UI repeats and clips it to express fractional ratings.
+Used in:
+  - src/components/provider-rating.tsx:19 [Star]
+Prompt (copy this entire paragraph):
+Generate exactly ONE symmetrical five-point rating star, outline only, no sparkles or additional stars. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #E5A100; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+095. Stethoscope
+Filename: stethoscope.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/not-found.tsx:65 [Stethoscope]
+  - src/app/provider/provider-client.tsx:534,1071 [Stethoscope]
+  - src/app/second-opinion/second-opinion-client.tsx:202,469 [Stethoscope]
+  - src/components/hero-quick-launch.tsx:49 [Stethoscope]
+  - src/components/landing-service-nav.tsx:10 [Stethoscope]
+Prompt (copy this entire paragraph):
+Generate exactly ONE stethoscope silhouette with a simple chestpiece and curved tube, no heart or medical cross. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+096. Tag
+Filename: tag.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/partner-page-content.tsx:41 [Tag]
+  - src/components/partner-services-desk.tsx:117 [Tag]
+  - src/components/public-partner-services.tsx:108 [Tag]
+Prompt (copy this entire paragraph):
+Generate exactly ONE price-tag outline with a small punched hole, no text or currency. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+097. Trash2
+Filename: trash2.png
+Colour: #DC2626
+Error/danger colour from the current semantic tokens. For neutral inactive states use a separate #64748B variant.
+Used in:
+  - src/components/ai-workspace.tsx:514 [Trash2]
+  - src/components/report-vault.tsx:170 [Trash2]
+Prompt (copy this entire paragraph):
+Generate exactly ONE waste-bin outline with its lid and two straight internal grooves. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #DC2626; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+098. TrendingUp
+Filename: trending-up.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/compliance/compliance-client.tsx:262 [TrendingUp]
+Prompt (copy this entire paragraph):
+Generate exactly ONE rising trend-arrow glyph with two clean bends, no axes, bars or chart panel. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+099. Truck
+Filename: truck.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/ops/cases/[id]/case-workspace-client.tsx:762,1260 [Truck]
+  - src/components/demo-role-switcher.tsx:71 [Truck]
+  - src/components/portal-shell.tsx:103,171,204,435 [Truck]
+Prompt (copy this entire paragraph):
+Generate exactly ONE delivery-truck side outline with a single cargo body and two wheels, no parcel beside it. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+100. Upload
+Filename: upload.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/ops/cases/[id]/case-workspace-client.tsx:1001 [Upload]
+  - src/components/hero-estimate-card.tsx:332 [Upload]
+Prompt (copy this entire paragraph):
+Generate exactly ONE upward arrow rising from a shallow upload tray, composed as one unified glyph. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+101. User
+Filename: user.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/patient/cases/[id]/case-detail-client.tsx:842,1803,1838 [User]
+  - src/components/demo-role-switcher.tsx:31 [User]
+Prompt (copy this entire paragraph):
+Generate exactly ONE head-and-shoulders profile silhouette, no circular enclosure or badge. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+102. UserCheck
+Filename: user-check.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/provider/provider-client.tsx:630 [UserCheck]
+Prompt (copy this entire paragraph):
+Generate exactly ONE approved-profile glyph: a single head-and-shoulders silhouette with a check-shaped cutout integrated into the shoulder area, no detached person/check pair. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+103. UserCircle
+Filename: user-circle.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/portal-shell.tsx:526,609 [UserCircle]
+Prompt (copy this entire paragraph):
+Generate exactly ONE account-avatar glyph with a single head-and-shoulders contour within its circular boundary. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+104. UserRound
+Filename: user-round.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/ai-workspace.tsx:604 [UserRound]
+  - src/components/consultation-desk.tsx:420 [UserRound]
+Prompt (copy this entire paragraph):
+Generate exactly ONE head-and-shoulders profile silhouette with gently rounded shoulders; reuse User rather than creating a near-duplicate. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+105. Users
+Filename: users.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/admin/admin-client.tsx:295 [Users]
+  - src/app/patient/cases/[id]/case-detail-client.tsx:678,2008 [Users]
+  - src/app/profile/profile-settings.tsx:314 [Users]
+  - src/components/admin-overview.tsx:10 [Users]
+  - src/components/consultation-room.tsx:593 [Users]
+  - src/components/demo-role-switcher.tsx:39 [Users]
+  - src/components/portal-shell.tsx:89,105,119,140,155,210,216,225,384,426 [Users]
+Prompt (copy this entire paragraph):
+Generate exactly ONE unified team silhouette with joined shoulder contours, recognisable as a group symbol rather than separated avatar icons. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+106. UserSquare2
+Filename: user-square2.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/ops/cases/[id]/case-workspace-client.tsx:708 [UserSquare2]
+  - src/app/ops/copilot/copilot-client.tsx:232 [UserSquare2]
+Prompt (copy this entire paragraph):
+Generate exactly ONE identification portrait glyph with a single head-and-shoulders contour within a softly squared boundary. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+107. Video
+Filename: video.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/doctor/[slug]/doctor-profile-client.tsx:107 [Video]
+  - src/app/provider/provider-client.tsx:551 [Video]
+  - src/app/second-opinion/second-opinion-client.tsx:397,420,789 [Video]
+  - src/components/consultation-desk.tsx:637 [Video]
+  - src/components/consultation-room.tsx:572 [Video]
+  - src/components/landing-sections.tsx:443 [Video]
+  - src/components/landing-service-nav.tsx:12 [Video]
+  - src/components/public-cards.tsx:71,228 [Video]
+Prompt (copy this entire paragraph):
+Generate exactly ONE video-camera outline with a small lens projection, no play button or person. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+108. VideoOff
+Filename: video-off.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/components/consultation-room.tsx:572 [VideoOff]
+Prompt (copy this entire paragraph):
+Generate exactly ONE video-camera silhouette crossed by an integrated diagonal disable stroke, no detached X. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+109. X
+Filename: x.png
+Colour: #0B5C4C
+Primary forest green. Context variants may be produced separately in #0B1F3A (primary ink), #475569 (secondary), #64748B (muted), or #FFFFFF (on a solid green button). Do not mix these colours in one export.
+Used in:
+  - src/app/admin/admin-client.tsx:717 [X]
+  - src/app/compare/compare-client.tsx:190 [X]
+  - src/app/doctor/[slug]/doctor-profile-client.tsx:171 [X]
+  - src/app/hospital/[slug]/hospital-profile-client.tsx:192,276 [X]
+  - src/app/ops/cases/cases-client.tsx:669 [X]
+  - src/app/ops/cases/[id]/case-workspace-client.tsx:1431,1539,1670,1785,1924,2128 [X]
+  - src/app/patient/cases/[id]/case-detail-client.tsx:1273,2017 [X]
+  - src/app/provider/provider-client.tsx:1083,1309,1406,1616,1699 [X]
+  - src/components/ai-workspace.tsx:854 [X]
+  - src/components/compare-tray.tsx:54 [X]
+  - src/components/editorial-dialog.tsx:154 [X]
+  - src/components/feedback.tsx:210 [X]
+  - src/components/floating-ai-launcher.tsx:171 [X]
+  - src/components/navbar.tsx:299 [X]
+  - src/components/portal-shell.tsx:486 [X]
+  - src/components/regional-preferences.tsx:123 [X]
+  - src/components/voice-search-dialog.tsx:165 [X]
+Prompt (copy this entire paragraph):
+Generate exactly ONE close glyph formed from two equal crossing diagonal strokes. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #0B5C4C; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+110. XCircle
+Filename: xcircle.png
+Colour: #DC2626
+Error/danger colour from the current semantic tokens. For neutral inactive states use a separate #64748B variant.
+Used in:
+  - src/app/treatments/[slug]/treatment-detail-client.tsx:253 [XCircle]
+Prompt (copy this entire paragraph):
+Generate exactly ONE circular cancellation glyph with an integrated internal X. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #DC2626; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Outline construction, no solid backing shape. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+
+111. StarFilled — fractional-rating companion asset
+Filename: star-filled.png
+Colour: #E5A100
+Used in: src/components/provider-rating.tsx; render five instances and clip each fill in CSS. Do NOT generate a row of five stars or a half-star baked into this asset.
+Prompt:
+Generate exactly ONE symmetrical five-point rating star. Minimal, evident interface glyph in the quiet monoline UI language of the attached ChatGPT/Codex screenshot, drawn originally for MedBridge; do not draw the ChatGPT/OpenAI logo. Square 1:1 canvas, 512 x 512 px, true transparent alpha background. Use only #E5A100; antialiased edge pixels may vary in alpha, never hue. Consistent 1.35-unit stroke on a 24-unit design grid (28.8 px at 512 px), rounded line caps and joins, centred with 64 px optical safe margins. Fill the single star silhouette uniformly; keep the same outer geometry as its outline mate. Exactly one unified glyph: no companion icon, floating badge, secondary emblem, icon sheet, scene, words, letters, watermark, shadow, gradient, glow, 3D, coloured tile, rounded-square background, or decorative ring. An enclosure is allowed only when intrinsic to the named glyph. Preserve a simple readable silhouette at 16-24 px. Deliver one transparent PNG, not a checkerboard image.
+Generate a separate empty-star.png in #D5DCE2 only if a filled empty-state silhouette is needed. Same geometry and transparency.
+
+REUSE / DEDUPLICATION
+- FileCheck2 can reuse FileCheck. UserRound can reuse User. Agent paths mapped above reuse their corresponding glyphs.
+- Inline plus, minus, ×, chevrons and arrows used in labels can reuse Plus, X, ChevronLeft/Right/Down, ArrowLeft/Right/UpRight, rather than generating near-identical duplicates. Ordinary punctuation and bullet text are not image assets.
+- Layers/Users/MessagesSquare describe a SINGLE conventional unified glyph, not a layout of several independent icons. Reject an export that looks like two unrelated symbols placed together.
+
+BRAND LOGOS AND NON-ICON VISUALS — KEEP SEPARATE
+- public/medbridge-logo.webp and agent-ops/public/assets/medbridge-logo.webp are MedBridge identity artwork: retain the supplied official logo, not a ChatGPT-style redesign.
+- public/images/whatsapp.webp is the supplied WhatsApp logo: retain it and its official colour; do not recreate, recolour or turn it into a generic chat icon.
+- Currency flag WebPs under public/images/flags/ and travel-provider logos remain their own assets; do not monoline-redesign flags or third-party trademarks.
+- AssistantMark has a generic replacement brief above. The existing public/images/chatbot.webp illustration is a separate supplied asset, not proof of a required multi-symbol icon.
+- Destination skyline SVGs and hospital photo-fallback architecture in landing-artwork.tsx and smart-image.tsx are large visual illustrations, NOT interface icons. Preserve them as illustrations; the fallback hospital control itself is covered by Building2.
+- Eight current procedure images are covered by KneeJoint, HipJoint, HeartPulse, Ribbon, Liver, Kidney, Spine and Baby. Their new generation must contain the organ/symbol alone, with NO baked-in circle, tile, second organ, cross badge or halo. The code's fallback glyph map is also listed separately above.
+
+SOURCE AUDIT LIMITS
+This is a source-level audit of the current workspace, not a screenshot crawl. Unused Lucide imports are omitted. Existing source components may be retained for legacy/alternate flows; they are included when referenced in code. Third-party libraries such as the video-room UI can render their own runtime controls; their internal icon packs are not vendored into src and are outside this inventory. Native browser controls (date-picker arrows, select indicators) are browser UI rather than project assets.

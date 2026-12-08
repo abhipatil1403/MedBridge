@@ -23,15 +23,24 @@
 .care-copy { max-width: 65ch; margin: 24px 0; font-size: 16px; line-height: 1.8; color: #475569; }
 .care-contact-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .care-whatsapp-button,.care-whatsapp-link { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; color: #0b5c4c; font-size: 14px; font-weight: 500; text-decoration: none; }
-.care-whatsapp-button { background: #edf5ef; border: 1px solid #c9ded0; border-radius: 999px; padding: 12px 20px; }
-.care-whatsapp-button:hover { background: #e2efe6; }
+.care-whatsapp-button { background: #25d366; color: #082a19; border: 1px solid #25d366; border-radius: 12px; padding: 12px 20px; gap: 10px; font-weight: 500; white-space: nowrap; transition: background-color .3s, border-color .3s; }
+.care-whatsapp-button img { width: 26px; height: 26px; object-fit: contain; flex-shrink: 0; }
+.care-whatsapp-button:hover { background: #20c35d; border-color: #20c35d; }
+.care-whatsapp-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 160px; padding: 16px 12px; border-radius: 14px 0 0 14px; background: #0b5c4c; color: #fff; box-shadow: 0 4px 16px #0b5c4c16; font-size: 14px; font-weight: 500; text-decoration: none; transition: background-color .3s; }
+.care-whatsapp-tab > span { writing-mode: vertical-rl; }
+.care-whatsapp-tab img { width: 28px; height: 28px; object-fit: contain; flex-shrink: 0; }
+.care-whatsapp-tab:hover { background: #084c3e; }
+@media (max-width: 1100px) {
+  .care-whatsapp-tab { flex-direction: row; min-height: 44px; padding: 10px 14px; font-size: 12px; }
+  .care-whatsapp-tab > span { writing-mode: horizontal-tb; }
+  .care-whatsapp-tab img { width: 23px; height: 23px; }
+}
+.care-whatsapp-button:focus-visible,.care-whatsapp-tab:focus-visible { outline: 2px solid #0b5c4c; outline-offset: 3px; }
 .care-whatsapp-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 .care-enquiry-rail { position: fixed; inset-inline-end: 0; top: 46%; z-index: 35; display: flex; align-items: flex-end; flex-direction: column; gap: 8px; }
-.care-enquiry-rail > .landing-button { writing-mode: vertical-rl; gap: 8px; border-radius: 14px 0 0 14px; padding: 18px 13px; min-height: 130px; box-shadow: 0 4px 16px #0b5c4c16; }
 .care-enquiry-rail .care-whatsapp-link { background: #fff; border: 1px solid #dce6df; border-radius: 14px 0 0 14px; padding: 12px; font-size: 0; }
 .care-enquiry-rail .care-whatsapp-link svg:last-child { display: none; }
 .care-enquiry-rail .care-whatsapp-link::after { content: "WhatsApp"; font-size: 11px; }
-.care-enquiry-rail .landing-button svg { flex-shrink: 0; }
 .care-contact-panel { display: flex; align-items: center; justify-content: space-between; gap: 32px; border: 1px solid #dce6df; border-radius: 24px; background: #f5f8f6; padding: 32px; }
 .care-contact-panel > div:first-child { max-width: 620px; }
 .care-contact-panel p:last-child { color: #475569; line-height: 1.8; margin-top: 12px; }
@@ -1530,7 +1539,7 @@ input[type="file"]::file-selector-button {
   line-height: 1.6;
   color: #64746d;
   margin-top: 12px;
-  max-width: 800px;
+  max-width: 100%;
 }
 .workspace-heading-actions {
   display: flex;
@@ -2017,7 +2026,7 @@ html {
   font-size: 13px;
   line-height: 1.8;
   color: #7a897f;
-  max-width: 900px;
+  max-width: none;
 }
 .landing-plan-scope > div {
   display: flex;
@@ -2217,7 +2226,7 @@ html {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  margin-top: 25px;
+  margin-top: 16px;
   color: #6b7f72;
 }
 .landing-consult-note > svg {
@@ -2225,9 +2234,12 @@ html {
   margin-top: 3px;
 }
 .landing-consult-note p {
-  max-width: 800px;
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
   font-size: 13px;
-  line-height: 1.8;
+  line-height: 1.65;
 }
 .landing-procedures-grid {
   display: grid;
@@ -5531,7 +5543,7 @@ body:has([data-compare-tray]) .feedback-stack { bottom:156px; }
 .journey-card-details li > span { font-size:10px; font-weight:500; color:#8b9b90; line-height:1.8; padding-top:2px; }
 .journey-card-details li p { font-size:12px; line-height:1.8; color:#536a5b; }
 .journey-workspace-link { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:20px; font-size:12px; font-weight:600; color:#285641; }
-.journey-disclosure { text-align:center; max-width:820px; margin:18px auto 0; color:#a3b8bd; font-size:12px; line-height:1.8; }
+.journey-disclosure { text-align:center; max-width:100%; margin:18px auto 0; color:#a3b8bd; font-size:12px; line-height:1.65; }
 @media(max-width:1000px) { .journey-card { padding:22px; } .journey-deck { padding-inline:8px; } .journey-card h3 { font-size:22px; } }
 @media(max-width:760px) { .specialist-directory-row { grid-template-columns:64px minmax(0,1fr); gap:16px; } .specialist-booking-panel { grid-column:2; } .journey-deck { grid-template-columns:minmax(0,1fr); gap:18px; padding:28px 4px 12px; min-height:0; max-width:460px; } .journey-card,.journey-card.is-active { transform:none; } .journey-card.is-active { box-shadow:0 12px 30px #00000025; } .journey-section-heading h2 { font-size:32px; } }
 @media(max-width:440px) { .specialist-booking-panel { grid-column:1/-1; } }

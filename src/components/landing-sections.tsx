@@ -22,6 +22,9 @@ import {
   type CatalogueCost,
 } from "@/data/landing-page";
 import type { Doctor } from "@/types/database";
+import gridStyles from "./procedure-grid.module.css";
+import journeyStyles from "./journey-plans.module.css";
+import { SmartMedicalImage } from "./smart-image";
 export function CareJourneyPlans() {
   const stages = [
     {
@@ -60,7 +63,7 @@ export function CareJourneyPlans() {
     },
     {
       title: "Recover",
-      when: "After you return home · lifetime",
+      when: "After you return home",
       icon: HeartHandshake,
       intro: "Your trip ends. Your connection to care continues.",
       features: [
@@ -79,7 +82,7 @@ export function CareJourneyPlans() {
   ];
   return (
     <section
-      className="landing-section"
+      className={`landing-section ${journeyStyles.section}`}
       id="care-plans"
       aria-labelledby="plans-heading"
     >
@@ -103,7 +106,7 @@ export function CareJourneyPlans() {
             />
           </p>
         </div>
-        <div className="landing-plans-grid">
+        <div className={`landing-plans-grid ${journeyStyles.grid}`}>
           {stages.map(
             ({
               title,
@@ -118,20 +121,20 @@ export function CareJourneyPlans() {
                 key={title}
                 data-plan={title.toLowerCase()}
                 className={
-                  "landing-plan " + (highlight ? "landing-plan-highlight" : "")
+                  `landing-plan ${journeyStyles.card} ${highlight ? journeyStyles.recover : ""}`
                 }
               >
                 <div className="landing-plan-topline">
                   <span className="landing-phase-icon"><Icon size={25} strokeWidth={1.4} /></span>
-                  <span className="landing-phase-number" aria-hidden="true">0{index + 1}</span>
+                  {highlight ? (
+                    <span className={journeyStyles.badge}>
+                      <HeartHandshake size={15} strokeWidth={1.35} aria-hidden="true" />
+                      <TranslatedText text="Lifetime recovery" />
+                    </span>
+                  ) : <span className="landing-phase-number" aria-hidden="true">0{index + 1}</span>}
                 </div>
                 <div className="landing-plan-caption">
                   <p className="landing-plan-when"><TranslatedText text={when} /></p>
-                  {highlight && (
-                    <span className="landing-lifetime-badge">
-                      <TranslatedText text={"Lifetime recovery"} />
-                    </span>
-                  )}
                 </div>
                 <h3>
                   <TranslatedText text={title || ""} />{" "}
@@ -149,7 +152,7 @@ export function CareJourneyPlans() {
                     </li>
                   ))}
                 </ul>
-                <div className="mt-auto pt-7">{action}</div>
+                <div className={journeyStyles.actions}>{action}</div>
               </article>
             ),
           )}
@@ -329,36 +332,39 @@ export function ProceduresSection({
             <TranslatedText text={"Explore all procedures"} />
           </Link>
         </div>
-        <div className="landing-procedures-grid">
+        <div className={gridStyles.grid}>
           {procedureHighlights(costs)
             .filter((p) => !activeSlugs || activeSlugs.includes(p.slug))
             .map((p) => (
               <Link
                 key={p.slug}
                 href={p.href}
-                className="landing-procedure-card"
-                  data-procedure-link
+                className={`landing-procedure-card ${gridStyles.card}`}
+                data-procedure-link
                 data-tone={p.tone}
               >
-                <div className="landing-procedure-topline">
-                  <span className="landing-procedure-category"><TranslatedText text={p.category} /></span>
-                  <ArrowUpRight size={19} aria-hidden="true" />
+                <div className={gridStyles.heading}>
+                  <div className={gridStyles.logo}>
+                    <ProcedureArtwork slug={p.slug} icon={p.icon} size={80} />
+                  </div>
+                  <div className={gridStyles.identity}>
+                    <span className={gridStyles.category}><TranslatedText text={p.category} /></span>
+                    <h3><TranslatedText text={p.name || ""} /></h3>
+                  </div>
                 </div>
-                <ProcedureArtwork slug={p.slug} icon={p.icon} />
-                <h3>
-                  <TranslatedText text={p.name || ""} />{" "}
-                </h3>
-                <p>
+                <div className={gridStyles.footer}>
+                <p className={gridStyles.estimate}>
                   {p.fromUsd != null ? (
                     <>
                       <TranslatedText text={"Estimates from"} />{" "}
                       <PriceDisplay amountUsd={p.fromUsd} size="sm" />
                     </>
                   ) : (
-                    "Request an estimate"
+                    <TranslatedText text="Request an estimate" />
                   )}
                 </p>
-                <span className="landing-procedure-action"><TranslatedText text="Explore options" /> <span aria-hidden="true">→</span></span>
+                <span className={gridStyles.action}><TranslatedText text="Explore options" /><ArrowUpRight size={16} aria-hidden="true" /></span>
+                </div>
               </Link>
             ))}
         </div>
@@ -381,19 +387,31 @@ export function CarePromises() {
       aria-labelledby="promises-heading"
     >
       <div className="container-custom">
+        <div className="grid items-center gap-8 mb-10 lg:grid-cols-2 lg:gap-12">
+        <div>
         <p className="landing-eyebrow">
           <TranslatedText text={"Why MedBridge"} />
         </p>
-        <h2 id="promises-heading" className="landing-title mb-9">
+        <h2 id="promises-heading" className="landing-title mb-6">
           <TranslatedText text={"Your care journey, connected."} />
           <br />
           <TranslatedText text={"Your choices, always yours."} />
         </h2>
-        <p className="mb-8 max-w-3xl text-base leading-7 text-slate-500">
+        <p className="text-base leading-7 text-slate-500">
           From your first question to life back home, keep the decisions,
           documents and people involved in your care together. Here is what you
           can actually use in MedBridge today.
         </p>
+        </div>
+        <SmartMedicalImage
+          src="/images/why-medbridge.webp"
+          fallbackSrc="/images/hero-consultation.webp"
+          alt="A care coordinator helping a patient and companion organise their next steps"
+          entityType="scene"
+          aspectRatio="4/3"
+          wrapperClassName="rounded-2xl"
+        />
+        </div>
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {[
             {

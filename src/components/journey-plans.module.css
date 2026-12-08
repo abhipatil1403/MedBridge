@@ -1,0 +1,84 @@
+.section .grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.06fr;
+  align-items: stretch;
+  gap: 22px;
+}
+.section article.card {
+  padding: 30px;
+  border: 1px solid #dfe7e2;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: none;
+  transition: border-color 250ms ease, box-shadow 250ms ease;
+}
+.section article.card:hover { transform: none; border-color: #b6cdbf; box-shadow: 0 8px 24px #0b5c4c08; }
+.card :global(.landing-plan-topline) { min-height: 48px; gap: 12px; }
+.card :global(.landing-phase-icon) { width: 42px; height: 42px; border-radius: 50%; background: #f0f6f2; }
+.card :global(.landing-phase-icon) svg { width: 22px; height: 22px; }
+.card :global(.landing-phase-number) { font-size: 24px; color: #71877a; letter-spacing: -.03em; }
+.card :global(.landing-plan-caption) { margin-top: 26px; min-height: 22px; }
+.card :global(.landing-plan-when) { color: #526b5e; font-size: 12px; line-height: 1.6; }
+.section .card h3 { margin: 14px 0 16px; font-size: clamp(32px, 3vw, 40px); font-weight: 500; line-height: 1.2; letter-spacing: -.035em; }
+.card :global(.landing-plan-intro) { min-height: 58px; color: #475569; font-size: 15px; line-height: 1.7; }
+.section .card ul { margin-top: 26px; padding-top: 24px; border-top: 1px solid #e3eae5; gap: 16px; }
+.section .card li { gap: 11px; color: #475569; font-size: 13px; line-height: 1.75; align-items: flex-start; }
+.section .card li svg { margin-top: 4px; flex-shrink: 0; color: #0b5c4c; }
+.section .card .actions { margin-top: auto; padding-top: 30px; }
+.section .card .actions :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 18px;
+  border: 1px solid #c8d9ce;
+  border-radius: 999px;
+  background: #fff;
+  color: #0b5c4c;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: start;
+  transition: background-color 250ms ease, border-color 250ms ease;
+}
+.section .card .actions button::after { content: '↗'; font-size: 18px; }
+.section .card .actions :is(a,button):hover { background: #f0f6f2; border-color: #8fb39d; }
+.section article.recover[data-plan="recover"] {
+  border: 1.5px solid #0b5c4c;
+  background: #eaf4ee;
+  box-shadow: 0 10px 30px #0b5c4c12;
+}
+.recover :global(.landing-phase-icon) { background: #fff; color: #0b5c4c; }
+.section .recover h3 { color: #0b5c4c; font-size: clamp(36px, 3.4vw, 46px); }
+.recover .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: #0b5c4c;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.section .recover ul { border-color: #c5dbce; }
+.section .recover li:first-child { font-weight: 600; color: #0b5c4c; }
+.section .recover .actions a { border-color: #0b5c4c; background: #0b5c4c; color: #fff; box-shadow: 0 4px 12px #0b5c4c15; }
+.section .recover .actions a:hover { border-color: #084b3e; background: #084b3e; }
+@media (max-width: 1100px) {
+  .section article.card { padding: 24px; }
+  .card :global(.landing-plan-topline) { flex-wrap: wrap; }
+}
+@media (max-width: 850px) {
+  .section .grid { grid-template-columns: 1fr; gap: 18px; }
+  .card :global(.landing-plan-topline) { flex-wrap: nowrap; }
+  .card :global(.landing-plan-intro) { min-height: 0; }
+  .section .card h3 { font-size: 34px; }
+  .section .recover h3 { font-size: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section article.card, .section .card .actions :is(a,button) { transition: none; }
+}

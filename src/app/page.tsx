@@ -137,10 +137,10 @@ export default async function HomePage() {
               <Link href="/second-opinion" className="landing-text-link">
                 <TranslatedText text={"Get a second opinion"} />
               </Link>
+              <WhatsAppContact appearance="button" />
             </div>
-            <WhatsAppContact />
             <p className="text-sm leading-7 text-slate-500">
-              {hCount.count ?? "—"} <TranslatedText text={"hospitals ·"} />
+              {hCount.count ?? "—"} <TranslatedText text={"hospitals ·"} />{" "}
               {dCount.count ?? "—"} <TranslatedText text={"specialists"} />
               {" · "}
               {catalogue.count ? (
@@ -231,7 +231,7 @@ export default async function HomePage() {
                 <TranslatedText text={"A better-informed choice."} />
               </h2>
               <p className="mt-5 max-w-xl text-base leading-7 text-slate-500">
-                <TranslatedText text={"Explore"} />
+                <TranslatedText text={"Explore"} />{" "}
                 {hCount.count ?? "our"}{" "}
                 <TranslatedText
                   text={
