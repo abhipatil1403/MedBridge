@@ -158,7 +158,7 @@ export function CompareClient({
               </select>
             </label>
           )}
-          <div className="max-h-[65vh] overflow-auto rounded-xl border border-slate-200/80">
+          <div className="quote-comparison-card max-h-[65vh] overflow-auto rounded-2xl border border-slate-200/80 bg-white">
             <table
               aria-busy={loading}
               className="w-full border-collapse text-left text-sm"

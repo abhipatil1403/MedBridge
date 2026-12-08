@@ -1043,6 +1043,13 @@ label:has(
     --text-secondary: #475569;
     --text-muted: #64748b;
     --border-hairline: rgba(226, 232, 240, 0.85);
+    --font-display: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", sans-serif;
+    --font-body: var(--font-inter), "Inter", sans-serif;
+    --surface-soft: #f4f5f4;
+    --radius-card: 16px;
+    --radius-feature: 24px;
+    --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
+    --duration-ui: 300ms;
     --alert-emergency-bg: #fef2f2;
     --alert-emergency-text: #dc2626;
     --alert-warning-bg: #fffbeb;
@@ -1058,14 +1065,16 @@ label:has(
     background-color: #fafaf9;
     color: #0b1f3a;
     font-family:
-      var(--font-dm-sans),
-      "DM Sans",
+      var(--font-inter),
+      "Inter",
       -apple-system,
       BlinkMacSystemFont,
       "Segoe UI",
       Roboto,
       sans-serif;
     -webkit-font-smoothing: antialiased;
+    line-height: 1.6;
+    color-scheme: light;
     overflow-x: clip;
     max-width: 100vw;
   }
@@ -1095,7 +1104,7 @@ label:has(
 
 /* High-density hairline container */
 .container-custom {
-  max-width: 1380px;
+  max-width: 1120px;
   margin-left: auto;
   margin-right: auto;
   padding-left: 1rem;
@@ -1139,7 +1148,7 @@ label:has(
 
 /* Shared editorial primitives for public tools and role workspaces. */
 .editorial-page {
-  width: min(1280px, 100%);
+  width: min(1120px, 100%);
   margin-inline: auto;
   padding: 3.5rem 1.5rem 5rem;
 }
@@ -1420,7 +1429,7 @@ input[type="file"]::file-selector-button {
 .workspace-main {
   min-width: 0;
   width: 100%;
-  max-width: 1600px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 26px clamp(22px, 3vw, 52px) 60px;
   align-self: start;
@@ -1733,7 +1742,7 @@ input[type="file"]::file-selector-button {
   .transport-table td::before {
     content: attr(data-label);
     display: block;
-    font-family: var(--font-dm-sans), sans-serif;
+    font-family: var(--font-plus-jakarta-sans), sans-serif;
     font-weight: 400;
     font-size: 12px;
     color: #64746d;
@@ -2668,7 +2677,7 @@ select option {
   font-size: 12px;
 }
 html[dir="rtl"] body {
-  font-family: Tahoma, Arial, var(--font-dm-sans), sans-serif;
+  font-family: Tahoma, Arial, var(--font-plus-jakarta-sans), sans-serif;
 }
 html[dir="rtl"] .text-left {
   text-align: right;
@@ -5792,3 +5801,214 @@ body:has([data-compare-tray]) .feedback-stack { bottom:156px; }
 .partner-network strong,.partner-process h3,.partner-apply-guide li h3 { font-size:15px; }
 .partner-network li span,.partner-process li p,.partner-apply-guide li p { font-size:14px; line-height:1.8; }
 .partner-apply-guide > .partner-commercial-note { font-size:13px!important; }
+
+/* Shared light editorial system: the client brief overrides the dark reference. */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+}
+h1,
+h2,
+.landing-hero h1,
+.landing-title,
+.landing-section-heading h2,
+.journey-section-heading h2,
+.portal-page-heading h1,
+.editorial-title,
+.workspace-content h2,
+.partner-section-heading h2,
+.second-opinion-page h2 {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+svg.lucide { stroke-width: 1.35; }
+.text-slate-500,
+.text-slate-600 { color: var(--text-secondary); }
+:is(.workspace-subtitle, .readiness-intro, .readiness-card p,
+  .landing-plan-intro, .landing-plan-when, .partner-hero-intro,
+  .journey-summary, .journey-person p, .journey-disclosure) {
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* One action geometry. Danger outlines keep their existing semantic colours. */
+:is(.editorial-button, .editorial-button-secondary, .editorial-button-outline,
+  .landing-button, .landing-button-secondary, .specialist-book-button,
+  .provider-compare-button, .provider-view-button, .header-control,
+  .landing-section-nav a, .workspace-tabs button, .readiness-status,
+  .landing-lifetime-badge) {
+  border-radius: 9999px;
+  transition: all var(--duration-ui) var(--ease-ui);
+}
+:is(.editorial-button, .landing-button, .specialist-book-button),
+:is(button, a)[class~="bg-[#0B5C4C]"],
+:is(button, a)[class~="bg-[#0b5c4c]"] {
+  min-height: 44px;
+  padding: 12px 24px;
+  border-radius: 9999px;
+  background: #0b5c4c;
+  color: #fff;
+  font-weight: 500;
+  line-height: 1.5;
+  transition: all var(--duration-ui) var(--ease-ui);
+}
+:is(.editorial-button, .landing-button, .specialist-book-button):hover {
+  background: #084c3f;
+}
+:is(.editorial-button-secondary, .editorial-button-outline, .landing-button-secondary,
+  .provider-compare-button, .provider-view-button):not(.editorial-button-danger):not(.consultation-cancel-button) {
+  min-height: 44px;
+  padding: 12px 24px;
+  border: 1px solid rgb(226 232 240 / 0.9);
+  background: #fff;
+  color: #0b1f3a;
+  font-weight: 500;
+  line-height: 1.5;
+}
+:is(.editorial-button-secondary, .editorial-button-outline, .landing-button-secondary,
+  .provider-compare-button, .provider-view-button):not(.editorial-button-danger):not(.consultation-cancel-button):hover {
+  border-color: #cbd5e1;
+  background: #f4f5f4;
+  color: #0b1f3a;
+  box-shadow: none;
+}
+:is(.landing-section-nav a, .workspace-tabs button, .readiness-status,
+  .landing-lifetime-badge, .accreditation-badge) {
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-weight: 500;
+}
+.header-control { min-height: 44px; height: auto; }
+:is(button, a, summary, select):focus-visible {
+  outline: 2px solid rgb(11 92 76 / 0.4);
+  outline-offset: 3px;
+}
+
+/* White cards and fine borders carry the hierarchy on the light canvas. */
+:is(.hospital-card, .specialist-card, .quote-comparison-card,
+  .landing-destination-card, .landing-promise-card, .journey-card,
+  .specialist-booking-panel, .partner-listing-card) {
+  border: 1px solid rgb(226 232 240 / 0.8);
+  border-radius: var(--radius-card);
+  background: #fff;
+  transition: border-color var(--duration-ui) var(--ease-ui),
+    box-shadow var(--duration-ui) var(--ease-ui),
+    transform var(--duration-ui) var(--ease-ui);
+}
+.portal-workspace :is(.portal-panel, .readiness-card, .consultation-card,
+  .workspace-review-detail, .workspace-empty, .consultation-empty,
+  .portal-metric-link, .admin-summary-grid > div),
+.provider-summary-metrics > div,
+.portal-workspace .workspace-stats > div {
+  border: 1px solid rgb(226 232 240 / 0.8);
+  border-radius: var(--radius-card);
+  background: #fff;
+  box-shadow: none;
+  transition: border-color var(--duration-ui) var(--ease-ui),
+    box-shadow var(--duration-ui) var(--ease-ui);
+}
+.portal-workspace { background: #f4f5f4; }
+.workspace-stats { gap: 16px; border: 0; }
+.portal-workspace .workspace-stats > div { padding: 20px; }
+.portal-workspace .workspace-stats p,
+.portal-workspace .admin-summary-grid > div > p:first-child {
+  color: #475569;
+}
+:is(.landing-plan, .landing-opinion-panel, .landing-care-callout,
+  .partner-network, .partner-apply-guide, .landing-hero-figure) {
+  border-radius: var(--radius-feature);
+  border-color: rgb(226 232 240 / 0.8);
+  background: #fff;
+}
+.landing-plan[data-plan=recover] { background: #fff; border-color: rgb(226 232 240 / 0.8); }
+.landing-plan:hover { transform: translateY(-2px); }
+:is(.landing-phase-icon, .landing-promise-card > svg,
+  .portal-metric-icon, .partner-network-mark) {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background: rgb(11 92 76 / 0.07);
+  color: #0b5c4c;
+}
+.landing-phase-icon > svg,
+.partner-network-mark > svg { width: 20px; height: 20px; }
+.landing-promise-card > svg,
+.portal-metric-icon { padding: 8px; }
+.landing-phase-number { color: #475569; }
+
+/* Alternating light bands, without dark-mode sections or scroll reveals. */
+.landing-hero,
+.landing-section { padding-block: 64px; }
+.landing-page #care-plans,
+.landing-page #destinations,
+.landing-page #hospital-network { background: #fff; }
+.landing-soft-section,
+.landing-page #procedures,
+.landing-section-nav { background: #f4f5f4; }
+.landing-stories,
+.landing-arrival,
+.landing-questions,
+.landing-final-cta { background: #fafaf9; color: #0b1f3a; }
+.landing-stories .landing-eyebrow,
+.landing-final-cta .landing-eyebrow { color: #0b5c4c; }
+.journey-section-heading h2 { color: #0b1f3a; }
+.journey-section-heading > p:last-child,
+.journey-disclosure,
+.landing-final-cta p:last-child { color: #475569; line-height: 1.6; }
+.journey-card,
+.journey-card-1,
+.journey-card.is-active { background: #fff; color: #0b1f3a; }
+.journey-card { box-shadow: 0 4px 16px rgb(11 31 58 / 0.04); }
+.journey-card.is-active { box-shadow: 0 8px 20px rgb(11 31 58 / 0.06); }
+.journey-monogram,
+.journey-card-1 .journey-monogram,
+.journey-card-2 .journey-monogram { background: rgb(11 92 76 / 0.07); color: #0b5c4c; }
+.landing-final-cta .landing-button { background: #0b5c4c; border-color: #0b5c4c; color: #fff; }
+.landing-final-cta .landing-button-secondary { background: #fff; border-color: rgb(226 232 240 / 0.9); color: #0b1f3a; }
+
+/* Native details stay functional without JavaScript; modern browsers animate height. */
+.landing-faq { min-width: 0; interpolate-size: allow-keywords; }
+.landing-faq details { padding: 0; border-bottom: 1px solid rgb(226 232 240 / 0.8); }
+.landing-faq details:first-child { border-top: 1px solid rgb(226 232 240 / 0.8); }
+.landing-faq summary { min-height: 72px; padding-block: 22px; color: #0b1f3a; line-height: 1.6; }
+.landing-faq summary svg { transition: transform 350ms var(--ease-ui); }
+.landing-faq summary:hover { color: #0b5c4c; }
+.landing-faq summary:focus-visible { outline-offset: 3px; border-radius: 8px; }
+.landing-faq-answer { padding-bottom: 24px; color: #475569; font-size: 15px; line-height: 1.6; }
+.landing-faq-source { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 10px; color: #0b5c4c; font-weight: 500; text-underline-offset: 4px; }
+.landing-faq-source:hover { text-decoration: underline; }
+@supports selector(details::details-content) {
+  .landing-faq details::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: block-size 350ms var(--ease-ui), opacity 350ms var(--ease-ui), content-visibility 350ms allow-discrete;
+  }
+  .landing-faq details[open]::details-content { block-size: auto; opacity: 1; }
+}
+@media (hover: hover) {
+  :is(.hospital-card, .specialist-card, .quote-comparison-card,
+    .landing-plan, .landing-destination-card, .landing-promise-card):hover,
+  .portal-workspace :is(.portal-panel, .readiness-card, .consultation-card,
+    .portal-metric-link):hover,
+  .portal-workspace .workspace-stats > div:hover {
+    box-shadow: 0 8px 20px rgb(11 31 58 / 0.06);
+    border-color: #cbd5e1;
+  }
+}
+@media (min-width: 768px) {
+  .landing-hero,
+  .landing-section { padding-block: 96px; }
+}
+@media (min-width: 1024px) {
+  .landing-faq-intro { position: sticky; top: 96px; align-self: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-faq details::details-content { transition: none; }
+}
+
+.landing-section-nav a,
+.workspace-tabs button { min-height: 44px; }
+.header-control > svg:last-child { transition: transform var(--duration-ui) var(--ease-ui); }

@@ -26,7 +26,7 @@ export function SpecialistCard({ doctor: d }: { doctor: Doctor }) {
         </Link>
         <div className="min-w-0">
           <p className="text-sm text-[#0B5C4C] leading-5">{d.specialty}</p>
-          <h3 className="mt-2 text-xl font-semibold leading-snug">
+          <h3 className="mt-2 text-xl font-medium leading-snug">
             <Link href={"/doctors/" + d.slug}>{d.full_name}</Link>
           </h3>
         </div>
@@ -105,7 +105,7 @@ export function HospitalCard({ hospital: h }: { hospital: ListedHospital }) {
     .filter(Boolean)
     .slice(0, 3);
   return (
-    <article className="group overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <article className="hospital-card group overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
       <Link href={"/hospital/" + h.slug} className="relative block">
         <SmartMedicalImage
           src={h.image_url}
@@ -115,13 +115,13 @@ export function HospitalCard({ hospital: h }: { hospital: ListedHospital }) {
           className="transition-transform duration-500 group-hover:scale-[1.03]"
         />
         {!!h.accreditations?.length && (
-          <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-sm font-medium text-[#0B1F3A]">
+          <span className="accreditation-badge absolute left-4 top-4 rounded-full bg-white/95 px-3.5 py-1.5 text-sm font-medium text-[#0B1F3A]">
             {h.accreditations.slice(0, 2).join(" · ")}
           </span>
         )}
       </Link>
       <div className="p-5">
-        <h3 className="text-lg font-semibold leading-snug text-[#0B1F3A]">
+        <h3 className="text-lg font-medium leading-snug text-[#0B1F3A]">
           <Link href={"/hospital/" + h.slug}>{h.name}</Link>
         </h3>
         <p className="mt-1 text-sm text-slate-500">{h.city}</p>
@@ -174,7 +174,7 @@ export function SpecialistRow({ doctor: d }: { doctor: Doctor }) {
           />
         </Link>
         <div className="specialist-directory-info">
-          <h3 className="text-lg font-semibold text-[#0B1F3A]">
+          <h3 className="text-lg font-medium text-[#0B1F3A]">
             <Link href={"/doctor/" + d.slug}>{d.full_name}</Link>
           </h3>
           {d.consultations_available !== undefined && (
