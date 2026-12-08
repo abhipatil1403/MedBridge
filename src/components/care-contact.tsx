@@ -1,5 +1,6 @@
 "use client";
-import { MessageCircle, Plus, ArrowUpRight } from "lucide-react";
+import { Plus } from "lucide-react";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { bookingIdentity } from "@/lib/booking-identity";
@@ -20,10 +21,8 @@ export function WhatsAppContact({ compact = false }: { compact?: boolean }) {
   }, []);
   const href = careWhatsAppUrl(name);
   if (!href) return null;
-  return <a className={compact ? "care-whatsapp-link" : "care-whatsapp-button"} href={href} target="_blank" rel="noopener noreferrer">
-    <MessageCircle size={19} strokeWidth={1.35} aria-hidden="true" />
-    <TranslatedText text="Message us on WhatsApp" />
-    <ArrowUpRight size={16} aria-hidden="true" />
+  return <a className={`care-whatsapp-icon${compact ? " care-whatsapp-icon-compact" : ""}`} href={href} target="_blank" rel="noopener noreferrer" aria-label="Message us on WhatsApp" title="Message us on WhatsApp">
+    <Image src="/images/whatsapp.webp" alt="" width={36} height={36} />
   </a>;
 }
 
