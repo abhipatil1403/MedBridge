@@ -22,7 +22,6 @@ import { LandingServiceNav } from "@/components/landing-service-nav";
 import { RecoveryStories } from "@/components/recovery-stories";
 import { LandingInquiryButton } from "@/components/landing-actions";
 import { AboutPreview } from "@/components/care-editorial";
-import { WhatsAppContact } from "@/components/care-contact";
 import { catalogueSuggestions } from "@/lib/hero-search";
 import { getPublicTreatments } from "@/lib/public-catalogue";
 import type { Doctor } from "@/types/database";
@@ -137,7 +136,6 @@ export default async function HomePage() {
               <Link href="/second-opinion" className="landing-text-link">
                 <TranslatedText text={"Get a second opinion"} />
               </Link>
-              <WhatsAppContact appearance="button" />
             </div>
             <p className="text-sm leading-7 text-slate-500">
               {hCount.count ?? "—"} <TranslatedText text={"hospitals ·"} />{" "}

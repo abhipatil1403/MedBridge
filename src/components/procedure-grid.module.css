@@ -24,8 +24,11 @@ a.card {
   min-width: 0;
 }
 .card .logo {
-  flex: 0 0 58px;
+  flex: 0 0 88px;
+  min-width: 0;
 }
+.card .imageFrame { width: 88px; height: 88px; border-radius: 12px; background: transparent; }
+.card .imageFrame .treatmentImage { object-fit: cover; }
 .card .logo :global(.landing-procedure-icon) {
   display: grid;
   place-items: center;

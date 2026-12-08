@@ -60,7 +60,7 @@ export function Footer() {
             <p className="mt-4 max-w-xs text-sm leading-6">
               <TranslatedText text={"A clearer path to care in India."} />
             </p>
-            <div className="mt-5"><WhatsAppContact compact /></div>
+            <div className="mt-5"><WhatsAppContact appearance="text" /></div>
           </div>
           {COLUMNS.map((c) => (
             <div key={c.title} className="lg:px-8">

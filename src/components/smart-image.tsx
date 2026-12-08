@@ -96,7 +96,7 @@ export function SmartMedicalImage({
   const doctor = entityType === "doctor";
   const originals =
     entityType === "scene"
-      ? [src || fallbackSrc || "/images/hero-care-hub.webp", CARE_PHOTO]
+      ? [src || "/images/hero-care-hub.webp", ...(fallbackSrc ? [fallbackSrc] : [CARE_PHOTO])]
       : [providerPhoto(src, entityType)];
   const sources = [
     ...new Set(

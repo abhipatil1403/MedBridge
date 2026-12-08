@@ -8,7 +8,7 @@ export function AboutPreview() {
   return <section className="landing-section about-preview" id="about-medbridge" aria-labelledby="about-preview-heading">
     <div className="container-custom about-preview-grid">
       <div><p className="landing-eyebrow">About MedBridge</p><h2 className="landing-title" id="about-preview-heading">People behind<br />a clearer path to care.</h2><p className="care-copy">An overseas care journey brings more than a medical decision. We help keep your hospital choices, documents and conversations connected, from the first question to life back home.</p><Link className="landing-button-secondary" href="/about-us">Get to know MedBridge <ArrowUpRight size={17} /></Link></div>
-      <div className="about-preview-visual"><SmartMedicalImage src="/images/hero-consultation.webp" alt="A doctor discussing care options with a couple" entityType="scene" aspectRatio="4/3" /><div className="about-preview-note"><HeartHandshake size={22} /><p>Your choices.<br /><strong>A team to help you organise them.</strong></p></div></div>
+      <div className="about-preview-visual"><SmartMedicalImage src="/images/about-medbridge.webp" fallbackSrc="/images/hero-consultation.webp" alt="An organised care coordination workspace for planning, records and continuing support" entityType="scene" aspectRatio="4/3" /><div className="about-preview-note"><HeartHandshake size={22} /><p>Your choices.<br /><strong>A team to help you organise them.</strong></p></div></div>
     </div>
   </section>;
 }

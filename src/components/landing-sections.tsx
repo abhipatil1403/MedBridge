@@ -14,7 +14,7 @@ import {
   Plus,
 } from "lucide-react";
 import { LandingInquiryButton, WrittenOpinionPreview } from "./landing-actions";
-import { DestinationArtwork, ProcedureArtwork } from "./landing-artwork";
+import { DestinationArtwork } from "./landing-artwork";
 import { PriceDisplay } from "./price-display";
 import {
   destinations,
@@ -29,6 +29,9 @@ export function CareJourneyPlans() {
   const stages = [
     {
       title: "Plan",
+      image: "/images/journey-plan.webp",
+      fallback: "/images/hero-consultation.webp",
+      imageAlt: "Organised care records and travel preparation",
       when: "Before you travel",
       icon: FileText,
       intro: "Understand your options before making a decision.",
@@ -46,6 +49,9 @@ export function CareJourneyPlans() {
     },
     {
       title: "Treat",
+      image: "/images/journey-treat.webp",
+      fallback: "/images/arrival-care-support.webp",
+      imageAlt: "A calm hospital setting for coordinated care in India",
       when: "While you're in India",
       icon: Plane,
       intro: "Keep the practical details together, with your care team.",
@@ -63,6 +69,9 @@ export function CareJourneyPlans() {
     },
     {
       title: "Recover",
+      image: "/images/journey-recover.webp",
+      fallback: "/images/recovery-home.webp",
+      imageAlt: "Connected follow-up and care records after returning home",
       when: "After you return home",
       icon: HeartHandshake,
       intro: "Your trip ends. Your connection to care continues.",
@@ -87,7 +96,7 @@ export function CareJourneyPlans() {
       aria-labelledby="plans-heading"
     >
       <div className="container-custom">
-        <div className="landing-section-heading">
+        <div className={`landing-section-heading ${journeyStyles.introduction}`}>
           <div>
             <p className="landing-eyebrow">
               <TranslatedText
@@ -98,7 +107,7 @@ export function CareJourneyPlans() {
               <TranslatedText text={"Plan. Treat. Recover."} />
             </h2>
           </div>
-          <p className="max-w-md text-base text-slate-500 leading-7">
+          <p className="text-base text-slate-500 leading-7">
             <TranslatedText
               text={
                 "One connected journey, with support that continues after you return home."
@@ -110,6 +119,9 @@ export function CareJourneyPlans() {
           {stages.map(
             ({
               title,
+              image,
+              fallback,
+              imageAlt,
               when,
               icon: Icon,
               intro,
@@ -124,6 +136,9 @@ export function CareJourneyPlans() {
                   `landing-plan ${journeyStyles.card} ${highlight ? journeyStyles.recover : ""}`
                 }
               >
+                <div className={journeyStyles.visualHeader}>
+                <SmartMedicalImage src={image} fallbackSrc={fallback} alt={imageAlt} entityType="scene" aspectRatio="4/3" wrapperClassName={journeyStyles.artwork} />
+                <div className={journeyStyles.headerContent}>
                 <div className="landing-plan-topline">
                   <span className="landing-phase-icon"><Icon size={25} strokeWidth={1.4} /></span>
                   {highlight ? (
@@ -142,6 +157,8 @@ export function CareJourneyPlans() {
                 <p className="landing-plan-intro">
                   <TranslatedText text={intro || ""} />{" "}
                 </p>
+                </div>
+                </div>
                 <ul>
                   {features.map((f) => (
                     <li key={f}>
@@ -345,7 +362,15 @@ export function ProceduresSection({
               >
                 <div className={gridStyles.heading}>
                   <div className={gridStyles.logo}>
-                    <ProcedureArtwork slug={p.slug} icon={p.icon} size={80} />
+                    <SmartMedicalImage
+                      src={`/images/treatments/${p.slug}.webp`}
+                      fallbackSrc={`/images/procedures/${p.slug}.webp`}
+                      alt={p.name}
+                      entityType="scene"
+                      aspectRatio="square"
+                      className={gridStyles.treatmentImage}
+                      wrapperClassName={gridStyles.imageFrame}
+                    />
                   </div>
                   <div className={gridStyles.identity}>
                     <span className={gridStyles.category}><TranslatedText text={p.category} /></span>
@@ -406,7 +431,7 @@ export function CarePromises() {
         <SmartMedicalImage
           src="/images/why-medbridge.webp"
           fallbackSrc="/images/hero-consultation.webp"
-          alt="A care coordinator helping a patient and companion organise their next steps"
+          alt="Care records, travel preparation and connected follow-up in one place"
           entityType="scene"
           aspectRatio="4/3"
           wrapperClassName="rounded-2xl"

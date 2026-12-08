@@ -1,0 +1,186 @@
+MEDBRIDGE LANDING IMAGES — 12 READY-TO-USE PROMPTS
+
+Save real WebP exports at the exact paths below. Do not only rename a JPEG/PNG extension.
+No image generation was run. The journey and treatment image slots are already wired.
+Until new images exist, the cards retain explicit local fallback assets. The treatment
+fallbacks are the existing procedure artwork, not random clinical stock photographs.
+
+CONSISTENCY
+Forest green #0B5C4C, subtle sage #EAF4EE, warm off-white #FAFAF9, natural ivory materials.
+Use realistic soft shadows and restrained daylight, with no navy/gold panels, neon,
+floating interface icons or heavy gradients. These are conceptual illustrations of care,
+not photographs of MedBridge premises or real patient outcomes. No readable text, logos,
+watermarks, blood, wounds, exposed surgery, needles or frightening imagery.
+
+JOURNEY CARD IMAGE TREATMENT
+The three image headers are softly blended behind the existing titles and copy. Images
+remain subtle with readable text; Recover has the stronger mint treatment and green CTA.
+Keep the main subject on the RIGHT two-thirds and the LEFT quiet for the live text.
+Do not bake in a shadow border or card frame; the site supplies masking and elevation.
+
+01 — PLAN
+File: public/images/journey-plan.webp
+Ratio: 3:2, recommended 1536 x 1024
+Prompt:
+Create a refined editorial still-life photograph about preparing for medical travel.
+On the RIGHT side of a warm ivory desk, arrange a neatly opened forest-green care folder,
+two aligned report sheets with indistinct unreadable marks and a closed passport tucked
+partly underneath. One simple calendar card lies beside the folder, with no legible
+letters or numbers. The LEFT third is clean off-white negative space. Soft side daylight,
+subtle real contact shadows, tactile paper, calm organisation, restrained #0B5C4C and
+#EAF4EE accents. No people, hands, medical instruments, floating icons, logos or text.
+Landscape 3:2; understated and clear, composed for a low-opacity website card header.
+
+02 — TREAT
+File: public/images/journey-treat.webp
+Ratio: 3:2, recommended 1536 x 1024
+Prompt:
+Create a calm, premium editorial photograph of an EMPTY contemporary private hospital
+room in India. Place one neatly made hospital bed with white linen and a muted sage
+throw on the RIGHT two-thirds, beside a large window and a modest bedside table. No
+screens with medical readings, cables, invasive equipment or dramatic clinical lighting.
+The LEFT third should be a softly lit, uncluttered off-white wall for live text. Natural
+daylight, believable interior materials, soft contact shadows and restrained forest-green
+#0B5C4C accents. No people, text, logos, hospital branding or signs. Landscape 3:2,
+architectural editorial photography, composed for a softly blended care-card header.
+
+03 — RECOVER
+File: public/images/journey-recover.webp
+Ratio: 3:2, recommended 1536 x 1024
+Prompt:
+Create an inviting editorial still-life photograph about staying connected to care after
+returning home. On the RIGHT two-thirds of a sunlit home side table, show an open laptop
+with a simple text-free follow-up calendar interface, a closed forest-green care folder
+and one small flourishing plant. No doctor portraits, faces or readable personal data
+on the screen. The LEFT third remains quiet off-white negative space for live text.
+Warm natural light, pale sage #EAF4EE surroundings, forest green #0B5C4C details, tactile
+wood and paper, soft visible contact shadows. Convey continuity and everyday reassurance,
+not a promised cure. No people, text, logos or floating symbols. Landscape 3:2.
+
+TREATMENT CARD PHOTOGRAPHS
+All eight images: 1:1, recommended 1024 x 1024, opaque warm off-white background.
+The image appears on the LEFT; category and treatment name stay on the RIGHT in HTML.
+One unmistakable central subject, occupying roughly 75% of the frame. No icon circle,
+logo treatment, medical cross, collage, hospital bed or full surgical scene. The existing
+estimate and Explore options row stays below the image/title area.
+
+04 — KNEE REPLACEMENT
+File: public/images/treatments/knee-replacement.webp
+Prompt:
+Create a square, approachable scientific product photograph of one high-quality ivory
+anatomical KNEE JOINT model. Show the rounded lower femur meeting the upper tibia and
+the kneecap clearly in a three-quarter view, with subtle sage cartilage detail. Centre
+the joint and crop closely enough to recognise a knee at thumbnail size. Warm off-white
+#FAFAF9 seamless background, gentle daylight, soft natural shadow, delicate forest-green
+#0B5C4C accents only. Clean educational model, never human tissue. No skin, blood, wounds,
+surgical instruments, implant advertisement, text, logos, circular badge or extra objects.
+1:1, 1024 x 1024, elegant and reassuring rather than clinical or frightening.
+
+05 — HIP REPLACEMENT
+File: public/images/treatments/hip-replacement.webp
+Prompt:
+Create a square scientific product photograph of one ivory HIP JOINT anatomical model.
+Show a clearly recognisable pelvis socket with the rounded head and upper portion of
+one femur seated inside it. Use a clean three-quarter angle, simplified but anatomically
+credible, with subtle pale sage articulation detail. Subject centred and large enough
+for a small website thumbnail. Warm off-white #FAFAF9 background, soft daylight and real
+contact shadow, restrained #0B5C4C accents. No human tissue, blood, wounds, tools, text,
+logos, icon circles or additional body parts. Calm educational display, 1:1, 1024 x 1024.
+
+06 — CARDIAC BYPASS
+File: public/images/treatments/cardiac-bypass.webp
+Prompt:
+Create a square premium educational photograph of a single sculptural anatomical HEART
+model in warm ivory, with its major vessels defined in soft forest green #0B5C4C. Include
+one simple smooth graft-like vessel path following the heart surface to suggest bypass
+care without graphic surgical detail. The heart silhouette must be immediately evident
+at thumbnail size. Seamless warm off-white #FAFAF9 background, soft daylight, gentle
+contact shadow. No red flesh, blood, open surgery, chest, instruments, text, logos,
+floating heartbeat symbols or circular badge. Tasteful medical model, 1:1, 1024 x 1024.
+
+07 — CANCER TREATMENT
+File: public/images/treatments/cancer-treatment.webp
+Prompt:
+Create a square, elegant editorial product photograph of one forest-green #0B5C4C
+awareness ribbon made from softly textured satin, folded into the instantly recognisable
+awareness-loop shape. Place it naturally on a warm off-white #FAFAF9 surface, lit by soft
+window light with a subtle real shadow. One ribbon only, filling roughly 75% of the
+frame, refined material detail and no decorative objects. It represents cancer care
+awareness without depicting illness or promising an outcome. No people, cells, tumours,
+needles, text, logos, icon circles, sparkles or additional symbols. 1:1, 1024 x 1024.
+
+08 — LIVER TRANSPLANT
+File: public/images/treatments/liver-transplant.webp
+Prompt:
+Create a square scientific product photograph of one recognisable LIVER anatomical
+model in smooth warm ivory, with a restrained pale sage division between the main lobes.
+Use a clear three-quarter view that preserves the characteristic liver silhouette.
+Single centred subject, large and readable at website thumbnail size. Soft daylight,
+warm off-white #FAFAF9 seamless background, subtle natural contact shadow and a tiny
+forest-green #0B5C4C anatomical detail. No raw tissue, blood, wounds, tubes, tools, human
+torso, text, logos, circular emblem or transplant arrows. Reassuring educational model,
+1:1, 1024 x 1024.
+
+09 — KIDNEY TRANSPLANT
+File: public/images/treatments/kidney-transplant.webp
+Prompt:
+Create a square premium scientific product photograph of one KIDNEY anatomical model,
+with its unmistakable bean-shaped silhouette and a simple recessed hilum visible from
+a three-quarter angle. Smooth ivory material with subtle sage internal detail and one
+restrained forest-green #0B5C4C vessel connection. One kidney only, centred and filling
+roughly 75% of the frame. Warm off-white #FAFAF9 background, natural daylight, delicate
+contact shadow. No raw tissue, blood, surgical instruments, transplant arrows, human
+body, text, logos, circular badge or secondary objects. 1:1, 1024 x 1024.
+
+10 — SPINE SURGERY
+File: public/images/treatments/spine-surgery.webp
+Prompt:
+Create a square scientific product photograph of a single short section of an ivory
+SPINE anatomical model, showing five clearly articulated vertebrae with soft sage discs
+between them. A gentle natural curve and a three-quarter view make the spine instantly
+recognisable. Centre the model, filling most of the square frame. Warm off-white #FAFAF9
+background, soft daylight, natural contact shadow, restrained forest-green #0B5C4C
+detail. No skeleton skull, torso, metal screws, raw tissue, blood, tools, text, logos,
+icon circle or extra medical symbols. Friendly educational model, 1:1, 1024 x 1024.
+
+11 — IVF & FERTILITY
+File: public/images/treatments/ivf.webp
+Prompt:
+Create a square, gentle scientific still-life photograph of one transparent shallow
+culture dish holding a simplified translucent early EMBRYO MODEL made from a small
+cluster of softly joined ivory spheres. Macro-style composition, clearly educational
+and symbolic rather than a photograph of a real embryo or a promised pregnancy.
+Subtle sage and forest-green #0B5C4C reflections, warm off-white #FAFAF9 background,
+soft daylight, delicate contact shadow. Single focal subject, centred for thumbnail
+legibility. No needles, pipettes, surgical equipment, foetus, baby, people, text, logos
+or icon circles. Reassuring and restrained, 1:1, 1024 x 1024.
+
+12 — ABOUT MEDBRIDGE
+File: public/images/about-medbridge.webp
+Ratio: 4:3, recommended 1600 x 1200
+Prompt:
+Create a distinctive premium editorial interior photograph representing the work behind
+international care coordination, with NO people. A calm, sunlit coordination studio:
+one light-oak workstation, a neatly organised forest-green document tray, a small stack
+of care folders and a monitor showing an understated text-free calendar and document
+workspace. In the background, a softly focused wall map suggests an international
+connection to India, without flags, readable labels or glowing route graphics. Two
+empty visitor chairs imply space for a conversation. Off-white #FAFAF9 walls, sage
+#EAF4EE upholstery, restrained forest-green #0B5C4C details, natural materials and soft
+window shadows. Authentic, human-scale, uncluttered; a conceptual workspace, not a claim
+to depict an actual MedBridge office. No medical equipment, doctor portraits, logos,
+legible text, hands, floating icons, neon or gold. Landscape 4:3, 1600 x 1200.
+
+EXISTING WHY MEDBRIDGE IMAGE
+public/images/why-medbridge.webp already exists locally. It was untracked during this
+source check; include public/images/ in the next commit. The section points to that
+exact filename. No replacement prompt or regeneration is needed for that saved file.
+
+PUSH REMINDER
+git add src docs/landing-image-prompts.txt public/images/
+git diff --cached --stat
+git commit -m "style: add journey imagery, treatment photos and landing layout fixes"
+git push origin main
+
+No browser/build validation was run, per your preference. Before publishing, you can
+run npm run typecheck and npm run build locally if desired.

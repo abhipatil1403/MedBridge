@@ -6,7 +6,7 @@ import { bookingIdentity } from "@/lib/booking-identity";
 import { careWhatsAppUrl } from "@/lib/care-contact";
 import { TranslatedText } from "./translated-text";
 
-export function WhatsAppContact({ compact = false, appearance = "icon" }: { compact?: boolean; appearance?: "icon" | "button" | "tab" }) {
+export function WhatsAppContact({ compact = false, appearance = "icon" }: { compact?: boolean; appearance?: "icon" | "button" | "tab" | "text" }) {
   const [name, setName] = useState<string>();
   useEffect(() => {
     let alive = true;
@@ -21,7 +21,7 @@ export function WhatsAppContact({ compact = false, appearance = "icon" }: { comp
   if (!href) return null;
   return <a className={appearance === "icon" ? `care-whatsapp-icon${compact ? " care-whatsapp-icon-compact" : ""}` : `care-whatsapp-${appearance}`} href={href} target="_blank" rel="noopener noreferrer" aria-label="Message us on WhatsApp" title="Message us on WhatsApp">
     <Image src="/images/whatsapp.webp" alt="" width={36} height={36} />
-    {appearance !== "icon" && <span><TranslatedText text={appearance === "tab" ? "WhatsApp us" : "Chat on WhatsApp"} /></span>}
+    {appearance !== "icon" && <span><TranslatedText text={appearance === "tab" || appearance === "text" ? "WhatsApp us" : "Chat on WhatsApp"} /></span>}
   </a>;
 }
 

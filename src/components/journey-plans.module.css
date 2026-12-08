@@ -1,3 +1,41 @@
+.section .introduction {
+  display: block;
+  margin-bottom: 30px;
+  text-align: start;
+}
+.section .introduction > p {
+  max-width: none;
+  margin-top: 16px;
+}
+.section .card .visualHeader {
+  position: relative;
+  isolation: isolate;
+  margin: -30px -30px 0;
+  padding: 28px 30px 24px;
+  overflow: hidden;
+  border-radius: 21px 21px 0 0;
+  background: #fafcfb;
+}
+.section .card[data-plan="treat"] .visualHeader { background: #f0f5f2; }
+.section .recover .visualHeader { background: #e3f0e8; }
+.section .card .artwork {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  opacity: .26;
+  filter: drop-shadow(0 8px 12px rgb(11 92 76 / .12));
+  mask-image: linear-gradient(90deg, transparent, #000 70%);
+  pointer-events: none;
+}
+.section .recover .artwork { opacity: .34; }
+.section .card .headerContent { position: relative; z-index: 1; }
+.section .card .headerContent :global(.landing-plan-intro) {
+  margin-bottom: 0;
+  color: #334e43;
+  text-shadow: 0 1px 5px rgb(255 255 255 / .8);
+}
 .section .grid {
   display: grid;
   grid-template-columns: 1fr 1fr 1.06fr;
@@ -70,6 +108,7 @@
 .section .recover .actions a:hover { border-color: #084b3e; background: #084b3e; }
 @media (max-width: 1100px) {
   .section article.card { padding: 24px; }
+  .section .card .visualHeader { margin: -24px -24px 0; padding: 24px; }
   .card :global(.landing-plan-topline) { flex-wrap: wrap; }
 }
 @media (max-width: 850px) {
