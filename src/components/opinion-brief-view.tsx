@@ -1,7 +1,7 @@
 "use client";
 import { parseOpinionBrief } from "@/lib/second-opinion";
 import { useLanguage } from "@/context/language-context";
-import { Download } from "lucide-react";
+import { Download } from "@/components/ui-icons";
 export function OpinionBriefView({
   question,
   summary,

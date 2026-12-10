@@ -26,7 +26,7 @@ import { catalogueSuggestions } from "@/lib/hero-search";
 import { getPublicTreatments } from "@/lib/public-catalogue";
 import type { Doctor } from "@/types/database";
 import { RealtimeAutoSync } from "@/components/realtime-auto-sync";
-import { FileText, HeartHandshake, Plane as PlaneIcon } from "lucide-react";
+import { FileText, HeartHandshake, Plane as PlaneIcon } from "@/components/ui-icons";
 export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const [hospitals, doctors, hCount, dCount, catalogue, hospitalCities] =

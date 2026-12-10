@@ -42,7 +42,7 @@ import {
   Bot,
   Scale,
   RefreshCw,
-} from "lucide-react";
+} from "@/components/ui-icons";
 import { PriceDisplay } from "@/components/price-display";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 

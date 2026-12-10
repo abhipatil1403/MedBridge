@@ -8,7 +8,7 @@ import {
   Home,
   PhoneCall,
   Stethoscope,
-} from "lucide-react";
+} from "@/components/ui-icons";
 
 export default function GlobalError({
   error,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FileHeart, MessagesSquare, Stethoscope, MapPin, Video, Activity, ShieldCheck } from "lucide-react";
+import { FileHeart, MessagesSquare, Stethoscope, MapPin, Video, Activity, ShieldCheck } from "@/components/ui-icons";
 import { TranslatedText } from "./translated-text";
 
 const services = [

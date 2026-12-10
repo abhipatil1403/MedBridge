@@ -45,7 +45,7 @@ import {
   MapPin,
   Check,
   ArrowRight,
-} from "lucide-react";
+} from "@/components/ui-icons";
 import { PriceDisplay } from "@/components/price-display";
 import { CheckoutModal } from "@/components/checkout-modal";
 import { TravelBookingEngine } from "@/components/travel-booking-engine";

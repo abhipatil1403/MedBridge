@@ -5,7 +5,7 @@ import { OpsCasesClient } from "./cases-client";
 import { Case, QuoteRequest } from "@/types/database";
 import { PortalShell } from "@/components/portal-shell";
 import Link from "@/components/workspace-link";
-import { PhoneCall } from "lucide-react";
+import { PhoneCall } from "@/components/ui-icons";
 
 export const revalidate = 0; // Dynamic ops pipeline
 

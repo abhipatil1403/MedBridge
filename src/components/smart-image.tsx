@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { providerPhoto } from "@/lib/catalogue-media";
-import { Building2 } from "lucide-react";
+import { Building2 } from "@/components/ui-icons";
 export type SmartImageAspect = "16/10" | "16/9" | "4/3" | "square" | "auto";
 const LOCAL: Record<string, string> = {
   "/images/hero-care-hub.jpg": "/images/hero-care-hub.webp",

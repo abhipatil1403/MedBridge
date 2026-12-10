@@ -1,7 +1,7 @@
 "use client";
 import { TranslatedText } from "@/components/translated-text";
 import { useState } from "react";
-import { Video } from "lucide-react";
+import { Video } from "@/components/ui-icons";
 import Link from "@/components/workspace-link";
 import { Hospital, Doctor, CostEstimate } from "@/types/database";
 import { SmartMedicalImage } from "@/components/smart-image";

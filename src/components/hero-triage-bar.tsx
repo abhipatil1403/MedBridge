@@ -12,7 +12,7 @@ import {
   LoaderCircle,
   Check,
   Mic,
-} from "lucide-react";
+} from "@/components/ui-icons";
 import {
   heroDestination,
   matchingSuggestions,

@@ -12,7 +12,7 @@ import {
   CheckCircle2,
   X,
   Send,
-} from "lucide-react";
+} from "@/components/ui-icons";
 import { CompareItem } from "@/components/compare-tray";
 
 export function HospitalProfileClient({ hospital }: { hospital: Hospital }) {

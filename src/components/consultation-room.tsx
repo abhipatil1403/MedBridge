@@ -26,7 +26,8 @@ import {
   MessageSquare,
   Users,
   ArrowLeft,
-} from "lucide-react";
+  Clock,
+} from "@/components/ui-icons";
 import { roomWindow } from "@/lib/consultation-client-policy";
 import { useLanguage } from "@/context/language-context";
 import { formatZonedTime, browserTimezone } from "@/lib/geography";
@@ -612,17 +613,5 @@ function Meeting({
   );
 }
 function ClockIcon() {
-  return (
-    <svg
-      width="40"
-      height="40"
-      viewBox="0 0 32 32"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.35"
-    >
-      <circle cx="16" cy="16" r="12" />
-      <path d="M16 8v8l5 3" />
-    </svg>
-  );
+  return <Clock size={40} />;
 }

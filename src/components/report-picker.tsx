@@ -2,7 +2,7 @@
 import { FeedbackMessage } from "@/components/feedback";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { FileText, FolderHeart, Check } from "lucide-react";
+import { FileText, FolderHeart, Check } from "@/components/ui-icons";
 import { reportGuidance, reportRelevance } from "@/lib/report-guidance";
 export type VaultDocument = {
   id: string;

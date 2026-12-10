@@ -1,5 +1,5 @@
 import Link from "@/components/workspace-link";
-import { ArrowUpRight, FileText, HeartHandshake, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, FileText, HeartHandshake, ShieldCheck } from "@/components/ui-icons";
 import { SmartMedicalImage } from "./smart-image";
 import { LandingInquiryButton } from "./landing-actions";
 import { WhatsAppContact } from "./care-contact";

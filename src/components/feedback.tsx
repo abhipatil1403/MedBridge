@@ -10,7 +10,7 @@ import {
   type ReactNode,
   type CSSProperties,
 } from "react";
-import { X } from "lucide-react";
+import { X } from "@/components/ui-icons";
 import { useLanguage } from "@/context/language-context";
 
 type Tone = "success" | "error" | "info";

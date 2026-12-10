@@ -9,7 +9,7 @@ import {
   Home,
   PhoneCall,
   Search,
-} from "lucide-react";
+} from "@/components/ui-icons";
 
 export default function NotFound() {
   return (

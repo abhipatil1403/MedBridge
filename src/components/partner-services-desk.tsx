@@ -8,7 +8,7 @@ import {
   Tag,
   MessagesSquare,
   ExternalLink,
-} from "lucide-react";
+} from "@/components/ui-icons";
 import { EditorialDialog } from "./editorial-dialog";
 import { CountrySelect } from "./country-fields";
 import { PartnerApplication } from "./partner-application";

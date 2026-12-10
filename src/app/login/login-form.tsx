@@ -5,7 +5,7 @@ import { PageHeading } from "@/components/page-heading";
 import { TranslatedText, LocalizedInput } from "@/components/translated-text";
 import { useEffect, useRef, useState } from "react";
 import Link from "@/components/workspace-link";
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircle } from "@/components/ui-icons";
 const roles = [
   { role: "patient", label: "Patient" },
   { role: "coordinator", label: "Operations" },

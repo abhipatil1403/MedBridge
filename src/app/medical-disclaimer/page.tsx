@@ -7,7 +7,7 @@ import {
   Stethoscope,
   ArrowLeft,
   PhoneCall,
-} from "lucide-react";
+} from "@/components/ui-icons";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {

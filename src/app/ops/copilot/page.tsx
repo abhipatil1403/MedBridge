@@ -2,7 +2,7 @@ import { requireRole } from "@/lib/workflow";
 import { OpsCopilotClient } from "./copilot-client";
 import { PortalShell } from "@/components/portal-shell";
 import Link from "@/components/workspace-link";
-import { FileText } from "lucide-react";
+import { FileText } from "@/components/ui-icons";
 
 export default async function OpsCopilotPage() {
   await requireRole(["coordinator", "case_manager", "admin"]);

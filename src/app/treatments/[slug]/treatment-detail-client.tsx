@@ -20,7 +20,7 @@ import {
   Video,
   Copy,
   Check,
-} from "lucide-react";
+} from "@/components/ui-icons";
 import { ProviderRating } from "@/components/provider-rating";
 import { TreatmentBenchmark } from "@/lib/treatment-benchmarks";
 import { PriceDisplay } from "@/components/price-display";

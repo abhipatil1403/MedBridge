@@ -2,7 +2,7 @@
 import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
 import Link from "next/link";
-import { Building2, Tag, ExternalLink } from "lucide-react";
+import { Building2, Tag, ExternalLink } from "@/components/ui-icons";
 import { EditorialDialog } from "./editorial-dialog";
 import { responseJson } from "@/lib/http-response";
 import { PARTNER_TYPES } from "@/lib/partner-marketplace";

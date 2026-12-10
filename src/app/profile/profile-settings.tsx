@@ -11,7 +11,7 @@ import {
   LogOut,
   Users,
   ShieldCheck,
-} from "lucide-react";
+} from "@/components/ui-icons";
 import type { UserProfile } from "@/types/database";
 import { ROLE_HOMES } from "@/lib/auth-navigation";
 import { EditorialDialog } from "@/components/editorial-dialog";

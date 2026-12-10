@@ -16,7 +16,7 @@ import {
   PhoneCall,
   DollarSign,
   HeartHandshake,
-} from "lucide-react";
+} from "@/components/ui-icons";
 import { ProviderRating } from "@/components/provider-rating";
 import { CityData } from "@/lib/city-data";
 import { PriceDisplay } from "@/components/price-display";

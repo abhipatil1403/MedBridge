@@ -2,7 +2,7 @@
 import { notify } from "@/components/feedback";
 import { useState, useEffect } from "react";
 import Link from "@/components/workspace-link";
-import { Check, Plus, ArrowUpRight } from "lucide-react";
+import { Check, Plus, ArrowUpRight } from "@/components/ui-icons";
 import { CompareItem } from "./compare-tray";
 export function HomeCardActions({
   id,

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { FileText, ExternalLink, ImageOff } from "lucide-react";
+import { FileText, ExternalLink, ImageOff } from "@/components/ui-icons";
 import { EditorialDialog } from "./editorial-dialog";
 import { useLanguage } from "@/context/language-context";
 type PreviewFile = { id: string; file_name: string; url: string };

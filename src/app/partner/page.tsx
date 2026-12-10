@@ -2,7 +2,7 @@ import { requireRole } from "@/lib/workflow";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { PartnerClient } from "./partner-client";
 import { PortalShell } from "@/components/portal-shell";
-import { Lock } from "lucide-react";
+import { Lock } from "@/components/ui-icons";
 import { redirect } from "next/navigation";
 
 export const revalidate = 0; // Dynamic partner portal

@@ -3,7 +3,7 @@ import { PageHeading } from "@/components/page-heading";
 import { TranslatedText } from "@/components/translated-text";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { DoctorsDirectoryClient } from "./doctors-client";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "@/components/ui-icons";
 
 export const dynamic = "force-dynamic";
 

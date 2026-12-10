@@ -31,7 +31,7 @@ import {
   DollarSign,
   FileText,
   UserCheck,
-} from "lucide-react";
+} from "@/components/ui-icons";
 import { ProviderCheckins } from "@/components/provider-checkins";
 import { PriceDisplay } from "@/components/price-display";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";

@@ -14,7 +14,7 @@ import {
   ShieldCheck,
   TrendingUp,
   CopyCheck,
-} from "lucide-react";
+} from "@/components/ui-icons";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 
 export function ComplianceClient({

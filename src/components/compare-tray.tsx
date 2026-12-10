@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, X } from "@/components/ui-icons";
 import { useCompareItems, saveCompareItems } from "@/lib/compare-store";
 import { EditorialDialog } from "./editorial-dialog";
 import { CompareClient } from "@/app/compare/compare-client";

@@ -11,7 +11,7 @@ import {
   Send,
   Building2,
   Upload,
-} from "lucide-react";
+} from "@/components/ui-icons";
 import { PriceDisplay } from "@/components/price-display";
 
 interface ProcedureData {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Building2, CarFront, Plane, BedDouble, Languages, HeartHandshake, ShieldCheck, Tag, MessagesSquare, ArrowUpRight, Check } from "lucide-react";
+import { Building2, CarFront, Plane, BedDouble, Languages, HeartHandshake, ShieldCheck, Tag, MessagesSquare, ArrowUpRight, Check } from "@/components/ui-icons";
 import { PageHeading } from "./page-heading";
 import { PartnerApplication } from "./partner-application";
 import { PublicPartnerServices } from "./public-partner-services";

@@ -11,7 +11,7 @@ import {
   Building2,
   Calendar,
   Plus as Sparkles,
-} from "lucide-react";
+} from "@/components/ui-icons";
 import { CaseStage } from "@/types/database";
 import { PortalShell } from "@/components/portal-shell";
 import { PriceDisplay } from "@/components/price-display";

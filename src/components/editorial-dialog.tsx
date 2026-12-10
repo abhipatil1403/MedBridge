@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { X } from "@/components/ui-icons";
 let locks = 0;
 let previousOverflow = "";
 let previousGutter = "";

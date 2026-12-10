@@ -20,7 +20,7 @@ import {
   UserRound,
   ChevronDown,
   X,
-} from "lucide-react";
+} from "@/components/ui-icons";
 import { useLanguage } from "@/context/language-context";
 import { useCurrency } from "@/context/currency-context";
 import { CurrencySelector } from "./currency-selector";

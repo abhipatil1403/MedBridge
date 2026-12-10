@@ -1,7 +1,7 @@
 "use client";
 import { TranslatedText } from "@/components/translated-text";
 import { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/ui-icons";
 import { recoveryStories } from "@/data/landing-page";
 import Link from "@/components/workspace-link";
 export function RecoveryStories() {

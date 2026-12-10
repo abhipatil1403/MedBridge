@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "@/components/ui-icons";
 import { useLanguage } from "@/context/language-context";
 import Link from "@/components/workspace-link";
 import { TranslatedText } from "./translated-text";

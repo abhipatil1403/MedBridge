@@ -10,7 +10,7 @@ import {
   Building2,
   Truck,
   Lock,
-} from "lucide-react";
+} from "@/components/ui-icons";
 import type { UserRole } from "@/types/database";
 import { EditorialDialog } from "./editorial-dialog";
 interface RoleOption {

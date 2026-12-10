@@ -18,7 +18,7 @@ import {
   Building2,
   Users,
   X,
-} from "lucide-react";
+} from "@/components/ui-icons";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 
 export function AdminClient({

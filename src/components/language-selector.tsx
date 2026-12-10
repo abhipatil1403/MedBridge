@@ -1,7 +1,7 @@
 "use client";
 import { FeedbackMessage } from "@/components/feedback";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { Languages, Check, ChevronDown } from "lucide-react";
+import { Languages, Check, ChevronDown } from "@/components/ui-icons";
 import { useLanguage } from "@/context/language-context";
 import { languages } from "@/lib/languages";
 export function LanguageSelector() {

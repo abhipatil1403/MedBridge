@@ -22,7 +22,7 @@ import {
   Check,
   PhoneCall,
   Search,
-} from "lucide-react";
+} from "@/components/ui-icons";
 
 interface TravelBookingEngineProps {
   caseId?: string;

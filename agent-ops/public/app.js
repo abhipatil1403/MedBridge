@@ -11,7 +11,20 @@ const $ = (s) => document.querySelector(s),
           "'": "&#39;",
         })[c],
     );
+let iconSequence = 0;
 const icon = (name) => {
+  const assets = {
+    grid: "layout-dashboard", agent: "bot", run: "agent-run",
+    check: "check-circle2", finance: "credit-card", chat: "message-square",
+    partner: "heart-handshake", source: "globe2", file: "file-text",
+    send: "send", pen: "edit", settings: "agent-sliders",
+    arrow: "arrow-up-right", collapse: "panel-left-close", clock: "clock",
+  };
+  const asset = assets[name];
+  if (asset) {
+    const id = `agent-icon-${++iconSequence}`;
+    return `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><mask id="${id}" x="0" y="0" width="24" height="24" maskUnits="userSpaceOnUse" mask-type="alpha"><image href="/assets/icons/${asset}.webp" width="24" height="24"/></mask></defs><rect width="24" height="24" stroke="none" fill="currentColor" mask="url(#${id})"/></svg>`;
+  }
   const paths = {
     grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     agent:

@@ -12,7 +12,7 @@ import {
   CalendarDays,
   ArrowUpRight,
   Plus,
-} from "lucide-react";
+} from "@/components/ui-icons";
 import { LandingInquiryButton, WrittenOpinionPreview } from "./landing-actions";
 import { DestinationArtwork } from "./landing-artwork";
 import { PriceDisplay } from "./price-display";
@@ -25,6 +25,7 @@ import type { Doctor } from "@/types/database";
 import gridStyles from "./procedure-grid.module.css";
 import journeyStyles from "./journey-plans.module.css";
 import { SmartMedicalImage } from "./smart-image";
+import { procedureIconAssets } from "@/data/procedure-icon-assets";
 export function CareJourneyPlans() {
   const stages = [
     {
@@ -364,7 +365,9 @@ export function ProceduresSection({
                   <div className={gridStyles.logo}>
                     <SmartMedicalImage
                       src={`/images/treatments/${p.slug}.webp`}
-                      fallbackSrc={`/images/procedures/${p.slug}.webp`}
+                      fallbackSrc={procedureIconAssets[p.slug]
+                        ? `/images/icons/web/${procedureIconAssets[p.slug]}.webp`
+                        : `/images/procedures/${p.slug}.webp`}
                       alt={p.name}
                       entityType="scene"
                       aspectRatio="square"

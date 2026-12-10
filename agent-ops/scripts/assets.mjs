@@ -25,3 +25,13 @@ await copyFile(
   new URL("../../public/licenses/fonts/inter-OFL.txt", import.meta.url),
   new URL("../public/assets/inter-OFL.txt", import.meta.url),
 );
+
+const iconFiles = ["layout-dashboard", "bot", "agent-run", "check-circle2",
+  "credit-card", "message-square", "heart-handshake", "globe2", "file-text",
+  "send", "edit", "agent-sliders", "arrow-up-right", "panel-left-close", "clock"];
+await mkdir(new URL("../public/assets/icons/", import.meta.url), { recursive: true });
+for (const icon of iconFiles) {
+  await copyFile(new URL(`../../public/images/icons/web/${icon}.webp`, import.meta.url),
+    new URL(`../public/assets/icons/${icon}.webp`, import.meta.url));
+}
+console.log(`Copied ${iconFiles.length} supplied UI icons into the independent app.`);

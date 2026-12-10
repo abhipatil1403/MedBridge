@@ -23,7 +23,7 @@ import {
   ChevronLeft,
   PanelLeftClose,
   PanelLeftOpen,
-} from "lucide-react";
+} from "@/components/ui-icons";
 import { LanguageSelector } from "@/components/language-selector";
 import { CurrencySelector } from "./currency-selector";
 import { NotificationBell } from "./notification-bell";

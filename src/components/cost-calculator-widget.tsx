@@ -10,7 +10,7 @@ import {
   Building2,
   Calendar,
   ShieldCheck,
-} from "lucide-react";
+} from "@/components/ui-icons";
 
 interface ProcedureData {
   name: string;

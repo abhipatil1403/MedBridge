@@ -4,7 +4,7 @@ import { TranslatedText } from "@/components/translated-text";
 import { useState, useRef, useEffect, useLayoutEffect, useId } from "react";
 import { useCurrency, CURRENCIES } from "@/context/currency-context";
 import { CurrencyFlag } from "./currency-flag";
-import { ChevronDown, Check } from "lucide-react";
+import { ChevronDown, Check } from "@/components/ui-icons";
 
 export function CurrencySelector({
   className = "",

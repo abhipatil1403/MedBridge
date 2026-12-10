@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Mic, X, Check } from "lucide-react";
+import { Mic, X, Check } from "@/components/ui-icons";
 import { useLanguage } from "@/context/language-context";
 import { EditorialDialog } from "./editorial-dialog";
 import { browserCapturePlatform, VoiceCapture } from "@/lib/voice-capture";

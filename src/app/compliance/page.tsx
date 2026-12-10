@@ -2,7 +2,7 @@ import { requireRole } from "@/lib/workflow";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ComplianceClient } from "./compliance-client";
 import { PortalShell } from "@/components/portal-shell";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "@/components/ui-icons";
 
 export const revalidate = 0; // Dynamic
 

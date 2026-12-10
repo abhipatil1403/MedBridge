@@ -13,7 +13,7 @@ import {
   Clock,
   ArrowRight,
   CheckCircle2,
-} from "lucide-react";
+} from "@/components/ui-icons";
 
 const SAMPLE_NOTES = [
   {

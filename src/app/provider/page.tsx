@@ -4,7 +4,7 @@ import { requireRole, withoutGuestTokens } from "@/lib/workflow";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ProviderClient } from "./provider-client";
 import { PortalShell } from "@/components/portal-shell";
-import { ShieldCheck, Building2 } from "lucide-react";
+import { ShieldCheck, Building2 } from "@/components/ui-icons";
 import { cookies } from "next/headers";
 import { HospitalSelector } from "@/components/hospital-selector";
 import { syncProviderAffiliation } from "@/lib/provider-sync";

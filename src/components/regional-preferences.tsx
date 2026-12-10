@@ -2,7 +2,7 @@
 import { FeedbackMessage } from "@/components/feedback";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { MapPin, X } from "lucide-react";
+import { MapPin, X } from "@/components/ui-icons";
 import {
   useCurrency,
   type SupportedCurrency,

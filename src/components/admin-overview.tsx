@@ -1,6 +1,6 @@
 import Link from "@/components/workspace-link";
 import { formatZonedTime } from "@/lib/geography";
-import { Building2, ClipboardCheck, ShieldCheck, Plane, Users, Handshake } from "lucide-react";
+import { Building2, ClipboardCheck, ShieldCheck, Plane, Users, Handshake } from "@/components/ui-icons";
 export function AdminOverview({ data }: { data: any }) {
   const cards = [
     ["Hospital replies pending", data.pendingRequests, "/admin/providers", Building2],

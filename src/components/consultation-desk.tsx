@@ -14,7 +14,7 @@ import {
   Phone,
   FileText,
   Search,
-} from "lucide-react";
+} from "@/components/ui-icons";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 import { useLanguage } from "@/context/language-context";
 import { useCurrency } from "@/context/currency-context";

@@ -8,7 +8,7 @@ import {
   Pencil,
   Trash2,
   ShieldCheck,
-} from "lucide-react";
+} from "@/components/ui-icons";
 import { DocumentPreviews } from "./document-previews";
 import { EditorialDialog } from "./editorial-dialog";
 import { type VaultDocument } from "./report-picker";

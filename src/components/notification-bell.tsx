@@ -5,7 +5,7 @@ import { workspaceHref } from "@/lib/workspace-navigation";
 import { useState, useEffect, useRef } from "react";
 import Link from "@/components/workspace-link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, CheckCheck, Clock, ExternalLink } from "lucide-react";
+import { Bell, CheckCheck, Clock, ExternalLink } from "@/components/ui-icons";
 import { InAppNotification } from "@/types/database";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 

@@ -4,7 +4,7 @@ import { TranslatedText } from "@/components/translated-text";
 import { useEffect, useRef, useState } from "react";
 import Link from "@/components/workspace-link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Menu, X, LogOut, LayoutDashboard } from "lucide-react";
+import { ChevronDown, Menu, X, LogOut, LayoutDashboard } from "@/components/ui-icons";
 import { LanguageSelector } from "@/components/language-selector";
 import { CurrencySelector } from "@/components/currency-selector";
 import { ROLE_HOMES, canOpenWorkspace } from "@/lib/auth-navigation";

@@ -10,8 +10,9 @@ import {
   PersonStanding,
   Ribbon,
   ShieldPlus,
-} from "lucide-react";
+} from "@/components/ui-icons";
 import available from "@/data/landing-assets.json";
+import { procedureIconAssets } from "@/data/procedure-icon-assets";
 const availableAssets: readonly string[] = available;
 const icons: Record<
   string,
@@ -38,11 +39,14 @@ export function ProcedureArtwork({
   eager?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
-  const src = `/images/procedures/${slug}.webp`;
+  const custom = `/images/procedures/${slug}.webp`;
+  const supplied = procedureIconAssets[slug];
+  const src = availableAssets.includes(custom) ? custom
+    : supplied ? `/images/icons/web/${supplied}.webp` : custom;
   const Icon = icons[icon] || Activity;
   return (
     <span className="landing-procedure-icon" aria-hidden="true">
-      {availableAssets.includes(src) && !failed ? (
+      {(availableAssets.includes(src) || supplied) && !failed ? (
         <Image
           src={src}
           alt=""

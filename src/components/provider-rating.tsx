@@ -1,5 +1,5 @@
 import snapshots from "@/data/provider-ratings.json";
-import { Star } from "lucide-react";
+import { Star } from "@/components/ui-icons";
 type RatingRecord={ rating:number; count:number; source:string; checkedAt:string; best:number };
 export function ProviderRating({provider}:{provider:{source_url?:string|null;public_rating?:number|null;public_review_count?:number|null;retrieved_at?:string|null}}){
   const cached=(snapshots as Record<string,RatingRecord>)[provider.source_url||""];

@@ -3,7 +3,7 @@ import { PageHeading } from "@/components/page-heading";
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "@/components/workspace-link";
-import { X } from "lucide-react";
+import { X } from "@/components/ui-icons";
 import { useCompareItems, saveCompareItems } from "@/lib/compare-store";
 import { SmartMedicalImage } from "@/components/smart-image";
 import { PriceDisplay } from "@/components/price-display";

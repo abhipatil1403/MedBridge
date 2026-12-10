@@ -13,7 +13,7 @@ import {
   CheckCircle2,
   X,
   Send,
-} from "lucide-react";
+} from "@/components/ui-icons";
 import { CompareItem } from "@/components/compare-tray";
 import { PriceDisplay } from "@/components/price-display";
 import { ConsultBookingModal } from "@/components/consult-booking-modal";

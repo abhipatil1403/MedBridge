@@ -5,7 +5,7 @@ import { AssistantMark } from "./assistant-mark";
 import { AiWorkspace } from "./ai-workspace";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/context/language-context";
-import { X, ArrowUpRight } from "lucide-react";
+import { X, ArrowUpRight } from "@/components/ui-icons";
 import { EditorialDialog } from "./editorial-dialog";
 import {
   caseIdFromPath,

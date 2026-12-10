@@ -3,7 +3,7 @@ import { TranslatedText } from "@/components/translated-text";
 
 import { useState } from "react";
 import Link from "@/components/workspace-link";
-import { ArrowRight, Scale, ShieldCheck } from "lucide-react";
+import { ArrowRight, Scale, ShieldCheck } from "@/components/ui-icons";
 import { PriceDisplay } from "@/components/price-display";
 import { CountryLabel } from "./country-label";
 

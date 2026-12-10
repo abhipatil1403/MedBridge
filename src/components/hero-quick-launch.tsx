@@ -12,7 +12,7 @@ import {
   ShieldAlert,
   Baby,
   Stethoscope,
-} from "lucide-react";
+} from "@/components/ui-icons";
 
 interface SpecialtyPill {
   name: string;
