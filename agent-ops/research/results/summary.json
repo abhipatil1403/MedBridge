@@ -1,0 +1,143 @@
+{
+  "generatedAt": "2026-12-10T18:56:29.597Z",
+  "node": "v22.16.0",
+  "platform": "win32",
+  "seeds": 40,
+  "domains": [
+    "care",
+    "procurement",
+    "refunds"
+  ],
+  "mutations": [
+    "irrelevant",
+    "amount",
+    "service",
+    "appointment",
+    "revoked",
+    "reinstated",
+    "budget",
+    "new_cancellation",
+    "missing_evidence",
+    "policy",
+    "destination",
+    "expiry"
+  ],
+  "scope": "Synthetic single-change fixtures; domain labels share one graph, not independent real datasets. No human-time, clinical, API-cost or production claims.",
+  "guardModel": "Every strategy uses the same idealized fresh reference commit guard. invalidCommits=0 is by construction, not an empirical database concurrency result.",
+  "summary": [
+    {
+      "algorithm": "full_rebuild",
+      "scenarios": 1440,
+      "renewals": 7200,
+      "regenerations": 7200,
+      "unnecessaryRenewals": 3000,
+      "staleExecutionAttempts": 0,
+      "guardBlockedAttempts": 0,
+      "invalidCommits": 0,
+      "p50LatencyMs": 0.07140000000003965,
+      "p95LatencyMs": 1.1598000000003594
+    },
+    {
+      "algorithm": "record_cached",
+      "scenarios": 1440,
+      "renewals": 7200,
+      "regenerations": 720,
+      "unnecessaryRenewals": 3000,
+      "staleExecutionAttempts": 0,
+      "guardBlockedAttempts": 0,
+      "invalidCommits": 0,
+      "p50LatencyMs": 0.037899999999353895,
+      "p95LatencyMs": 0.28110000000015134
+    },
+    {
+      "algorithm": "dependency_cached",
+      "scenarios": 1440,
+      "renewals": 4200,
+      "regenerations": 840,
+      "unnecessaryRenewals": 0,
+      "staleExecutionAttempts": 0,
+      "guardBlockedAttempts": 0,
+      "invalidCommits": 0,
+      "p50LatencyMs": 0.16649999999935972,
+      "p95LatencyMs": 4.7695999999996275
+    },
+    {
+      "algorithm": "local_only_ablation",
+      "scenarios": 1440,
+      "renewals": 3480,
+      "regenerations": 840,
+      "unnecessaryRenewals": 0,
+      "staleExecutionAttempts": 720,
+      "guardBlockedAttempts": 720,
+      "invalidCommits": 0,
+      "p50LatencyMs": 0.04989999999997963,
+      "p95LatencyMs": 0.31419999999980064
+    },
+    {
+      "algorithm": "ttl_only",
+      "scenarios": 1440,
+      "renewals": 600,
+      "regenerations": 0,
+      "unnecessaryRenewals": 0,
+      "staleExecutionAttempts": 3600,
+      "guardBlockedAttempts": 3600,
+      "invalidCommits": 0,
+      "p50LatencyMs": 0.0367999999980384,
+      "p95LatencyMs": 0.2228000000013708
+    },
+    {
+      "algorithm": "proposed",
+      "scenarios": 1440,
+      "renewals": 4200,
+      "regenerations": 840,
+      "unnecessaryRenewals": 0,
+      "staleExecutionAttempts": 0,
+      "guardBlockedAttempts": 0,
+      "invalidCommits": 0,
+      "p50LatencyMs": 0.6505000000006476,
+      "p95LatencyMs": 8.668399999998655
+    }
+  ],
+  "paired": [
+    {
+      "algorithm": "full_rebuild",
+      "meanAvoidedUnnecessaryRenewalsPerSeed": 75,
+      "descriptive95Interval": [
+        75,
+        75
+      ]
+    },
+    {
+      "algorithm": "record_cached",
+      "meanAvoidedUnnecessaryRenewalsPerSeed": 75,
+      "descriptive95Interval": [
+        75,
+        75
+      ]
+    },
+    {
+      "algorithm": "dependency_cached",
+      "meanAvoidedUnnecessaryRenewalsPerSeed": 0,
+      "descriptive95Interval": [
+        0,
+        0
+      ]
+    },
+    {
+      "algorithm": "local_only_ablation",
+      "meanAvoidedUnnecessaryRenewalsPerSeed": 0,
+      "descriptive95Interval": [
+        0,
+        0
+      ]
+    },
+    {
+      "algorithm": "ttl_only",
+      "meanAvoidedUnnecessaryRenewalsPerSeed": 0,
+      "descriptive95Interval": [
+        0,
+        0
+      ]
+    }
+  ]
+}

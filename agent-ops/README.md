@@ -18,7 +18,7 @@ Research metadata, country-level expenditure indicators and clinical trial regis
 
 ## Start locally with Docker
 
-1. Apply `../supabase/migrations/202612060004_agent_operations.sql`, `202612060005_agent_review_versions.sql`, `202612060006_agent_source_budget.sql` and `202612060007_agent_evidence_versions.sql` to the existing MedBridge Supabase project. These add private, service-only operations tables and SQL functions. They do not replace portal tables.
+1. Apply `../supabase/migrations/202612060004_agent_operations.sql`, `202612060005_agent_review_versions.sql`, `202612060006_agent_source_budget.sql`, `202612060007_agent_evidence_versions.sql`, then `202612100001_dependency_aware_review_renewal.sql` to the existing MedBridge Supabase project. Apply only migrations not already recorded as applied. These add private, service-only operations tables and SQL functions. They do not replace portal tables. The new migration requires one fresh review of existing approved drafts; it does not certify old approvals retroactively.
 2. Run `npm ci` inside `agent-ops` for development/tests. The checked-in font/logo are copies of existing MedBridge assets; `npm run assets` refreshes them from the parent checkout.
 3. Copy `.env.example` to `.env`, add the Supabase server credentials and a random session secret. Alternatively, `node scripts/setup-local.mjs` creates an **ignored local** `.env` from the existing portal `.env.local` without printing credentials or overwriting an existing operations environment. That helper selects development HTTP locally; use production HTTPS settings on a host.
 4. Start: `docker compose up -d --build`.
@@ -55,6 +55,23 @@ For a guided first deployment, see [HOSTING.md](HOSTING.md). The production envi
 A **case reply** posts an administrative message into the patient's case conversation as a coordinator reply; it is not an email or a medical opinion. `care_team` means the question needs care coordination. Priority is an operational score out of 100, not a diagnosis or assessment of clinical severity. Automated checks do not replace the reviewer.
 
 Opening a review resolves the current recipient and case. Missing records are shown as unavailable. Changed appointment/quote facts block approval. Use **Refresh case draft** to explicitly replace the old draft, then review the new text and revision. Closed, answered and emergency conversations cannot be refreshed. Editing or refreshing never sends a message; approval is version-bound and the worker checks the context again. Reject obsolete drafts to retain an audit trail without delivery.
+
+Reviews now show the current evidence, changed fields, expiry, linked actions and shared conditions. Approval carries the evidence token displayed in that review. A concurrent relevant change rejects that approval and requires reopening the screen. Irrelevant fields preserve existing approvals. **Link related reviews** couples their evidence; an optional combined estimate ceiling checks the sum of the selected drafts' USD estimates without reserving or moving money. Review history retains earlier decisions. **Queue replacement draft** retires an email/article draft and queues a targeted replacement using the existing model budget; the replacement starts without approval or links. **Reopen for review** recovers a stale draft. Source eligibility still controls whether it can be refreshed or approved.
+
+The worker fails closed until the new migration is present. Deploy dashboard and worker together, after pausing work and applying the migration; see [research/REVIEW-RENEWAL.md](research/REVIEW-RENEWAL.md) for the protocol, correctness assumptions, tests, benchmark, deployment and rollback instructions. Portal effects are checked atomically inside PostgreSQL. SMTP has a final dispatch-time check and retains uncertain-delivery handling; it is not a distributed transaction.
+
+Reproduce locally without model calls or external messages:
+
+```powershell
+cd agent-ops
+npm test
+npm run check
+npm run demo:reviews
+npm run benchmark:reviews
+npm run test:review-db
+```
+
+The database test needs local PostgreSQL binaries (`initdb`, `pg_ctl`, `psql`, `createdb`, `dropdb`). It creates a disposable loopback-only test cluster/database under the repository's ignored `.tmp`, destroys its database and stops its server. It never reads `.env` or contacts Supabase. If PostgreSQL binaries are outside PATH, set `REVIEW_TEST_PG_BIN` to their directory. CI runs the same database and two-connection race checks.
 
 **Open portal** requires an administrator sign-in on the main website, independently of the agent console. It checks the record before opening it and displays a useful message for missing records or another signed-in role.
 

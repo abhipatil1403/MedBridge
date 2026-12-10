@@ -2,9 +2,9 @@ name: Agent operations
 on:
   push:
     branches: [main]
-    paths: ["agent-ops/**", ".github/workflows/agent-operations.yml"]
+    paths: ["agent-ops/**", "supabase/migrations/*agent*.sql", "supabase/migrations/*review*.sql", ".github/workflows/agent-operations.yml"]
   pull_request:
-    paths: ["agent-ops/**", ".github/workflows/agent-operations.yml"]
+    paths: ["agent-ops/**", "supabase/migrations/*agent*.sql", "supabase/migrations/*review*.sql", ".github/workflows/agent-operations.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,6 +27,8 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
+      - name: PostgreSQL review protocol and concurrency checks
+        run: REVIEW_TEST_PG_BIN="$(pg_config --bindir)" npm run test:review-db
       - run: npm audit --omit=dev --audit-level=high
   publish:
     if: github.event_name != 'pull_request'

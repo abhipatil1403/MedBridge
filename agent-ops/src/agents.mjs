@@ -571,14 +571,16 @@ export async function partners(ctx) {
 }
 export async function outreach(ctx) {
   return ctx.step("prioritised-campaign-drafts", async () => {
+    const rebuild=ctx.job.checkpoint?.rebuild;
+    if(rebuild && await ctx.exists(`campaign:${rebuild.campaign_id}:contact:${rebuild.contact_id}:replacement:${rebuild.action_id}:${rebuild.revision}`))return {existing_replacement:true};
+    let campaignQuery=ctx.db.from("agent_ops_campaigns").select("*").eq("status","active");
+    if(rebuild?.campaign_id)campaignQuery=campaignQuery.eq("id",rebuild.campaign_id);
     const campaigns = value(
-      await ctx.db
-        .from("agent_ops_campaigns")
-        .select("*")
-        .eq("status", "active")
+      await campaignQuery
         .order("priority", { ascending: false })
         .limit(10),
     );
+    if(rebuild && !campaigns.length)throw plainError("REPLACEMENT_BLOCKED","The selected outreach campaign is no longer active");
     let drafted = 0,
       eligible = 0;
     for (const c of campaigns) {
@@ -591,10 +593,12 @@ export async function outreach(ctx) {
         .order("created_at")
         .limit(100);
       if (c.country) q = q.eq("country", c.country);
+      if(rebuild?.contact_id)q=q.eq("id",rebuild.contact_id);
       const contacts = value(await q);
+      if(rebuild && !contacts.length)throw plainError("REPLACEMENT_BLOCKED","The selected contact is no longer eligible");
       eligible += contacts.length;
       for (const contact of contacts) {
-        const key = `campaign:${c.id}:contact:${contact.id}`;
+        const key = `campaign:${c.id}:contact:${contact.id}` + (rebuild ? `:replacement:${rebuild.action_id}:${rebuild.revision}` : "");
         if (await ctx.exists(key)) continue;
         if (drafted >= 2)
           return {
@@ -657,19 +661,27 @@ export async function outreach(ctx) {
 }
 export async function content(ctx) {
   return ctx.step("evidence-backed-content", async () => {
+    const rebuild=ctx.job.checkpoint?.rebuild;
+    if(rebuild && await ctx.exists(`brief:${rebuild.brief_id}:replacement:${rebuild.action_id}:${rebuild.revision}`)){
+      value(await ctx.db.from("agent_ops_briefs").update({status:"drafted"}).eq("id",rebuild.brief_id).eq("status","queued"));
+      return {existing_replacement:true};
+    }
+    let briefQuery=ctx.db.from("agent_ops_briefs").select("*").eq("status","queued");
+    if(rebuild?.brief_id)briefQuery=briefQuery.eq("id",rebuild.brief_id);
     const briefs = value(
-      await ctx.db
-        .from("agent_ops_briefs")
-        .select("*")
-        .eq("status", "queued")
+      await briefQuery
         .order("priority", { ascending: false })
         .limit(2),
     );
+    if(rebuild && !briefs.length)throw plainError("REPLACEMENT_BLOCKED","The selected brief is no longer queued");
     let drafted = 0,
       blocked = 0;
     for (const brief of briefs) {
-      const key = "brief:" + brief.id;
-      if (await ctx.exists(key)) continue;
+      const key = "brief:" + brief.id + (rebuild ? `:replacement:${rebuild.action_id}:${rebuild.revision}` : "");
+      if (await ctx.exists(key)) {
+        value(await ctx.db.from("agent_ops_briefs").update({status:"drafted"}).eq("id",brief.id).eq("status","queued"));
+        continue;
+      }
       const evidence = value(
         await ctx.db
           .from("agent_ops_evidence")
@@ -678,6 +690,7 @@ export async function content(ctx) {
           .eq("review_status", "accepted"),
       );
       if (evidence.length !== brief.evidence_ids.length || !evidence.length) {
+        if(rebuild)throw plainError("REPLACEMENT_BLOCKED","The selected brief needs accepted current source evidence before rebuilding");
         blocked++;
         await ctx.finding({
           key: "brief-evidence:" + brief.id,

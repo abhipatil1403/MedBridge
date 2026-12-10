@@ -417,6 +417,7 @@ function overview() {
       ["Drafting model", d.readiness.model],
       ["Email delivery", d.readiness.email],
       ["Gateway reconciliation", d.readiness.gateway],
+      ["Review renewal guard", d.readiness.review_renewal?.available],
     ]
       .map(
         ([l, v]) =>
@@ -819,6 +820,9 @@ async function detail(action, id) {
         message:
           "Current recipient checks are unavailable. Reopen this draft before approving.",
       };
+    reviewedAction.review_basis_hash = review.basis_hash;
+    const renewalEvidence = review.basis_hash
+      ? `<section class="detail-section"><h3>Evidence covered by this review</h3><p class="muted">Approval covers the exact draft, destination and records below. A relevant change requires another review.</p>${dataRows({action_id:draft.id,review_state: review.renewal, changed_fields: (review.changes || []).join(", ") || "None", approval_expires: review.approval_expires_at ? date(review.approval_expires_at) : "24 hours after approval"})}<details><summary>Current records</summary>${dataRows(review.facts || {})}</details>${(review.linked || []).map(peer => `<details><summary>Linked action · ${esc(peer.id)}</summary>${dataRows(peer)}</details>`).join("")}${review.constraints?.length ? `<details><summary>Shared conditions</summary>${json(review.constraints)}</details>` : ""}</section>` : "";
     const labels = {
       case_reply: [
         "Reply to a patient",
@@ -864,7 +868,7 @@ async function detail(action, id) {
     dialog(
       title,
       `<p class="prose review-explanation">${esc(explanation)}</p><div class="review-check ${review.can_approve ? "" : "blocked"}" role="status">${esc(review.message)}</div><section class="detail-section"><h3>${draft.kind === "content_publish" ? "Publication details" : "Recipient & destination"}</h3>${recipient || draft.kind === "content_publish" ? dataRows(context) : '<p class="muted">Recipient unavailable. This draft cannot be delivered.</p>'}${p.case_id ? portalLink({ entity_type: "case", entity_id: p.case_id }) : ""}</section>${response.question ? `<section class="detail-section"><h3>Patient’s question</h3><p class="prose">${esc(response.question)}</p></section>` : ""}<section class="detail-section"><h3>Exact proposed content</h3>${p.subject ? `<p><strong>${esc(p.subject)}</strong></p>` : ""}${p.title ? `<h3>${esc(p.title)}</h3>` : ""}<p class="prose draft-content">${esc(p.body)}</p>${p.citations?.length ? `<h3>Sources</h3><ul>${p.citations.map((c) => `<li>${esc(c.title || c.url)}</li>`).join("")}</ul>` : ""}</section><section class="detail-section"><h3>Review checks</h3><p>${draft.quality?.pass ? "Automated text checks passed. You must still verify the facts and suitability of this reply." : "Resolve the issues below before approving."}</p>${draft.quality?.issues?.length ? `<ul>${draft.quality.issues.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}${dataRows({ status: draft.status, prepared_by: draft.agent_id, created: date(draft.created_at), revision: draft.revision, priority: draft.priority + " / 100", reviewer: draft.reviewed_by ? "Reviewed by an administrator" : "Awaiting your review" })}</section><p id="review-error" class="login-error" role="alert"></p>`,
-      draft.status === "proposed"
+      (review.basis_hash ? button("Review history", "review-history", draft.id) + (["proposed", "approved", "stale"].includes(draft.status) ? button("Link related reviews", "link-reviews", draft.id) : "") + (["proposed","stale"].includes(draft.status) && ["email","content_publish"].includes(draft.kind) ? button("Queue replacement draft", "rebuild-review", draft.id) : "") : "") + (draft.status === "proposed"
         ? (review.can_refresh
             ? button("Refresh case draft", "refresh-action", draft.id)
             : "") +
@@ -875,8 +879,9 @@ async function detail(action, id) {
               : "")
         : draft.status === "unknown"
           ? button("Record delivery outcome", "resolve-unknown", draft.id)
-          : "",
+          : draft.status === "stale" ? button("Reopen for review", "reopen-review", draft.id) : ""),
     );
+    if (renewalEvidence) $("#review-error").insertAdjacentHTML("beforebegin", renewalEvidence);
   } else if (action === "finding")
     dialog(
       r.title,
@@ -1026,6 +1031,33 @@ async function handle(action, id) {
     await detail(action, id);
     return;
   }
+  if (action === "review-history") {
+    const response = await api("/api/review-history?id=" + encodeURIComponent(id));
+    dialog("Review history", (response.records || []).map(record => `<section class="detail-section">${dataRows(record)}</section>`).join("") || '<p>No decisions recorded yet.</p>', "");
+    return;
+  }
+  if (action === "link-reviews") {
+    const r = reviewedAction?.id === id ? reviewedAction : current(id);
+    form("Link related reviews", '<p class="prose">Use this when several drafts depend on the same decision. Changes to any linked draft or its evidence renew the linked reviews. Leave the IDs empty to remove direct links. Existing approvals will need review again.</p>' + field("related", "Related action IDs (comma separated)", "textarea", "") + field("reason", "Why must these actions be reviewed together?", "textarea", "", 'required minlength="10" maxlength="1000"') + field("ceiling", "Combined estimate ceiling in USD (optional)", "number", "", 'min="0" step="0.01"') + '<p class="muted">For a ceiling, each selected draft must have a hospital estimate. The sum counts one estimate per draft; use distinct estimates. This checks a condition and does not reserve or move money.</p>', fd => {
+      const related=[...new Set(String(fd.get("related") || "").split(/[\s,]+/).filter(Boolean))];
+      const ceiling=String(fd.get("ceiling") || "");
+      return api("/api/review-links", {id,revision:r.revision,related_ids:related,reason:fd.get("reason"),predicate:ceiling?{op:"sum_lte",keys:[...new Set([id,...related])].map(id=>"quote_total:"+id),limit:Number(ceiling)}:null});
+    });
+    return;
+  }
+  if (action === "rebuild-review") {
+    const r = reviewedAction?.id === id ? reviewedAction : current(id);
+    if (!await confirmDecision("Prepare a replacement draft?", "This rejects the current draft and queues fresh generation from the current sources, using the configured model budget. The replacement needs its own review and links; nothing is sent or published.", "Queue replacement")) return;
+    await api("/api/actions", {id,revision:r.revision,action:"rebuild"});
+    $("#dialog").close();await refresh();toast("Replacement queued. Review it when the worker finishes.");return;
+  }
+  if (action === "reopen-review") {
+    const r = reviewedAction?.id === id ? reviewedAction : current(id);
+    if (!await confirmDecision("Reopen this draft?", "Its previous approval will remain in the history. Review the current evidence before approving again.", "Reopen draft")) return;
+    await api("/api/actions", {id, revision:r.revision, action:"reopen"});
+    await detail("action-detail", id);
+    return;
+  }
   if (action === "edit-action") {
     const r = reviewedAction?.id === id ? reviewedAction : current(id);
     form(
@@ -1123,6 +1155,7 @@ async function handle(action, id) {
         id,
         revision: r.revision,
         action: approving ? "approve" : "reject",
+        ...(approving && r.review_basis_hash ? {review_basis_hash:r.review_basis_hash} : {}),
       });
     } catch (error) {
       if (error.status === 409) await detail("action-detail", id);

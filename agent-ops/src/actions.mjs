@@ -1,4 +1,5 @@
 import { caseDraftContext } from "./case-context.mjs";
+import { assertReviewCurrent, reviewConflict } from "./review-adapter.mjs";
 import nodemailer from "nodemailer";
 import { value, iso, errorCode, log } from "./config.mjs";
 import {
@@ -9,6 +10,7 @@ import {
 } from "./policy.mjs";
 import { signature } from "./engine.mjs";
 export async function currentActionContext(db, action, config) {
+  await assertReviewCurrent(db, action, config);
   const p = action.payload;
   if (action.kind === "case_reply") await caseDraftContext(db, p);
   const quality = qualityCheck(action.kind, p);
@@ -36,7 +38,7 @@ export async function currentActionContext(db, action, config) {
       !contact?.outreach_allowed ||
       contact.suppressed_at ||
       campaign?.status !== "active" ||
-      signature(campaign) !== p.campaign_signature
+      (!config.reviewRenewal && signature(campaign) !== p.campaign_signature)
     )
       throw plainError(
         "ACTION_STALE",
@@ -112,6 +114,7 @@ export async function currentActionContext(db, action, config) {
   }
   if (
     action.kind === "case_reply" &&
+    !config.reviewRenewal &&
     Object.hasOwn(p, "consultation_snapshot")
   ) {
     const [c, q] = await Promise.all([
@@ -204,6 +207,8 @@ export async function executeAction(db, config, action) {
       );
       return { deferred: true };
     }
+    // PostgreSQL cannot make a third-party SMTP acceptance atomic with this check.
+    if (config.reviewRenewal) value(await db.rpc("mb_agent_review_guard", { p_id: claimed.id }));
     const address = process.env.SMTP_USER.trim(),
       port = process.env.SMTP_PORT === "587" ? 587 : 465;
     const transport = nodemailer.createTransport({
@@ -290,7 +295,7 @@ export async function executeAction(db, config, action) {
     );
     return { accepted_by_smtp: true };
   } catch (e) {
-    const code = errorCode(e);
+    const code = reviewConflict(e) ? "ACTION_STALE" : errorCode(e);
     if (claimed) {
       await db
         .from("agent_ops_actions")

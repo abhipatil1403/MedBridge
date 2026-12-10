@@ -273,6 +273,13 @@ const server = http.createServer(async (req, res) => {
           });
           return;
         }
+        if (p === "/api/review-history") {
+          const id=uuid.parse(url.searchParams.get("id"));
+          send(res,200,{records:value(await db.from("agent_ops_review_records")
+            .select("id,action_id,revision,reviewer_id,decision,basis_hash,created_at")
+            .eq("action_id",id).order("created_at",{ascending:false}).limit(50))});
+          return;
+        }
         if (p === "/api/job") {
           const id = uuid.parse(url.searchParams.get("id"));
           const job = value(
@@ -342,6 +349,8 @@ const server = http.createServer(async (req, res) => {
       e.status ||
       (["ACTION_STALE", "RECORD_UNAVAILABLE"].includes(e.code)
         ? 409
+        : ["REVIEW_MIGRATION_REQUIRED","REVIEW_UNAVAILABLE"].includes(e.code)
+          ? 503
         : e.code === "QUALITY_BLOCKED"
           ? 422
           : 400);

@@ -33,6 +33,7 @@ export function configuration(env = process.env) {
       .filter(Boolean),
     userAgent: env.AGENTOPS_USER_AGENT || "MedBridgeResearch/1.0",
     emailEnabled: env.AGENTOPS_EMAIL_ENABLED === "true",
+    reviewRenewal: true,
     model: env.AGENTOPS_MODEL || "openai/gpt-oss-120b",
     pollSeconds: Math.max(
       5,

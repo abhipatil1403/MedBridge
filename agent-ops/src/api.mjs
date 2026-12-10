@@ -14,6 +14,8 @@ import {
 } from "./policy.mjs";
 import { DEFAULT_SOURCES } from "./sources.mjs";
 import { currentActionContext } from "./actions.mjs";
+import { reviewConflict, reviewHealth } from "./review-adapter.mjs";
+import { predicateKeys } from "./review-renewal.mjs";
 const TABLES = {
   agents: "agent_ops_agents",
   jobs: "agent_ops_jobs",
@@ -158,6 +160,7 @@ export async function overview(db, config, actor) {
     recent_runs: results[9].data,
     usage: results[10].data,
     readiness: {
+      ...(config.reviewRenewal ? { review_renewal: await reviewHealth(db) } : {}),
       model: !!process.env.GROQ_API_KEY,
       email:
         config.emailEnabled &&
@@ -171,6 +174,22 @@ export async function overview(db, config, actor) {
   };
 }
 export async function mutate(db, config, actor, path, b) {
+  if (path === "/api/review-links") {
+    const id=uuid.parse(b.id), related=[...new Set(z.array(uuid).max(19).parse(b.related_ids))];
+    const predicate=b.predicate??null;
+    if (predicate) {
+      if (JSON.stringify(predicate).length>12000) throw Error("Shared constraint is too large");
+      const allowed=new Set([id,...related].flatMap(id=>["eligible:"+id,"quote_total:"+id]));
+      if (predicateKeys(predicate).some(key=>!allowed.has(key))) throw Error("Shared conditions must use the selected actions' eligible or quote_total facts");
+    }
+    const result=await db.rpc("mb_agent_review_link",{
+      p_actor:actor.id,p_id:id,p_related:related,
+      p_reason:z.string().trim().min(10).max(1000).parse(b.reason),
+      p_expected_revision:z.number().int().positive().parse(b.revision),p_predicate:predicate,
+    });
+    if(reviewConflict(result.error))throw plainError("ACTION_STALE",result.error.message);
+    return value(result);
+  }
   if (path === "/api/settings") {
     const input = z
       .object({
@@ -278,7 +297,7 @@ export async function mutate(db, config, actor, path, b) {
   if (path === "/api/actions") {
     const id = uuid.parse(b.id),
       action = z
-        .enum(["approve", "reject", "edit", "refresh", "resolve_unknown"])
+        .enum(["approve", "reject", "edit", "refresh", "reopen", "rebuild", "resolve_unknown"])
         .parse(b.action),
       current = value(
         await db
@@ -292,6 +311,11 @@ export async function mutate(db, config, actor, path, b) {
         Error("This draft no longer exists. Refresh the inbox."),
         { code: "RECORD_UNAVAILABLE" },
       );
+    if (["reopen","rebuild"].includes(action)) {
+      const result=await db.rpc(action === "reopen" ? "mb_agent_review_reopen" : "mb_agent_review_rebuild",{p_actor:actor.id,p_id:id,p_expected_revision:z.number().int().positive().parse(b.revision)});
+      if(reviewConflict(result.error))throw plainError("ACTION_STALE",result.error.message);
+      return {action:value(result)};
+    }
     if (action !== "resolve_unknown") {
       if (
         current.status !== "proposed" ||
@@ -408,16 +432,17 @@ export async function mutate(db, config, actor, path, b) {
           "Email delivery is disabled in the worker configuration. Enable it only after reviewing sender and campaign rules.",
         );
     }
-    const reviewResult = await db.rpc("mb_agent_review", {
+    const reviewResult = await db.rpc(config.reviewRenewal ? "mb_agent_review_decide" : "mb_agent_review", {
       p_actor: actor.id,
       p_id: id,
       p_decision: action === "approve" ? "approved" : "rejected",
       p_expected_revision: z.number().int().positive().parse(b.revision),
       p_note: String(b.note || "").slice(0, 1000),
+      ...(config.reviewRenewal ? {p_expected_basis:action === "approve" ? z.string().regex(/^[a-f0-9]{64}$/).parse(b.review_basis_hash) : null} : {}),
     });
     if (
       reviewResult.error?.code === "P0001" &&
-      /draft changed/i.test(reviewResult.error.message)
+      (/draft changed/i.test(reviewResult.error.message) || reviewConflict(reviewResult.error))
     )
       throw plainError(
         "ACTION_STALE",

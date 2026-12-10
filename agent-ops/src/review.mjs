@@ -3,11 +3,13 @@ import { value } from "./config.mjs";
 import { currentActionContext } from "./actions.mjs";
 import { careReply, routeEnquiry } from "./care-routing.mjs";
 import { qualityCheck } from "./policy.mjs";
+import { reviewAssessment } from "./review-adapter.mjs";
 
 export async function reviewContext(db, action, config) {
   let recipient = null,
     question = null,
     canRefresh = false;
+  const renewal = await reviewAssessment(db, action, config);
   try {
     if (action.kind === "case_reply") {
       const context = await caseDraftContext(db, action.payload);
@@ -39,12 +41,16 @@ export async function reviewContext(db, action, config) {
       recipient,
       question,
       review: {
-        can_approve: action.status === "proposed" && !emailDisabled,
+        can_approve: action.status === "proposed" && !emailDisabled && (!renewal || renewal.can_approve),
         can_refresh: false,
         code: emailDisabled ? "DELIVERY_DISABLED" : "CURRENT",
         message: emailDisabled
           ? "Email delivery is disabled. Configure the sender and campaign rules before approving."
           : "Current records checked. Read the recipient and complete draft before approving.",
+        ...(renewal ? { basis_hash: renewal.basis_hash, renewal: action.review_state,
+          changes: renewal.changes, facts: renewal.basis.material,
+          linked: renewal.basis.linked, constraints: renewal.basis.constraints,
+          approval_expires_at: action.review_expires_at } : {}),
       },
     };
   } catch (error) {
@@ -65,6 +71,9 @@ export async function reviewContext(db, action, config) {
           action.status === "proposed",
         code: error.code,
         message: error.message,
+        ...(renewal ? { basis_hash: renewal.basis_hash, renewal: action.review_state,
+          changes: renewal.changes, facts: renewal.basis.material,
+          linked: renewal.basis.linked, constraints: renewal.basis.constraints } : {}),
       },
     };
   }

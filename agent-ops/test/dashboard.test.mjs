@@ -159,6 +159,21 @@ test("review renders untrusted draft text safely, resolves the actual recipient 
   );
   dom.window.close();
 });
+test("renewal evidence is escaped and approval submits the displayed evidence token", async () => {
+  const token = "a".repeat(64);
+  const {dom,w,calls}=await dashboard({reviewResponse:{review:{can_approve:true,message:"Current evidence",basis_hash:token,renewal:"review_required",facts:{question:'<img src=x onerror="bad()">'},linked:[{id:"peer",material:{quote:100}}],constraints:[]}}});
+  w.document.querySelector('[data-nav="actions"]').click();await settle();
+  w.document.querySelector('[data-action="action-detail"]').click();await settle();
+  assert.match(w.document.querySelector('#dialog').textContent,/Evidence covered by this review/);
+  assert.equal(w.document.querySelectorAll('img[src="x"]').length,0);
+  assert.ok(w.document.querySelector('[data-action="link-reviews"]'));
+  assert.ok(w.document.querySelector('[data-action="review-history"]'));
+  w.document.querySelector('[data-action="approve-action"]').click();await settle();
+  w.document.querySelector('[data-confirm-accept]').click();await settle();
+  assert.equal(calls.find(c=>c.url==='/api/actions').body.review_basis_hash,token);
+  dom.window.close();
+});
+
 test("finance obligation view renders amounts and settlement actions instead of the findings layout", async () => {
   const { dom, w } = await dashboard();
   w.document.querySelector('[data-nav="finance"]').click();

@@ -11,6 +11,7 @@ import {
 import { handlers } from "./agents.mjs";
 import { runJob } from "./engine.mjs";
 import { executeAction } from "./actions.mjs";
+import { reviewHealth } from "./review-adapter.mjs";
 const config = configuration(),
   db = database(config),
   id = hostname() + ":" + randomUUID(),
@@ -31,6 +32,8 @@ async function pulse(status = "ready") {
 }
 async function tick() {
   await pulse();
+  const renewal = await reviewHealth(db);
+  if (!renewal.available) throw Object.assign(Error(renewal.message), { code: "REVIEW_MIGRATION_REQUIRED" });
   const settings = value(
     await db.from("agent_ops_settings").select("*").single(),
   );
