@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -209,7 +210,7 @@ export function ConsultBookingModal({
               router.push("/consultations/" + saved.consultationId);
             }}
           >
-            {t("Open appointment")} →
+            {t("Open appointment")} <ActionArrow />
           </button>
         </div>
       ) : ready && !actor ? (
@@ -231,7 +232,7 @@ export function ConsultBookingModal({
               )
             }
           >
-            {t("Sign in to continue")} →
+            {t("Sign in to continue")} <ActionArrow />
           </Link>
         </div>
       ) : ready && actor.role !== "patient" ? (
@@ -392,7 +393,7 @@ export function ConsultBookingModal({
             className="editorial-button w-full"
             disabled={busy || !current || !ready}
           >
-            {t(busy ? "Saving request…" : "Request consultation")} →
+            {t(busy ? "Saving request…" : "Request consultation")} <ActionArrow />
           </button>
         </form>
       )}

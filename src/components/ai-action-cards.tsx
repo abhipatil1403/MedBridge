@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
 import Link from "next/link";
@@ -77,7 +78,7 @@ export function AiActionCards({
                   )
                 }
               >
-                {t("Request quote")} →
+                {t("Request quote")} <ActionArrow />
               </button>
             </>
           )}
@@ -87,13 +88,13 @@ export function AiActionCards({
               <h3>{c.name}</h3>
               <p>{c.description}</p>
               <Link className="ai-text-button" href={`/treatments/${c.slug}`}>
-                {t("Explore treatment")} →
+                {t("Explore treatment")} <ActionArrow />
               </Link>
               <button
                 className="ai-text-button"
                 onClick={() => onAsk(`Find hospitals for ${c.name}.`)}
               >
-                {t("Find hospitals")} →
+                {t("Find hospitals")} <ActionArrow />
               </button>
             </>
           )}
@@ -107,7 +108,7 @@ export function AiActionCards({
                 className="ai-text-button"
                 onClick={() => onNavigate(c.href)}
               >
-                {t("Open case")} →
+                {t("Open case")} <ActionArrow />
               </button>
             </>
           )}
@@ -133,7 +134,7 @@ export function AiActionCards({
                 compact
               />
               <Link className="ai-text-button" href={`/doctors/${c.slug}`}>
-                {t("Request a consultation")} →
+                {t("Request a consultation")} <ActionArrow />
               </Link>
             </>
           )}
@@ -142,7 +143,7 @@ export function AiActionCards({
               className="ai-navigation-pill"
               onClick={() => onNavigate(c.href)}
             >
-              {c.title} →
+              {c.title} <ActionArrow />
             </button>
           )}
           {c.type === "create_case" && (
@@ -154,7 +155,7 @@ export function AiActionCards({
                 )
               }
             >
-              {t("Start a care case")} →
+              {t("Start a care case")} <ActionArrow />
             </button>
           )}
           {c.type === "handoff" && (
@@ -176,7 +177,7 @@ export function AiActionCards({
                 {t("Requested")} {new Date(c.created_at).toLocaleString()}
               </p>
               <Link className="ai-text-button" href={c.href}>
-                {t("Message your care team")} →
+                {t("Message your care team")} <ActionArrow />
               </Link>
               {typeof c.whatsappUrl === "string" &&
                 /^https:\/\/wa\.me\/[1-9][0-9]{7,14}\?/.test(c.whatsappUrl) && (
@@ -186,7 +187,7 @@ export function AiActionCards({
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {t("Open WhatsApp")} ↗
+                    {t("Open WhatsApp")} <ActionArrow external />
                   </a>
                 )}
             </>
@@ -227,7 +228,7 @@ export function AiActionCards({
                       setQuote(c);
                     }}
                   >
-                    {t("Review and accept quote")} →
+                    {t("Review and accept quote")} <ActionArrow />
                   </button>
                 )
               )}
@@ -256,7 +257,7 @@ export function AiActionCards({
                 )}
               </p>
               <Link className="ai-text-button" href="/cost-comparison">
-                {t("Open cost planner")} →
+                {t("Open cost planner")} <ActionArrow />
               </Link>
             </>
           )}
@@ -285,7 +286,7 @@ export function AiActionCards({
                   className="ai-text-button"
                   onClick={() => preview(c.storagePath)}
                 >
-                  {t("Open original report")} →
+                  {t("Open original report")} <ActionArrow />
                 </button>
               )}
             </>

@@ -13,15 +13,17 @@ export function createAssetIcon(name: string, asset: string): LucideIcon {
     const maskId = `mb-icon-${useId().replace(/:/g, "")}`;
     const file = name === "Star" && props.fill && props.fill !== "none"
       ? "star-filled" : asset;
+    const directional = /^Arrow(Left|Right|Up|Down|UpRight)$/.test(name);
     return (
       <svg ref={ref} width={size} height={size} viewBox="0 0 24 24"
         fill="none" color={color} aria-hidden="true"
-        className={`lucide medbridge-icon ${className}`} {...props}>
+        className={`lucide medbridge-icon ${directional ? "medbridge-direction-icon" : ""} ${className}`} {...props}>
         <defs>
           <mask id={maskId} x="0" y="0" width="24" height="24"
             maskUnits="userSpaceOnUse" style={{ maskType: "alpha" }}>
             <image href={`/images/icons/web/${file}.webp`}
-              x="0" y="0" width="24" height="24" />
+              x={directional ? 3 : 0} y={directional ? 3 : 0}
+              width={directional ? 18 : 24} height={directional ? 18 : 24} />
           </mask>
         </defs>
         <rect x="0" y="0" width="24" height="24" stroke="none"

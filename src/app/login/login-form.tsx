@@ -144,7 +144,7 @@ export default function LoginForm({
               <TranslatedText text={"Signing in…"} />
             </>
           ) : (
-            "Sign in →"
+            <TranslatedText text="Sign in →" />
           )}
         </button>
       </form>

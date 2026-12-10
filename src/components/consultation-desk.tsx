@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { ConsultationFollowthrough } from "./consultation-followthrough";
 import { useEffect, useState, useCallback } from "react";
@@ -334,7 +335,7 @@ export function ConsultationDesk({
           </p>
           {actor.role === "patient" && (
             <Link href="/doctors" className="editorial-button">
-              {t("Find a specialist")} →
+              {t("Find a specialist")} <ActionArrow />
             </Link>
           )}
           {actor.role === "admin" && (
@@ -582,7 +583,7 @@ export function ConsultationDesk({
                       className="editorial-button-outline"
                       href={"/consultations/" + c.id}
                     >
-                      {t("View appointment")} →
+                      {t("View appointment")} <ActionArrow />
                     </Link>
                   )}
                   {patient &&

@@ -1,3 +1,4 @@
+import { ActionArrow } from "@/components/action-arrow";
 import Link from "next/link";
 import { PageHeading } from "@/components/page-heading";
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
@@ -44,7 +45,7 @@ export default async function Page() {
               href={"/insights/" + article.slug}
               className="text-sm text-[#0b5c4c]"
             >
-              Read article →
+              Read article <ActionArrow />
             </Link>
           </article>
         ))}

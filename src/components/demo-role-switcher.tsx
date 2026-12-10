@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -141,7 +142,7 @@ export function DemoRoleSwitcher() {
               }}
             >
               {r.label}
-              <span className="text-[#0B5C4C]">Open →</span>
+              <span className="text-[#0B5C4C]">Open <ActionArrow /></span>
             </button>
           ))}
         </div>

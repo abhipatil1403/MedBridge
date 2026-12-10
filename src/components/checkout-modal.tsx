@@ -1,4 +1,5 @@
 "use client";
+import { ActionLabel } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
 import { EditorialDialog } from "./editorial-dialog";
@@ -148,7 +149,7 @@ export function CheckoutModal({
             disabled={busy || !caseId}
             className="editorial-button w-full"
           >
-            {busy ? "Saving…" : "Request coordination →"}
+            <ActionLabel>{busy ? "Saving…" : "Request coordination →"}</ActionLabel>
           </button>
           {!caseId && (
             <p className="text-sm text-slate-500">

@@ -1,3 +1,4 @@
+import { ActionArrow } from "@/components/action-arrow";
 import { PageHeading } from "@/components/page-heading";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { HospitalCard, SpecialistRow } from "@/components/public-cards";
@@ -80,7 +81,7 @@ export default async function Page({
           <option value="doctors">Specialists</option>
           <option value="treatments">Treatments</option>
         </select>
-        <button className="editorial-button">Search →</button>
+        <button className="editorial-button">Search <ActionArrow /></button>
       </form>
       {["all", "hospitals"].includes(tab) && (
         <section className="mb-12">

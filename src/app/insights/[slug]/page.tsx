@@ -1,3 +1,4 @@
+import { ActionArrow } from "@/components/action-arrow";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeading } from "@/components/page-heading";
@@ -60,7 +61,7 @@ export default async function Page({
                 rel="noopener noreferrer"
                 className="text-sm text-[#0b5c4c]"
               >
-                {String(c.title)} ↗
+                {String(c.title)} <ActionArrow external />
               </a>
             </li>
           ))}

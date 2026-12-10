@@ -1,3 +1,4 @@
+import { ActionArrow } from "@/components/action-arrow";
 import { PageHeading } from "@/components/page-heading";
 import Link from "@/components/workspace-link";
 import { SmartMedicalImage } from "@/components/smart-image";
@@ -17,7 +18,7 @@ export default function Page() {
             Plan airport transfers, interpretation and accommodation around your
             treatment.
           </p>
-          <QuoteButton>Request concierge support →</QuoteButton>
+          <QuoteButton>Request concierge support <ActionArrow /></QuoteButton>
         </div>
         <SmartMedicalImage
           src="/images/concierge-arrival.webp"
@@ -57,7 +58,7 @@ export default function Page() {
             <h2 className="mt-4 text-2xl font-medium">{title}</h2>
             <p className="my-4 text-sm text-slate-500">{copy}</p>
             <Link href={url} className="text-sm text-[#0B5C4C]">
-              {label} →
+              {label} <ActionArrow />
             </Link>
           </article>
         ))}

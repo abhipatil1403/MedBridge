@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow, ActionLabel } from "@/components/action-arrow";
 
 import { useState, useId } from "react";
 import { ServiceBrand } from "./service-brand";
@@ -541,7 +542,7 @@ export function TravelBookingEngine({
                 >
                   <ServiceBrand name={label} />
                   <span className="text-sm text-[#0B5C4C]">
-                    Search flights ↗
+                    Search flights <ActionArrow external />
                   </span>
                 </a>
               ))}
@@ -605,7 +606,7 @@ export function TravelBookingEngine({
                   onClick={handleSaveFlightPlan}
                   className="editorial-button"
                 >
-                  {savingFlight ? "Saving…" : "Save to my case →"}
+                  <ActionLabel>{savingFlight ? "Saving…" : "Save to my case →"}</ActionLabel>
                 </button>
                 {flightSavedMsg && (
                   <p role="status" className="text-sm text-slate-500">
@@ -712,7 +713,7 @@ export function TravelBookingEngine({
                   className="flex items-center justify-between gap-4 border-t border-slate-200/80 py-6"
                 >
                   <ServiceBrand name={label} />
-                  <span className="text-sm text-[#0B5C4C]">Find stays ↗</span>
+                  <span className="text-sm text-[#0B5C4C]">Find stays <ActionArrow external /></span>
                 </a>
               ))}
             </div>
@@ -751,7 +752,7 @@ export function TravelBookingEngine({
                   onClick={handleSaveHotelRequest}
                   className="editorial-button"
                 >
-                  {savingHotel ? "Saving…" : "Request a stay through my case →"}
+                  <ActionLabel>{savingHotel ? "Saving…" : "Request a stay through my case →"}</ActionLabel>
                 </button>
                 {hotelSavedMsg && (
                   <p role="status" className="text-sm text-slate-500">

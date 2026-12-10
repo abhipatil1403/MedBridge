@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow } from "@/components/action-arrow";
 import { PageHeading } from "@/components/page-heading";
 
 import { TranslatedText } from "@/components/translated-text";
@@ -392,7 +393,7 @@ export function DoctorDetail({ doctor: d }: { doctor: Doctor }) {
               className="mt-8 inline-block text-[#0B5C4C]"
             >
               <TranslatedText text={"Explore"} />
-              {d.hospital.name} →
+              {d.hospital.name} <ActionArrow />
             </Link>
           )}
         </section>

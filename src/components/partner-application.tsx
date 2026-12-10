@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow, ActionLabel } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -89,7 +90,7 @@ export function PartnerApplication({
           href="/login?next=/partner/services"
           className="editorial-button mt-5"
         >
-          Open partner sign-in →
+          Open partner sign-in <ActionArrow />
         </Link>
       </div>
     );
@@ -330,7 +331,7 @@ export function PartnerApplication({
         </FeedbackMessage>
       )}
       <button className="editorial-button w-full" disabled={busy}>
-        {busy ? "Saving your application…" : "Submit for review →"}
+        <ActionLabel>{busy ? "Saving your application…" : "Submit for review →"}</ActionLabel>
       </button>
       {!profile && (
         <p className="text-sm text-slate-500">

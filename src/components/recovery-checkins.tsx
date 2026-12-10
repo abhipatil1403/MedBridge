@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { useCallback, useEffect, useState } from "react";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
@@ -122,7 +123,7 @@ export function RecoveryCheckins({
                       className="mt-3 text-sm text-[#0B5C4C]"
                       onClick={() => setId(r.id)}
                     >
-                      Share update →
+                      Share update <ActionArrow />
                     </button>
                   ) : (
                     r.notes && (

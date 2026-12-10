@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow } from "@/components/action-arrow";
 import { PageHeading } from "@/components/page-heading";
 
 import { useState } from "react";
@@ -112,7 +113,7 @@ export function ConsultDirectory({
                   setOpen(true);
                 }}
               >
-                Request opinion →
+                Request opinion <ActionArrow />
               </button>
             </div>
           ) : (

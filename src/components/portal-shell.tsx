@@ -4,26 +4,8 @@ import { TranslatedText } from "@/components/translated-text";
 import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import Link from "@/components/workspace-link";
 import { usePathname, useSearchParams } from "next/navigation";
-import {
-  Clock as ClockIcon,
-  FileText,
-  PhoneCall,
-  ShieldCheck,
-  Building2,
-  Truck,
-  Settings,
-  Users,
-  Scale,
-  Menu,
-  X,
-  Plane,
-  LogOut,
-  UserCircle,
-  LayoutDashboard,
-  ChevronLeft,
-  PanelLeftClose,
-  PanelLeftOpen,
-} from "@/components/ui-icons";
+import { Menu, X, LogOut, UserCircle, ChevronLeft, PanelLeftClose, PanelLeftOpen } from "@/components/ui-icons";
+import { workspaceNavIcon } from "./workspace-nav-icons";
 import { LanguageSelector } from "@/components/language-selector";
 import { CurrencySelector } from "./currency-selector";
 import { NotificationBell } from "./notification-bell";
@@ -56,77 +38,77 @@ const NAV: Record<
   doctor: {
     title: "Specialist",
     home: "/provider",
-    items: [{ label: "Appointments", href: "/provider", icon: PhoneCall }],
+    items: [{ label: "Appointments", href: "/provider", icon: workspaceNavIcon("Appointments") }],
   },
   patient: {
     title: "Patient",
     home: "/patient/cases",
     items: [
-      { label: "My cases", href: "/patient/cases", icon: FileText },
-      { label: "My report vault", href: "/profile/reports", icon: FileText },
+      { label: "My cases", href: "/patient/cases", icon: workspaceNavIcon("My cases") },
+      { label: "My report vault", href: "/profile/reports", icon: workspaceNavIcon("My report vault") },
       {
         label: "Appointments",
         href: "/patient/tools/appointments",
-        icon: PhoneCall,
+        icon: workspaceNavIcon("Appointments"),
       },
-      { label: "Visa & travel", href: "/patient/tools/visa", icon: Plane },
+      { label: "Visa & travel", href: "/patient/tools/visa", icon: workspaceNavIcon("Visa & travel") },
       {
         label: "Cost planner",
         href: "/patient/tools/cost-comparison",
-        icon: Scale,
+        icon: workspaceNavIcon("Cost planner"),
       },
       {
         label: "Compare options",
         href: "/patient/tools/compare",
-        icon: LayoutDashboard,
+        icon: workspaceNavIcon("Compare options"),
       },
       {
         label: "Flights & stays",
         href: "/patient/tools/book-flights",
-        icon: Plane,
+        icon: workspaceNavIcon("Flights & stays"),
       },
-      { label: "Hospitals", href: "/patient/tools/hospitals", icon: Building2 },
-      { label: "Specialists", href: "/patient/tools/doctors", icon: Users },
+      { label: "Hospitals", href: "/patient/tools/hospitals", icon: workspaceNavIcon("Hospitals") },
+      { label: "Specialists", href: "/patient/tools/doctors", icon: workspaceNavIcon("Specialists") },
     ],
   },
   coordinator: {
     title: "Operations",
     home: "/ops/cases",
     items: [
-      { label: "Cases", href: "/ops/cases", icon: FileText },
+      { label: "Cases", href: "/ops/cases", icon: workspaceNavIcon("Cases") },
       {
         label: "Appointments",
         href: "/ops/tools/appointments",
-        icon: PhoneCall,
+        icon: workspaceNavIcon("Appointments"),
       },
-      { label: "Call intake", href: "/ops/copilot", icon: PhoneCall },
-      { label: "Transport", href: "/ops/transport", icon: Truck },
-      { label: "Hospitals", href: "/ops/tools/hospitals", icon: Building2 },
-      { label: "Specialists", href: "/ops/tools/doctors", icon: Users },
-      { label: "Treatments", href: "/ops/tools/treatments", icon: Scale },
+      { label: "Call intake", href: "/ops/copilot", icon: workspaceNavIcon("Call intake") },
+      { label: "Transport", href: "/ops/transport", icon: workspaceNavIcon("Transport") },
+      { label: "Hospitals", href: "/ops/tools/hospitals", icon: workspaceNavIcon("Hospitals") },
+      { label: "Specialists", href: "/ops/tools/doctors", icon: workspaceNavIcon("Specialists") },
+      { label: "Treatments", href: "/ops/tools/treatments", icon: workspaceNavIcon("Treatments") },
     ],
   },
   provider_owner: {
     title: "Hospital",
     home: "/provider",
     items: [
-      { label: "Quote requests", href: "/provider?tab=rfps", icon: FileText },
+      { label: "Quote requests", href: "/provider?tab=rfps", icon: workspaceNavIcon("Quote requests") },
       {
         label: "Appointments",
         href: "/provider?tab=consultations",
-        icon: PhoneCall,
+        icon: workspaceNavIcon("Appointments"),
       },
-      { label: "Specialists", href: "/provider?tab=doctors", icon: Users },
-      { label: "Visa letters", href: "/provider?tab=visa", icon: Plane },
+      { label: "Specialists", href: "/provider?tab=doctors", icon: workspaceNavIcon("Specialists") },
+      { label: "Visa letters", href: "/provider?tab=visa", icon: workspaceNavIcon("Visa letters") },
       {
         label: "Hospital details",
         href: "/provider?tab=facilities",
-        icon: Building2,
+        icon: workspaceNavIcon("Hospital details"),
       },
       {
         label: "Treatment directory",
         href: "/provider/tools/treatments",
-        icon: Scale,
+        icon: workspaceNavIcon("Treatment directory"),
       },
     ],
   },
@@ -137,27 +119,27 @@ const NAV: Record<
       {
         label: "Account requests",
         href: "/compliance?tab=privacy",
-        icon: Users,
+        icon: workspaceNavIcon("Account requests"),
       },
       {
         label: "Profile reviews",
         href: "/compliance?tab=superlatives",
-        icon: ShieldCheck,
+        icon: workspaceNavIcon("Profile reviews"),
       },
       {
         label: "Outcome claims",
         href: "/compliance?tab=outcomes",
-        icon: Scale,
+        icon: workspaceNavIcon("Outcome claims"),
       },
       {
         label: "Duplicate profiles",
         href: "/compliance?tab=dedupe",
-        icon: Users,
+        icon: workspaceNavIcon("Duplicate profiles"),
       },
       {
         label: "Hospital directory",
         href: "/compliance/tools/hospitals",
-        icon: Building2,
+        icon: workspaceNavIcon("Hospital directory"),
       },
     ],
   },
@@ -168,17 +150,17 @@ const NAV: Record<
       {
         label: "My assignments",
         href: "/partner?view=assignments",
-        icon: Truck,
+        icon: workspaceNavIcon("My assignments"),
       },
       {
         label: "My business & services",
         href: "/partner/services",
-        icon: Building2,
+        icon: workspaceNavIcon("My business & services"),
       },
       {
         label: "Hospital locations",
         href: "/partner/tools/hospitals",
-        icon: Building2,
+        icon: workspaceNavIcon("Hospital locations"),
       },
     ],
   },
@@ -186,43 +168,43 @@ const NAV: Record<
     title: "Administration",
     home: "/admin",
     items: [
-      { label: "Overview & settings", href: "/admin", icon: Settings },
-      { label: "Partner listings", href: "/admin/partners", icon: Building2 },
+      { label: "Overview & settings", href: "/admin", icon: workspaceNavIcon("Overview & settings") },
+      { label: "Partner listings", href: "/admin/partners", icon: workspaceNavIcon("Partner listings") },
       {
         label: "Agent operations",
         href: "/admin/agents",
-        icon: LayoutDashboard,
+        icon: workspaceNavIcon("Agent operations"),
       },
-      { label: "Cases", href: "/admin/operations", icon: FileText },
+      { label: "Cases", href: "/admin/operations", icon: workspaceNavIcon("Cases") },
       {
         label: "Appointments",
         href: "/admin/tools/appointments",
-        icon: PhoneCall,
+        icon: workspaceNavIcon("Appointments"),
       },
-      { label: "Call intake", href: "/admin/intake", icon: PhoneCall },
-      { label: "Profile reviews", href: "/admin/reviews", icon: ShieldCheck },
-      { label: "Transport", href: "/admin/transport", icon: Truck },
+      { label: "Call intake", href: "/admin/intake", icon: workspaceNavIcon("Call intake") },
+      { label: "Profile reviews", href: "/admin/reviews", icon: workspaceNavIcon("Profile reviews") },
+      { label: "Transport", href: "/admin/transport", icon: workspaceNavIcon("Transport") },
       {
         label: "Hospitals & providers",
         href: "/admin/providers",
-        icon: Building2,
+        icon: workspaceNavIcon("Hospitals & providers"),
       },
-      { label: "Accounts", href: "/admin/accounts", icon: Users },
+      { label: "Accounts", href: "/admin/accounts", icon: workspaceNavIcon("Accounts") },
       {
         label: "Hospital catalogue",
         href: "/admin/catalogue/hospitals",
-        icon: Building2,
+        icon: workspaceNavIcon("Hospital catalogue"),
       },
-      { label: "Specialists", href: "/admin/catalogue/doctors", icon: Users },
+      { label: "Specialists", href: "/admin/catalogue/doctors", icon: workspaceNavIcon("Specialists") },
       {
         label: "Treatments & prices",
         href: "/admin/catalogue/treatments",
-        icon: Scale,
+        icon: workspaceNavIcon("Treatments & prices"),
       },
       {
         label: "Partner applications",
         href: "/admin?tab=partners",
-        icon: Users,
+        icon: workspaceNavIcon("Partner applications"),
       },
     ],
   },
@@ -262,7 +244,7 @@ export function PortalShell({
     ? {
         title: "Specialist",
         home: "/provider",
-        items: [{ label: "Appointments", href: "/provider", icon: PhoneCall }],
+        items: [{ label: "Appointments", href: "/provider", icon: workspaceNavIcon("Appointments") }],
       }
     : NAV[role];
   const currentTab =
@@ -359,39 +341,39 @@ export function PortalShell({
         {
           label: "Care plan & next steps",
           href: "/workspace/care",
-          icon: FileText,
+          icon: workspaceNavIcon("Care plan & next steps"),
         },
         {
           label: "Support & resolutions",
           href: "/workspace/support",
-          icon: PhoneCall,
+          icon: workspaceNavIcon("Support & resolutions"),
         },
         {
           label: "Payments & obligations",
           href: "/workspace/finance",
-          icon: Scale,
+          icon: workspaceNavIcon("Payments & obligations"),
         },
         ...(role === "patient"
           ? [
               {
                 label: "Patient intake",
                 href: "/workspace/intake",
-                icon: FileText,
+                icon: workspaceNavIcon("Patient intake"),
               },
               {
                 label: "Family access",
                 href: "/workspace/caregivers",
-                icon: Users,
+                icon: workspaceNavIcon("Family access"),
               },
               {
                 label: "Sharing history",
                 href: "/workspace/sharing",
-                icon: ShieldCheck,
+                icon: workspaceNavIcon("Sharing history"),
               },
               {
                 label: "Privacy requests",
                 href: "/workspace/privacy",
-                icon: ShieldCheck,
+                icon: workspaceNavIcon("Privacy requests"),
               },
             ]
           : []),
@@ -400,12 +382,12 @@ export function PortalShell({
               {
                 label: "Availability",
                 href: "/workspace/availability",
-                icon: ClockIcon,
+                icon: workspaceNavIcon("Availability"),
               },
               {
                 label: "Credentials",
                 href: "/workspace/credentials",
-                icon: ShieldCheck,
+                icon: workspaceNavIcon("Credentials"),
               },
             ]
           : []),
@@ -414,7 +396,7 @@ export function PortalShell({
               {
                 label: "Exceptions & performance",
                 href: "/workspace/operations",
-                icon: LayoutDashboard,
+                icon: workspaceNavIcon("Exceptions & performance"),
               },
             ]
           : []),
@@ -423,7 +405,7 @@ export function PortalShell({
               {
                 label: "Team permissions",
                 href: "/workspace/team",
-                icon: Users,
+                icon: workspaceNavIcon("Team permissions"),
               },
             ]
           : []),
@@ -432,14 +414,14 @@ export function PortalShell({
               {
                 label: "Service bookings",
                 href: "/workspace/services",
-                icon: Truck,
+                icon: workspaceNavIcon("Service bookings"),
               },
             ]
           : []),
         {
           label: "Account security",
           href: workspaceAccountHref(pathname, role, true),
-          icon: ShieldCheck,
+          icon: workspaceNavIcon("Account security"),
         },
       ].map((item) => {
         const active =

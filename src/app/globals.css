@@ -14,6 +14,17 @@
 .provider-rating-star { position: relative; display: block; width: 17px; height: 17px; color: #d5dce2; flex-shrink: 0; }
 .provider-rating-star-fill { position: absolute; top: 0; left: 0; height: 17px; overflow: hidden; color: #e5a100; }
 .provider-rating-star svg { display: block; max-width: none; min-width: 17px; }
+/* Directional actions share one optical size, including image-based arrows. */
+svg.medbridge-direction-icon {
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px;
+  max-width: none;
+  flex: 0 0 16px;
+}
+.action-arrow { display: inline-block; vertical-align: -.15em; margin-inline-start: .35em; }
+.action-label { display: inline-flex; align-items: center; gap: .4em; }
+.action-label > .action-arrow { margin-inline-start: 0; }
 .provider-rating { cursor: default; }
 .provider-rating:hover { text-decoration: none; }
 .care-recovery-preview { background: #fff; }
@@ -5579,7 +5590,6 @@ body:has([data-compare-tray]) .feedback-stack { bottom:156px; }
 .landing-plan li { font-size:13px; }
 .landing-plan[data-plan=treat] .landing-button { border:1px solid #dce6df; }
 .landing-plan-link { display:flex; justify-content:space-between; gap:12px; align-items:center; border-top:1px solid #dce6df; padding:16px 0 0; font-weight:600; }
-.landing-plan-link::after { content:'↗'; font-size:19px; }
 .landing-procedures-grid { gap:16px; }
 .landing-procedure-card { display:flex; align-items:flex-start; text-align:start; flex-direction:column; gap:0; padding:24px; border:1px solid #dce6df; border-radius:16px; position:relative; overflow:hidden; transition:transform .22s,box-shadow .22s,border-color .22s; }
 .landing-procedure-topline { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; }
@@ -5626,7 +5636,6 @@ body:has([data-compare-tray]) .feedback-stack { bottom:156px; }
 .portal-workspace .portal-metric-link:hover { transform:translateY(-3px); }
 .portal-workspace .portal-metric-link strong { font-size:36px; }
 .portal-workspace .portal-metric-link > span { display:flex; justify-content:space-between; gap:8px; }
-.portal-workspace .portal-metric-link > span::after { content:'↗'; }
 .portal-workspace .admin-summary-grid { gap:12px; border:0; }
 .portal-workspace .admin-summary-grid > div { border:1px solid #dce6df; border-radius:13px; padding:20px; }
 .portal-workspace .admin-summary-grid > div > p:first-child { font-size:11px; font-weight:600; letter-spacing:.07em; }

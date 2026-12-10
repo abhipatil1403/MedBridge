@@ -1,3 +1,4 @@
+import { ActionArrow } from "@/components/action-arrow";
 import { PageHeading } from "@/components/page-heading";
 import { notFound } from "next/navigation";
 import Link from "@/components/workspace-link";
@@ -62,7 +63,7 @@ export default async function Page({
             href={"/book-flights?city=" + encodeURIComponent(city.name)}
             className="mt-6 inline-block text-[#0B5C4C]"
           >
-            Plan flights & stays →
+            Plan flights & stays <ActionArrow />
           </Link>
         </div>
         <SmartMedicalImage

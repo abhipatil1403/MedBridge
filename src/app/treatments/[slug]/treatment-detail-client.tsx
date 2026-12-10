@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow } from "@/components/action-arrow";
 
 import React, { useState, useRef } from "react";
 import Link from "@/components/workspace-link";
@@ -311,7 +312,7 @@ export function TreatmentDetailClient({
                   href="/hospitals"
                   className="text-xs font-medium text-[#0B5C4C] hover:underline hidden sm:inline"
                 >
-                  View All Hospitals →
+                  View All Hospitals <ActionArrow />
                 </Link>
               </div>
 
@@ -377,7 +378,7 @@ export function TreatmentDetailClient({
                   href="/doctors"
                   className="text-xs font-medium text-[#0B5C4C] hover:underline hidden sm:inline"
                 >
-                  View All Specialists →
+                  View All Specialists <ActionArrow />
                 </Link>
               </div>
 

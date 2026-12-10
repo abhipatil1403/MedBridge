@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { EditorialDialog } from "@/components/editorial-dialog";
 
@@ -447,7 +448,7 @@ export function OpsCasesClient({
                 href={`/ops/cases/${v.case_id}`}
                 className="text-sm text-[#0B5C4C]"
               >
-                Open case →
+                Open case <ActionArrow />
               </Link>
             </div>
           ))}

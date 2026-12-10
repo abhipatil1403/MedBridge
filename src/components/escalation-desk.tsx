@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "@/components/workspace-link";
@@ -163,7 +164,7 @@ export function EscalationDesk({ caseId }: { caseId?: string }) {
                   className="editorial-button-secondary"
                   href={`/ops/cases/${selected.case_id}`}
                 >
-                  Open case →
+                  Open case <ActionArrow />
                 </Link>
                 <button
                   disabled={busy || selected.status === "resolved"}

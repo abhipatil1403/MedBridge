@@ -113,3 +113,16 @@ export const List = /*#__PURE__*/ createAssetIcon("List", "list");
 export const MessagesSquare = /*#__PURE__*/ createAssetIcon("MessagesSquare", "messages-square");
 export const Paperclip = /*#__PURE__*/ createAssetIcon("Paperclip", "paperclip");
 export const X = /*#__PURE__*/ createAssetIcon("X", "x");
+
+export const VisaPassport = /*#__PURE__*/ createAssetIcon("VisaPassport", "visa-passport");
+export const TeamPermissions = /*#__PURE__*/ createAssetIcon("TeamPermissions", "team-permissions");
+export const CaseFolder = /*#__PURE__*/ createAssetIcon("CaseFolder", "case-folder");
+export const CompareOptions = /*#__PURE__*/ createAssetIcon("CompareOptions", "compare-options");
+export const FlightsStays = /*#__PURE__*/ createAssetIcon("FlightsStays", "flights-stays");
+export const CarePlan = /*#__PURE__*/ createAssetIcon("CarePlan", "care-plan");
+export const ReportVault = /*#__PURE__*/ createAssetIcon("ReportVault", "report-vault");
+export const AccountRequests = /*#__PURE__*/ createAssetIcon("AccountRequests", "account-requests");
+export const QuoteRequests = /*#__PURE__*/ createAssetIcon("QuoteRequests", "quote-requests");
+export const BusinessServices = /*#__PURE__*/ createAssetIcon("BusinessServices", "business-services");
+export const PrivacyRequests = /*#__PURE__*/ createAssetIcon("PrivacyRequests", "privacy-requests");
+export const PatientIntake = /*#__PURE__*/ createAssetIcon("PatientIntake", "patient-intake");

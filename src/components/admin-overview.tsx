@@ -1,5 +1,6 @@
 import Link from "@/components/workspace-link";
 import { formatZonedTime } from "@/lib/geography";
+import { ActionArrow } from "./action-arrow";
 import { Building2, ClipboardCheck, ShieldCheck, Plane, Users, Handshake } from "@/components/ui-icons";
 export function AdminOverview({ data }: { data: any }) {
   const cards = [
@@ -29,6 +30,7 @@ export function AdminOverview({ data }: { data: any }) {
               </strong>
               <span className="block text-sm text-[#0B5C4C] mt-4">
                 {index < 4 ? "Open queue" : "View accounts"}
+                <ActionArrow external />
               </span>
             </Link>
           ))}

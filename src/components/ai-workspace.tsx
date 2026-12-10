@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { AssistantFeedback } from "./assistant-feedback";
 import { importBrowserChats } from "@/lib/import-browser-chats";
@@ -784,7 +785,7 @@ export function AiWorkspace({
                           )
                     }
                   >
-                    {t(s)} <span>↗</span>
+                    {t(s)} <span><ActionArrow external /></span>
                   </button>
                 ))}
               </div>

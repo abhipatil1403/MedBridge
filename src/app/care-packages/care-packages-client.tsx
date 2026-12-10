@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow } from "@/components/action-arrow";
 import Link from "@/components/workspace-link";
 import { PriceDisplay } from "@/components/price-display";
 export function CarePackagesClient() {
@@ -61,7 +62,7 @@ export function CarePackagesClient() {
             </ul>
             {p.name === "Free" ? (
               <Link className="editorial-button" href={p.href}>
-                {p.cta} →
+                {p.cta} <ActionArrow />
               </Link>
             ) : (
               <button
@@ -74,7 +75,7 @@ export function CarePackagesClient() {
                   )
                 }
               >
-                {p.cta} →
+                {p.cta} <ActionArrow />
               </button>
             )}
           </article>

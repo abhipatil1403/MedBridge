@@ -1,4 +1,5 @@
 "use client";
+import { ActionLabel } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { PageHeading } from "@/components/page-heading";
 
@@ -263,7 +264,7 @@ export default function Page() {
             </FeedbackMessage>
           )}
           <button disabled={busy} className="editorial-button w-full">
-            {busy ? "Creating account…" : "Create account →"}
+            <ActionLabel>{busy ? "Creating account…" : "Create account →"}</ActionLabel>
           </button>
           <p className="text-sm text-slate-500">
             <TranslatedText text={"Already registered?"} />{" "}

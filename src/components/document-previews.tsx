@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow } from "@/components/action-arrow";
 import { useEffect, useState } from "react";
 import { FileText, ExternalLink, ImageOff } from "@/components/ui-icons";
 import { EditorialDialog } from "./editorial-dialog";
@@ -68,7 +69,7 @@ export function DocumentPreviews({ files }: { files: PreviewFile[] }) {
             </span>
             <span className="document-preview-type">
               {file.file_name.split(".").pop()?.toUpperCase()} ·{" "}
-              {t("View report")} ↗
+              {t("View report")} <ActionArrow external />
             </span>
           </button>
         ))}

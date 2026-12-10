@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { RecoveryCheckins } from "@/components/recovery-checkins";
 import { CaseReportReuse } from "@/components/case-report-reuse";
@@ -885,7 +886,7 @@ export function CaseDetailClient({
                   )
                 }
               >
-                Review quotes with your assistant →
+                Review quotes with your assistant <ActionArrow />
               </button>
               <div className="flex items-center justify-between">
                 <div>
@@ -1091,7 +1092,7 @@ export function CaseDetailClient({
                       href={"/consultations/" + tc.id}
                       className="editorial-button-outline"
                     >
-                      Open appointment →
+                      Open appointment <ActionArrow />
                     </Link>
                   </div>
                 ))
@@ -1102,7 +1103,7 @@ export function CaseDetailClient({
                 </p>
               )}
               <Link href="/doctors" className="ai-text-button">
-                Find a specialist →
+                Find a specialist <ActionArrow />
               </Link>
             </div>
           )}

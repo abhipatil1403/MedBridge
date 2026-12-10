@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow } from "@/components/action-arrow";
 
 import React, { useState } from "react";
 import Link from "@/components/workspace-link";
@@ -154,7 +155,7 @@ export function CityClient({
                 href={`/doctors?city=${encodeURIComponent(city.dbCityFilter)}`}
                 className="text-xs font-medium text-[#0B5C4C] hover:underline"
               >
-                View All Specialists in {city.shortName} →
+                View All Specialists in {city.shortName} <ActionArrow />
               </Link>
             </div>
 
@@ -232,7 +233,7 @@ export function CityClient({
                 href="/treatments"
                 className="text-xs font-medium text-[#0B5C4C] hover:underline"
               >
-                Browse All 145+ Packages →
+                Browse All 145+ Packages <ActionArrow />
               </Link>
             </div>
 
@@ -272,7 +273,7 @@ export function CityClient({
                     href={`/treatments/${slugifyTreatment(pkg.treatment_name)}`}
                     className="w-full py-2 bg-slate-50 hover:bg-[#0B5C4C] hover:text-white text-slate-800 rounded-xl text-center text-xs font-medium transition border border-slate-200/80 block"
                   >
-                    View Procedure Breakdown →
+                    View Procedure Breakdown <ActionArrow />
                   </Link>
                 </div>
               ))}

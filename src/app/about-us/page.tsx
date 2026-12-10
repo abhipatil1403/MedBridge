@@ -1,3 +1,4 @@
+import { ActionArrow } from "@/components/action-arrow";
 import Link from "@/components/workspace-link";
 import { PageHeading } from "@/components/page-heading";
 import { SmartMedicalImage } from "@/components/smart-image";
@@ -12,7 +13,7 @@ export default function AboutPage() {
       ["01", "Understand your options", "Browse hospitals and specialists, request itemised quotes or a second opinion, and keep the records you choose to share together.", "/hospitals", "Explore hospitals"],
       ["02", "Coordinate the practical details", "Track consultation times in your timezone and request hospital invitation, travel or local partner coordination.", "/medical-visa", "Prepare for travel"],
       ["03", "Stay connected at home", "Retain your case records, send recovery check-ins and request further consultations through your care workspace.", "/recovery-packages", "Explore recovery support"],
-    ].map(([n,t,p,href,label])=><article key={n}><span>{n}</span><h3>{t}</h3><p>{p}</p><Link href={href}>{label} →</Link></article>)}</div></section>
+    ].map(([n,t,p,href,label])=><article key={n}><span>{n}</span><h3>{t}</h3><p>{p}</p><Link href={href}>{label} <ActionArrow /></Link></article>)}</div></section>
     <section id="our-responsibility" className="care-scope-panel"><h2>Clear responsibilities build trust.</h2><p>MedBridge coordinates care requests. Your hospital and specialist confirm clinical advice, eligibility, treatment and final charges. A listing is not a clinical endorsement. Any provider service, rehabilitation, travel arrangement or new consultation needs an agreed scope and fees.</p><p>Your personal vault and shared case records have different access and retention rules. Read our <Link href="/privacy-policy">privacy notice</Link> and <Link href="/medical-disclaimer">medical disclaimer</Link>. We publish verified team and credential details when available; we do not claim unverified certifications or outcomes.</p></section><CareContactPanel />
   </div>;
 }

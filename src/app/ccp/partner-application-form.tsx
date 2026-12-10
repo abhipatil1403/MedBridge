@@ -1,4 +1,5 @@
 "use client";
+import { ActionLabel } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import {
   TranslatedText,
@@ -118,7 +119,7 @@ export function PartnerApplicationForm() {
         </FeedbackMessage>
       )}
       <button disabled={busy} className="editorial-button">
-        {busy ? "Submitting…" : "Submit application →"}
+        <ActionLabel>{busy ? "Submitting…" : "Submit application →"}</ActionLabel>
       </button>
     </form>
   );

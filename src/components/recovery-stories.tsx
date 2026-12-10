@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow } from "@/components/action-arrow";
 import { TranslatedText } from "@/components/translated-text";
 import { useState } from "react";
 import { ArrowUpRight } from "@/components/ui-icons";
@@ -121,7 +122,7 @@ export function RecoveryStories() {
         <p className="journey-disclosure">
           <TranslatedText text="Illustrative stories using fictional names. These examples explain the care journey; they are not verified patient testimonials or clinical outcomes." />
         </p>
-        <div className="care-story-links"><Link href="/patient-stories" className="landing-button-secondary">Explore patient journeys →</Link><Link href="/recovery-packages" className="landing-button-secondary">Recovery support plans →</Link></div>
+        <div className="care-story-links"><Link href="/patient-stories" className="landing-button-secondary">Explore patient journeys <ActionArrow /></Link><Link href="/recovery-packages" className="landing-button-secondary">Recovery support plans <ActionArrow /></Link></div>
       </div>
     </section>
   );

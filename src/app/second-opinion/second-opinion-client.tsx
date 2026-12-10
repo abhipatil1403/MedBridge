@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow } from "@/components/action-arrow";
 import { useMemo, useState } from "react";
 import Link from "@/components/workspace-link";
 import { PageHeading } from "@/components/page-heading";
@@ -291,7 +292,7 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
             target="_blank"
             rel="noopener noreferrer"
           >
-            National Cancer Institute ↗
+            National Cancer Institute <ActionArrow external />
           </a>
         </p>
       </section>

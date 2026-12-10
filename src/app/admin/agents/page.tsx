@@ -1,3 +1,4 @@
+import { ActionArrow } from "@/components/action-arrow";
 import { redirect } from "next/navigation";
 import { getActor } from "@/lib/workflow";
 import { PortalShell } from "@/components/portal-shell";
@@ -29,7 +30,7 @@ export default async function Page() {
             rel="noopener noreferrer"
             className="editorial-button"
           >
-            Open agent operations ↗
+            Open agent operations <ActionArrow external />
           </a>
         ) : (
           <p className="rounded-xl bg-[#f5f8f6] p-4 text-sm leading-7 text-slate-600">

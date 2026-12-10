@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -133,7 +134,7 @@ export function ReportPicker({
               Use a saved report
             </h4>
             <Link href="/profile/reports" className="text-xs text-[#0b5c4c]">
-              Manage vault →
+              Manage vault <ActionArrow />
             </Link>
           </div>
           {docs.length > 0 ? (

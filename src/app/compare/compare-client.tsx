@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow } from "@/components/action-arrow";
 import { PageHeading } from "@/components/page-heading";
 
 import { useState, useEffect, useCallback } from "react";
@@ -326,7 +327,7 @@ export function CompareClient({
                         }
                         className="editorial-button disabled:opacity-40"
                       >
-                        Request Quote →
+                        Request Quote <ActionArrow />
                       </button>
                     </td>
                   ))}

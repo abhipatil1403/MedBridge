@@ -1,9 +1,10 @@
 "use client";
 import { useLanguage } from "@/context/language-context";
 import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
+import { ActionLabel } from "./action-arrow";
 export function TranslatedText({ text }: { text: string }) {
   const { t } = useLanguage();
-  return <>{t(text)}</>;
+  return <ActionLabel>{t(text)}</ActionLabel>;
 }
 export function LocalizedInput(props: InputHTMLAttributes<HTMLInputElement>) {
   const { t } = useLanguage();

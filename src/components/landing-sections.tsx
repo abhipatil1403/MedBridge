@@ -45,6 +45,7 @@ export function CareJourneyPlans() {
       action: (
         <Link href="/second-opinion" className="landing-plan-link">
           <TranslatedText text={"Start with a second opinion"} />
+          <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
       ),
     },
@@ -65,6 +66,7 @@ export function CareJourneyPlans() {
       action: (
         <LandingInquiryButton>
           <TranslatedText text={"Plan my care in India"} />
+          <ArrowUpRight size={16} aria-hidden="true" />
         </LandingInquiryButton>
       ),
     },
@@ -85,6 +87,7 @@ export function CareJourneyPlans() {
       action: (
         <Link href="/patient/cases" className="landing-plan-link">
           <TranslatedText text={"Open your recovery workspace"} />
+          <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
       ),
       highlight: true,

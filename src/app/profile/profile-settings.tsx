@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow } from "@/components/action-arrow";
 import { notify } from "@/components/feedback";
 import { FeedbackMessage } from "@/components/feedback";
 import { PageHeading } from "@/components/page-heading";
@@ -224,7 +225,7 @@ export function ProfileSettings({
                   href="/profile/reports"
                   className="editorial-button-outline"
                 >
-                  Open report vault →
+                  Open report vault <ActionArrow />
                 </Link>
               </div>
               <div className="mt-6 space-y-7 border-t border-slate-200/70 pt-6">

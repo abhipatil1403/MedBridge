@@ -1,4 +1,5 @@
 "use client";
+import { ActionArrow } from "@/components/action-arrow";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AssistantMark } from "./assistant-mark";
@@ -145,7 +146,7 @@ export function FloatingAILauncher() {
               router.push(returnChat);
             }}
           >
-            Return to AI chat →
+            Return to AI chat <ActionArrow />
           </button>
           <button
             aria-label="Dismiss"

@@ -81,7 +81,6 @@
   text-align: start;
   transition: background-color 250ms ease, border-color 250ms ease;
 }
-.section .card .actions button::after { content: '↗'; font-size: 18px; }
 .section .card .actions :is(a,button):hover { background: #f0f6f2; border-color: #8fb39d; }
 .section article.recover[data-plan="recover"] {
   border: 1.5px solid #0b5c4c;
