@@ -1,7 +1,6 @@
 "use client";
 
-// Preserve existing vector controls until their matching artwork is supplied.
-export { Award, BellRing, CalendarDays, Filter, Info, Languages, LayoutGrid, List, MessagesSquare, Paperclip, X } from "lucide-react";
+// All interface glyphs use the supplied MedBridge artwork.
 export type { LucideIcon, LucideProps } from "lucide-react";
 import { createAssetIcon } from "./ui-icon";
 
@@ -102,3 +101,15 @@ export const Users = /*#__PURE__*/ createAssetIcon("Users", "users");
 export const Video = /*#__PURE__*/ createAssetIcon("Video", "video");
 export const VideoOff = /*#__PURE__*/ createAssetIcon("VideoOff", "video-off");
 export const XCircle = /*#__PURE__*/ createAssetIcon("XCircle", "x-circle");
+
+export const Award = /*#__PURE__*/ createAssetIcon("Award", "award");
+export const BellRing = /*#__PURE__*/ createAssetIcon("BellRing", "bell-ring");
+export const CalendarDays = /*#__PURE__*/ createAssetIcon("CalendarDays", "calendar-days");
+export const Filter = /*#__PURE__*/ createAssetIcon("Filter", "filter");
+export const Info = /*#__PURE__*/ createAssetIcon("Info", "info");
+export const Languages = /*#__PURE__*/ createAssetIcon("Languages", "languages");
+export const LayoutGrid = /*#__PURE__*/ createAssetIcon("LayoutGrid", "layout-grid");
+export const List = /*#__PURE__*/ createAssetIcon("List", "list");
+export const MessagesSquare = /*#__PURE__*/ createAssetIcon("MessagesSquare", "messages-square");
+export const Paperclip = /*#__PURE__*/ createAssetIcon("Paperclip", "paperclip");
+export const X = /*#__PURE__*/ createAssetIcon("X", "x");

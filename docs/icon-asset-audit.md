@@ -1,35 +1,21 @@
 # Supplied icon audit — 10 December 2026
 
-107 supplied PNGs inspected visually and checked for alpha transparency. No byte-identical files. Two semantic duplicates consolidated; 105 source glyphs remain. 57 filenames normalised to descriptive kebab-case names. The 3 non-square originals retain their source dimensions; every runtime copy is square, transparent and padded consistently.
+118 supplied PNGs inspected visually and checked for alpha transparency across both batches. No byte-identical files. Two semantic duplicates consolidated in the first batch; 116 source glyphs remain. 68 filenames normalised to descriptive kebab-case names. The 3 non-square originals retain their source dimensions; every runtime copy is square, transparent and padded consistently.
 
 ## Integration
 
-- 97 existing React icon names use supplied artwork across public pages, dashboards, forms and consultation controls. Aliases retain their original import names.
+- 108 existing React icon names use supplied artwork across public pages, dashboards, forms and consultation controls. Aliases retain their original import names.
 - Current text colour is applied through an SVG alpha mask, preserving white icons on primary buttons, muted states, semantic warning/danger colours and focus/animation classes.
 - Rating stars select the filled asset and retain the existing per-star fractional clipping.
 - The assistant fallback uses assistant-mark; supplied chatbot and WhatsApp brand images remain intact.
 - Procedure photographs remain preferred; their missing-image alternatives now use the supplied joint/organ/clinical glyphs.
 - The independent agent dashboard bundles 15 small assets locally, so its Docker deployment does not depend on the website origin.
 - Print receipt controls use the supplied printer asset. Diagrams and third-party video/brand assets are not interface icons and remain unchanged.
-- Original PNGs: 30.23 MiB. All 105 runtime WebPs combined: 704.5 KiB. The website references the small copies, not the generation-sized PNGs.
+- Original PNGs: 32.98 MiB. All 116 runtime WebPs combined: 781.8 KiB. The website references the small copies, not the generation-sized PNGs.
 
 ## Remaining artwork
 
-These 11 current source glyphs have no exact supplied drawing and retain their existing Lucide SVG rather than being substituted with an incorrect symbol:
-
-- Award
-- BellRing
-- CalendarDays
-- Filter
-- Info
-- Languages
-- LayoutGrid
-- List
-- MessagesSquare
-- Paperclip
-- X
-
-Four belong to the original generation list: languages.png, messages-square.png, paperclip.png and x.png (plain close cross). The other seven current glyphs are Award, BellRing, CalendarDays, Filter, Info, LayoutGrid and List. A circled X does not replace the plain close cross.
+None for the 108 interface icon names currently imported by the website. The final 11 supplied drawings now replace Award, BellRing, CalendarDays, Filter, Info, Languages, LayoutGrid, List, MessagesSquare, Paperclip and X. The plain X and circled X remain distinct. Lucide is retained only for TypeScript prop types, not rendered icon fallbacks.
 
 ## Consolidated duplicates
 
@@ -44,6 +30,17 @@ FileCheck also shares file-check2.png. These are aliases, not missing assets. Lo
 
 | Supplied filename | Canonical filename |
 | --- | --- |
+| A and 文 Icon Duo.png | languages.png |
+| Dark Green Outline Filter Icon.png | filter.png |
+| Dark Teal Rounded X Icon.png | x.png |
+| Forest Green Bulleted List Icon.png | list.png |
+| Forest Green Chat Bubble Icon.png | messages-square.png |
+| Forest Green Information Icon.png | info.png |
+| Forest Green Paperclip Icon.png | paperclip.png |
+| Forest Green Ringing Bell Icon.png | bell-ring.png |
+| Four Rounded Squares Grid.png | layout-grid.png |
+| Minimal Green Medal Ribbon Icon.png | award.png |
+| Minimalist Green Calendar Icon.png | calendar-days.png |
 | Dark Teal Awareness Ribbon.png | ribbon.png |
 | Dark Teal Circular Refresh Arrow.png | refresh-cw.png |
 | Dark Teal Hamburger Menu Icon.png | menu.png |
@@ -104,7 +101,7 @@ FileCheck also shares file-check2.png. These are aliases, not missing assets. Lo
 
 ## Maintenance
 
-Verification: TypeScript check passed; agent syntax check passed; all 8 existing agent dashboard tests passed. Static React rendering checked all 97 mapped exports, unique mask IDs, filled-star selection and existing asset paths. All 105 runtime assets were checked for square dimensions and alpha transparency. No browser session or full production build was run.
+Verification: TypeScript check passed; agent syntax check passed; all 8 existing agent dashboard tests passed. Static React rendering checked all 108 mapped exports, unique mask IDs, filled-star selection and existing asset paths. All 116 runtime assets were checked for square dimensions and alpha transparency. No browser session or full production build was run.
 
 After adding or updating a canonical source PNG, run:
 
@@ -113,4 +110,4 @@ node scripts/prepare-ui-icons.mjs
 node agent-ops/scripts/assets.mjs
 ```
 
-Add a matching export to src/components/ui-icons.tsx and mapping to src/data/ui-icon-assets.json when replacing a remaining fallback. The source PNG and corresponding web/*.webp are two intentional formats of one asset, not duplicate glyphs.
+For any future icon, add a matching export to src/components/ui-icons.tsx and mapping to src/data/ui-icon-assets.json. The source PNG and corresponding web/*.webp are two intentional formats of one asset, not duplicate glyphs.
