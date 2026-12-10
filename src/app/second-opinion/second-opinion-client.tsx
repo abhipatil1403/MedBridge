@@ -197,13 +197,13 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
             </div>
             <div className="opinion-hero-trust">
               <span>
-                <ShieldCheck size={17} /> Private care workspace
+                <ShieldCheck size={18} /> Private care workspace
               </span>
               <span>
-                <Stethoscope size={17} /> Specialist-written reviews
+                <Stethoscope size={18} /> Specialist-written reviews
               </span>
               <span>
-                <Globe2 size={17} /> Start from home
+                <Globe2 size={18} /> Start from home
               </span>
             </div>
           </div>
@@ -215,7 +215,7 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
             />
             <div className="opinion-hero-note">
               <span>
-                <ClipboardCheck size={21} />
+                <ClipboardCheck size={20} />
               </span>
               <div>
                 <strong>Your questions, in focus.</strong>
@@ -340,7 +340,7 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
                     jump("opinion-brief");
                   }}
                 >
-                  Add to my questions <ArrowUpRight size={14} />
+                  Add to my questions <ArrowUpRight size={16} />
                 </button>
               </article>
             ))}
@@ -368,7 +368,7 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
         </div>
         <div className="opinion-three-grid">
           <article className="opinion-price-card">
-            <FileText size={23} />
+            <FileText size={24} />
             <p className="opinion-kicker">Read, review, reflect</p>
             <h3>Written specialist opinion</h3>
             <p className="opinion-price">Provider-confirmed quote</p>
@@ -391,11 +391,11 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
               className="editorial-button-outline"
               onClick={() => jump("opinion-brief")}
             >
-              Prepare a written review <ArrowRight size={15} />
+              Prepare a written review <ArrowRight size={16} />
             </button>
           </article>
           <article className="opinion-price-card is-featured">
-            <Video size={23} />
+            <Video size={24} />
             <p className="opinion-kicker">Ask, listen, understand</p>
             <h3>Online consultation</h3>
             <p className="opinion-price">Specialist-specific fee</p>
@@ -422,7 +422,7 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
             </button>
           </article>
           <article className="opinion-price-card">
-            <HeartHandshake size={23} />
+            <HeartHandshake size={24} />
             <p className="opinion-kicker">When care needs coordination</p>
             <h3>A more complex review</h3>
             <p className="opinion-price">Scope agreed with your care team</p>
@@ -467,11 +467,11 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
               .filter((d) => doctors.some((doc) => d.match.test(doc.specialty)))
               .map((d) => (
                 <button key={d.name} onClick={() => chooseSpecialty(d.name)}>
-                  <Stethoscope size={21} />
+                  <Stethoscope size={20} />
                   <strong>{d.name}</strong>
                   <span>{d.description}</span>
                   <em>
-                    Explore specialists <ArrowUpRight size={14} />
+                    Explore specialists <ArrowUpRight size={16} />
                   </em>
                 </button>
               ))}
@@ -510,7 +510,7 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
                 key={city}
                 href={"/doctors?city=" + encodeURIComponent(city!)}
               >
-                {city} <ArrowUpRight size={12} />
+                {city} <ArrowUpRight size={16} />
               </Link>
             ))}
           </div>
@@ -534,7 +534,7 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
             className="editorial-button-outline"
             onClick={() => jump("opinion-brief")}
           >
-            Build my brief <ArrowRight size={15} />
+            Build my brief <ArrowRight size={16} />
           </button>
         </div>
         <div className="opinion-process">
@@ -578,7 +578,7 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
               can return to both perspectives.
             </p>
             <div className="opinion-brief-note">
-              <ClipboardCheck size={23} />
+              <ClipboardCheck size={24} />
               <p>
                 This preparation tool organises what you share. Your specialist
                 assesses the clinical information and confirms whether more
@@ -703,7 +703,7 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
             <h2>Choose your specialist.</h2>
           </div>
           <Link className="editorial-button-outline" href="/doctors">
-            Browse the full directory <ArrowUpRight size={15} />
+            Browse the full directory <ArrowUpRight size={16} />
           </Link>
         </div>
         <div className="opinion-directory-filters">
@@ -768,7 +768,7 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
                     setBooking({ doctor: d, type: "written_opinion" })
                   }
                 >
-                  <FileText size={15} /> Request written review
+                  <FileText size={16} /> Request written review
                 </button>
                 <div className="opinion-doctor-video">
                   <span>
@@ -787,7 +787,7 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
                     className="editorial-button"
                     onClick={() => setBooking({ doctor: d, type: "video" })}
                   >
-                    <Video size={15} /> Book consult
+                    <Video size={16} /> Book consult
                   </button>
                 </div>
               </div>

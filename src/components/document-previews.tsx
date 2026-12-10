@@ -62,7 +62,7 @@ export function DocumentPreviews({ files }: { files: PreviewFile[] }) {
               ) : /\.txt$/i.test(file.file_name) ? (
                 <TextThumbnail url={file.url} />
               ) : failed[file.id] ? (
-                <ImageOff size={26} />
+                <ImageOff size={28} />
               ) : (
                 <FileText size={28} />
               )}
@@ -98,7 +98,7 @@ export function DocumentPreviews({ files }: { files: PreviewFile[] }) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <ExternalLink size={15} />
+              <ExternalLink size={16} />
               {t("Open original or download")}
             </a>
             {!image(selected.file_name) && !pdf(selected.file_name) && (

@@ -418,7 +418,7 @@ export function ConsultationDesk({
                       className="consultation-person-icon"
                       aria-hidden="true"
                     >
-                      <UserRound size={22} strokeWidth={1.5} />
+                      <UserRound size={24} strokeWidth={1.5} />
                     </span>
                     <div>
                       <p className="consultation-kind">
@@ -469,7 +469,7 @@ export function ConsultationDesk({
                 <dl className="consultation-facts">
                   <div>
                     <dt>
-                      <Clock size={15} />
+                      <Clock size={16} />
                       {t(c.starts_at ? "Appointment time" : "Preferred time")}
                     </dt>
                     <dd>{displayDate(c.starts_at || c.preferred_slot)}</dd>
@@ -494,7 +494,7 @@ export function ConsultationDesk({
                   </div>
                   <div>
                     <dt>
-                      <CreditCard size={15} />
+                      <CreditCard size={16} />
                       {t("Consultation fee")}
                     </dt>
                     <dd>
@@ -517,7 +517,7 @@ export function ConsultationDesk({
                 </dl>
                 <div className="consultation-details">
                   <h3>
-                    <FileText size={15} />
+                    <FileText size={16} />
                     {t(patient ? "Your question" : "Patient question")}
                   </h3>
                   {detail && parseOpinionBrief(c.patient_questions) ? (

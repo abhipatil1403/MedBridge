@@ -43,10 +43,10 @@ export function PartnerPageContent({ profile, business, listings }: { profile: a
           </ul>
         </header>
         <aside className="partner-network" aria-label="Partner service categories">
-          <div className="partner-network-heading"><span className="partner-network-mark"><HeartHandshake size={25} strokeWidth={1.4} /></span><div><p>Care connects us.</p><span>Find your place in the journey.</span></div></div>
+          <div className="partner-network-heading"><span className="partner-network-mark"><HeartHandshake size={24} strokeWidth={1.4} /></span><div><p>Care connects us.</p><span>Find your place in the journey.</span></div></div>
           <ul>
             {services.map(([Icon, name, description]) => (
-              <li key={name}><Icon size={22} strokeWidth={1.4} aria-hidden="true" /><div><strong>{name}</strong><span>{description}</span></div></li>
+              <li key={name}><Icon size={24} strokeWidth={1.4} aria-hidden="true" /><div><strong>{name}</strong><span>{description}</span></div></li>
             ))}
           </ul>
           <p className="partner-network-note">For service providers who want to support people planning care in India.</p>
@@ -68,7 +68,7 @@ export function PartnerPageContent({ profile, business, listings }: { profile: a
               ["Present your services", "Describe your service, coverage and how customers can book."],
               ["Set out rates and offers", "Publish a rate or request-a-quote option. Include the terms of any agreed coupon."],
               ["Follow each enquiry", "Receive consented requests, reply and keep their status up to date."],
-            ].map(([title, description]) => <li key={title}><Check size={17} /><div><h3>{title}</h3><p>{description}</p></div></li>)}
+            ].map(([title, description]) => <li key={title}><Check size={18} /><div><h3>{title}</h3><p>{description}</p></div></li>)}
           </ul>
           <div className="partner-review-note"><ShieldCheck size={20} /><p>Business approval and listing approval are separate checks. New listings and updates are reviewed before publication.</p></div>
           <p className="partner-commercial-note">Commercial terms are agreed individually. A listing does not imply an API integration or a partnership with another brand. Offers appear only when submitted with terms and approved.</p>

@@ -68,7 +68,7 @@ export function SearchableSelect({
             placeholder}
           {required && !value ? " *" : ""}
         </span>
-        <ChevronDown size={16} className="shrink-0" />
+        <ChevronDown size={14} className="shrink-0" aria-hidden="true" />
       </button>
       {open && (
         <div
@@ -139,7 +139,7 @@ export function SearchableSelect({
                 }}
               >
                 {o.label}
-                {value === o.value && <Check size={15} />}
+                {value === o.value && <Check size={16} />}
               </button>
             ))}
             {!shown.length && (

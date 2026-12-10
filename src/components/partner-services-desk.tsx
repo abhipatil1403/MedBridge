@@ -153,7 +153,7 @@ export function PartnerServicesDesk({
           ))}
         </div>
         <button className="editorial-button" onClick={() => edit(null)}>
-          <Plus size={15} />
+          <Plus size={16} />
           Add a service
         </button>
       </div>

@@ -53,7 +53,7 @@
 .section article.card:hover { transform: none; border-color: #b6cdbf; box-shadow: 0 8px 24px #0b5c4c08; }
 .card :global(.landing-plan-topline) { min-height: 48px; gap: 12px; }
 .card :global(.landing-phase-icon) { width: 42px; height: 42px; border-radius: 50%; background: #f0f6f2; }
-.card :global(.landing-phase-icon) svg { width: 22px; height: 22px; }
+.card :global(.landing-phase-icon) svg { width: 24px; height: 24px; }
 .card :global(.landing-phase-number) { font-size: 24px; color: #71877a; letter-spacing: -.03em; }
 .card :global(.landing-plan-caption) { margin-top: 26px; min-height: 22px; }
 .card :global(.landing-plan-when) { color: #526b5e; font-size: 12px; line-height: 1.6; }

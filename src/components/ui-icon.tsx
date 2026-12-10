@@ -14,10 +14,12 @@ export function createAssetIcon(name: string, asset: string): LucideIcon {
     const file = name === "Star" && props.fill && props.fill !== "none"
       ? "star-filled" : asset;
     const directional = /^Arrow(Left|Right|Up|Down|UpRight)$/.test(name);
+    const dropdownChevron = name === "ChevronDown";
+    const dimension = dropdownChevron ? 14 : size;
     return (
-      <svg ref={ref} width={size} height={size} viewBox="0 0 24 24"
+      <svg ref={ref} width={dimension} height={dimension} viewBox="0 0 24 24"
         fill="none" color={color} aria-hidden="true"
-        className={`lucide medbridge-icon ${directional ? "medbridge-direction-icon" : ""} ${className}`} {...props}>
+        className={`lucide medbridge-icon ${directional ? "medbridge-direction-icon" : ""} ${dropdownChevron ? "medbridge-dropdown-chevron" : ""} ${className}`} {...props}>
         <defs>
           <mask id={maskId} x="0" y="0" width="24" height="24"
             maskUnits="userSpaceOnUse" style={{ maskType: "alpha" }}>

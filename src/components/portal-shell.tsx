@@ -465,7 +465,7 @@ export function PortalShell({
             aria-expanded={mobile}
             onClick={() => setMobile(!mobile)}
           >
-            {mobile ? <X size={19} /> : <Menu size={19} />}
+            {mobile ? <X size={20} /> : <Menu size={20} />}
           </button>
           <BrandLink />
           <span className="hidden sm:block h-5 border-l border-slate-200" />
@@ -505,11 +505,11 @@ export function PortalShell({
                     {profile?.email}
                   </p>
                   <Link href={workspaceAccountHref(pathname, role)}>
-                    <UserCircle size={17} />{" "}
+                    <UserCircle size={18} />{" "}
                     <TranslatedText text={"Account & preferences"} />
                   </Link>
                   <button onClick={logout} disabled={signingOut}>
-                    <LogOut size={17} />
+                    <LogOut size={18} />
                     {signingOut ? "Signing out…" : "Sign out"}
                   </button>
                 </div>
@@ -552,9 +552,9 @@ export function PortalShell({
               }}
             >
               {collapsed ? (
-                <PanelLeftOpen size={17} />
+                <PanelLeftOpen size={18} />
               ) : (
-                <PanelLeftClose size={17} />
+                <PanelLeftClose size={18} />
               )}
             </button>
           </div>
@@ -588,7 +588,7 @@ export function PortalShell({
           {!collapsed && (
             <div className="workspace-sidebar-bottom">
               <Link href={workspaceAccountHref(pathname, role)}>
-                <UserCircle size={17} />{" "}
+                <UserCircle size={18} />{" "}
                 <TranslatedText text={"Account & preferences"} />
               </Link>
             </div>
@@ -625,7 +625,7 @@ export function PortalShell({
         <main className="workspace-main">
           {parent && (
             <Link href={parent.href} className="workspace-return">
-              <ChevronLeft size={15} />
+              <ChevronLeft size={16} />
               <TranslatedText text={parent.label} />
             </Link>
           )}

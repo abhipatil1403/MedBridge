@@ -78,7 +78,7 @@ export function ReportPicker({
       aria-label="Optional medical reports"
     >
       <div className="flex gap-2 text-[#0b5c4c]">
-        <FileText size={19} />
+        <FileText size={20} />
         <h3 className="text-base font-medium">
           Reports to support your request{" "}
           <span className="text-sm font-normal">· optional</span>
@@ -130,7 +130,7 @@ export function ReportPicker({
         <div className="space-y-3 border-t border-slate-200 pt-3">
           <div className="flex items-center justify-between gap-3">
             <h4 className="flex items-center gap-2 text-sm font-medium">
-              <FolderHeart size={17} />
+              <FolderHeart size={18} />
               Use a saved report
             </h4>
             <Link href="/profile/reports" className="text-xs text-[#0b5c4c]">

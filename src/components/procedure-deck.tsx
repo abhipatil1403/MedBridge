@@ -290,7 +290,7 @@ export function ProcedureDeck({ procedures }: { procedures: Procedure[] }) {
                       aria-label={`${t("Explore options")}: ${t(procedure.name)}`}
                     >
                       <TranslatedText text="Explore options" />
-                      <ArrowUpRight size={17} aria-hidden="true" />
+                      <ArrowUpRight size={16} aria-hidden="true" />
                     </Link>
                   </div>
                 </div>
@@ -307,7 +307,7 @@ export function ProcedureDeck({ procedures }: { procedures: Procedure[] }) {
           disabled={active === 0}
           aria-label={t("Previous")}
         >
-          <ChevronLeft size={19} aria-hidden="true" />
+          <ChevronLeft size={20} aria-hidden="true" />
         </button>
         <div className={styles.selectors} ref={selectorRail}>
           {procedures.map((procedure, index) => (
@@ -332,7 +332,7 @@ export function ProcedureDeck({ procedures }: { procedures: Procedure[] }) {
           disabled={active === procedures.length - 1}
           aria-label={t("Next")}
         >
-          <ChevronRight size={19} aria-hidden="true" />
+          <ChevronRight size={20} aria-hidden="true" />
         </button>
       </div>
       <noscript>

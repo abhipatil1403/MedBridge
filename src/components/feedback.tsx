@@ -207,7 +207,7 @@ function Toast({
         aria-label={t("Dismiss message")}
         onClick={startExit}
       >
-        <X size={17} />
+        <X size={18} />
       </button>
     </div>
   );

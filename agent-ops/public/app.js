@@ -23,7 +23,11 @@ const icon = (name) => {
   const asset = assets[name];
   if (asset) {
     const id = `agent-icon-${++iconSequence}`;
-    return `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><mask id="${id}" x="0" y="0" width="24" height="24" maskUnits="userSpaceOnUse" mask-type="alpha"><image href="/assets/icons/${asset}.webp" width="24" height="24"/></mask></defs><rect width="24" height="24" stroke="none" fill="currentColor" mask="url(#${id})"/></svg>`;
+    const arrow = name === "arrow";
+    const size = arrow ? 16 : 18;
+    const inset = arrow ? 3 : 0;
+    const extent = arrow ? 18 : 24;
+    return `<svg class="agent-ui-icon${arrow ? " agent-action-arrow" : ""}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><mask id="${id}" x="0" y="0" width="24" height="24" maskUnits="userSpaceOnUse" mask-type="alpha"><image href="/assets/icons/${asset}.webp" x="${inset}" y="${inset}" width="${extent}" height="${extent}"/></mask></defs><rect width="24" height="24" stroke="none" fill="currentColor" mask="url(#${id})"/></svg>`;
   }
   const paths = {
     grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',

@@ -144,10 +144,10 @@ export function CareJourneyPlans() {
                 <SmartMedicalImage src={image} fallbackSrc={fallback} alt={imageAlt} entityType="scene" aspectRatio="4/3" wrapperClassName={journeyStyles.artwork} />
                 <div className={journeyStyles.headerContent}>
                 <div className="landing-plan-topline">
-                  <span className="landing-phase-icon"><Icon size={25} strokeWidth={1.4} /></span>
+                  <span className="landing-phase-icon"><Icon size={24} strokeWidth={1.4} /></span>
                   {highlight ? (
                     <span className={journeyStyles.badge}>
-                      <HeartHandshake size={15} strokeWidth={1.35} aria-hidden="true" />
+                      <HeartHandshake size={16} strokeWidth={1.35} aria-hidden="true" />
                       <TranslatedText text="Lifetime recovery" />
                     </span>
                   ) : <span className="landing-phase-number" aria-hidden="true">0{index + 1}</span>}
@@ -236,7 +236,7 @@ export function SecondOpinionSection({ doctors }: { doctors: Doctor[] }) {
               [FolderHeart, "Keep the written opinion with your case records"],
             ].map(([Icon, text]: any) => (
               <li key={text}>
-                <Icon size={19} strokeWidth={1.3} />
+                <Icon size={20} strokeWidth={1.3} />
                 <TranslatedText text={text || ""} />
               </li>
             ))}

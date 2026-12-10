@@ -116,7 +116,7 @@ export function CurrencySelector({
         <CurrencyFlag key={currentMeta.code} code={currentMeta.code} />
         <span className="font-medium">{currentMeta.code}</span>
 
-        <ChevronDown strokeWidth={1.35} className="w-3.5 h-3.5" />
+        <ChevronDown size={14} aria-hidden="true" />
       </button>
 
       {open && (
@@ -220,7 +220,7 @@ export function CurrencySelector({
                       : "—"}
                   </span>
                   <span className="currency-option-check" aria-hidden="true">
-                    {selected && <Check size={15} strokeWidth={1.7} />}
+                    {selected && <Check size={16} strokeWidth={1.7} />}
                   </span>
                 </button>
               );

@@ -57,7 +57,7 @@ export function ProcedureArtwork({
           onError={() => setFailed(true)}
         />
       ) : (
-        <Icon size={30} strokeWidth={1.3} />
+        <Icon size={32} strokeWidth={1.3} />
       )}
     </span>
   );

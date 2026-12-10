@@ -116,7 +116,7 @@ export function HeroTriageBar({
             (!search && !focused && !voiceOpen ? " hero-hints-on" : "")
           }
         >
-          <Search size={19} strokeWidth={1.5} aria-hidden="true" />
+          <Search size={20} strokeWidth={1.5} aria-hidden="true" />
           <div className="hero-search-entry">
             <LocalizedInput
               value={search}
@@ -321,7 +321,7 @@ export function HeroTriageBar({
                     <TranslatedText text={option || "All cities"} />{" "}
                   </span>
                   <span aria-hidden="true">
-                    {city === option && <Check size={15} strokeWidth={1.7} />}
+                    {city === option && <Check size={16} strokeWidth={1.7} />}
                   </span>
                 </button>
               ))}

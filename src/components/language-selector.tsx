@@ -76,7 +76,7 @@ export function LanguageSelector() {
         <span className="language-code" translate="no">
           {language.toUpperCase()}
         </span>
-        <ChevronDown size={12} />
+        <ChevronDown size={14} aria-hidden="true" />
       </button>
       {open && (
         <div
@@ -143,7 +143,7 @@ export function LanguageSelector() {
                 <small>{l.name}</small>
               </span>
               <span aria-hidden="true">
-                {language === l.code && <Check size={15} />}
+                {language === l.code && <Check size={16} />}
               </span>
             </button>
           ))}

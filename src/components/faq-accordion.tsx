@@ -58,8 +58,9 @@ export function FaqAccordion() {
                 <span>{faq.q}</span>
               </div>
               <ChevronDown
-                strokeWidth={1.35}
-                className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${
+                size={14}
+                aria-hidden="true"
+                className={`text-slate-400 shrink-0 transition-transform duration-200 ${
                   isOpen ? "rotate-180 text-[#0B5C4C]" : ""
                 }`}
               />

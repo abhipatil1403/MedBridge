@@ -200,7 +200,7 @@ function PublicNavbar() {
               <span className="max-w-[52px] truncate sm:max-w-none">
                 <TranslatedText text={profile ? workspace.label : "Account"} />
               </span>
-              <ChevronDown strokeWidth={1.35} className="h-3.5 w-3.5" />
+              <ChevronDown size={14} aria-hidden="true" />
             </button>
             {account && (
               <div

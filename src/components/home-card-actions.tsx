@@ -101,9 +101,9 @@ export function HomeCardActions({
       >
         {appearance === "buttons" &&
           (compared ? (
-            <Check size={15} aria-hidden="true" />
+            <Check size={16} aria-hidden="true" />
           ) : (
-            <Plus size={15} aria-hidden="true" />
+            <Plus size={16} aria-hidden="true" />
           ))}
         {compared ? "Compared" : "Compare"}
       </button>
@@ -118,7 +118,7 @@ export function HomeCardActions({
         >
           {appearance === "buttons" ? "View profile" : "View"}
           {appearance === "buttons" && (
-            <ArrowUpRight size={15} aria-hidden="true" />
+            <ArrowUpRight size={16} aria-hidden="true" />
           )}
         </Link>
       )}

@@ -169,7 +169,7 @@ export function FloatingAILauncher() {
             aria-label={t("Dismiss")}
             onClick={dismissInvitation}
           >
-            <X size={15} strokeWidth={1.35} />
+            <X size={16} strokeWidth={1.35} />
           </button>
           <p>{t("Need a hand planning your care?")}</p>
           <button
@@ -178,7 +178,7 @@ export function FloatingAILauncher() {
             onClick={() => void showAuthenticated()}
           >
             {checking ? t("Opening your workspace…") : t("Ask your care assistant")}{" "}
-            <ArrowUpRight size={15} strokeWidth={1.35} />
+            <ArrowUpRight size={16} strokeWidth={1.35} />
           </button>
         </aside>
       )}

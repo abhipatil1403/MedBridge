@@ -81,7 +81,7 @@ export function PublicPartnerServices({
               key={l.id}
               className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6"
             >
-              <Building2 size={23} className="mb-5 text-[#0b5c4c]" />
+              <Building2 size={24} className="mb-5 text-[#0b5c4c]" />
               <p className="text-xs text-[#0b5c4c]">
                 {l.business?.name} · {l.category}
               </p>
@@ -105,7 +105,7 @@ export function PublicPartnerServices({
               {offer && (
                 <div className="mt-4 space-y-2 rounded-xl bg-[#f2f6f3] p-3">
                   <p className="flex items-center gap-2 text-sm font-medium text-[#0b5c4c]">
-                    <Tag size={15} />
+                    <Tag size={16} />
                     {l.coupon_code}
                   </p>
                   <p className="text-xs leading-6 text-slate-600">

@@ -290,7 +290,7 @@ export default async function HomePage() {
                 [HeartHandshake, "Lifetime access to recovery communication"],
               ].map(([Icon, text]: any) => (
                 <li key={text}>
-                  <Icon size={19} strokeWidth={1.3} />
+                  <Icon size={20} strokeWidth={1.3} />
                   {text}
                 </li>
               ))}

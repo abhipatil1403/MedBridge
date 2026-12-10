@@ -23,7 +23,7 @@ export function AdminOverview({ data }: { data: any }) {
               data-kind={index < 4 && count > 0 ? "attention" : "network"}
               className="portal-metric-link rounded-xl border border-slate-200 p-5 hover:border-[#9cbcaf]"
             >
-              <Icon size={21} strokeWidth={1.4} className="portal-metric-icon" aria-hidden="true" />
+              <Icon size={20} strokeWidth={1.4} className="portal-metric-icon" aria-hidden="true" />
               <p className="text-sm text-slate-500">{label}</p>
               <strong className="block mt-3 text-3xl font-medium">
                 {count}

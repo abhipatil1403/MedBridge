@@ -481,7 +481,7 @@ export function AiWorkspace({
                 onChange={(e) => setTitle(e.target.value)}
               />
               <button aria-label={t("Save")}>
-                <Check size={15} />
+                <Check size={16} />
               </button>
             </form>
           ) : (
@@ -505,14 +505,14 @@ export function AiWorkspace({
                   setTitle(s.title);
                 }}
               >
-                <Pencil size={13} />
+                <Pencil size={14} />
               </button>
               <button
                 disabled={busy}
                 aria-label={t("Delete conversation")}
                 onClick={() => setDeleting(s)}
               >
-                <Trash2 size={13} />
+                <Trash2 size={14} />
               </button>
             </>
           )}
@@ -548,7 +548,7 @@ export function AiWorkspace({
               disabled={busy}
               onClick={() => fresh()}
             >
-              <Plus size={17} />
+              <Plus size={18} />
               {t("New chat")}
             </button>
             <p className="ai-section-label">{t("Recent conversations")}</p>
@@ -693,7 +693,7 @@ export function AiWorkspace({
                   aria-label={t("Recent conversations")}
                   onClick={() => setHistoryOpen(!historyOpen)}
                 >
-                  <ChevronDown size={16} />
+                  <ChevronDown size={14} aria-hidden="true" />
                 </button>
                 <button
                   disabled={busy}
@@ -836,7 +836,7 @@ export function AiWorkspace({
               {activity.map((a) => (
                 <p key={a.id} className={`is-${a.status}`}>
                   {a.status === "done" ? (
-                    <Check size={13} />
+                    <Check size={14} />
                   ) : (
                     <span className="ai-activity-dot" />
                   )}
@@ -898,7 +898,7 @@ export function AiWorkspace({
                     setVaultOpen(true);
                   }}
                 >
-                  <Paperclip size={17} />
+                  <Paperclip size={18} />
                   Use my vault
                 </button>
               )}
@@ -947,7 +947,7 @@ export function AiWorkspace({
                   disabled={!prompt.trim() || loading || !ready}
                   aria-label={t("Send message")}
                 >
-                  <ArrowUp size={19} />
+                  <ArrowUp size={16} />
                 </button>
               )}
             </div>

@@ -162,7 +162,7 @@ export function VoiceSearchDialog({
           aria-label={t("Close voice search")}
           onClick={close}
         >
-          <X size={22} />
+          <X size={24} />
         </button>
         <h2>{t("Tell us what care you need.")}</h2>
         <div

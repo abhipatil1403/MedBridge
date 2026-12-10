@@ -71,7 +71,7 @@ export function ReportVault() {
     <div className="space-y-6">
       <div className="rounded-2xl border border-[#dce6df] bg-[#f5f8f6] p-5">
         <h2 className="flex items-center gap-2 text-xl font-medium">
-          <FolderHeart size={22} />
+          <FolderHeart size={24} />
           Your private report vault
         </h2>
         <p className="mt-2 max-w-3xl text-sm leading-7 text-slate-500">
@@ -131,7 +131,7 @@ export function ReportVault() {
                   {d.label}
                 </h3>
               </div>
-              <ShieldCheck size={19} className="shrink-0 text-[#0b5c4c]" />
+              <ShieldCheck size={20} className="shrink-0 text-[#0b5c4c]" />
             </div>
             <DocumentPreviews
               files={[

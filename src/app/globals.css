@@ -14,6 +14,12 @@
 .provider-rating-star { position: relative; display: block; width: 17px; height: 17px; color: #d5dce2; flex-shrink: 0; }
 .provider-rating-star-fill { position: absolute; top: 0; left: 0; height: 17px; overflow: hidden; color: #e5a100; }
 .provider-rating-star svg { display: block; max-width: none; min-width: 17px; }
+/* A fixed icon must not get narrower when a neighbouring label wraps. */
+svg.medbridge-icon {
+  flex-shrink: 0;
+  aspect-ratio: 1;
+  vertical-align: middle;
+}
 /* Directional actions share one optical size, including image-based arrows. */
 svg.medbridge-direction-icon {
   width: 16px !important;
@@ -25,6 +31,15 @@ svg.medbridge-direction-icon {
 .action-arrow { display: inline-block; vertical-align: -.15em; margin-inline-start: .35em; }
 .action-label { display: inline-flex; align-items: center; gap: .4em; }
 .action-label > .action-arrow { margin-inline-start: 0; }
+/* Keep header, form and disclosure chevrons equal despite container SVG rules. */
+svg.medbridge-dropdown-chevron {
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  max-width: 14px !important;
+  flex: 0 0 14px;
+  vertical-align: middle;
+}
 .provider-rating { cursor: default; }
 .provider-rating:hover { text-decoration: none; }
 .care-recovery-preview { background: #fff; }
@@ -5804,7 +5819,7 @@ body:has([data-compare-tray]) .feedback-stack { bottom:156px; }
   .assistant-invitation { right:76px; bottom:20px; width:calc(100vw - 92px); max-width:280px; padding:13px 31px 13px 15px; }
   .assistant-invitation p { font-size:12px; }
   .assistant-invitation-action { font-size:11px; }
-  .landing-procedure-topline > svg { width:15px; }
+  .landing-procedure-topline > svg { width:16px; height:16px; }
 }
 @media(max-width:639px) {
   .portal-workspace .workspace-topbar { height:94px; align-items:flex-start; padding-top:12px; }
