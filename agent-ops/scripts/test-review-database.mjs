@@ -2,10 +2,11 @@
 import {spawnSync,spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
 import {resolve,join} from 'node:path';
-import {mkdirSync,existsSync} from 'node:fs';
+import {mkdirSync,existsSync,readFileSync} from 'node:fs';
 const root=resolve(import.meta.dirname,'../..');
 const bin=process.env.REVIEW_TEST_PG_BIN || '';
 const cluster=join(root,'.tmp','review-renewal-pg');
+const serverLog=join(root,'.tmp','review-renewal-postgres.log');
 const database='medbridge_review_test_'+process.pid;
 const port='55439', host='127.0.0.1', user='medbridge_test';
 function run(name,args,{allowFailure=false}={}) {
@@ -18,7 +19,11 @@ let started=false,created=false;
 try {
  if(!existsSync(join(cluster,'PG_VERSION')))run('initdb',['-D',cluster,'-U',user,'-A','trust','--no-locale','-E','UTF8']);
  if(run('pg_ctl',['-D',cluster,'status'],{allowFailure:true})!==false)throw Error('The local test cluster is already running. Stop that test run before continuing.');
- run('pg_ctl',['-D',cluster,'-l',join(root,'.tmp','review-renewal-postgres.log'),'-o',`-h ${host} -p ${port} -c fsync=off -c synchronous_commit=off`,'-w','start']);started=true;
+ // Ubuntu packages can default Unix sockets to /var/run/postgresql, which a
+ // GitHub runner cannot write. All clients already use loopback TCP; disable
+ // Unix sockets explicitly on every platform rather than relying on defaults.
+ started=true;
+ run('pg_ctl',['-D',cluster,'-l',serverLog,'-o',`-h ${host} -p ${port} -c unix_socket_directories= -c fsync=off -c synchronous_commit=off`,'-w','start']);
  const connection=['-h',host,'-p',port,'-U',user];
  run('createdb',[...connection,'-T','template0',database]);created=true;
  const migrations=['202612060004_agent_operations.sql','202612060005_agent_review_versions.sql','202612060006_agent_source_budget.sql','202612060007_agent_evidence_versions.sql','202612100001_dependency_aware_review_renewal.sql'];
@@ -41,7 +46,11 @@ try {
  if(count.trim()!=='0')throw Error('Concurrent stale effect committed');
  console.log('PASS concurrent source writer versus portal effect (two PostgreSQL connections)');
  console.log('Database regression checks passed; no live database or external delivery used.');
-} catch(error){console.error(error.message);process.exitCode=1;}
+} catch(error){
+ console.error(error.message);
+ if(existsSync(serverLog))console.error('Disposable PostgreSQL log (tail):\n'+readFileSync(serverLog,'utf8').slice(-8000));
+ process.exitCode=1;
+}
 finally {
  if(created)run('dropdb',['-h',host,'-p',port,'-U',user,database],{allowFailure:true});
  if(started)run('pg_ctl',['-D',cluster,'-m','fast','-w','stop'],{allowFailure:true});
