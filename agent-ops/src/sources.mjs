@@ -144,7 +144,39 @@ export function parseSource(source, body) {
     })
     .filter((p) => p.title && p.excerpt);
 }
-export async function collectSource(ctx, source) {
+const sourceRevision = s => hash({ url: s.url, kind: s.kind, config: s.config || {}, terms_reviewed_at: s.terms_reviewed_at, permission_url: s.permission_url, permission_note: s.permission_note, enabled: s.enabled });
+
+async function storeSourceBatch(ctx, source, batch, key) {
+  sourcePolicy(source, ctx.config.allowedHosts);
+  if (batch.revision !== sourceRevision(source))
+    throw plainError("SOURCE_CHANGED", "Source policy changed; the buffered sample cannot be reused.");
+  while (batch.cursor < batch.records.length) {
+    ctx.checkBudget?.();
+    const record = batch.records[batch.cursor];
+    const contentHash = hash({ title: record.title, excerpt: record.excerpt, metadata: record.metadata });
+    const existing = value(await ctx.db.from("agent_ops_evidence").select("id,content_hash").eq("source_id", source.id).eq("external_id", record.external_id).maybeSingle());
+    if (existing?.content_hash === contentHash)
+      value(await ctx.db.from("agent_ops_evidence").update({ fetched_at: iso() }).eq("id", existing.id));
+    else {
+      value(await ctx.db.from("agent_ops_evidence").upsert({ ...record, source_id: source.id, content_hash: contentHash, review_status: "pending", reviewed_by: null, fetched_at: iso() }, { onConflict: "source_id,external_id" }));
+      batch.count++;
+    }
+    batch.cursor++;
+    // Save each completed record, not only the entire fetched source.
+    await ctx.saveCheckpoint();
+  }
+  delete ctx.checkpoint[key];
+  return { collected: batch.count };
+}
+
+export async function collectSource(ctx, source, { request = sourceRequest } = {}) {
+  const key = "source-batch:" + source.id;
+  if (source.enabled === false) {
+    if (ctx.checkpoint) delete ctx.checkpoint[key];
+    return { skipped: true, reason: "disabled" };
+  }
+  if (ctx.config.freeMode && ctx.checkpoint?.[key])
+    return storeSourceBatch(ctx, source, ctx.checkpoint[key], key);
   const claimed = value(
     await ctx.db.rpc("mb_agent_source_claim", { p_id: source.id }),
   );
@@ -157,7 +189,7 @@ export async function collectSource(ctx, source) {
     sourcePolicy(claimed, ctx.config.allowedHosts);
     if (claimed.kind === "html") {
       const origin = new URL(claimed.url).origin;
-      const robots = await sourceRequest(origin + "/robots.txt", ctx.config, {
+      const robots = await request(origin + "/robots.txt", ctx.config, {
         maxBytes: 250000,
       });
       if (robots.status !== 200)
@@ -180,7 +212,7 @@ export async function collectSource(ctx, source) {
           "Crawl delay exceeds this bounded collector; choose a feed/API instead",
         );
     }
-    const result = await sourceRequest(claimed.url, ctx.config, {
+    const result = await request(claimed.url, ctx.config, {
       headers: {
         ...(claimed.etag ? { "If-None-Match": claimed.etag } : {}),
         ...(claimed.last_modified
@@ -200,6 +232,16 @@ export async function collectSource(ctx, source) {
       );
     // Source collection is always a bounded sample, never a claim of exhaustive coverage.
     const records = parseSource(claimed, result.body).slice(0, ctx.config.freeMode ? 5 : 40);
+    if (ctx.config.freeMode) {
+      const batch = { revision: sourceRevision(claimed), records, cursor: 0, count: 0 };
+      ctx.checkpoint[key] = batch;
+      // Once the public metadata sample is durable, resume it without charging
+      // another HTTP request or skipping it due to next_fetch_at.
+      await ctx.saveCheckpoint();
+      const stored = await storeSourceBatch(ctx, claimed, batch, key);
+      headers = { etag: result.headers.etag || null, last_modified: result.headers["last-modified"] || null };
+      return stored;
+    }
     for (const record of records) {
       const contentHash = hash({
         title: record.title,
@@ -246,7 +288,7 @@ export async function collectSource(ctx, source) {
     };
     return { collected: count };
   } catch (e) {
-    error = e.code || "SOURCE_FETCH_FAILED";
+    error = e.code === "SERVERLESS_YIELD" ? null : ctx.config.signal?.aborted ? "SOURCE_TIMEOUT" : e.code || "SOURCE_FETCH_FAILED";
     next = Math.max(
       next,
       Math.min(86400, 600 * 2 ** Math.min(7, claimed.failures)),
@@ -254,7 +296,7 @@ export async function collectSource(ctx, source) {
     throw e;
   } finally {
     value(
-      await ctx.db
+      await (ctx.config.controlDb || ctx.db)
         .from("agent_ops_sources")
         .update({
           ...headers,

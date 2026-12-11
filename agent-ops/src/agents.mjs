@@ -22,27 +22,37 @@ async function profiles(ctx, ids) {
 }
 export async function research(ctx) {
   return ctx.step("permitted-sources", async () => {
-    const sources = value(
-      await ctx.db
-        .from("agent_ops_sources")
-        .select("*")
-        .eq("enabled", true)
-        .order("last_fetched_at", { nullsFirst: true })
-        .limit(20),
-    );
+    let query = ctx.db.from("agent_ops_sources").select("*");
+    const manifest = ctx.checkpoint?.__research_sources;
+    if (manifest?.length) query = query.in("id", manifest);
+    else query = query.eq("enabled", true).order("last_fetched_at", { nullsFirst: true }).limit(20);
+    const sources = value(await query);
+    if (ctx.config.freeMode && !manifest && ctx.checkpoint) {
+      ctx.checkpoint.__research_sources = sources.map(s => s.id);
+      await ctx.saveCheckpoint();
+    }
     let collected = 0,
       failed = 0;
     for (const source of sources) {
       ctx.checkBudget?.();
       try {
-        const result = await ctx.step("source:" + source.id, () => collectSource(ctx, source));
+        const result = await ctx.step("source:" + source.id, async () => {
+          try { return await collectSource(ctx, source); }
+          catch (e) {
+            if (e.code === "SERVERLESS_YIELD") throw e;
+            // Persist the failed attempt too. A slow source must not trap the
+            // whole research job in an endless, retry-free yield loop.
+            return { failed: true, code: ctx.config.signal?.aborted ? "SOURCE_TIMEOUT" : e.code || "SOURCE_FETCH_FAILED" };
+          }
+        });
+        if (result.failed) throw Object.assign(Error("Source collection needs attention"), { code: result.code });
         collected += result.collected || 0;
         await ctx.event("source", "Source checked", {
           source_id: source.id,
           ...result,
         });
       } catch (e) {
-        if (e.code === "SERVERLESS_YIELD" || ctx.config.signal?.aborted) throw e;
+        if (e.code === "SERVERLESS_YIELD") throw e;
         failed++;
         await ctx.finding({
           key: "source:" + source.id,

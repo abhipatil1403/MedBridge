@@ -8,8 +8,13 @@ export class RunContext {
   }
   async heartbeat() {
     this.checkBudget();
+    return this.saveCheckpoint();
+  }
+  async saveCheckpoint() {
+    // The cleanup connection stays usable after work I/O is aborted. The SQL
+    // lease guard still rejects a stale owner; this never extends lost authority.
     const okay = value(
-      await this.db.rpc("mb_agent_checkpoint", {
+      await (this.config.controlDb || this.db).rpc("mb_agent_checkpoint", {
         p_id: this.job.id,
         p_token: this.job.lease_token,
         p_checkpoint: this.checkpoint,
