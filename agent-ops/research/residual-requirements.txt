@@ -1,0 +1,4 @@
+# Research-only dependencies; never required by the dashboard or worker.
+scipy==1.17.0
+z3-solver==4.15.4.0
+rfc8785==0.1.4

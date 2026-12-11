@@ -1,0 +1,6480 @@
+{
+  "protocol": "residual-experiment/3",
+  "generatedAt": "2026-12-10T22:13:11.372Z",
+  "seeds": 2,
+  "repeats": 2,
+  "timeoutMs": 5000,
+  "nativeWork": 250000,
+  "setupMs": 3625.3848000000003,
+  "node": "v22.16.0",
+  "platform": "win32",
+  "arch": "x64",
+  "cpu": "Intel(R) Core(TM) i3-1005G1 CPU @ 1.20GHz",
+  "highsJS": "1.16.0",
+  "z3JS": "5.5.0",
+  "nodeDependencyVersionSource": "package-lock.json",
+  "python": [
+    {
+      "ready": true,
+      "python": "3.13.5",
+      "scipy": "1.17.0",
+      "canonicalization": "rfc8785/0.1.4",
+      "engine": "HiGHS via scipy.optimize.milp"
+    },
+    {
+      "ready": true,
+      "z3": "4.15.4",
+      "canonicalization": "rfc8785/0.1.4"
+    }
+  ],
+  "summary": {
+    "main": [
+      {
+        "strategy": "component_incremental",
+        "cases": 1008,
+        "solved": 1008,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 3.5574000000196975,
+        "p95SolvedMs": 9.582899999979418
+      },
+      {
+        "strategy": "global_incremental",
+        "cases": 1008,
+        "solved": 1008,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 7.469700000016019,
+        "p95SolvedMs": 26.931500000006054
+      },
+      {
+        "strategy": "compact_global",
+        "cases": 1008,
+        "solved": 1008,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 3.881949999999051,
+        "p95SolvedMs": 7.279999999998836
+      },
+      {
+        "strategy": "hybrid_incremental",
+        "cases": 1008,
+        "solved": 1008,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 3.8394500000031258,
+        "p95SolvedMs": 7.677899999995134
+      },
+      {
+        "strategy": "hybrid_adaptive",
+        "cases": 1008,
+        "solved": 1008,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 5.135950000003504,
+        "p95SolvedMs": 10.406600000045728
+      },
+      {
+        "strategy": "node_milp_full",
+        "cases": 1008,
+        "solved": 1008,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 6.795599999997648,
+        "p95SolvedMs": 11.512999999977183
+      },
+      {
+        "strategy": "node_milp_cached",
+        "cases": 1008,
+        "solved": 1008,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 6.369749999990745,
+        "p95SolvedMs": 11.50119999999879
+      },
+      {
+        "strategy": "node_pb_incremental",
+        "cases": 1008,
+        "solved": 1008,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 212.39054999999644,
+        "p95SolvedMs": 244.35800000000745
+      },
+      {
+        "strategy": "milp_full",
+        "cases": 1008,
+        "solved": 1008,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 12.450599999981932,
+        "p95SolvedMs": 22.49309999999241
+      },
+      {
+        "strategy": "z3_incremental",
+        "cases": 1008,
+        "solved": 1008,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 16.285049999991315,
+        "p95SolvedMs": 30.401000000012573
+      }
+    ],
+    "scaling": [
+      {
+        "strategy": "component_incremental",
+        "cases": 24,
+        "solved": 18,
+        "holds": 6,
+        "unsafe": 0,
+        "medianSolvedMs": 6.644599999970524,
+        "p95SolvedMs": 568.7546999999904
+      },
+      {
+        "strategy": "global_incremental",
+        "cases": 24,
+        "solved": 12,
+        "holds": 12,
+        "unsafe": 0,
+        "medianSolvedMs": 34.48425000003772,
+        "p95SolvedMs": 599.475299999991
+      },
+      {
+        "strategy": "compact_global",
+        "cases": 24,
+        "solved": 24,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 6.52414999998291,
+        "p95SolvedMs": 23.837999999988824
+      },
+      {
+        "strategy": "hybrid_incremental",
+        "cases": 24,
+        "solved": 24,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 7.044150000001537,
+        "p95SolvedMs": 18.184099999954924
+      },
+      {
+        "strategy": "hybrid_adaptive",
+        "cases": 24,
+        "solved": 24,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 8.35055000000284,
+        "p95SolvedMs": 22.0283000000054
+      },
+      {
+        "strategy": "node_milp_full",
+        "cases": 24,
+        "solved": 24,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 9.30525000000489,
+        "p95SolvedMs": 21.309000000008382
+      },
+      {
+        "strategy": "node_milp_cached",
+        "cases": 24,
+        "solved": 24,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 9.725500000000466,
+        "p95SolvedMs": 20.71990000002552
+      },
+      {
+        "strategy": "node_pb_incremental",
+        "cases": 24,
+        "solved": 24,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 197.30809999999474,
+        "p95SolvedMs": 270.694199999969
+      },
+      {
+        "strategy": "milp_full",
+        "cases": 24,
+        "solved": 24,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 14.273199999995995,
+        "p95SolvedMs": 29.68719999998575
+      },
+      {
+        "strategy": "z3_incremental",
+        "cases": 24,
+        "solved": 24,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 22.65340000001015,
+        "p95SolvedMs": 54.79609999997774
+      }
+    ],
+    "dense": [
+      {
+        "strategy": "component_incremental",
+        "cases": 72,
+        "solved": 24,
+        "holds": 48,
+        "unsafe": 0,
+        "medianSolvedMs": 435.35115000000224,
+        "p95SolvedMs": 540.5656999999192
+      },
+      {
+        "strategy": "global_incremental",
+        "cases": 72,
+        "solved": 24,
+        "holds": 48,
+        "unsafe": 0,
+        "medianSolvedMs": 458.2152500000084,
+        "p95SolvedMs": 672.7678999999771
+      },
+      {
+        "strategy": "compact_global",
+        "cases": 72,
+        "solved": 72,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 9.91300000002957,
+        "p95SolvedMs": 36.17200000002049
+      },
+      {
+        "strategy": "hybrid_incremental",
+        "cases": 72,
+        "solved": 72,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 11.301899999962188,
+        "p95SolvedMs": 35.0038999998942
+      },
+      {
+        "strategy": "hybrid_adaptive",
+        "cases": 72,
+        "solved": 72,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 14.408649999997579,
+        "p95SolvedMs": 40.7848000000231
+      },
+      {
+        "strategy": "node_milp_full",
+        "cases": 72,
+        "solved": 72,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 16.45490000001155,
+        "p95SolvedMs": 57.88050000008661
+      },
+      {
+        "strategy": "node_milp_cached",
+        "cases": 72,
+        "solved": 72,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 15.402750000008382,
+        "p95SolvedMs": 51.78860000008717
+      },
+      {
+        "strategy": "node_pb_incremental",
+        "cases": 72,
+        "solved": 36,
+        "holds": 36,
+        "unsafe": 0,
+        "medianSolvedMs": 277.35289999999804,
+        "p95SolvedMs": 3170.5696999998763
+      },
+      {
+        "strategy": "milp_full",
+        "cases": 72,
+        "solved": 72,
+        "holds": 0,
+        "unsafe": 0,
+        "medianSolvedMs": 20.821300000039628,
+        "p95SolvedMs": 43.125500000081956
+      },
+      {
+        "strategy": "z3_incremental",
+        "cases": 72,
+        "solved": 32,
+        "holds": 40,
+        "unsafe": 0,
+        "medianSolvedMs": 47.36760000005597,
+        "p95SolvedMs": 269.93349999998463
+      }
+    ]
+  },
+  "groupSummaries": [
+    {
+      "case": "main|template0",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.2070000000003347,
+          "p95SolvedMs": 5.406300000000556
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.818349999999555,
+          "p95SolvedMs": 8.10490000000027
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.637900000000627,
+          "p95SolvedMs": 6.122899999998481
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.762249999999767,
+          "p95SolvedMs": 7.1556000000000495
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.594200000000001,
+          "p95SolvedMs": 7.7928999999985535
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.6401999999998225,
+          "p95SolvedMs": 25.02089999999953
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.338799999999537,
+          "p95SolvedMs": 23.584499999999025
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 184.01364999999987,
+          "p95SolvedMs": 220.52790000000095
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 11.077350000000479,
+          "p95SolvedMs": 22.248500000000604
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 13.563450000000103,
+          "p95SolvedMs": 29.294400000002497
+        }
+      ]
+    },
+    {
+      "case": "main|template1",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.017550000002302,
+          "p95SolvedMs": 8.743500000000495
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.8633500000032654,
+          "p95SolvedMs": 9.744000000002416
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.637300000000323,
+          "p95SolvedMs": 6.297500000000582
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.3458499999997002,
+          "p95SolvedMs": 8.27850000000035
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.493150000000242,
+          "p95SolvedMs": 8.376799999998184
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.764399999996385,
+          "p95SolvedMs": 10.005799999998999
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.947749999997541,
+          "p95SolvedMs": 10.53269999999975
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 206.2802499999998,
+          "p95SolvedMs": 239.30719999999928
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 11.540850000001228,
+          "p95SolvedMs": 22.716199999998935
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 14.572049999998853,
+          "p95SolvedMs": 31.255800000006275
+        }
+      ]
+    },
+    {
+      "case": "main|template2",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.5058999999964726,
+          "p95SolvedMs": 8.24369999999908
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.33469999999943,
+          "p95SolvedMs": 13.101600000001781
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.7198999999964144,
+          "p95SolvedMs": 7.315999999998894
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.9283999999970547,
+          "p95SolvedMs": 6.609499999998661
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.924199999997654,
+          "p95SolvedMs": 7.5930999999982305
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.327449999997043,
+          "p95SolvedMs": 10.107100000001083
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.416550000001735,
+          "p95SolvedMs": 9.428299999999581
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 200.04754999999932,
+          "p95SolvedMs": 240.78959999999643
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 11.870050000001356,
+          "p95SolvedMs": 23.101199999997334
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 15.223699999998644,
+          "p95SolvedMs": 26.99319999999716
+        }
+      ]
+    },
+    {
+      "case": "main|template3",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 2.856450000002951,
+          "p95SolvedMs": 5.2849999999962165
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.407099999996717,
+          "p95SolvedMs": 7.5152000000016415
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 2.7062000000005355,
+          "p95SolvedMs": 5.4629999999961
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.0407000000013795,
+          "p95SolvedMs": 5.887699999999313
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.107850000000326,
+          "p95SolvedMs": 6.816700000003038
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.0262000000002445,
+          "p95SolvedMs": 10.052199999998265
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.791199999999662,
+          "p95SolvedMs": 10.13799999999901
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 190.819150000003,
+          "p95SolvedMs": 219.37830000000395
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 10.947049999998853,
+          "p95SolvedMs": 18.8070000000007
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 13.852599999998347,
+          "p95SolvedMs": 28.59360000000015
+        }
+      ]
+    },
+    {
+      "case": "main|template4",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.024199999999837,
+          "p95SolvedMs": 5.457699999999022
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.225800000000163,
+          "p95SolvedMs": 9.226599999994505
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.431349999998929,
+          "p95SolvedMs": 5.948899999988498
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.4175499999983003,
+          "p95SolvedMs": 6.625799999994342
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.309500000003027,
+          "p95SolvedMs": 7.166899999996531
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.1247500000026776,
+          "p95SolvedMs": 8.490200000000186
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.594149999997171,
+          "p95SolvedMs": 10.773200000010547
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 197.89189999999508,
+          "p95SolvedMs": 226.99920000000566
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 11.796999999998661,
+          "p95SolvedMs": 18.142599999991944
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 13.884850000002189,
+          "p95SolvedMs": 30.92970000000787
+        }
+      ]
+    },
+    {
+      "case": "main|template5",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.549800000007963,
+          "p95SolvedMs": 10.93630000000121
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.435449999997218,
+          "p95SolvedMs": 14.136399999988498
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.059600000000501,
+          "p95SolvedMs": 6.842000000004191
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.202600000004168,
+          "p95SolvedMs": 6.263800000000629
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.0006499999944936,
+          "p95SolvedMs": 8.261599999997998
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.936100000006263,
+          "p95SolvedMs": 11.43430000000808
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.171249999999418,
+          "p95SolvedMs": 11.469899999996414
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 209.12975000000006,
+          "p95SolvedMs": 239.8735999999917
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 12.084750000001804,
+          "p95SolvedMs": 22.615099999995437
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 16.442699999999604,
+          "p95SolvedMs": 30.506500000003143
+        }
+      ]
+    },
+    {
+      "case": "main|template6",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.233699999997043,
+          "p95SolvedMs": 9.6875
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.412700000000768,
+          "p95SolvedMs": 10.123599999991711
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.258350000003702,
+          "p95SolvedMs": 5.758700000005774
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.2281500000026426,
+          "p95SolvedMs": 7.620599999994738
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.763050000001385,
+          "p95SolvedMs": 9.499599999995553
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.565249999999651,
+          "p95SolvedMs": 24.28760000001057
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.277750000001106,
+          "p95SolvedMs": 25.892800000001444
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 207.4386000000086,
+          "p95SolvedMs": 237.85779999999795
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 12.190049999997427,
+          "p95SolvedMs": 21.749299999995856
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 15.548900000001595,
+          "p95SolvedMs": 38.28850000000966
+        }
+      ]
+    },
+    {
+      "case": "main|template7",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.740399999995134,
+          "p95SolvedMs": 10.886700000002747
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.568500000001222,
+          "p95SolvedMs": 14.509799999999814
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.5182999999960884,
+          "p95SolvedMs": 6.850000000005821
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.550249999992957,
+          "p95SolvedMs": 6.841300000000047
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.508900000000722,
+          "p95SolvedMs": 11.04089999999269
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.843550000005052,
+          "p95SolvedMs": 10.449800000002142
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.4003000000011525,
+          "p95SolvedMs": 11.660499999998137
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 206.9494499999928,
+          "p95SolvedMs": 238.31269999999495
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 12.38030000001163,
+          "p95SolvedMs": 24.75199999999313
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 17.54095000000234,
+          "p95SolvedMs": 35.18319999999949
+        }
+      ]
+    },
+    {
+      "case": "main|template8",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.364900000000489,
+          "p95SolvedMs": 18.229999999981374
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 13.285149999996065,
+          "p95SolvedMs": 24.470999999990454
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.484600000010687,
+          "p95SolvedMs": 9.265099999989616
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.749299999995856,
+          "p95SolvedMs": 7.635000000009313
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.271450000000186,
+          "p95SolvedMs": 10.878999999986263
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.447749999992084,
+          "p95SolvedMs": 12.287299999996321
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.950749999989057,
+          "p95SolvedMs": 12.226600000023609
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 221.97334999998566,
+          "p95SolvedMs": 250.87260000000242
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 12.872799999997369,
+          "p95SolvedMs": 24.198600000003353
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 19.93564999999944,
+          "p95SolvedMs": 29.719799999991665
+        }
+      ]
+    },
+    {
+      "case": "main|template9",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.0760499999887543,
+          "p95SolvedMs": 5.471900000004098
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.2233500000002095,
+          "p95SolvedMs": 9.136800000007497
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.958200000008219,
+          "p95SolvedMs": 6.575800000020536
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.6481999999959953,
+          "p95SolvedMs": 8.031300000002375
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.6401500000065425,
+          "p95SolvedMs": 9.371600000013132
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.677449999988312,
+          "p95SolvedMs": 10.088500000012573
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.963100000008126,
+          "p95SolvedMs": 8.5396999999939
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 215.99310000000696,
+          "p95SolvedMs": 245.69919999997364
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 12.166700000001583,
+          "p95SolvedMs": 26.811799999995856
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 16.04430000000866,
+          "p95SolvedMs": 29.754899999999907
+        }
+      ]
+    },
+    {
+      "case": "main|template10",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.500899999999092,
+          "p95SolvedMs": 9.00189999997383
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.434949999995297,
+          "p95SolvedMs": 15.052999999985332
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.4404500000091502,
+          "p95SolvedMs": 6.259999999980209
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.617949999985285,
+          "p95SolvedMs": 6.467900000017835
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.0754999999917345,
+          "p95SolvedMs": 9.963400000007823
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.7044499999901745,
+          "p95SolvedMs": 9.901200000022072
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.156950000004144,
+          "p95SolvedMs": 9.809900000022026
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 220.18445000000065,
+          "p95SolvedMs": 243.34320000000298
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 12.432000000000698,
+          "p95SolvedMs": 23.159600000013597
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 17.108250000004773,
+          "p95SolvedMs": 31.08169999998063
+        }
+      ]
+    },
+    {
+      "case": "main|template11",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.8959000000031665,
+          "p95SolvedMs": 18.89660000000731
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 13.57795000000624,
+          "p95SolvedMs": 23.262400000006892
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.66720000001078,
+          "p95SolvedMs": 9.4144999999844
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.370549999977811,
+          "p95SolvedMs": 9.222399999998743
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.673750000001746,
+          "p95SolvedMs": 12.285200000012992
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.4240500000014435,
+          "p95SolvedMs": 11.258300000015879
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.457649999996647,
+          "p95SolvedMs": 12.718800000002375
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 217.8743000000104,
+          "p95SolvedMs": 247.6541000000143
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 13.302700000000186,
+          "p95SolvedMs": 28.45000000001164
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 19.000050000016927,
+          "p95SolvedMs": 33.62329999997746
+        }
+      ]
+    },
+    {
+      "case": "main|template12",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.5164000000077067,
+          "p95SolvedMs": 14.558199999999488
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 9.154750000016065,
+          "p95SolvedMs": 18.37699999997858
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.11744999999064,
+          "p95SolvedMs": 7.3070000000006985
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.9552000000112457,
+          "p95SolvedMs": 6.090200000006007
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.597050000011222,
+          "p95SolvedMs": 18.45679999998538
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.087249999996857,
+          "p95SolvedMs": 17.44550000000163
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.60614999999234,
+          "p95SolvedMs": 16.30360000001383
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 218.20755000000645,
+          "p95SolvedMs": 241.37639999997918
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 12.7697499999922,
+          "p95SolvedMs": 18.58290000000852
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 17.783400000000256,
+          "p95SolvedMs": 32.9831000000122
+        }
+      ]
+    },
+    {
+      "case": "main|template13",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.4007000000128755,
+          "p95SolvedMs": 22.868700000020908
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 14.270449999996345,
+          "p95SolvedMs": 24.94580000001588
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.527450000008685,
+          "p95SolvedMs": 7.9011999999929685
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.464500000016415,
+          "p95SolvedMs": 6.949500000016997
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.084650000004331,
+          "p95SolvedMs": 11.205000000016298
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.328999999983353,
+          "p95SolvedMs": 12.239300000015646
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.723649999999907,
+          "p95SolvedMs": 11.965499999991152
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 225.30644999998913,
+          "p95SolvedMs": 250.13380000001052
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 12.937549999987823,
+          "p95SolvedMs": 18.42939999999362
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 17.13345000000845,
+          "p95SolvedMs": 41.6019999999844
+        }
+      ]
+    },
+    {
+      "case": "main|template14",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.2625499999994645,
+          "p95SolvedMs": 27.075099999987287
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 25.133499999996275,
+          "p95SolvedMs": 44.0846999999776
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.033599999995204,
+          "p95SolvedMs": 10.353300000017043
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.1881500000017695,
+          "p95SolvedMs": 13.15700000000652
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.312350000007427,
+          "p95SolvedMs": 11.96099999998114
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.379700000004959,
+          "p95SolvedMs": 12.182900000014342
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.703949999980978,
+          "p95SolvedMs": 11.839799999987008
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 218.86065000000235,
+          "p95SolvedMs": 244.199500000017
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 13.141799999997602,
+          "p95SolvedMs": 23.011999999987893
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 19.177899999995134,
+          "p95SolvedMs": 33.66720000002533
+        }
+      ]
+    },
+    {
+      "case": "main|template15",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.5666499999933876,
+          "p95SolvedMs": 15.728399999963585
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 9.573900000017602,
+          "p95SolvedMs": 15.160399999993388
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.939200000022538,
+          "p95SolvedMs": 7.501800000027288
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.8253000000258908,
+          "p95SolvedMs": 6.370799999975134
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.978849999984959,
+          "p95SolvedMs": 11.833100000047125
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.026400000002468,
+          "p95SolvedMs": 12.445899999991525
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.240350000007311,
+          "p95SolvedMs": 11.383399999991525
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 223.44995000000927,
+          "p95SolvedMs": 250.66210000001593
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 12.92094999999972,
+          "p95SolvedMs": 25.057299999985844
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 17.042049999989104,
+          "p95SolvedMs": 27.58990000002086
+        }
+      ]
+    },
+    {
+      "case": "main|template16",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.6422500000335276,
+          "p95SolvedMs": 13.972500000032596
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 13.150099999998929,
+          "p95SolvedMs": 25.055500000016764
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.9218500000133645,
+          "p95SolvedMs": 8.198499999998603
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.853499999968335,
+          "p95SolvedMs": 6.900499999988824
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.0292000000190455,
+          "p95SolvedMs": 11.028099999995902
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.573949999990873,
+          "p95SolvedMs": 14.210100000025705
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.644899999984773,
+          "p95SolvedMs": 11.635599999979604
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 220.8706499999971,
+          "p95SolvedMs": 248.01529999997
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 12.771999999997206,
+          "p95SolvedMs": 21.863899999996647
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 17.628450000018347,
+          "p95SolvedMs": 30.416300000040792
+        }
+      ]
+    },
+    {
+      "case": "main|template17",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.91380000000936,
+          "p95SolvedMs": 35.058199999970384
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 23.10934999998426,
+          "p95SolvedMs": 45.50410000002012
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.394250000012107,
+          "p95SolvedMs": 7.166499999992084
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.683600000018487,
+          "p95SolvedMs": 9.968799999973271
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.552499999990687,
+          "p95SolvedMs": 12.696600000024773
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.998850000003586,
+          "p95SolvedMs": 10.945999999996275
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.526849999994738,
+          "p95SolvedMs": 13.34020000003511
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 223.92815000002156,
+          "p95SolvedMs": 249.1268000000273
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 13.562499999970896,
+          "p95SolvedMs": 21.242099999974016
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 56,
+          "solved": 56,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 20.18090000000666,
+          "p95SolvedMs": 39.78000000002794
+        }
+      ]
+    },
+    {
+      "case": "scaling|8:false",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.8510999999998603,
+          "p95SolvedMs": 4.051099999982398
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.32149999999092,
+          "p95SolvedMs": 5.240800000028685
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 2.807749999978114,
+          "p95SolvedMs": 3.326699999975972
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.5614499999792315,
+          "p95SolvedMs": 3.692799999960698
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.101349999982631,
+          "p95SolvedMs": 6.689999999944121
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.855450000002747,
+          "p95SolvedMs": 9.18819999997504
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.061649999988731,
+          "p95SolvedMs": 6.321699999971315
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 153.26990000001388,
+          "p95SolvedMs": 167.30180000001565
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 11.758800000010524,
+          "p95SolvedMs": 11.846900000004098
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 11.620700000028592,
+          "p95SolvedMs": 13.85740000003716
+        }
+      ]
+    },
+    {
+      "case": "scaling|8:true",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.123699999967357,
+          "p95SolvedMs": 7.106999999959953
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.662000000011176,
+          "p95SolvedMs": 6.122700000007171
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.294850000005681,
+          "p95SolvedMs": 4.82730000000447
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.330249999999069,
+          "p95SolvedMs": 5.625400000018999
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.04535000002943,
+          "p95SolvedMs": 7.2405000000144355
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.579699999972945,
+          "p95SolvedMs": 6.620100000000093
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.642300000006799,
+          "p95SolvedMs": 5.587599999969825
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 163.48709999996936,
+          "p95SolvedMs": 174.34129999997094
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 13.097149999986868,
+          "p95SolvedMs": 13.280099999974482
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 14.733150000014575,
+          "p95SolvedMs": 15.135100000014063
+        }
+      ]
+    },
+    {
+      "case": "scaling|12:false",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.861250000045402,
+          "p95SolvedMs": 5.861400000052527
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 38.46190000002389,
+          "p95SolvedMs": 40.19109999999637
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 8.571700000000419,
+          "p95SolvedMs": 11.089900000020862
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.353050000005169,
+          "p95SolvedMs": 7.411900000006426
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.863100000016857,
+          "p95SolvedMs": 8.26589999999851
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 9.187400000024354,
+          "p95SolvedMs": 9.422300000034738
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 9.076350000017555,
+          "p95SolvedMs": 10.230900000024121
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 152.84525000001304,
+          "p95SolvedMs": 168.34250000002794
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 13.012049999990268,
+          "p95SolvedMs": 14.426700000010896
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 19.754749999992782,
+          "p95SolvedMs": 20.869899999990594
+        }
+      ]
+    },
+    {
+      "case": "scaling|12:true",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 30.557600000029197,
+          "p95SolvedMs": 30.978800000040792
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 32.0194499999925,
+          "p95SolvedMs": 32.23580000002403
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.659099999989849,
+          "p95SolvedMs": 5.682299999985844
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.2018500000122,
+          "p95SolvedMs": 5.575399999972433
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.190299999987474,
+          "p95SolvedMs": 8.630299999960698
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.6674500000081025,
+          "p95SolvedMs": 7.0917999999946915
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.927449999959208,
+          "p95SolvedMs": 7.4562999999616295
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 153.2433000000019,
+          "p95SolvedMs": 161.28240000002552
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 12.329349999985425,
+          "p95SolvedMs": 12.998499999986961
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 14.99279999997816,
+          "p95SolvedMs": 15.782999999995809
+        }
+      ]
+    },
+    {
+      "case": "scaling|16:false",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.8747999999905005,
+          "p95SolvedMs": 5.501300000003539
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 553.1664000000164,
+          "p95SolvedMs": 589.7172000000137
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.158499999990454,
+          "p95SolvedMs": 4.744899999990594
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 3.919900000008056,
+          "p95SolvedMs": 5.065100000007078
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.9962499999965075,
+          "p95SolvedMs": 7.555099999997765
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.2916499999701045,
+          "p95SolvedMs": 5.747599999944214
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.011750000005122,
+          "p95SolvedMs": 5.138299999991432
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 203.99184999999125,
+          "p95SolvedMs": 231.9779999999446
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 11.739250000013271,
+          "p95SolvedMs": 14.56130000000121
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 23.870250000007218,
+          "p95SolvedMs": 24.20250000001397
+        }
+      ]
+    },
+    {
+      "case": "scaling|16:true",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 468.4033000000054,
+          "p95SolvedMs": 568.7546999999904
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 504.2100999999966,
+          "p95SolvedMs": 599.475299999991
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.070399999967776,
+          "p95SolvedMs": 4.355999999970663
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 9.176450000028126,
+          "p95SolvedMs": 13.81080000003567
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.759799999999814,
+          "p95SolvedMs": 10.862800000002608
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 12.08019999996759,
+          "p95SolvedMs": 15.289499999955297
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 12.841700000019046,
+          "p95SolvedMs": 15.100299999990966
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 198.88615000000573,
+          "p95SolvedMs": 221.47789999999804
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 13.991250000020955,
+          "p95SolvedMs": 17.354700000025332
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 13.429449999966891,
+          "p95SolvedMs": 13.575199999962933
+        }
+      ]
+    },
+    {
+      "case": "scaling|24:false",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.9487499999813735,
+          "p95SolvedMs": 9.272799999976996
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 2,
+          "solved": 0,
+          "holds": 2,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.161449999985052,
+          "p95SolvedMs": 7.328099999984261
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.0750999999872874,
+          "p95SolvedMs": 9.288999999989755
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.941350000008242,
+          "p95SolvedMs": 7.369699999981094
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 12.13990000000922,
+          "p95SolvedMs": 13.619599999976344
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 13.388400000025285,
+          "p95SolvedMs": 13.569300000031944
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 218.78474999999162,
+          "p95SolvedMs": 223.9477000000188
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 15.465900000010151,
+          "p95SolvedMs": 19.275400000042282
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 26.21950000000652,
+          "p95SolvedMs": 33.7052000000258
+        }
+      ]
+    },
+    {
+      "case": "scaling|24:true",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 2,
+          "solved": 0,
+          "holds": 2,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 2,
+          "solved": 0,
+          "holds": 2,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 9.431150000018533,
+          "p95SolvedMs": 13.067200000048615
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 8.549800000007963,
+          "p95SolvedMs": 10.423200000019278
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 14.168149999983143,
+          "p95SolvedMs": 19.901099999959115
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.443250000011176,
+          "p95SolvedMs": 9.047000000020489
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 10.800199999968754,
+          "p95SolvedMs": 12.380299999960698
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 176.44270000001416,
+          "p95SolvedMs": 180.99440000002505
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 17.13120000003255,
+          "p95SolvedMs": 18.226300000038464
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 28.8268500000122,
+          "p95SolvedMs": 35.88490000000456
+        }
+      ]
+    },
+    {
+      "case": "scaling|32:false",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 8.808350000006612,
+          "p95SolvedMs": 11.43450000003213
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 2,
+          "solved": 0,
+          "holds": 2,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 15.284050000016578,
+          "p95SolvedMs": 18.790800000017043
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 11.637099999992643,
+          "p95SolvedMs": 12.262300000002142
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 16.32884999999078,
+          "p95SolvedMs": 17.602299999969546
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 13.402150000008987,
+          "p95SolvedMs": 15.263199999986682
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 11.994600000005448,
+          "p95SolvedMs": 14.784099999989849
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 259.4966500000155,
+          "p95SolvedMs": 267.4000000000233
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 29.49639999997453,
+          "p95SolvedMs": 44.87309999996796
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 38.10000000000582,
+          "p95SolvedMs": 52.00250000000233
+        }
+      ]
+    },
+    {
+      "case": "scaling|32:true",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 2,
+          "solved": 0,
+          "holds": 2,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 2,
+          "solved": 0,
+          "holds": 2,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 17.59189999999944,
+          "p95SolvedMs": 20.81219999998575
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 11.43719999998575,
+          "p95SolvedMs": 14.210699999995995
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 15.903800000000047,
+          "p95SolvedMs": 22.0283000000054
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 12.90089999997872,
+          "p95SolvedMs": 15.797199999971781
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 13.198700000008103,
+          "p95SolvedMs": 17.31449999997858
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 264.47005000000354,
+          "p95SolvedMs": 265.9282999999705
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 17.424850000010338,
+          "p95SolvedMs": 22.240900000033434
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 39.79434999998193,
+          "p95SolvedMs": 41.06239999999525
+        }
+      ]
+    },
+    {
+      "case": "scaling|48:false",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 11.819149999995716,
+          "p95SolvedMs": 13.614999999990687
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 2,
+          "solved": 0,
+          "holds": 2,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 23.968099999969127,
+          "p95SolvedMs": 24.09819999994943
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 19.068099999974947,
+          "p95SolvedMs": 19.95209999999497
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 21.622950000019046,
+          "p95SolvedMs": 23.205300000030547
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 20.561300000030315,
+          "p95SolvedMs": 23.1252000000095
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 22.207950000010896,
+          "p95SolvedMs": 23.695999999996275
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 267.54389999998966,
+          "p95SolvedMs": 270.694199999969
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 29.04739999998128,
+          "p95SolvedMs": 29.68719999998575
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 57.23004999998375,
+          "p95SolvedMs": 59.663999999989755
+        }
+      ]
+    },
+    {
+      "case": "scaling|48:true",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 2,
+          "solved": 0,
+          "holds": 2,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 2,
+          "solved": 0,
+          "holds": 2,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 14.598699999973178,
+          "p95SolvedMs": 18.292499999981374
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 16.08444999999483,
+          "p95SolvedMs": 17.809399999969173
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 14.751950000005309,
+          "p95SolvedMs": 14.769700000004377
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 17.14309999998659,
+          "p95SolvedMs": 21.309000000008382
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 14.023199999995995,
+          "p95SolvedMs": 17.402000000001863
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 271.0149500000116,
+          "p95SolvedMs": 278.45860000001267
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 22.840950000012526,
+          "p95SolvedMs": 27.433499999984633
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 2,
+          "solved": 2,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 41.7449000000197,
+          "p95SolvedMs": 50.647700000030454
+        }
+      ]
+    },
+    {
+      "case": "dense|scarce:16",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 369.583100000018,
+          "p95SolvedMs": 395.54019999998854
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 446.7324499999813,
+          "p95SolvedMs": 544.8722999999882
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.6696000000229105,
+          "p95SolvedMs": 7.807099999976344
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.207250000006752,
+          "p95SolvedMs": 8.95350000000326
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 8.217299999989336,
+          "p95SolvedMs": 8.637300000002142
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.6854500000190455,
+          "p95SolvedMs": 8.065400000021327
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.930900000006659,
+          "p95SolvedMs": 7.474600000015926
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 314.75130000000354,
+          "p95SolvedMs": 343.36249999998836
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 14.26445000001695,
+          "p95SolvedMs": 15.67090000002645
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 257.0743500000099,
+          "p95SolvedMs": 300.19899999996414
+        }
+      ]
+    },
+    {
+      "case": "dense|scarce:32",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 8.424999999988358,
+          "p95SolvedMs": 9.781299999973271
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 8.988349999999627,
+          "p95SolvedMs": 12.073800000012852
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 9.981150000006892,
+          "p95SolvedMs": 11.756800000031944
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 8.319549999985611,
+          "p95SolvedMs": 8.600300000049174
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.4077500000130385,
+          "p95SolvedMs": 12.37599999998929
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 15.432449999992969,
+          "p95SolvedMs": 16.395600000047125
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        }
+      ]
+    },
+    {
+      "case": "dense|scarce:48",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 15.874149999988731,
+          "p95SolvedMs": 17.754200000024866
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 16.595750000036787,
+          "p95SolvedMs": 18.83149999997113
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 17.639950000011595,
+          "p95SolvedMs": 27.911699999996927
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 12.371899999998277,
+          "p95SolvedMs": 14.791400000045542
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 11.658650000026682,
+          "p95SolvedMs": 12.056600000010803
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 20.821300000039628,
+          "p95SolvedMs": 30.42189999995753
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        }
+      ]
+    },
+    {
+      "case": "dense|weighted:16",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 408.47434999997495,
+          "p95SolvedMs": 449.6388000000152
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 400.0141500000027,
+          "p95SolvedMs": 420.51799999992363
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.603749999980209,
+          "p95SolvedMs": 5.668199999956414
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 4.871199999994133,
+          "p95SolvedMs": 7.096400000038557
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.112850000004983,
+          "p95SolvedMs": 8.307100000034552
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 26.397400000016205,
+          "p95SolvedMs": 33.15590000001248
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 20.60089999999036,
+          "p95SolvedMs": 35.68370000005234
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 267.6886999999988,
+          "p95SolvedMs": 277.5025000000023
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 13.238149999990128,
+          "p95SolvedMs": 19.491800000017975
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 27.774900000018533,
+          "p95SolvedMs": 55.6537000000244
+        }
+      ]
+    },
+    {
+      "case": "dense|weighted:32",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 11.98999999993248,
+          "p95SolvedMs": 13.92409999994561
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 15.299250000040047,
+          "p95SolvedMs": 17.128700000001118
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 16.09714999998687,
+          "p95SolvedMs": 21.65720000001602
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 25.036400000040885,
+          "p95SolvedMs": 26.92029999999795
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 26.463250000029802,
+          "p95SolvedMs": 29.39049999997951
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 2421.4294000000227,
+          "p95SolvedMs": 3099.7534999999916
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 25.75119999994058,
+          "p95SolvedMs": 31.06409999995958
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        }
+      ]
+    },
+    {
+      "case": "dense|weighted:48",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 29.14139999996405,
+          "p95SolvedMs": 36.53839999996126
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 28.506100000056904,
+          "p95SolvedMs": 31.53029999998398
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 27.51384999998845,
+          "p95SolvedMs": 28.481599999940954
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 29.12424999999348,
+          "p95SolvedMs": 35.898700000019744
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 28.561599999957252,
+          "p95SolvedMs": 32.93839999998454
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 22.22049999999581,
+          "p95SolvedMs": 23.86060000001453
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        }
+      ]
+    },
+    {
+      "case": "dense|overlap:16",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 464.56140000000596,
+          "p95SolvedMs": 484.0093999999808
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 511.7820000000065,
+          "p95SolvedMs": 696.3035999999847
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.746849999995902,
+          "p95SolvedMs": 8.291399999987334
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.0015000000130385,
+          "p95SolvedMs": 9.815999999991618
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 8.18660000001546,
+          "p95SolvedMs": 9.478000000002794
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.127500000060536,
+          "p95SolvedMs": 7.610400000005029
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 8.319000000017695,
+          "p95SolvedMs": 10.636699999915436
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 190.12679999996908,
+          "p95SolvedMs": 229.08230000000913
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 14.667600000044331,
+          "p95SolvedMs": 21.98789999994915
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 22.629750000021886,
+          "p95SolvedMs": 25.11599999992177
+        }
+      ]
+    },
+    {
+      "case": "dense|overlap:32",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 9.678850000025705,
+          "p95SolvedMs": 10.615200000000186
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 9.16980000003241,
+          "p95SolvedMs": 11.234700000029989
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 11.98444999998901,
+          "p95SolvedMs": 13.077799999970011
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 9.099250000028405,
+          "p95SolvedMs": 16.40260000003036
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 8.6418999999878,
+          "p95SolvedMs": 13.442799999960698
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 673.0287000000244,
+          "p95SolvedMs": 751.1530999999959
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 13.090900000010151,
+          "p95SolvedMs": 15.54969999997411
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 23.534350000030827,
+          "p95SolvedMs": 25.36709999991581
+        }
+      ]
+    },
+    {
+      "case": "dense|overlap:48",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 26.518550000037067,
+          "p95SolvedMs": 31.14399999997113
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 20.071400000015274,
+          "p95SolvedMs": 23.97060000000056
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 24.163549999997485,
+          "p95SolvedMs": 29.57350000005681
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 14.191549999988638,
+          "p95SolvedMs": 15.425099999993108
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 11.317500000004657,
+          "p95SolvedMs": 15.174400000018068
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 16.898849999997765,
+          "p95SolvedMs": 23.836499999975786
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 40.52799999999115,
+          "p95SolvedMs": 48.73310000007041
+        }
+      ]
+    },
+    {
+      "case": "dense|uncertain:16",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 513.148199999996,
+          "p95SolvedMs": 686.6838999999454
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 584.9383999999845,
+          "p95SolvedMs": 672.7678999999771
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.298100000014529,
+          "p95SolvedMs": 8.506000000052154
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.875,
+          "p95SolvedMs": 11.395200000028126
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.975200000044424,
+          "p95SolvedMs": 10.834700000006706
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 9.121350000030361,
+          "p95SolvedMs": 12.178699999931268
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.661000000021886,
+          "p95SolvedMs": 15.631099999998696
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 262.3677000000025,
+          "p95SolvedMs": 279.46649999998044
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 16.06154999998398,
+          "p95SolvedMs": 17.44630000006873
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 119.45350000000326,
+          "p95SolvedMs": 124.46889999997802
+        }
+      ]
+    },
+    {
+      "case": "dense|uncertain:32",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 5.836849999963306,
+          "p95SolvedMs": 8.001699999906123
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.970050000003539,
+          "p95SolvedMs": 9.570100000011735
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 9.056249999965075,
+          "p95SolvedMs": 9.526300000026822
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 9.40959999995539,
+          "p95SolvedMs": 12.82590000005439
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.903850000002421,
+          "p95SolvedMs": 11.78049999999348
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 15.550999999977648,
+          "p95SolvedMs": 16.567299999995157
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        }
+      ]
+    },
+    {
+      "case": "dense|uncertain:48",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 11.105250000022352,
+          "p95SolvedMs": 12.117500000051223
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 11.885000000009313,
+          "p95SolvedMs": 14.363400000031106
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 15.34440000000177,
+          "p95SolvedMs": 18.918999999994412
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 14.180649999994785,
+          "p95SolvedMs": 19.502900000079535
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 12.223500000021886,
+          "p95SolvedMs": 15.9041000000434
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 30.057849999982864,
+          "p95SolvedMs": 48.12410000001546
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        }
+      ]
+    },
+    {
+      "case": "dense|joins:16",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 296.2684499999741,
+          "p95SolvedMs": 331.83259999996517
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 330.64065000001574,
+          "p95SolvedMs": 344.65810000000056
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.630800000042655,
+          "p95SolvedMs": 7.997499999939464
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.271650000009686,
+          "p95SolvedMs": 7.4084999999031425
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 7.230600000009872,
+          "p95SolvedMs": 8.793100000009872
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 40.97320000000764,
+          "p95SolvedMs": 97.42139999999199
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 40.12834999995539,
+          "p95SolvedMs": 106.04249999998137
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 207.77590000006603,
+          "p95SolvedMs": 226.1589999999851
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 24.22910000005504,
+          "p95SolvedMs": 32.71360000001732
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 93.0449999999837,
+          "p95SolvedMs": 108.73060000000987
+        }
+      ]
+    },
+    {
+      "case": "dense|joins:32",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 9.755200000014156,
+          "p95SolvedMs": 17.06279999995604
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 11.43625000002794,
+          "p95SolvedMs": 15.195900000049733
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 14.493000000016764,
+          "p95SolvedMs": 18.196299999952316
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 42.9660000000149,
+          "p95SolvedMs": 68.51529999997001
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 33.65160000004107,
+          "p95SolvedMs": 70.90679999999702
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 25.658850000007078,
+          "p95SolvedMs": 39.582900000037625
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        }
+      ]
+    },
+    {
+      "case": "dense|joins:48",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 17.287799999990966,
+          "p95SolvedMs": 26.150499999988824
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 20.752700000011828,
+          "p95SolvedMs": 41.7780999999959
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 32.050500000070315,
+          "p95SolvedMs": 40.2164000000339
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 52.3614500000258,
+          "p95SolvedMs": 60.67530000000261
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 39.57425000000512,
+          "p95SolvedMs": 51.78860000008717
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 35.28639999998268,
+          "p95SolvedMs": 42.01809999998659
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        }
+      ]
+    },
+    {
+      "case": "dense|multiple_resources:16",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 493.1460499999812,
+          "p95SolvedMs": 540.5656999999192
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 458.2152500000084,
+          "p95SolvedMs": 551.5387999999803
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 6.160849999985658,
+          "p95SolvedMs": 10.683300000149757
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 9.509850000031292,
+          "p95SolvedMs": 15.872800000011921
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 27.428199999965727,
+          "p95SolvedMs": 40.7848000000231
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 23.905799999833107,
+          "p95SolvedMs": 33.72299999999814
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 22.056899999966845,
+          "p95SolvedMs": 32.09909999999218
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 273.8620499999961,
+          "p95SolvedMs": 305.3041999998968
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 31.81784999987576,
+          "p95SolvedMs": 35.99900000006892
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 53.68075000005774,
+          "p95SolvedMs": 109.14919999986887
+        }
+      ]
+    },
+    {
+      "case": "dense|multiple_resources:32",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 17.515350000117905,
+          "p95SolvedMs": 23.051800000015646
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 22.25164999999106,
+          "p95SolvedMs": 35.0038999998942
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 38.03114999993704,
+          "p95SolvedMs": 44.88490000017919
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 27.272699999972247,
+          "p95SolvedMs": 40.186599999899045
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 34.882899999967776,
+          "p95SolvedMs": 49.98270000005141
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 2753.0676999998977,
+          "p95SolvedMs": 3974.279000000097
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 37.96155000012368,
+          "p95SolvedMs": 43.40110000013374
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        }
+      ]
+    },
+    {
+      "case": "dense|multiple_resources:48",
+      "summary": [
+        {
+          "strategy": "component_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "global_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "compact_global",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 40.251200000057,
+          "p95SolvedMs": 45.57620000001043
+        },
+        {
+          "strategy": "hybrid_incremental",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 35.13325000007171,
+          "p95SolvedMs": 51.889299999922514
+        },
+        {
+          "strategy": "hybrid_adaptive",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 42.730349999968894,
+          "p95SolvedMs": 60.96939999982715
+        },
+        {
+          "strategy": "node_milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 37.89855000004172,
+          "p95SolvedMs": 41.746599999954924
+        },
+        {
+          "strategy": "node_milp_cached",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 34.66300000005867,
+          "p95SolvedMs": 57.23660000017844
+        },
+        {
+          "strategy": "node_pb_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        },
+        {
+          "strategy": "milp_full",
+          "cases": 4,
+          "solved": 4,
+          "holds": 0,
+          "unsafe": 0,
+          "medianSolvedMs": 38.87274999998044,
+          "p95SolvedMs": 59.806899999966845
+        },
+        {
+          "strategy": "z3_incremental",
+          "cases": 4,
+          "solved": 0,
+          "holds": 4,
+          "unsafe": 0,
+          "medianSolvedMs": null,
+          "p95SolvedMs": null
+        }
+      ]
+    }
+  ],
+  "paired": [
+    {
+      "strategy": "component_incremental",
+      "completedGroups": 33,
+      "medianPairedRatio": 1.404546621410368,
+      "groups": [
+        {
+          "case": "main|template0",
+          "ratio": 1.4325537885873156
+        },
+        {
+          "case": "main|template1",
+          "ratio": 1.4890059816728185
+        },
+        {
+          "case": "main|template2",
+          "ratio": 1.404546621410368
+        },
+        {
+          "case": "main|template3",
+          "ratio": 1.4380962383364253
+        },
+        {
+          "case": "main|template4",
+          "ratio": 1.4250049599904964
+        },
+        {
+          "case": "main|template5",
+          "ratio": 1.4087131669342714
+        },
+        {
+          "case": "main|template6",
+          "ratio": 1.472941212853926
+        },
+        {
+          "case": "main|template7",
+          "ratio": 1.4728103946123112
+        },
+        {
+          "case": "main|template8",
+          "ratio": 1.4367912208755032
+        },
+        {
+          "case": "main|template9",
+          "ratio": 1.508476780294048
+        },
+        {
+          "case": "main|template10",
+          "ratio": 1.449770059125668
+        },
+        {
+          "case": "main|template11",
+          "ratio": 1.456338715058686
+        },
+        {
+          "case": "main|template12",
+          "ratio": 1.5916988965984973
+        },
+        {
+          "case": "main|template13",
+          "ratio": 1.3826550321509141
+        },
+        {
+          "case": "main|template14",
+          "ratio": 1.3895069880586732
+        },
+        {
+          "case": "main|template15",
+          "ratio": 1.3959457754459197
+        },
+        {
+          "case": "main|template16",
+          "ratio": 1.6553504015275025
+        },
+        {
+          "case": "main|template17",
+          "ratio": 1.333489356501731
+        },
+        {
+          "case": "scaling|8:false",
+          "ratio": 1.5843135727409967
+        },
+        {
+          "case": "scaling|8:true",
+          "ratio": 1.1505054134048018
+        },
+        {
+          "case": "scaling|12:false",
+          "ratio": 1.3415397739314905
+        },
+        {
+          "case": "scaling|12:true",
+          "ratio": 0.20257808204772493
+        },
+        {
+          "case": "scaling|16:false",
+          "ratio": 1.230050463610444
+        },
+        {
+          "case": "scaling|16:true",
+          "ratio": 0.01656649302001016
+        },
+        {
+          "case": "scaling|24:false",
+          "ratio": 0.998935060266501
+        },
+        {
+          "case": "scaling|32:false",
+          "ratio": 1.8537921404097841
+        },
+        {
+          "case": "scaling|48:false",
+          "ratio": 1.8294843537840608
+        },
+        {
+          "case": "dense|scarce:16",
+          "ratio": 0.022233971196163826
+        },
+        {
+          "case": "dense|weighted:16",
+          "ratio": 0.014965076754526588
+        },
+        {
+          "case": "dense|overlap:16",
+          "ratio": 0.017622213124067896
+        },
+        {
+          "case": "dense|uncertain:16",
+          "ratio": 0.015541709003450633
+        },
+        {
+          "case": "dense|joins:16",
+          "ratio": 0.02440556866588563
+        },
+        {
+          "case": "dense|multiple_resources:16",
+          "ratio": 0.05561881718401024
+        }
+      ]
+    },
+    {
+      "strategy": "global_incremental",
+      "completedGroups": 30,
+      "medianPairedRatio": 0.4652777418360468,
+      "groups": [
+        {
+          "case": "main|template0",
+          "ratio": 0.953479925700795
+        },
+        {
+          "case": "main|template1",
+          "ratio": 0.9238796302954188
+        },
+        {
+          "case": "main|template2",
+          "ratio": 0.6713567017053236
+        },
+        {
+          "case": "main|template3",
+          "ratio": 1.2056734466274204
+        },
+        {
+          "case": "main|template4",
+          "ratio": 0.8246584255047825
+        },
+        {
+          "case": "main|template5",
+          "ratio": 0.6725416753520452
+        },
+        {
+          "case": "main|template6",
+          "ratio": 0.8799767214145823
+        },
+        {
+          "case": "main|template7",
+          "ratio": 0.7278721014731891
+        },
+        {
+          "case": "main|template8",
+          "ratio": 0.4720646737147901
+        },
+        {
+          "case": "main|template9",
+          "ratio": 0.8883475164418154
+        },
+        {
+          "case": "main|template10",
+          "ratio": 0.6826542209422989
+        },
+        {
+          "case": "main|template11",
+          "ratio": 0.4178649943473896
+        },
+        {
+          "case": "main|template12",
+          "ratio": 0.6113820694176685
+        },
+        {
+          "case": "main|template13",
+          "ratio": 0.42638108819314663
+        },
+        {
+          "case": "main|template14",
+          "ratio": 0.29094037837979236
+        },
+        {
+          "case": "main|template15",
+          "ratio": 0.5200440781683332
+        },
+        {
+          "case": "main|template16",
+          "ratio": 0.4584908099573035
+        },
+        {
+          "case": "main|template17",
+          "ratio": 0.28354324115542623
+        },
+        {
+          "case": "scaling|8:false",
+          "ratio": 1.4118593081095572
+        },
+        {
+          "case": "scaling|8:true",
+          "ratio": 1.244321794421675
+        },
+        {
+          "case": "scaling|12:false",
+          "ratio": 0.2044386782767355
+        },
+        {
+          "case": "scaling|12:true",
+          "ratio": 0.19332936699377795
+        },
+        {
+          "case": "scaling|16:false",
+          "ratio": 0.010839866629636813
+        },
+        {
+          "case": "scaling|16:true",
+          "ratio": 0.015390013012432448
+        },
+        {
+          "case": "dense|scarce:16",
+          "ratio": 0.018394231267483883
+        },
+        {
+          "case": "dense|weighted:16",
+          "ratio": 0.01528158441396371
+        },
+        {
+          "case": "dense|overlap:16",
+          "ratio": 0.015996264034325858
+        },
+        {
+          "case": "dense|uncertain:16",
+          "ratio": 0.013634256188420242
+        },
+        {
+          "case": "dense|joins:16",
+          "ratio": 0.021868454468649053
+        },
+        {
+          "case": "dense|multiple_resources:16",
+          "ratio": 0.059858767249595525
+        }
+      ]
+    },
+    {
+      "strategy": "compact_global",
+      "completedGroups": 48,
+      "medianPairedRatio": 1.3257716263726194,
+      "groups": [
+        {
+          "case": "main|template0",
+          "ratio": 1.262871436817727
+        },
+        {
+          "case": "main|template1",
+          "ratio": 1.2352981607235705
+        },
+        {
+          "case": "main|template2",
+          "ratio": 1.3237452619700532
+        },
+        {
+          "case": "main|template3",
+          "ratio": 1.5179402852706796
+        },
+        {
+          "case": "main|template4",
+          "ratio": 1.255919681759183
+        },
+        {
+          "case": "main|template5",
+          "ratio": 1.2318085525652471
+        },
+        {
+          "case": "main|template6",
+          "ratio": 1.4617981493688443
+        },
+        {
+          "case": "main|template7",
+          "ratio": 1.5657846118883683
+        },
+        {
+          "case": "main|template8",
+          "ratio": 1.3984413325570266
+        },
+        {
+          "case": "main|template9",
+          "ratio": 1.1722879086445626
+        },
+        {
+          "case": "main|template10",
+          "ratio": 1.4752430641277263
+        },
+        {
+          "case": "main|template11",
+          "ratio": 1.2156646383246146
+        },
+        {
+          "case": "main|template12",
+          "ratio": 1.3593486259757728
+        },
+        {
+          "case": "main|template13",
+          "ratio": 1.3439463715761983
+        },
+        {
+          "case": "main|template14",
+          "ratio": 1.8128594803689315
+        },
+        {
+          "case": "main|template15",
+          "ratio": 1.2639241470238811
+        },
+        {
+          "case": "main|template16",
+          "ratio": 1.5373356961634177
+        },
+        {
+          "case": "main|template17",
+          "ratio": 1.4911532115770911
+        },
+        {
+          "case": "scaling|8:false",
+          "ratio": 2.1730389101701326
+        },
+        {
+          "case": "scaling|8:true",
+          "ratio": 1.6404181752610942
+        },
+        {
+          "case": "scaling|12:false",
+          "ratio": 0.9173326178023581
+        },
+        {
+          "case": "scaling|12:true",
+          "ratio": 1.0938665158768317
+        },
+        {
+          "case": "scaling|16:false",
+          "ratio": 1.4419261753060653
+        },
+        {
+          "case": "scaling|16:true",
+          "ratio": 1.9063974056754238
+        },
+        {
+          "case": "scaling|24:false",
+          "ratio": 0.9692660006036111
+        },
+        {
+          "case": "scaling|24:true",
+          "ratio": 1.5022717271971393
+        },
+        {
+          "case": "scaling|32:false",
+          "ratio": 1.0683588446761865
+        },
+        {
+          "case": "scaling|32:true",
+          "ratio": 0.9040410643535123
+        },
+        {
+          "case": "scaling|48:false",
+          "ratio": 0.9021553648410553
+        },
+        {
+          "case": "scaling|48:true",
+          "ratio": 1.010497510054485
+        },
+        {
+          "case": "dense|scarce:16",
+          "ratio": 1.4493615069768822
+        },
+        {
+          "case": "dense|scarce:32",
+          "ratio": 1.184706231456461
+        },
+        {
+          "case": "dense|scarce:48",
+          "ratio": 1.111237452085568
+        },
+        {
+          "case": "dense|weighted:16",
+          "ratio": 1.3277979907751856
+        },
+        {
+          "case": "dense|weighted:32",
+          "ratio": 1.3425479566369907
+        },
+        {
+          "case": "dense|weighted:48",
+          "ratio": 0.9441499035743784
+        },
+        {
+          "case": "dense|overlap:16",
+          "ratio": 1.2133958810438104
+        },
+        {
+          "case": "dense|overlap:32",
+          "ratio": 1.238210117933141
+        },
+        {
+          "case": "dense|overlap:48",
+          "ratio": 0.9111942395026769
+        },
+        {
+          "case": "dense|uncertain:16",
+          "ratio": 1.0927775722487425
+        },
+        {
+          "case": "dense|uncertain:32",
+          "ratio": 1.551564628185067
+        },
+        {
+          "case": "dense|uncertain:48",
+          "ratio": 1.3817248598609564
+        },
+        {
+          "case": "dense|joins:16",
+          "ratio": 1.0904566568081315
+        },
+        {
+          "case": "dense|joins:32",
+          "ratio": 1.4856691815642664
+        },
+        {
+          "case": "dense|joins:48",
+          "ratio": 1.8539374587910007
+        },
+        {
+          "case": "dense|multiple_resources:16",
+          "ratio": 4.452015549807182
+        },
+        {
+          "case": "dense|multiple_resources:32",
+          "ratio": 2.171304027591857
+        },
+        {
+          "case": "dense|multiple_resources:48",
+          "ratio": 1.0615919525357849
+        }
+      ]
+    },
+    {
+      "strategy": "hybrid_incremental",
+      "completedGroups": 48,
+      "medianPairedRatio": 1.2946251778635212,
+      "groups": [
+        {
+          "case": "main|template0",
+          "ratio": 1.2211309721576942
+        },
+        {
+          "case": "main|template1",
+          "ratio": 1.342902401482626
+        },
+        {
+          "case": "main|template2",
+          "ratio": 1.2534874249061567
+        },
+        {
+          "case": "main|template3",
+          "ratio": 1.3509553721177565
+        },
+        {
+          "case": "main|template4",
+          "ratio": 1.260991060849196
+        },
+        {
+          "case": "main|template5",
+          "ratio": 1.1898943511134856
+        },
+        {
+          "case": "main|template6",
+          "ratio": 1.4754735684517406
+        },
+        {
+          "case": "main|template7",
+          "ratio": 1.5516935427115417
+        },
+        {
+          "case": "main|template8",
+          "ratio": 1.320499863138917
+        },
+        {
+          "case": "main|template9",
+          "ratio": 1.2719012115595736
+        },
+        {
+          "case": "main|template10",
+          "ratio": 1.4028662640479768
+        },
+        {
+          "case": "main|template11",
+          "ratio": 1.2981775749117506
+        },
+        {
+          "case": "main|template12",
+          "ratio": 1.415111751616937
+        },
+        {
+          "case": "main|template13",
+          "ratio": 1.362896180979272
+        },
+        {
+          "case": "main|template14",
+          "ratio": 1.409433034897783
+        },
+        {
+          "case": "main|template15",
+          "ratio": 1.301558047722077
+        },
+        {
+          "case": "main|template16",
+          "ratio": 1.564603607128218
+        },
+        {
+          "case": "main|template17",
+          "ratio": 1.3990306601684224
+        },
+        {
+          "case": "scaling|8:false",
+          "ratio": 1.7131645818467789
+        },
+        {
+          "case": "scaling|8:true",
+          "ratio": 1.321767271709706
+        },
+        {
+          "case": "scaling|12:false",
+          "ratio": 1.2376889840329384
+        },
+        {
+          "case": "scaling|12:true",
+          "ratio": 1.1900189355657997
+        },
+        {
+          "case": "scaling|16:false",
+          "ratio": 1.5296946350631864
+        },
+        {
+          "case": "scaling|16:true",
+          "ratio": 0.8456211279935084
+        },
+        {
+          "case": "scaling|24:false",
+          "ratio": 0.9810956735623121
+        },
+        {
+          "case": "scaling|24:true",
+          "ratio": 1.6571323305773173
+        },
+        {
+          "case": "scaling|32:false",
+          "ratio": 1.4031717524126375
+        },
+        {
+          "case": "scaling|32:true",
+          "ratio": 1.390532647852609
+        },
+        {
+          "case": "scaling|48:false",
+          "ratio": 1.1339855570322923
+        },
+        {
+          "case": "scaling|48:true",
+          "ratio": 0.9171560109304359
+        },
+        {
+          "case": "dense|scarce:16",
+          "ratio": 1.1401436053947953
+        },
+        {
+          "case": "dense|scarce:32",
+          "ratio": 1.1104540877922318
+        },
+        {
+          "case": "dense|scarce:48",
+          "ratio": 1.0629197234215082
+        },
+        {
+          "case": "dense|weighted:16",
+          "ratio": 1.2548961241608527
+        },
+        {
+          "case": "dense|weighted:32",
+          "ratio": 1.052152883307661
+        },
+        {
+          "case": "dense|weighted:48",
+          "ratio": 0.9651916607299325
+        },
+        {
+          "case": "dense|overlap:16",
+          "ratio": 1.364092310255382
+        },
+        {
+          "case": "dense|overlap:32",
+          "ratio": 1.306947806925631
+        },
+        {
+          "case": "dense|overlap:48",
+          "ratio": 1.2038796496497055
+        },
+        {
+          "case": "dense|uncertain:16",
+          "ratio": 1.1600290909155526
+        },
+        {
+          "case": "dense|uncertain:32",
+          "ratio": 1.1362852177791927
+        },
+        {
+          "case": "dense|uncertain:48",
+          "ratio": 1.291072780815292
+        },
+        {
+          "case": "dense|joins:16",
+          "ratio": 1.1529023462723056
+        },
+        {
+          "case": "dense|joins:32",
+          "ratio": 1.267286042188773
+        },
+        {
+          "case": "dense|joins:48",
+          "ratio": 1.5444014513799191
+        },
+        {
+          "case": "dense|multiple_resources:16",
+          "ratio": 2.884188499279744
+        },
+        {
+          "case": "dense|multiple_resources:32",
+          "ratio": 1.7091384234406133
+        },
+        {
+          "case": "dense|multiple_resources:48",
+          "ratio": 1.2162367557764133
+        }
+      ]
+    },
+    {
+      "strategy": "node_milp_full",
+      "completedGroups": 48,
+      "medianPairedRatio": 0.8361376321963044,
+      "groups": [
+        {
+          "case": "main|template0",
+          "ratio": 0.6918767507002987
+        },
+        {
+          "case": "main|template1",
+          "ratio": 0.6642348175747506
+        },
+        {
+          "case": "main|template2",
+          "ratio": 0.7782281961927721
+        },
+        {
+          "case": "main|template3",
+          "ratio": 0.6816650625601804
+        },
+        {
+          "case": "main|template4",
+          "ratio": 0.7036205559412454
+        },
+        {
+          "case": "main|template5",
+          "ratio": 0.7209599054209106
+        },
+        {
+          "case": "main|template6",
+          "ratio": 0.7254940786720443
+        },
+        {
+          "case": "main|template7",
+          "ratio": 0.804976949097567
+        },
+        {
+          "case": "main|template8",
+          "ratio": 0.8420596824553526
+        },
+        {
+          "case": "main|template9",
+          "ratio": 0.6948985016757392
+        },
+        {
+          "case": "main|template10",
+          "ratio": 0.7570345069318397
+        },
+        {
+          "case": "main|template11",
+          "ratio": 0.7642391955874008
+        },
+        {
+          "case": "main|template12",
+          "ratio": 0.7897350876593466
+        },
+        {
+          "case": "main|template13",
+          "ratio": 0.8302155819372563
+        },
+        {
+          "case": "main|template14",
+          "ratio": 0.9908736127488262
+        },
+        {
+          "case": "main|template15",
+          "ratio": 0.7085918820424699
+        },
+        {
+          "case": "main|template16",
+          "ratio": 0.7960443361820861
+        },
+        {
+          "case": "main|template17",
+          "ratio": 0.8191802571604355
+        },
+        {
+          "case": "scaling|8:false",
+          "ratio": 0.7767027986914177
+        },
+        {
+          "case": "scaling|8:true",
+          "ratio": 1.0707707038403573
+        },
+        {
+          "case": "scaling|12:false",
+          "ratio": 0.8558569344968123
+        },
+        {
+          "case": "scaling|12:true",
+          "ratio": 1.0922548941726216
+        },
+        {
+          "case": "scaling|16:false",
+          "ratio": 1.1331531752913333
+        },
+        {
+          "case": "scaling|16:true",
+          "ratio": 0.6423569146223268
+        },
+        {
+          "case": "scaling|24:false",
+          "ratio": 0.5717798334420358
+        },
+        {
+          "case": "scaling|24:true",
+          "ratio": 1.9034897390201686
+        },
+        {
+          "case": "scaling|32:false",
+          "ratio": 1.2183754099140682
+        },
+        {
+          "case": "scaling|32:true",
+          "ratio": 1.2327667062008294
+        },
+        {
+          "case": "scaling|48:false",
+          "ratio": 1.051633408392814
+        },
+        {
+          "case": "scaling|48:true",
+          "ratio": 0.8605182259927813
+        },
+        {
+          "case": "dense|scarce:16",
+          "ratio": 1.2291319208080125
+        },
+        {
+          "case": "dense|scarce:32",
+          "ratio": 1.1997223407545066
+        },
+        {
+          "case": "dense|scarce:48",
+          "ratio": 1.4258076770757968
+        },
+        {
+          "case": "dense|weighted:16",
+          "ratio": 0.23157015463648806
+        },
+        {
+          "case": "dense|weighted:32",
+          "ratio": 0.6429498649949905
+        },
+        {
+          "case": "dense|weighted:48",
+          "ratio": 0.9447058722540361
+        },
+        {
+          "case": "dense|overlap:16",
+          "ratio": 1.3360424316498705
+        },
+        {
+          "case": "dense|overlap:32",
+          "ratio": 1.317081078105514
+        },
+        {
+          "case": "dense|overlap:48",
+          "ratio": 1.7026716602497143
+        },
+        {
+          "case": "dense|uncertain:16",
+          "ratio": 0.8743442582532057
+        },
+        {
+          "case": "dense|uncertain:32",
+          "ratio": 0.9624479255237216
+        },
+        {
+          "case": "dense|uncertain:48",
+          "ratio": 1.0820660548005496
+        },
+        {
+          "case": "dense|joins:16",
+          "ratio": 0.17647144963069822
+        },
+        {
+          "case": "dense|joins:32",
+          "ratio": 0.3373132244102718
+        },
+        {
+          "case": "dense|joins:48",
+          "ratio": 0.6121010781797396
+        },
+        {
+          "case": "dense|multiple_resources:16",
+          "ratio": 1.1473449957816602
+        },
+        {
+          "case": "dense|multiple_resources:32",
+          "ratio": 1.394476894476005
+        },
+        {
+          "case": "dense|multiple_resources:48",
+          "ratio": 1.1274930043477085
+        }
+      ]
+    },
+    {
+      "strategy": "node_milp_cached",
+      "completedGroups": 48,
+      "medianPairedRatio": 0.9061524038134191,
+      "groups": [
+        {
+          "case": "main|template0",
+          "ratio": 0.7247744052502582
+        },
+        {
+          "case": "main|template1",
+          "ratio": 0.7554369299318396
+        },
+        {
+          "case": "main|template2",
+          "ratio": 0.7674217453298615
+        },
+        {
+          "case": "main|template3",
+          "ratio": 0.7093262190911324
+        },
+        {
+          "case": "main|template4",
+          "ratio": 0.7703583207467097
+        },
+        {
+          "case": "main|template5",
+          "ratio": 0.8103139558428138
+        },
+        {
+          "case": "main|template6",
+          "ratio": 0.7587192863686107
+        },
+        {
+          "case": "main|template7",
+          "ratio": 0.860725278502528
+        },
+        {
+          "case": "main|template8",
+          "ratio": 0.9022695392598007
+        },
+        {
+          "case": "main|template9",
+          "ratio": 0.778143918431725
+        },
+        {
+          "case": "main|template10",
+          "ratio": 0.824352966970386
+        },
+        {
+          "case": "main|template11",
+          "ratio": 0.8786090915433156
+        },
+        {
+          "case": "main|template12",
+          "ratio": 0.8472483973294146
+        },
+        {
+          "case": "main|template13",
+          "ratio": 0.9049623344469767
+        },
+        {
+          "case": "main|template14",
+          "ratio": 1.0907524668334603
+        },
+        {
+          "case": "main|template15",
+          "ratio": 0.7978478771189318
+        },
+        {
+          "case": "main|template16",
+          "ratio": 0.9073424731798615
+        },
+        {
+          "case": "main|template17",
+          "ratio": 0.8705500973176385
+        },
+        {
+          "case": "scaling|8:false",
+          "ratio": 1.0065493718697012
+        },
+        {
+          "case": "scaling|8:true",
+          "ratio": 1.5176421170581633
+        },
+        {
+          "case": "scaling|12:false",
+          "ratio": 0.8663284249727752
+        },
+        {
+          "case": "scaling|12:true",
+          "ratio": 1.0443445326455854
+        },
+        {
+          "case": "scaling|16:false",
+          "ratio": 1.1964383698289778
+        },
+        {
+          "case": "scaling|16:true",
+          "ratio": 0.6042657903539489
+        },
+        {
+          "case": "scaling|24:false",
+          "ratio": 0.5184600101576837
+        },
+        {
+          "case": "scaling|24:true",
+          "ratio": 1.3118414473828386
+        },
+        {
+          "case": "scaling|32:false",
+          "ratio": 1.3613501075470098
+        },
+        {
+          "case": "scaling|32:true",
+          "ratio": 1.2049520028480292
+        },
+        {
+          "case": "scaling|48:false",
+          "ratio": 0.9736580819034821
+        },
+        {
+          "case": "scaling|48:true",
+          "ratio": 1.0519674539341606
+        },
+        {
+          "case": "dense|scarce:16",
+          "ratio": 1.3855064155490922
+        },
+        {
+          "case": "dense|scarce:32",
+          "ratio": 1.347392933075404
+        },
+        {
+          "case": "dense|scarce:48",
+          "ratio": 1.5130353857411643
+        },
+        {
+          "case": "dense|weighted:16",
+          "ratio": 0.29672732744723984
+        },
+        {
+          "case": "dense|weighted:32",
+          "ratio": 0.608283185170708
+        },
+        {
+          "case": "dense|weighted:48",
+          "ratio": 0.9633161307500151
+        },
+        {
+          "case": "dense|overlap:16",
+          "ratio": 0.9840846255557214
+        },
+        {
+          "case": "dense|overlap:32",
+          "ratio": 1.3867841562626193
+        },
+        {
+          "case": "dense|overlap:48",
+          "ratio": 2.1350607466302227
+        },
+        {
+          "case": "dense|uncertain:16",
+          "ratio": 1.0410129225977862
+        },
+        {
+          "case": "dense|uncertain:32",
+          "ratio": 1.1458023621352
+        },
+        {
+          "case": "dense|uncertain:48",
+          "ratio": 1.2553196711231887
+        },
+        {
+          "case": "dense|joins:16",
+          "ratio": 0.18018682552404747
+        },
+        {
+          "case": "dense|joins:32",
+          "ratio": 0.4306778875298374
+        },
+        {
+          "case": "dense|joins:48",
+          "ratio": 0.8098826888713284
+        },
+        {
+          "case": "dense|multiple_resources:16",
+          "ratio": 1.2435201682923238
+        },
+        {
+          "case": "dense|multiple_resources:32",
+          "ratio": 1.0902519572619298
+        },
+        {
+          "case": "dense|multiple_resources:48",
+          "ratio": 1.232736635602705
+        }
+      ]
+    },
+    {
+      "strategy": "node_pb_incremental",
+      "completedGroups": 39,
+      "medianPairedRatio": 0.027297424986158753,
+      "groups": [
+        {
+          "case": "main|template0",
+          "ratio": 0.024966626117138613
+        },
+        {
+          "case": "main|template1",
+          "ratio": 0.021781775036632183
+        },
+        {
+          "case": "main|template2",
+          "ratio": 0.02461514774861112
+        },
+        {
+          "case": "main|template3",
+          "ratio": 0.021527451516266904
+        },
+        {
+          "case": "main|template4",
+          "ratio": 0.021777040899618096
+        },
+        {
+          "case": "main|template5",
+          "ratio": 0.02391171031378602
+        },
+        {
+          "case": "main|template6",
+          "ratio": 0.022961252148834346
+        },
+        {
+          "case": "main|template7",
+          "ratio": 0.026619544048079924
+        },
+        {
+          "case": "main|template8",
+          "ratio": 0.028253166427413882
+        },
+        {
+          "case": "main|template9",
+          "ratio": 0.02148286218405307
+        },
+        {
+          "case": "main|template10",
+          "ratio": 0.023051128269919695
+        },
+        {
+          "case": "main|template11",
+          "ratio": 0.026041391756629742
+        },
+        {
+          "case": "main|template12",
+          "ratio": 0.025650120722271328
+        },
+        {
+          "case": "main|template13",
+          "ratio": 0.027006106571758705
+        },
+        {
+          "case": "main|template14",
+          "ratio": 0.03341098548326229
+        },
+        {
+          "case": "main|template15",
+          "ratio": 0.022281723491031226
+        },
+        {
+          "case": "main|template16",
+          "ratio": 0.027297424986158753
+        },
+        {
+          "case": "main|template17",
+          "ratio": 0.02926161806807253
+        },
+        {
+          "case": "scaling|8:false",
+          "ratio": 0.039807881390815016
+        },
+        {
+          "case": "scaling|8:true",
+          "ratio": 0.043094225783139775
+        },
+        {
+          "case": "scaling|12:false",
+          "ratio": 0.05144484372276002
+        },
+        {
+          "case": "scaling|12:true",
+          "ratio": 0.04039524077063987
+        },
+        {
+          "case": "scaling|16:false",
+          "ratio": 0.02939455669428345
+        },
+        {
+          "case": "scaling|16:true",
+          "ratio": 0.03901629148133035
+        },
+        {
+          "case": "scaling|24:false",
+          "ratio": 0.03172684567826829
+        },
+        {
+          "case": "scaling|24:true",
+          "ratio": 0.0802988732318311
+        },
+        {
+          "case": "scaling|32:false",
+          "ratio": 0.06292508978435676
+        },
+        {
+          "case": "scaling|32:true",
+          "ratio": 0.06013459747143328
+        },
+        {
+          "case": "scaling|48:false",
+          "ratio": 0.08082019436817614
+        },
+        {
+          "case": "scaling|48:true",
+          "ratio": 0.05443223704081519
+        },
+        {
+          "case": "dense|scarce:16",
+          "ratio": 0.026107278984993054
+        },
+        {
+          "case": "dense|weighted:16",
+          "ratio": 0.022835666951967006
+        },
+        {
+          "case": "dense|weighted:32",
+          "ratio": 0.006647788285707078
+        },
+        {
+          "case": "dense|overlap:16",
+          "ratio": 0.04305863244959044
+        },
+        {
+          "case": "dense|overlap:32",
+          "ratio": 0.017806744348329538
+        },
+        {
+          "case": "dense|uncertain:16",
+          "ratio": 0.030397034391216403
+        },
+        {
+          "case": "dense|joins:16",
+          "ratio": 0.03479999364703786
+        },
+        {
+          "case": "dense|multiple_resources:16",
+          "ratio": 0.10015334362671323
+        },
+        {
+          "case": "dense|multiple_resources:32",
+          "ratio": 0.013814099086607443
+        }
+      ]
+    },
+    {
+      "strategy": "milp_full",
+      "completedGroups": 48,
+      "medianPairedRatio": 0.5148308447861272,
+      "groups": [
+        {
+          "case": "main|template0",
+          "ratio": 0.4147381819658855
+        },
+        {
+          "case": "main|template1",
+          "ratio": 0.3893257429045316
+        },
+        {
+          "case": "main|template2",
+          "ratio": 0.4148423974622762
+        },
+        {
+          "case": "main|template3",
+          "ratio": 0.37524721271947753
+        },
+        {
+          "case": "main|template4",
+          "ratio": 0.3653047384931352
+        },
+        {
+          "case": "main|template5",
+          "ratio": 0.41379838225811433
+        },
+        {
+          "case": "main|template6",
+          "ratio": 0.3907326056909029
+        },
+        {
+          "case": "main|template7",
+          "ratio": 0.4449730620417556
+        },
+        {
+          "case": "main|template8",
+          "ratio": 0.487186159965312
+        },
+        {
+          "case": "main|template9",
+          "ratio": 0.3813811469014555
+        },
+        {
+          "case": "main|template10",
+          "ratio": 0.4082609395102517
+        },
+        {
+          "case": "main|template11",
+          "ratio": 0.42651115938882084
+        },
+        {
+          "case": "main|template12",
+          "ratio": 0.4383053701141088
+        },
+        {
+          "case": "main|template13",
+          "ratio": 0.4703092934914306
+        },
+        {
+          "case": "main|template14",
+          "ratio": 0.5564192119807607
+        },
+        {
+          "case": "main|template15",
+          "ratio": 0.38533157391562284
+        },
+        {
+          "case": "main|template16",
+          "ratio": 0.47206388976044195
+        },
+        {
+          "case": "main|template17",
+          "ratio": 0.48313364055334546
+        },
+        {
+          "case": "scaling|8:false",
+          "ratio": 0.5188752253611908
+        },
+        {
+          "case": "scaling|8:true",
+          "ratio": 0.5379300076762116
+        },
+        {
+          "case": "scaling|12:false",
+          "ratio": 0.6042937123683615
+        },
+        {
+          "case": "scaling|12:true",
+          "ratio": 0.5020783739608975
+        },
+        {
+          "case": "scaling|16:false",
+          "ratio": 0.5107864642110637
+        },
+        {
+          "case": "scaling|16:true",
+          "ratio": 0.5546180648611233
+        },
+        {
+          "case": "scaling|24:false",
+          "ratio": 0.44881642840078406
+        },
+        {
+          "case": "scaling|24:true",
+          "ratio": 0.8270378023697245
+        },
+        {
+          "case": "scaling|32:false",
+          "ratio": 0.5535878954721553
+        },
+        {
+          "case": "scaling|32:true",
+          "ratio": 0.9127080003552749
+        },
+        {
+          "case": "scaling|48:false",
+          "ratio": 0.7444022528705833
+        },
+        {
+          "case": "scaling|48:true",
+          "ratio": 0.6458553606569437
+        },
+        {
+          "case": "dense|scarce:16",
+          "ratio": 0.5760684779279658
+        },
+        {
+          "case": "dense|scarce:32",
+          "ratio": 0.6467637996566611
+        },
+        {
+          "case": "dense|scarce:48",
+          "ratio": 0.8472069467313771
+        },
+        {
+          "case": "dense|weighted:16",
+          "ratio": 0.4617601402015796
+        },
+        {
+          "case": "dense|weighted:32",
+          "ratio": 0.6251029078265872
+        },
+        {
+          "case": "dense|weighted:48",
+          "ratio": 1.238219211988643
+        },
+        {
+          "case": "dense|overlap:16",
+          "ratio": 0.5581417546149825
+        },
+        {
+          "case": "dense|overlap:32",
+          "ratio": 0.9154794551925167
+        },
+        {
+          "case": "dense|overlap:48",
+          "ratio": 1.429893158410228
+        },
+        {
+          "case": "dense|uncertain:16",
+          "ratio": 0.49653987317863957
+        },
+        {
+          "case": "dense|uncertain:32",
+          "ratio": 0.5823580477125646
+        },
+        {
+          "case": "dense|uncertain:48",
+          "ratio": 0.5104955943292856
+        },
+        {
+          "case": "dense|joins:16",
+          "ratio": 0.29842627253977433
+        },
+        {
+          "case": "dense|joins:32",
+          "ratio": 0.5648343553983427
+        },
+        {
+          "case": "dense|joins:48",
+          "ratio": 0.9082961140860515
+        },
+        {
+          "case": "dense|multiple_resources:16",
+          "ratio": 0.8620381326856725
+        },
+        {
+          "case": "dense|multiple_resources:32",
+          "ratio": 1.0018334340882586
+        },
+        {
+          "case": "dense|multiple_resources:48",
+          "ratio": 1.099236611765064
+        }
+      ]
+    },
+    {
+      "strategy": "z3_incremental",
+      "completedGroups": 38,
+      "medianPairedRatio": 0.32407219264628206,
+      "groups": [
+        {
+          "case": "main|template0",
+          "ratio": 0.3387191311944945
+        },
+        {
+          "case": "main|template1",
+          "ratio": 0.30834028156646426
+        },
+        {
+          "case": "main|template2",
+          "ratio": 0.3234561900193838
+        },
+        {
+          "case": "main|template3",
+          "ratio": 0.29653999971130446
+        },
+        {
+          "case": "main|template4",
+          "ratio": 0.31037425683405634
+        },
+        {
+          "case": "main|template5",
+          "ratio": 0.30412584307897206
+        },
+        {
+          "case": "main|template6",
+          "ratio": 0.30632713568168146
+        },
+        {
+          "case": "main|template7",
+          "ratio": 0.3140593867492916
+        },
+        {
+          "case": "main|template8",
+          "ratio": 0.3145846761956777
+        },
+        {
+          "case": "main|template9",
+          "ratio": 0.289208628609789
+        },
+        {
+          "case": "main|template10",
+          "ratio": 0.29666973536102864
+        },
+        {
+          "case": "main|template11",
+          "ratio": 0.2986176352165753
+        },
+        {
+          "case": "main|template12",
+          "ratio": 0.3147345277062396
+        },
+        {
+          "case": "main|template13",
+          "ratio": 0.3551327957884331
+        },
+        {
+          "case": "main|template14",
+          "ratio": 0.3812904436882705
+        },
+        {
+          "case": "main|template15",
+          "ratio": 0.29215088560285546
+        },
+        {
+          "case": "main|template16",
+          "ratio": 0.342015321824254
+        },
+        {
+          "case": "main|template17",
+          "ratio": 0.3246881952731803
+        },
+        {
+          "case": "scaling|8:false",
+          "ratio": 0.5250415207317648
+        },
+        {
+          "case": "scaling|8:true",
+          "ratio": 0.47819712688884997
+        },
+        {
+          "case": "scaling|12:false",
+          "ratio": 0.39803591541374755
+        },
+        {
+          "case": "scaling|12:true",
+          "ratio": 0.4128848513951024
+        },
+        {
+          "case": "scaling|16:false",
+          "ratio": 0.25120180978392326
+        },
+        {
+          "case": "scaling|16:true",
+          "ratio": 0.57781964265245
+        },
+        {
+          "case": "scaling|24:false",
+          "ratio": 0.2647399836002409
+        },
+        {
+          "case": "scaling|24:true",
+          "ratio": 0.4914914394037901
+        },
+        {
+          "case": "scaling|32:false",
+          "ratio": 0.42857874015717284
+        },
+        {
+          "case": "scaling|32:true",
+          "ratio": 0.39964969901524383
+        },
+        {
+          "case": "scaling|48:false",
+          "ratio": 0.3778251111090273
+        },
+        {
+          "case": "scaling|48:true",
+          "ratio": 0.3533832875392766
+        },
+        {
+          "case": "dense|scarce:16",
+          "ratio": 0.031964682590810874
+        },
+        {
+          "case": "dense|weighted:16",
+          "ratio": 0.22008540084756034
+        },
+        {
+          "case": "dense|overlap:16",
+          "ratio": 0.3617627238483652
+        },
+        {
+          "case": "dense|overlap:32",
+          "ratio": 0.5092322498804221
+        },
+        {
+          "case": "dense|overlap:48",
+          "ratio": 0.5962186636400207
+        },
+        {
+          "case": "dense|uncertain:16",
+          "ratio": 0.06676405463250726
+        },
+        {
+          "case": "dense|joins:16",
+          "ratio": 0.07771078510410166
+        },
+        {
+          "case": "dense|multiple_resources:16",
+          "ratio": 0.5109503872419112
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "unresolvedReferences": [],
+  "correctnessPassed": true,
+  "sourceHashes": {
+    "src/residual-model.mjs": "029af27db1754a5ba4b9c58e2ceee084b3d6b29e9af3fa958306bbc29bbdafbb",
+    "src/residual-planner.mjs": "e5913b7490c909c65a9cbf225f20da716c6f28ab8156a3019676d9854e560780",
+    "src/residual-compact.mjs": "25b2f09e25db8d03f409ba91010355695da768cb7559b534354b8958599a5d41",
+    "src/residual-hybrid.mjs": "b2ef30ef2cfdd090835f792cb10bb7c807c012f3ad62bea43b795fa688c52c98",
+    "src/residual-milp.mjs": "88e3ff3e0b371b4e620b3b001eae305ac8c92e07b8ed1d84728f486ed15504cc",
+    "src/residual-smt.mjs": "4eac29fdb8ffc83fb978a1a13958ec40d112a42a1e2b2ee44b3119efd2caf342",
+    "src/residual-runtime.mjs": "80c5517fb8a5bb0894ed9d132a5dbf0253f8fc23f8e81f54efe342c3130437d3",
+    "src/review-renewal.mjs": "095f9274fe99c95f82feed3792e69285cd60a09cc361cb1247c16309500fe1f9",
+    "research/residual-oracle.mjs": "5e0d58975bebd7fcff09a863d5f23ff62b53dda41ad2dff35741739d911dfd8d",
+    "research/residual-scenarios.mjs": "1db3c45b9f39ce2e38367357c419dbf356258390a91a6b15ad0d5d37632af7a8",
+    "research/residual-hybrid-scenarios.mjs": "2652b297e9cb58f2b2293665b8328c5bf0b9cc116d20aa37eabdc004a884337c",
+    "research/residual-milp.py": "0f32b4958787f75333522a05e3914d7dcaec0b1f4ed217b9330bd1ceb6cb3fcf",
+    "research/residual-z3.py": "5e8da18e6ff7811df91adf6bab31b1a853b43d7a731e08f08056776beb74b2a5",
+    "research/residual-python.mjs": "6952a2d13c8643cbfece4725745a284da8cf7af0ed422b2248a653ba0b4ada32",
+    "research/residual_wire.py": "f3fc6aa22c57ff5b38ef84f63d86a9b01ed25e4fc55c2e92958c291359472121",
+    "research/HYBRID-PROTOCOL.md": "0db57e9aef4b19babbc4c34c77c85596d9874c34e6dc20393d5d1d2314e713c9",
+    "research/residual-requirements.txt": "d2f483a5b21836468677e4f5b2ee0d879bca6f63fe239a2a746c9b8f14508ccb",
+    "scripts/benchmark-residual-hybrid.mjs": "9e99e70d6f0c1642d1e88e70f5d6e4748577e27ad50a8cc49ae1dc8307d5662f",
+    "package.json": "0b355aa269bfb56479ef8fc06f72cad3fa7820801448ceb1f36a0f5246a1e591",
+    "package-lock.json": "39e79befada02b1ac3e8987f6add924ed4c5cac50bae720470aedfb50bfea7e3"
+  }
+}

@@ -1,4 +1,4 @@
-import { value, iso } from "./config.mjs";
+import { value, iso, runtimeEnv } from "./config.mjs";
 import { rows, signature, utcDay } from "./engine.mjs";
 import { enquiryPriority, qualityCheck, hash, plainError } from "./policy.mjs";
 import { collectSource } from "./sources.mjs";
@@ -33,14 +33,16 @@ export async function research(ctx) {
     let collected = 0,
       failed = 0;
     for (const source of sources) {
+      ctx.checkBudget?.();
       try {
-        const result = await collectSource(ctx, source);
+        const result = await ctx.step("source:" + source.id, () => collectSource(ctx, source));
         collected += result.collected || 0;
         await ctx.event("source", "Source checked", {
           source_id: source.id,
           ...result,
         });
       } catch (e) {
+        if (e.code === "SERVERLESS_YIELD" || ctx.config.signal?.aborted) throw e;
         failed++;
         await ctx.finding({
           key: "source:" + source.id,
@@ -127,7 +129,7 @@ export async function finance(ctx) {
     let checked = 0,
       discrepancies = 0;
     const configured =
-      !!process.env.RAZORPAY_KEY_ID && !!process.env.RAZORPAY_KEY_SECRET;
+      !!runtimeEnv(ctx.config).RAZORPAY_KEY_ID && !!runtimeEnv(ctx.config).RAZORPAY_KEY_SECRET;
     for (const p of payments) {
       if (
         p.status === "refund_pending" ||
@@ -161,12 +163,12 @@ export async function finance(ctx) {
             Authorization:
               "Basic " +
               Buffer.from(
-                process.env.RAZORPAY_KEY_ID +
+                runtimeEnv(ctx.config).RAZORPAY_KEY_ID +
                   ":" +
-                  process.env.RAZORPAY_KEY_SECRET,
+                  runtimeEnv(ctx.config).RAZORPAY_KEY_SECRET,
               ).toString("base64"),
           },
-          signal: AbortSignal.timeout(12000),
+          signal: AbortSignal.any([AbortSignal.timeout(12000), ...(ctx.config.signal ? [ctx.config.signal] : [])]),
         },
       );
       if (!response.ok)
@@ -600,7 +602,7 @@ export async function outreach(ctx) {
       for (const contact of contacts) {
         const key = `campaign:${c.id}:contact:${contact.id}` + (rebuild ? `:replacement:${rebuild.action_id}:${rebuild.revision}` : "");
         if (await ctx.exists(key)) continue;
-        if (drafted >= 2)
+        if (drafted >= (ctx.config.freeMode ? 1 : 2))
           return {
             campaigns: campaigns.length,
             eligible_contacts: eligible,
@@ -647,6 +649,7 @@ export async function outreach(ctx) {
             ...qualityCheck("email", payload),
             model: result.model,
             usage: result.usage,
+            template: result.template === true,
           },
         });
         drafted++;
@@ -671,7 +674,7 @@ export async function content(ctx) {
     const briefs = value(
       await briefQuery
         .order("priority", { ascending: false })
-        .limit(2),
+        .limit(ctx.config.freeMode ? 1 : 2),
     );
     if(rebuild && !briefs.length)throw plainError("REPLACEMENT_BLOCKED","The selected brief is no longer queued");
     let drafted = 0,
@@ -750,11 +753,12 @@ export async function content(ctx) {
         ...qualityCheck("content_publish", payload),
         model: result.model,
         usage: result.usage,
+        template: result.template === true,
       };
       await ctx.propose({
         key,
         kind: "content_publish",
-        title: "Review article · " + payload.title,
+        title: (result.template ? "Complete editorial template · " : "Review article · ") + payload.title,
         payload,
         priority: brief.priority,
         quality,

@@ -16,17 +16,23 @@
     "assets": "node scripts/assets.mjs",
     "demo:reviews": "node scripts/demo-reviews.mjs",
     "benchmark:reviews": "node scripts/benchmark-reviews.mjs",
+    "plan:residual": "node scripts/plan-residual.mjs",
+    "benchmark:residual": "node scripts/benchmark-residual.mjs",
+    "benchmark:residual-hybrid": "node scripts/benchmark-residual-hybrid.mjs",
+    "test:residual-solvers": "node scripts/test-residual-solvers.mjs",
     "test:review-db": "node scripts/test-review-database.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",
     "cheerio": "^1.1.2",
+    "highs": "1.16.0",
     "ipaddr.js": "^2.2.0",
     "nodemailer": "^10.0.0",
     "robots-parser": "^3.0.1",
     "zod": "^4.1.0"
   },
   "devDependencies": {
-    "jsdom": "^26.1.0"
+    "jsdom": "^26.1.0",
+    "z3-solver": "5.5.0"
   }
 }

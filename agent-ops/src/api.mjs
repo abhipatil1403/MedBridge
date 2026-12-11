@@ -1,6 +1,6 @@
 import { refreshedCaseDraft } from "./review.mjs";
 import { z } from "zod";
-import { value, iso } from "./config.mjs";
+import { value, iso, runtimeEnv } from "./config.mjs";
 import {
   uuid,
   hash,
@@ -16,6 +16,9 @@ import { DEFAULT_SOURCES } from "./sources.mjs";
 import { currentActionContext } from "./actions.mjs";
 import { reviewConflict, reviewHealth } from "./review-adapter.mjs";
 import { predicateKeys } from "./review-renewal.mjs";
+import { HybridResidualPlanner } from "./residual-hybrid.mjs";
+import { parseResidual } from "./residual-model.mjs";
+const residualPlanners = new Map();
 const TABLES = {
   agents: "agent_ops_agents",
   jobs: "agent_ops_jobs",
@@ -160,20 +163,41 @@ export async function overview(db, config, actor) {
     recent_runs: results[9].data,
     usage: results[10].data,
     readiness: {
+      free_mode: !!config.freeMode,
+      worker_interval_seconds: config.freeMode ? 1800 : 120,
+      drafting_mode: config.draftMode || "model",
       ...(config.reviewRenewal ? { review_renewal: await reviewHealth(db) } : {}),
-      model: !!process.env.GROQ_API_KEY,
+      model: !!runtimeEnv(config).GROQ_API_KEY,
       email:
         config.emailEnabled &&
-        !!process.env.SMTP_USER &&
-        !!process.env.SMTP_APP_PASSWORD,
+        !!runtimeEnv(config).SMTP_USER &&
+        !!runtimeEnv(config).SMTP_APP_PASSWORD,
       gateway:
-        !!process.env.RAZORPAY_KEY_ID && !!process.env.RAZORPAY_KEY_SECRET,
+        !!runtimeEnv(config).RAZORPAY_KEY_ID && !!runtimeEnv(config).RAZORPAY_KEY_SECRET,
       portal: config.portalUrl,
       app: config.appUrl,
     },
   };
 }
 export async function mutate(db, config, actor, path, b) {
+  if (path === "/api/residual-plan") {
+    if (config.freeMode) throw Error("Research solver runs are disabled on free hosting. Use the local research CLI; operational review and approvals remain available.");
+    const { w } = parseResidual(b.workflow);
+    if (w.actions.length > 12 || w.history.filter(h => h.status === "unknown").length > 4)
+      throw Error("Interactive planning supports at most 12 actions and four unknown outcomes; use the bounded CLI for larger contracts");
+    // Existing HTTP authentication and origin checks apply. User-supplied grant
+    // fields are modeling assertions, never trusted database authorizations.
+    if (!residualPlanners.has(actor.id)) {
+      residualPlanners.set(actor.id, new HybridResidualPlanner({ maxWork: 20_000, maxCacheEntries: 32 }));
+      if (residualPlanners.size > 16) {
+        const oldest=residualPlanners.keys().next().value;
+        await residualPlanners.get(oldest).close();residualPlanners.delete(oldest);
+      }
+    }
+    return { plan: await residualPlanners.get(actor.id).plan(w), analysis_only: true,
+      can_execute: false, authority_source: "request_assertions",
+      message: "Planning does not approve or execute actions. Live actions still require the existing database review guard." };
+  }
   if (path === "/api/review-links") {
     const id=uuid.parse(b.id), related=[...new Set(z.array(uuid).max(19).parse(b.related_ids))];
     const predicate=b.predicate??null;

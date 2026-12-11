@@ -7,6 +7,7 @@ export class RunContext {
     this.steps = 0;
   }
   async heartbeat() {
+    this.checkBudget();
     const okay = value(
       await this.db.rpc("mb_agent_checkpoint", {
         p_id: this.job.id,
@@ -16,6 +17,10 @@ export class RunContext {
     );
     if (!okay)
       throw plainError("LEASE_LOST", "This run no longer owns its work");
+  }
+  checkBudget() {
+    if (this.config.deadline && (Date.now() >= this.config.deadline || this.config.signal?.aborted))
+      throw plainError("SERVERLESS_YIELD", "This run will continue in its next scheduled slice.");
   }
   async event(step, message, metrics = {}, level = "info") {
     value(
@@ -45,6 +50,9 @@ export class RunContext {
     entityId = null,
     evidence = {},
   }) {
+    this.checkBudget();
+    const completed = this.checkpoint.__findings || {};
+    if (this.config.freeMode && completed[key]) return;
     await this.heartbeat();
     const fingerprint = this.job.agent_id + ":" + key;
     const existing = value(
@@ -76,6 +84,7 @@ export class RunContext {
         });
       if (r.error && r.error.code !== "23505") value(r);
     }
+    if (this.config.freeMode) this.checkpoint.__findings = { ...completed, [key]: true };
   }
   async propose({ key, kind, title, payload, priority = 50, quality }) {
     await this.heartbeat();
@@ -99,6 +108,7 @@ export class RunContext {
     return reviewed;
   }
   async exists(key) {
+    this.checkBudget();
     return !!value(
       await this.db
         .from("agent_ops_actions")
@@ -147,6 +157,12 @@ export async function runJob(db, config, job, settings, handlers) {
     log("job_succeeded", { id: job.id, agent: job.agent_id });
     return true;
   } catch (e) {
+    if (config.freeMode && (e.code === "SERVERLESS_YIELD" || config.signal?.aborted)) {
+      const control = config.controlDb || db;
+      value(await control.rpc("mb_agent_free_yield", { p_id: job.id, p_token: job.lease_token, p_checkpoint: ctx.checkpoint }));
+      log("job_yielded", { id: job.id, agent: job.agent_id });
+      return false;
+    }
     const code = errorCode(e);
     await db.rpc("mb_agent_fail", {
       p_id: job.id,

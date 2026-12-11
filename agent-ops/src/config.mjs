@@ -1,5 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 export function configuration(env = process.env) {
+  // Vercel deployments cannot silently opt into paid integrations.
+  const freeMode = env.VERCEL === "1" || env.AGENTOPS_FREE_MODE === "true";
+  const freeGroq = freeMode && env.AGENTOPS_FREE_GROQ === "true";
   const required = [
     "SUPABASE_URL",
     "SUPABASE_ANON_KEY",
@@ -15,6 +18,9 @@ export function configuration(env = process.env) {
   if (env.NODE_ENV === "production" && app.protocol !== "https:")
     throw Error("Production dashboard requires HTTPS");
   return {
+    credentials: Object.fromEntries(["GROQ_API_KEY","SMTP_USER","SMTP_APP_PASSWORD","SMTP_PORT","RAZORPAY_KEY_ID","RAZORPAY_KEY_SECRET","AGENTOPS_REQUIRE_MFA"].map(key=>[key,freeMode && key !== "AGENTOPS_REQUIRE_MFA" && !(freeGroq && key === "GROQ_API_KEY") ? "" : env[key] || ""])),
+    freeMode,
+    draftMode: freeMode ? freeGroq ? "model" : "template" : env.AGENTOPS_DRAFT_MODE || "model",
     supabaseUrl: url.origin,
     anon: env.SUPABASE_ANON_KEY,
     service: env.SUPABASE_SERVICE_ROLE_KEY,
@@ -32,15 +38,18 @@ export function configuration(env = process.env) {
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean),
     userAgent: env.AGENTOPS_USER_AGENT || "MedBridgeResearch/1.0",
-    emailEnabled: env.AGENTOPS_EMAIL_ENABLED === "true",
+    emailEnabled: !freeMode && env.AGENTOPS_EMAIL_ENABLED === "true",
     reviewRenewal: true,
-    model: env.AGENTOPS_MODEL || "openai/gpt-oss-120b",
+    model: freeMode ? "openai/gpt-oss-120b" : env.AGENTOPS_MODEL || "openai/gpt-oss-120b",
     pollSeconds: Math.max(
       5,
       Math.min(300, Number(env.AGENTOPS_POLL_SECONDS) || 15),
     ),
   };
 }
+// Explicit bindings prevent secrets leaking between concurrent edge requests.
+// Legacy test fixtures without configuration retain their existing Node env.
+export const runtimeEnv = config => config.credentials || process.env;
 export function database(config) {
   return createClient(config.supabaseUrl, config.service, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -48,7 +57,7 @@ export function database(config) {
       fetch: (url, init = {}) =>
         fetch(url, {
           ...init,
-          signal: init.signal || AbortSignal.timeout(20000),
+          signal: AbortSignal.any([AbortSignal.timeout(20000), ...(init.signal ? [init.signal] : []), ...(config.signal ? [config.signal] : [])]),
         }),
     },
   });

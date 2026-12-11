@@ -1,6 +1,6 @@
 import { readdir } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
-const dirs = ["src", "scripts", "test", "public", "research"];
+const dirs = ["src", "scripts", "test", "public", "research", "api"];
 let failed = false;
 for (const dir of dirs) {
   for (const file of await readdir(

@@ -198,7 +198,8 @@ export async function collectSource(ctx, source) {
         "SOURCE_HTTP_" + result.status,
         "Source did not return a successful response",
       );
-    const records = parseSource(claimed, result.body);
+    // Source collection is always a bounded sample, never a claim of exhaustive coverage.
+    const records = parseSource(claimed, result.body).slice(0, ctx.config.freeMode ? 5 : 40);
     for (const record of records) {
       const contentHash = hash({
         title: record.title,

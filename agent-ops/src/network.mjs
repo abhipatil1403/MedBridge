@@ -47,6 +47,7 @@ export async function sourceRequest(
             ? cb(null, [target])
             : cb(null, target.address, target.family),
         timeout: 20000,
+        signal: config.signal,
       },
       (response) => {
         let size = 0;

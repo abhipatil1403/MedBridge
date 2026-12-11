@@ -1,24 +1,33 @@
-import { value } from "./config.mjs";
+import { value, runtimeEnv } from "./config.mjs";
 import { plainError } from "./policy.mjs";
+import { templateDraft } from "./template-drafts.mjs";
 /** Bounded structured drafting. Only public evidence/business briefs enter this model. */
 export async function draft(
   ctx,
   { purpose, input, schema, reservation = 2200 },
 ) {
-  if (!process.env.GROQ_API_KEY)
+  if (ctx.config.draftMode === "template") return templateDraft({ input });
+  if (!runtimeEnv(ctx.config).GROQ_API_KEY)
     throw plainError(
       "MODEL_NOT_CONFIGURED",
       "Configure the drafting model before running content or outreach",
     );
   const prompt = JSON.stringify(input);
+  if (ctx.config.freeMode && Buffer.byteLength(prompt, "utf8") > 5000)
+    throw plainError("MODEL_INPUT_LIMIT", "Free drafting supports at most 5,000 input bytes; use fewer/shorter evidence records or template mode.");
   if (prompt.length > 24000)
     throw plainError(
       "MODEL_INPUT_LIMIT",
       "Input exceeds the bounded drafting limit",
     );
   // A UTF-8-byte bound is deliberately conservative, including output and system text.
-  reservation = Math.max(reservation, Buffer.byteLength(prompt, "utf8") + 4000);
-  const limit = ctx.settings.model_tokens_per_day;
+  reservation = Math.max(reservation, Buffer.byteLength(prompt, "utf8") + (ctx.config.freeMode ? 3000 : 4000));
+  const limit = ctx.config.freeMode ? Math.min(48000, ctx.settings.model_tokens_per_day) : ctx.settings.model_tokens_per_day;
+  if (ctx.config.freeMode) {
+    const daily = value(await ctx.db.rpc("mb_agent_reserve", { p_kind: "free_model_requests", p_units: 1, p_limit: 8 }));
+    const minute = daily && value(await ctx.db.rpc("mb_agent_reserve", { p_kind: "free_model_minute:" + Math.floor(Date.now() / 60000), p_units: 1, p_limit: 1 }));
+    if (!minute) throw plainError("MODEL_BUDGET", "Free drafting request allowance reached; no paid fallback is used.");
+  }
   const allowed = value(
     await ctx.db.rpc("mb_agent_reserve", {
       p_kind: "model_tokens",
@@ -33,13 +42,13 @@ export async function draft(
     {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+        Authorization: `Bearer ${runtimeEnv(ctx.config).GROQ_API_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
         model: ctx.config.model,
         temperature: 0.25,
-        max_tokens: 3000,
+        max_tokens: ctx.config.freeMode ? 1200 : 3000,
         ...(ctx.config.model.startsWith("openai/gpt-oss")
           ? { reasoning_effort: "low" }
           : {}),
@@ -52,7 +61,7 @@ export async function draft(
           { role: "user", content: prompt },
         ],
       }),
-      signal: AbortSignal.timeout(45000),
+      signal: AbortSignal.any([AbortSignal.timeout(45000), ...(ctx.config.signal ? [ctx.config.signal] : [])]),
     },
   );
   if (!response.ok)

@@ -1,7 +1,7 @@
 import { caseDraftContext } from "./case-context.mjs";
 import { assertReviewCurrent, reviewConflict } from "./review-adapter.mjs";
 import nodemailer from "nodemailer";
-import { value, iso, errorCode, log } from "./config.mjs";
+import { value, iso, errorCode, log, runtimeEnv } from "./config.mjs";
 import {
   qualityCheck,
   plainError,
@@ -151,8 +151,8 @@ export async function executeAction(db, config, action) {
     if (
       action.kind === "email" &&
       (!config.emailEnabled ||
-        !process.env.SMTP_USER ||
-        !process.env.SMTP_APP_PASSWORD)
+        !runtimeEnv(config).SMTP_USER ||
+        !runtimeEnv(config).SMTP_APP_PASSWORD)
     )
       return { disabled: true };
     claimed = value(await db.rpc("mb_agent_action_claim", { p_id: action.id }));
@@ -209,8 +209,8 @@ export async function executeAction(db, config, action) {
     }
     // PostgreSQL cannot make a third-party SMTP acceptance atomic with this check.
     if (config.reviewRenewal) value(await db.rpc("mb_agent_review_guard", { p_id: claimed.id }));
-    const address = process.env.SMTP_USER.trim(),
-      port = process.env.SMTP_PORT === "587" ? 587 : 465;
+    const address = runtimeEnv(config).SMTP_USER.trim(),
+      port = runtimeEnv(config).SMTP_PORT === "587" ? 587 : 465;
     const transport = nodemailer.createTransport({
       host: "smtp.gmail.com",
       port,
@@ -218,7 +218,7 @@ export async function executeAction(db, config, action) {
       requireTLS: port === 587,
       auth: {
         user: address,
-        pass: process.env.SMTP_APP_PASSWORD.replace(/\s/g, ""),
+        pass: runtimeEnv(config).SMTP_APP_PASSWORD.replace(/\s/g, ""),
       },
       tls: { minVersion: "TLSv1.2" },
       connectionTimeout: 8000,

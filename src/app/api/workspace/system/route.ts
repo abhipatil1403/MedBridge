@@ -42,8 +42,8 @@ export async function GET() {
       agents: {
         status:
           snapshot.data.lastAgentHeartbeat &&
-          Date.now() - Date.parse(snapshot.data.lastAgentHeartbeat) < 120000
-            ? "worker_online"
+          Date.now() - Date.parse(snapshot.data.lastAgentHeartbeat) < (process.env.AGENTOPS_RUNTIME === "scheduled" ? 40 * 60000 : 120000)
+            ? (process.env.AGENTOPS_RUNTIME === "scheduled" ? "scheduled_worker_recent" : "worker_online")
             : "worker_offline",
         publicDashboard: !!process.env.AGENTOPS_DASHBOARD_URL,
       },

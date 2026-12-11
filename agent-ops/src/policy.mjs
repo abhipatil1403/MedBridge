@@ -184,6 +184,8 @@ export function qualityCheck(kind, p) {
   if (/\b(?:TODO|TBD|INSERT HERE|lorem ipsum)\b|\{\{/.test(body))
     issues.push("Unfinished placeholder");
   if (kind === "content_publish") {
+    if (/Editorial draft — template mode/.test(body))
+      issues.push("Complete and review the editorial template before publication");
     if (
       !Array.isArray(p.citations) ||
       !p.citations.length ||

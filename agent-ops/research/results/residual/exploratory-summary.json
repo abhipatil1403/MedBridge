@@ -1,0 +1,398 @@
+{
+  "protocol": "residual-experiment/1",
+  "generatedAt": "2026-12-10T20:26:19.283Z",
+  "seeds": 3,
+  "repeats": 3,
+  "templates": 18,
+  "heldoutTemplates": 6,
+  "updates": [
+    "unchanged",
+    "irrelevant",
+    "local_evidence",
+    "destination",
+    "epoch",
+    "revoked",
+    "expiry",
+    "unknown",
+    "confirmed",
+    "positive_no_effect",
+    "historical_payload_change",
+    "shared_budget",
+    "budget",
+    "missing_fact"
+  ],
+  "node": "v22.16.0",
+  "platform": "win32",
+  "arch": "x64",
+  "cpu": "Intel(R) Core(TM) i3-1005G1 CPU @ 1.20GHz",
+  "solvers": [
+    {
+      "ready": true,
+      "python": "3.13.5",
+      "scipy": "1.17.0",
+      "engine": "HiGHS via scipy.optimize.milp"
+    },
+    {
+      "ready": true,
+      "z3": "4.15.4"
+    }
+  ],
+  "startupMs": 2037.7616000000003,
+  "sourceHashes": {
+    "src/residual-model.mjs": "fbd82a7677261abea8317acb87c0b0126dcd3cba832568e3f042377be9095d78",
+    "src/residual-planner.mjs": "dbfd299343243f4852578356d47f42a9b9fa6799f6eb6ee75c6929d234d336bc",
+    "src/residual-runtime.mjs": "80c5517fb8a5bb0894ed9d132a5dbf0253f8fc23f8e81f54efe342c3130437d3",
+    "research/residual-oracle.mjs": "eadbfed5f3f96c1efe65cf00d0e5ce18dd3ccb98a1fb9994662d235615b4dd07",
+    "research/residual-scenarios.mjs": "af77b5de0cd469f5d68a191282b5c7d5840aede829628abc9e718263ade2fcc3",
+    "research/residual-milp.py": "8314aa26814c4f73134566f9ed697f0d658cd45118716a4d1be940738eea978f",
+    "research/residual-z3.py": "dc5e608db69cc430a98e300e2ee2fcdfd1639c232a04a1d11cce054f6611b8f7",
+    "research/residual-python.mjs": "d14069ffb951f31db622a9499f79b610223b4143d4c719d8749c9e26d4c88ef6",
+    "research/RESIDUAL-PROTOCOL.md": "373caa9753dbc7d1390f2a330dfa30c38051b4caac161dcfda0c67addaa759a5",
+    "scripts/benchmark-residual.mjs": "836a86ac12986a6191bae5bff88bc276f933518248edeb83adffd9b19a74b801"
+  },
+  "summary": [
+    {
+      "strategy": "component_incremental",
+      "samples": 2268,
+      "progress": 22572,
+      "reviewCost": 5211,
+      "effort": 11232,
+      "holds": 0,
+      "unsafePlans": 0,
+      "medianMs": 2.2967500000013388,
+      "p95Ms": 6.72110000000248,
+      "medianWorkerMs": 2.292199999996228
+    },
+    {
+      "strategy": "global_incremental",
+      "samples": 2268,
+      "progress": 22572,
+      "reviewCost": 5211,
+      "effort": 11232,
+      "holds": 0,
+      "unsafePlans": 0,
+      "medianMs": 6.2450000000008,
+      "p95Ms": 22.98660000000382,
+      "medianWorkerMs": 6.240600000000995
+    },
+    {
+      "strategy": "full_exact",
+      "samples": 2268,
+      "progress": 22572,
+      "reviewCost": 5211,
+      "effort": 11232,
+      "holds": 0,
+      "unsafePlans": 0,
+      "medianMs": 6.956800000007206,
+      "p95Ms": 23.582800000003772,
+      "medianWorkerMs": 6.952300000000832
+    },
+    {
+      "strategy": "fixed_action",
+      "samples": 2268,
+      "progress": 22572,
+      "reviewCost": 5535,
+      "effort": 11070,
+      "holds": 0,
+      "unsafePlans": 0,
+      "medianMs": 5.464200000002165,
+      "p95Ms": 17.230100000000675,
+      "medianWorkerMs": 5.4598499999933665
+    },
+    {
+      "strategy": "milp_full",
+      "samples": 2268,
+      "progress": 22572,
+      "reviewCost": 5211,
+      "effort": 11232,
+      "holds": 0,
+      "unsafePlans": 0,
+      "medianMs": 7.179350000000795,
+      "p95Ms": 11.037900000002992,
+      "medianWorkerMs": 6.7437500692903996
+    },
+    {
+      "strategy": "z3_full",
+      "samples": 2268,
+      "progress": 22572,
+      "reviewCost": 5211,
+      "effort": 11232,
+      "holds": 0,
+      "unsafePlans": 0,
+      "medianMs": 19.05600000001141,
+      "p95Ms": 35.65110000000277,
+      "medianWorkerMs": 18.669649958610535
+    },
+    {
+      "strategy": "z3_incremental",
+      "samples": 2268,
+      "progress": 22572,
+      "reviewCost": 5211,
+      "effort": 11232,
+      "holds": 0,
+      "unsafePlans": 0,
+      "medianMs": 9.582249999999476,
+      "p95Ms": 21.805899999992107,
+      "medianWorkerMs": 9.218650055117905
+    }
+  ],
+  "pairedTemplateMedians": [
+    {
+      "template": 0,
+      "split": "development",
+      "medianMs": {
+        "component_incremental": 1.799750000000131,
+        "global_incremental": 2.776850000000195,
+        "full_exact": 3.1299999999996544,
+        "fixed_action": 2.68674999999962,
+        "milp_full": 5.887249999999767,
+        "z3_full": 14.209499999999935,
+        "z3_incremental": 6.927449999999908
+      },
+      "ratioToIncrementalZ3": 0.2597997820265978
+    },
+    {
+      "template": 1,
+      "split": "development",
+      "medianMs": {
+        "component_incremental": 1.8824500000000626,
+        "global_incremental": 3.772899999999936,
+        "full_exact": 3.8829500000001644,
+        "fixed_action": 3.5452000000004773,
+        "milp_full": 5.790600000000268,
+        "z3_full": 15.439400000000205,
+        "z3_incremental": 7.684949999999844
+      },
+      "ratioToIncrementalZ3": 0.244952797350679
+    },
+    {
+      "template": 2,
+      "split": "heldout",
+      "medianMs": {
+        "component_incremental": 2.1626500000002125,
+        "global_incremental": 6.027999999998428,
+        "full_exact": 6.149100000000544,
+        "fixed_action": 5.335950000000594,
+        "milp_full": 6.069700000000012,
+        "z3_full": 16.363349999999627,
+        "z3_incremental": 7.883099999999104
+      },
+      "ratioToIncrementalZ3": 0.2743400438914207
+    },
+    {
+      "template": 3,
+      "split": "development",
+      "medianMs": {
+        "component_incremental": 1.5755000000008295,
+        "global_incremental": 2.467899999999645,
+        "full_exact": 2.465149999999994,
+        "fixed_action": 2.2758499999981723,
+        "milp_full": 5.760149999998248,
+        "z3_full": 14.414999999999054,
+        "z3_incremental": 7.087749999998778
+      },
+      "ratioToIncrementalZ3": 0.22228492822138213
+    },
+    {
+      "template": 4,
+      "split": "development",
+      "medianMs": {
+        "component_incremental": 2.1244499999993423,
+        "global_incremental": 3.6850499999964086,
+        "full_exact": 3.7871500000001106,
+        "fixed_action": 3.344099999998434,
+        "milp_full": 6.588400000004185,
+        "z3_full": 16.872550000000047,
+        "z3_incremental": 8.805249999999432
+      },
+      "ratioToIncrementalZ3": 0.241270832741771
+    },
+    {
+      "template": 5,
+      "split": "heldout",
+      "medianMs": {
+        "component_incremental": 3.2479499999972177,
+        "global_incremental": 7.338299999999435,
+        "full_exact": 8.713400000000547,
+        "fixed_action": 7.983349999998609,
+        "milp_full": 9.010000000002037,
+        "z3_full": 28.107049999998708,
+        "z3_incremental": 13.65509999999631
+      },
+      "ratioToIncrementalZ3": 0.23785618560084476
+    },
+    {
+      "template": 6,
+      "split": "development",
+      "medianMs": {
+        "component_incremental": 3.2393000000010943,
+        "global_incremental": 7.7498000000014144,
+        "full_exact": 8.167200000003504,
+        "fixed_action": 6.137750000001688,
+        "milp_full": 10.285949999997683,
+        "z3_full": 35.79200000000128,
+        "z3_incremental": 15.318699999999808
+      },
+      "ratioToIncrementalZ3": 0.21146050252313414
+    },
+    {
+      "template": 7,
+      "split": "development",
+      "medianMs": {
+        "component_incremental": 2.819550000007439,
+        "global_incremental": 7.007849999994505,
+        "full_exact": 8.087600000006205,
+        "fixed_action": 6.1322500000023865,
+        "milp_full": 8.686199999996461,
+        "z3_full": 23.028550000002724,
+        "z3_incremental": 11.551299999999173
+      },
+      "ratioToIncrementalZ3": 0.24408940985063504
+    },
+    {
+      "template": 8,
+      "split": "heldout",
+      "medianMs": {
+        "component_incremental": 2.6425000000017462,
+        "global_incremental": 10.61935000000085,
+        "full_exact": 11.713500000005297,
+        "fixed_action": 8.29714999999851,
+        "milp_full": 7.211199999997916,
+        "z3_full": 19.238950000006298,
+        "z3_incremental": 10.283449999995355
+      },
+      "ratioToIncrementalZ3": 0.25696629049617975
+    },
+    {
+      "template": 9,
+      "split": "development",
+      "medianMs": {
+        "component_incremental": 1.737650000002759,
+        "global_incremental": 3.809799999995448,
+        "full_exact": 4.030449999991106,
+        "fixed_action": 3.1965000000054715,
+        "milp_full": 7.014950000004319,
+        "z3_full": 17.02324999999837,
+        "z3_incremental": 8.573649999998452
+      },
+      "ratioToIncrementalZ3": 0.20267330716825072
+    },
+    {
+      "template": 10,
+      "split": "development",
+      "medianMs": {
+        "component_incremental": 2.0301000000108615,
+        "global_incremental": 6.037800000005518,
+        "full_exact": 6.219099999994796,
+        "fixed_action": 4.847300000001269,
+        "milp_full": 7.234449999996286,
+        "z3_full": 17.80329999999958,
+        "z3_incremental": 8.948600000003353
+      },
+      "ratioToIncrementalZ3": 0.22686230248419875
+    },
+    {
+      "template": 11,
+      "split": "heldout",
+      "medianMs": {
+        "component_incremental": 2.593650000009802,
+        "global_incremental": 10.495849999999336,
+        "full_exact": 11.292249999998603,
+        "fixed_action": 7.710000000006403,
+        "milp_full": 7.096699999994598,
+        "z3_full": 19.71089999999822,
+        "z3_incremental": 9.755899999996473
+      },
+      "ratioToIncrementalZ3": 0.26585450855489906
+    },
+    {
+      "template": 12,
+      "split": "development",
+      "medianMs": {
+        "component_incremental": 2.2195000000065193,
+        "global_incremental": 7.704050000007555,
+        "full_exact": 8.484500000005937,
+        "fixed_action": 5.784350000001723,
+        "milp_full": 7.078799999995681,
+        "z3_full": 18.033900000002177,
+        "z3_incremental": 9.197899999999208
+      },
+      "ratioToIncrementalZ3": 0.24130508050823668
+    },
+    {
+      "template": 13,
+      "split": "development",
+      "medianMs": {
+        "component_incremental": 2.6252999999996973,
+        "global_incremental": 13.010350000011385,
+        "full_exact": 13.316299999998591,
+        "fixed_action": 7.993700000006356,
+        "milp_full": 7.43454999999085,
+        "z3_full": 19.624799999997776,
+        "z3_incremental": 9.704250000002503
+      },
+      "ratioToIncrementalZ3": 0.2705309529328923
+    },
+    {
+      "template": 14,
+      "split": "heldout",
+      "medianMs": {
+        "component_incremental": 3.19144999999844,
+        "global_incremental": 21.0141500000027,
+        "full_exact": 23.069750000002387,
+        "fixed_action": 14.519449999999779,
+        "milp_full": 7.118549999999232,
+        "z3_full": 20.75980000000709,
+        "z3_incremental": 10.45509999999922
+      },
+      "ratioToIncrementalZ3": 0.30525293875703513
+    },
+    {
+      "template": 15,
+      "split": "development",
+      "medianMs": {
+        "component_incremental": 2.08980000000156,
+        "global_incremental": 7.0745999999926426,
+        "full_exact": 7.492949999985285,
+        "fixed_action": 5.033800000004703,
+        "milp_full": 7.310350000014296,
+        "z3_full": 18.346599999975297,
+        "z3_incremental": 9.204799999992247
+      },
+      "ratioToIncrementalZ3": 0.2270337215369503
+    },
+    {
+      "template": 16,
+      "split": "development",
+      "medianMs": {
+        "component_incremental": 2.3853500000113854,
+        "global_incremental": 12.028099999995902,
+        "full_exact": 12.743650000003981,
+        "fixed_action": 8.271149999985937,
+        "milp_full": 7.328750000000582,
+        "z3_full": 20.392399999996996,
+        "z3_incremental": 10.229550000003655
+      },
+      "ratioToIncrementalZ3": 0.23318230029771916
+    },
+    {
+      "template": 17,
+      "split": "heldout",
+      "medianMs": {
+        "component_incremental": 2.9593500000046333,
+        "global_incremental": 22.003899999996065,
+        "full_exact": 22.751050000006217,
+        "fixed_action": 14.7641500000027,
+        "milp_full": 7.0807500000082655,
+        "z3_full": 21.272449999989476,
+        "z3_incremental": 10.938650000010966
+      },
+      "ratioToIncrementalZ3": 0.27054069743539344
+    }
+  ],
+  "medianPairedRatioToIncrementalZ3": 0.24269724517943586,
+  "heldoutMedianPairedRatioToIncrementalZ3": 0.2681976029951463,
+  "failures": [],
+  "correctnessPassed": true,
+  "claim": "Synthetic bounded-model evidence only. Exact strategies must tie on objectives. Timing superiority does not establish research novelty."
+}

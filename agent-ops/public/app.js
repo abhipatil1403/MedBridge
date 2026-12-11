@@ -352,13 +352,16 @@ function confirmDecision(title, message, label = "Confirm", danger = true) {
     d.querySelector("[data-confirm-cancel]").focus();
   });
 }
+function workerRecent(w) {
+  const maxAge = w.id === "serverless" ? 40 * 60000 : 120000;
+  return !["stopped", "failed"].includes(w.status) && Date.now() - Date.parse(w.heartbeat_at) < maxAge;
+}
+function workerLabel(d, live) {
+  return d.settings.paused ? "System paused" : live ? (d.readiness.free_mode ? "Scheduled worker healthy" : "Worker connected") : (d.readiness.free_mode ? "Awaiting scheduled run" : "Worker offline");
+}
 function shell() {
   const d = state.overview,
-    live = d.workers.some(
-      (w) =>
-        w.status !== "stopped" &&
-        Date.now() - Date.parse(w.heartbeat_at) < 120000,
-    );
+    live = d.workers.some(workerRecent);
   sidebarScroll = $(".sidebar nav")?.scrollTop ?? sidebarScroll;
   const title = NAV.find((n) => n[0] === state.tab)?.[1] || "Operations";
   const initials = d.actor.name
@@ -367,7 +370,7 @@ function shell() {
     .slice(0, 2)
     .join("");
   $("#app").innerHTML =
-    `<header class="topbar"><div class="header-identity"><button class="mobile-toggle" data-action="menu" aria-label="Open navigation">☰</button><a href="#overview" aria-label="MedBridge operations overview">${brand}</a><span class="title">${esc(title)}</span></div><div class="top-actions"><span class="live"><i class="dot ${live && !d.settings.paused ? "" : "off"}"></i>${d.settings.paused ? "System paused" : live ? "Worker connected" : "Worker offline"}</span><button class="header-reviews" data-action="nav-reviews" aria-label="Open review inbox">${icon("check")}<span>${d.counts.review || 0}</span></button><details class="account-menu"><summary class="avatar" aria-label="Account menu">${esc(initials)}</summary><div><strong>${esc(d.actor.name)}</strong><span>Administrator · Agent operations</span><a href="${esc(d.readiness.portal + "/admin")}" target="_blank" rel="noopener">Open main portal ${icon("arrow")}</a>${button("Sign out", "logout")}</div></details></div></header><div class="menu-backdrop" data-action="menu"></div><aside class="sidebar"><div class="sidebar-heading"><span>Your workspace</span><button data-action="collapse-sidebar" aria-label="Collapse sidebar" aria-expanded="true">${icon("collapse")}</button></div><nav aria-label="Agent operations">${NAV.map(([id, label, i]) => `<button class="nav-item ${state.tab === id ? "active" : ""}" data-nav="${id}" title="${esc(label)}" ${state.tab === id ? 'aria-current="page"' : ""}>${icon(i)}<span>${label}</span>${id === "actions" && d.counts.review ? `<span class="count">${d.counts.review}</span>` : ""}</button>`).join("")}</nav><footer class="sidebar-foot"><a href="${esc(d.readiness.portal + "/admin")}" target="_blank" rel="noopener" title="Back to portal">${icon("arrow")}<span>Back to portal</span></a></footer></aside><div class="workspace"><main id="main" class="content" tabindex="-1"></main></div>`;
+    `<header class="topbar"><div class="header-identity"><button class="mobile-toggle" data-action="menu" aria-label="Open navigation">☰</button><a href="#overview" aria-label="MedBridge operations overview">${brand}</a><span class="title">${esc(title)}</span></div><div class="top-actions"><span class="live"><i class="dot ${live && !d.settings.paused ? "" : "off"}"></i>${workerLabel(d, live)}</span><button class="header-reviews" data-action="nav-reviews" aria-label="Open review inbox">${icon("check")}<span>${d.counts.review || 0}</span></button><details class="account-menu"><summary class="avatar" aria-label="Account menu">${esc(initials)}</summary><div><strong>${esc(d.actor.name)}</strong><span>Administrator · Agent operations</span><a href="${esc(d.readiness.portal + "/admin")}" target="_blank" rel="noopener">Open main portal ${icon("arrow")}</a>${button("Sign out", "logout")}</div></details></div></header><div class="menu-backdrop" data-action="menu"></div><aside class="sidebar"><div class="sidebar-heading"><span>Your workspace</span><button data-action="collapse-sidebar" aria-label="Collapse sidebar" aria-expanded="true">${icon("collapse")}</button></div><nav aria-label="Agent operations">${NAV.map(([id, label, i]) => `<button class="nav-item ${state.tab === id ? "active" : ""}" data-nav="${id}" title="${esc(label)}" ${state.tab === id ? 'aria-current="page"' : ""}>${icon(i)}<span>${label}</span>${id === "actions" && d.counts.review ? `<span class="count">${d.counts.review}</span>` : ""}</button>`).join("")}</nav><footer class="sidebar-foot"><a href="${esc(d.readiness.portal + "/admin")}" target="_blank" rel="noopener" title="Back to portal">${icon("arrow")}<span>Back to portal</span></a></footer></aside><div class="workspace"><main id="main" class="content" tabindex="-1"></main></div>`;
   $(".sidebar nav").scrollTop = sidebarScroll;
   setSidebarCollapsed(
     localStorage.getItem("medbridge-agent-sidebar") === "collapsed",
@@ -411,10 +414,10 @@ function overview() {
             .join("")}</ul>`
         : empty(
             "Ready for the first run",
-            "Start the Docker worker. Scheduled jobs and manual runs will appear here with real step history.",
+            "Start the worker or enable the Supabase schedule. Scheduled jobs and manual runs appear here with real step history.",
           )
     }</section><div><section class="insight-card"><p class="eyebrow">Your next step</p><h2>${c.review ? "Put your judgement where it matters." : "A team that shows its work."}</h2><p>${c.review ? "Review the action inbox. Check the recipient, content and evidence, then approve or reject each proposed action." : "Agents monitor and prepare work. Messages and publications wait for a named administrator’s approval."}</p></section><section class="panel"><div class="panel-header"><h2>Connections & limits</h2></div><div class="panel-body"><div class="readiness">${[
-      ["Drafting model", d.readiness.model],
+      [d.readiness.drafting_mode === "template" ? "No-API draft templates" : "Drafting model", d.readiness.drafting_mode === "template" || d.readiness.model],
       ["Email delivery", d.readiness.email],
       ["Gateway reconciliation", d.readiness.gateway],
       ["Review renewal guard", d.readiness.review_renewal?.available],
@@ -432,7 +435,7 @@ function agents() {
   const d = state.overview;
   return (
     pageHeader() +
-    `<div class="agent-grid">${d.agents.map((a) => `<article class="agent-card" data-agent="${esc(a.id)}"><div class="agent-top"><span class="agent-icon">${icon(a.id === "finance" ? "finance" : a.id === "research" ? "source" : a.id === "content" ? "pen" : "agent")}</span>${badge(a.enabled ? "accepted" : "paused", a.enabled ? "Enabled" : "Paused")}</div><div><h2>${esc(a.name)}</h2><p class="top-gap">${esc(a.purpose)}</p></div><div class="metric-line"><span>Every ${Math.round(a.interval_seconds / 60)} minutes</span><span>Priority ${a.priority}</span></div><footer>${button("Configure", "configure-agent", a.id, "text-button")}${button("Run now →", "run-agent", a.id)}</footer></article>`).join("")}</div><div class="note">Pausing an agent stops new claims for that agent. A run already executing can finish. The global pause also stops claims and approved action dispatch. Work history and review decisions remain available.</div>`
+    `<div class="agent-grid">${d.agents.map((a) => `<article class="agent-card" data-agent="${esc(a.id)}"><div class="agent-top"><span class="agent-icon">${icon(a.id === "finance" ? "finance" : a.id === "research" ? "source" : a.id === "content" ? "pen" : "agent")}</span>${badge(a.enabled ? "accepted" : "paused", a.enabled ? "Enabled" : "Paused")}</div><div><h2>${esc(a.name)}</h2><p class="top-gap">${esc(a.purpose)}</p></div><div class="metric-line"><span>Every ${Math.round((d.readiness.free_mode ? Math.max(21600, a.interval_seconds) : a.interval_seconds) / 60)} minutes</span><span>Priority ${a.priority}</span></div><footer>${button("Configure", "configure-agent", a.id, "text-button")}${button(d.readiness.free_mode ? "Queue run →" : "Run now →", "run-agent", a.id)}</footer></article>`).join("")}</div><div class="note">Pausing an agent stops new claims for that agent. A run already executing can finish. The global pause also stops claims and approved action dispatch. Work history and review decisions remain available.</div>`
   );
 }
 function controls(type, extra = "") {
@@ -626,7 +629,7 @@ function collection() {
 }
 function settings() {
   const d = state.overview;
-  return `<div class="settings-grid"><section class="panel"><div class="panel-header"><h2>System controls</h2></div><div class="panel-body"><form id="settings-form" class="form-grid"><label class="field wide checkbox-field"><input type="checkbox" name="paused" ${d.settings.paused ? "checked" : ""}><span>Pause all new runs and approved action dispatch</span></label><label class="field">Daily reserved model tokens<input type="number" min="0" max="1000000" name="model_tokens_per_day" value="${d.settings.model_tokens_per_day}" required></label><label class="field">Daily email cap<input type="number" min="0" max="200" name="emails_per_day" value="${d.settings.emails_per_day}" required></label><div class="wide"><button class="primary">Save controls</button></div></form><p class="muted text-xs top-gap">Budgets are global, transactional and reset by UTC day. The worker must also have email sending explicitly enabled. Each message still requires review.</p></div></section><section class="panel"><div class="panel-header"><h2>Worker health</h2></div><div class="panel-body">${d.workers.length ? d.workers.map((w) => `<div class="detail-section"><h3>${badge(w.status === "stopped" || Date.now() - Date.parse(w.heartbeat_at) > 120000 ? "paused" : "accepted", w.status)}</h3><p class="muted text-xs wrap">${esc(w.id)}</p><span class="text-xs">Heartbeat ${age(w.heartbeat_at)}</span></div>`).join("") : empty("No worker has connected", "Start the worker container to process scheduled jobs. The dashboard itself does not run background work.")}</div></section></div><div class="panel-header top-gap"><h2>Administrator audit history</h2></div>${recordView()}`;
+  return `<div class="settings-grid"><section class="panel"><div class="panel-header"><h2>System controls</h2></div><div class="panel-body"><form id="settings-form" class="form-grid"><label class="field wide checkbox-field"><input type="checkbox" name="paused" ${d.settings.paused ? "checked" : ""}><span>Pause all new runs and approved action dispatch</span></label><label class="field">Daily reserved model tokens<input type="number" min="0" max="1000000" name="model_tokens_per_day" value="${d.settings.model_tokens_per_day}" required></label><label class="field">Daily email cap<input type="number" min="0" max="200" name="emails_per_day" value="${d.settings.emails_per_day}" required></label><div class="wide"><button class="primary">Save controls</button></div></form><p class="muted text-xs top-gap">Budgets are global, transactional and reset by UTC day. The worker must also have email sending explicitly enabled. Each message still requires review.</p></div></section><section class="panel"><div class="panel-header"><h2>Worker health</h2></div><div class="panel-body">${d.workers.length ? d.workers.map((w) => `<div class="detail-section"><h3>${badge(!workerRecent(w) ? "paused" : "accepted", w.status)}</h3><p class="muted text-xs wrap">${esc(w.id)}</p><span class="text-xs">Heartbeat ${age(w.heartbeat_at)}</span></div>`).join("") : empty("No worker has connected", "Enable the Supabase schedule or start the worker container. Opening the dashboard does not start background work.")}</div></section></div><div class="panel-header top-gap"><h2>Administrator audit history</h2></div>${recordView()}`;
 }
 function render() {
   if (!state.overview || !$("#main")) return;
@@ -956,7 +959,7 @@ async function handle(action, id) {
         "interval",
         "Run every (minutes)",
         "number",
-        Math.round(a.interval_seconds / 60),
+        Math.round((d.readiness.free_mode ? Math.max(21600, a.interval_seconds) : a.interval_seconds) / 60),
         'min="5" max="10080" required',
       ) +
         field(
@@ -987,7 +990,7 @@ async function handle(action, id) {
   }
   if (action === "run-agent") {
     await api("/api/run", { agent_id: id });
-    toast("Run queued for the worker");
+    toast(state.overview.readiness.free_mode ? "Run queued for the next scheduled slice (up to 30 minutes)" : "Run queued for the worker");
     await refresh();
     return;
   }
@@ -1638,16 +1641,12 @@ setInterval(async () => {
     state.overview = await api("/api/overview");
     if (["overview", "agents"].includes(state.tab)) render();
     else if (!$("#settings-form")) await loadRecords();
-    const live = state.overview.workers.some(
-      (w) =>
-        w.status !== "stopped" &&
-        Date.now() - Date.parse(w.heartbeat_at) < 120000,
-    );
+    const live = state.overview.workers.some(workerRecent);
     const label = $(".live");
     if (label)
-      label.innerHTML = `<i class="dot ${live && !state.overview.settings.paused ? "" : "off"}"></i>${state.overview.settings.paused ? "System paused" : live ? "Worker connected" : "Worker offline"}`;
+      label.innerHTML = `<i class="dot ${live && !state.overview.settings.paused ? "" : "off"}"></i>${workerLabel(state.overview, live)}`;
   } catch {
   } finally {
     polling = false;
   }
-}, 15000);
+}, 60000);

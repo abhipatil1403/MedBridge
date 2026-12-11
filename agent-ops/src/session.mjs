@@ -4,7 +4,7 @@ import {
   createHash,
   randomBytes,
 } from "node:crypto";
-import { authClient, value } from "./config.mjs";
+import { authClient, value, runtimeEnv } from "./config.mjs";
 const COOKIE = "medbridge_agent_session";
 const key = (secret) => createHash("sha256").update(secret).digest();
 export function sealSession(data, secret) {
@@ -91,7 +91,7 @@ export async function authenticate(req, config, db) {
   ).aal;
   if (
     assurance !== "aal2" &&
-    (process.env.AGENTOPS_REQUIRE_MFA === "true" ||
+    (runtimeEnv(config).AGENTOPS_REQUIRE_MFA === "true" ||
       user.factors?.some((f) => f.status === "verified"))
   )
     throw Object.assign(
