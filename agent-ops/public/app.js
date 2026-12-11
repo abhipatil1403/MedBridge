@@ -952,7 +952,8 @@ async function handle(action, id) {
     return;
   }
   if (action === "configure-agent") {
-    const a = state.overview.agents.find((r) => r.id === id);
+    const d = state.overview,
+      a = d.agents.find((r) => r.id === id);
     form(
       a.name,
       field(

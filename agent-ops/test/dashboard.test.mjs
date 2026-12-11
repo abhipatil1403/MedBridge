@@ -51,6 +51,7 @@ async function dashboard(options = {}) {
     recent_runs: [],
     usage: [],
     readiness: {
+      free_mode: options.freeMode === true,
       model: false,
       email: false,
       gateway: false,
@@ -129,6 +130,30 @@ test("dashboard uses the independent operations shell and exposes its agent and 
   assert.match(w.document.body.textContent, /Worker offline/);
   dom.window.close();
 });
+
+for (const freeMode of [false, true]) {
+  test(`agent Configure opens and saves in ${freeMode ? "free scheduled" : "continuous"} mode`, async () => {
+    const { dom, w, calls } = await dashboard({ freeMode });
+    try {
+      w.document.querySelector('[data-nav="agents"]').click();
+      await settle();
+      w.document.querySelector('[data-action="configure-agent"]').click();
+      await settle();
+      assert.equal(w.document.querySelector("#dialog").open, true);
+      assert.equal(w.document.querySelector("#dialog-title").textContent, "Finance watch");
+      const form = w.document.querySelector("#modal-form");
+      assert.equal(Number(form.elements.interval.value), freeMode ? 360 : 15);
+      form.elements.priority.value = "80";
+      form.elements.enabled.value = "false";
+      form.dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
+      await settle();
+      assert.deepEqual(calls.find(c => c.url === "/api/agents")?.body, {
+        id: "finance", enabled: false, interval_seconds: freeMode ? 21600 : 900, priority: 80,
+      });
+      assert.equal(w.document.querySelector("#dialog").open, false);
+    } finally { dom.window.close(); }
+  });
+}
 test("review renders untrusted draft text safely, resolves the actual recipient and submits the reviewed revision", async () => {
   const { dom, w, calls } = await dashboard();
   w.document.querySelector('[data-nav="actions"]').click();
