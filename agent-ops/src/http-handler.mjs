@@ -1,4 +1,5 @@
 import { reviewContext } from "./review.mjs";
+import { runOutcome } from "./run-outcome.mjs";
 import { z } from "zod";
 import {
   runtimeEnv,
@@ -293,7 +294,10 @@ return async (req, res) => {
                 .order("created_at")
                 .limit(500),
             );
-          send(res, 200, { job, events });
+          const outputs = value(await db.from("agent_ops_actions").select("id,title,kind,status,created_at").eq("job_id", id).order("created_at").limit(50));
+          const candidates=value(await db.from('agent_ops_provider_candidates').select('id,status,record').eq('job_id',id).limit(50));
+          const results=value(await db.from('agent_ops_run_outputs').select('*').eq('job_id',id).limit(100));
+          send(res, 200, { job, events, outcome: runOutcome(job), outputs, candidates, results });
           return;
         }
         if (p === "/api/users") {

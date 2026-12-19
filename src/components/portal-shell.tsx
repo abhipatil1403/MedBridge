@@ -629,7 +629,7 @@ export function PortalShell({
               <TranslatedText text={parent.label} />
             </Link>
           )}
-          {!hideHeading && (caseNumber || subtitle || stage || actions) && (
+          {!hideHeading && (caseNumber || (subtitle && role !== "admin") || stage || actions) && (
             <div className="workspace-page-context">
               {caseNumber && !parent && (
                 <Link href={config.home} className="workspace-back">
@@ -642,7 +642,7 @@ export function PortalShell({
                   {caseNumber && (
                     <p className="workspace-case-reference">{caseNumber}</p>
                   )}
-                  {subtitle && (
+                  {subtitle && role !== "admin" && (
                     <p className="workspace-subtitle">
                       <TranslatedText text={subtitle || ""} />{" "}
                     </p>

@@ -110,6 +110,7 @@ export function Footer() {
             <Link href="/medical-disclaimer">
               <TranslatedText text={"Medical disclaimer"} />
             </Link>
+            <Link href="/provider-data">Provider sources · © OpenStreetMap contributors</Link>
           </div>
         </div>
       </div>

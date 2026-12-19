@@ -89,6 +89,7 @@ export class RunContext {
         });
       if (r.error && r.error.code !== "23505") value(r);
     }
+    value(await this.db.from('agent_ops_run_outputs').upsert({job_id:this.job.id,kind:'finding',ref:fingerprint,title,detail},{onConflict:'job_id,kind,ref'}));
     if (this.config.freeMode) this.checkpoint.__findings = { ...completed, [key]: true };
   }
   async propose({ key, kind, title, payload, priority = 50, quality }) {

@@ -32,7 +32,7 @@ export async function research(ctx) {
       await ctx.saveCheckpoint();
     }
     let collected = 0,
-      failed = 0;
+      failed = 0, candidates = 0;
     for (const source of sources) {
       ctx.checkBudget?.();
       try {
@@ -47,6 +47,7 @@ export async function research(ctx) {
         });
         if (result.failed) throw Object.assign(Error("Source collection needs attention"), { code: result.code });
         collected += result.collected || 0;
+        candidates += result.provider_candidates || 0;
         await ctx.event("source", "Source checked", {
           source_id: source.id,
           ...result,
@@ -70,6 +71,7 @@ export async function research(ctx) {
       sources: sources.length,
       new_or_changed_evidence: collected,
       source_failures: failed,
+      provider_candidates: candidates,
     };
   });
 }

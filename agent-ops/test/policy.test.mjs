@@ -24,7 +24,7 @@ test("session cookies are authenticated ciphertext, expire and reject tampering"
   assert.ok(!token.includes("private"));
   assert.deepEqual(openSession(token, secret), data);
   assert.equal(
-    openSession(token.slice(0, 12) + "A" + token.slice(13), secret),
+    openSession(token.slice(0, 12) + (token[12] === "A" ? "B" : "A") + token.slice(13), secret),
     null,
   );
   assert.equal(openSession(token, "wrong-secret".repeat(4)), null);

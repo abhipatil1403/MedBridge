@@ -13,6 +13,7 @@ import {
   plainError,
 } from "./policy.mjs";
 import { DEFAULT_SOURCES } from "./sources.mjs";
+import { discoverySources } from './provider-discovery.mjs';
 import { currentActionContext } from "./actions.mjs";
 import { reviewConflict, reviewHealth } from "./review-adapter.mjs";
 import { predicateKeys } from "./review-renewal.mjs";
@@ -32,6 +33,7 @@ const TABLES = {
   ledger: "agent_ops_ledger",
   publications: "agent_ops_publications",
   audit: "agent_ops_audit",
+  providers: "agent_ops_provider_candidates",
 };
 const orderFor = {
   agents: "priority",
@@ -46,6 +48,7 @@ const orderFor = {
   ledger: "due_at",
   publications: "published_at",
   audit: "created_at",
+  providers: "created_at",
 };
 const selectFor = {
   contacts:
@@ -83,6 +86,7 @@ export async function records(db, url) {
       "briefs",
       "ledger",
       "campaigns",
+      "providers",
     ].includes(type)
   )
     q = q.eq(
@@ -98,7 +102,8 @@ export async function records(db, url) {
     q = q.eq("agent_id", agent);
   const result = await q.range(page * 50, page * 50 + 49);
   value(result);
-  return { records: result.data, count: result.count, page, page_size: 50 };
+  return { records: result.data, count: result.count, page, page_size: 50,
+    ...(type === 'providers' ? {coverage:value(await db.rpc('mb_agent_provider_coverage'))}: {}) };
 }
 export async function overview(db, config, actor) {
   const results = await Promise.all([
@@ -180,6 +185,22 @@ export async function overview(db, config, actor) {
   };
 }
 export async function mutate(db, config, actor, path, b) {
+  if(path === '/api/providers/sources') {
+    if(b.reviewed!==true)throw Error('Review the OpenStreetMap licence and sampling limits first');
+    let added=0;
+    for(const source of discoverySources()){
+      sourcePolicy(source,config.allowedHosts);
+      if(value(await db.from('agent_ops_sources').select('id').eq('url',source.url).maybeSingle()))continue;
+      value(await db.from('agent_ops_sources').insert(source));added++;
+    }
+    await audit(db,actor,'provider_sources_registered','sources',{added});return {added};
+  }
+  if(path === '/api/providers/review') {
+    const review=z.object({name:z.string().trim().max(200),city:z.string().trim().max(100),kind:z.enum(['hospital','doctor']),official_url:z.string().max(1500),note:z.string().trim().min(10).max(2000),registration_reference:z.string().max(1500).optional(),specialty:z.string().max(150).optional(),qualifications:z.string().max(500).optional(),target_id:uuid.optional()}).parse(b.review);
+    if(b.decision!=='reject' && new URL(z.url().parse(review.official_url)).protocol!=='https:')throw Error('Official reference requires HTTPS');
+    const claims=z.array(z.object({name:z.string().trim().min(2).max(150),url:z.url().max(1500).refine(u=>new URL(u).protocol==='https:','HTTPS service reference required')})).max(40).parse(b.services || []);
+    return {target_id:value(await db.rpc('mb_agent_provider_decide',{p_actor:actor.id,p_id:uuid.parse(b.id),p_revision:z.number().int().positive().parse(b.revision),p_decision:z.enum(['publish','reject','duplicate']).parse(b.decision),p_review:{...review,service_claims:claims}}))};
+  }
   if (path === "/api/residual-plan") {
     if (config.freeMode) throw Error("Research solver runs are disabled on free hosting. Use the local research CLI; operational review and approvals remain available.");
     const { w } = parseResidual(b.workflow);

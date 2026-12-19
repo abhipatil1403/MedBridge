@@ -1,5 +1,7 @@
 # MedBridge Agent Operations
 
+Provider discovery and review-to-catalogue publication are documented in [PROVIDER-DATA-COVERAGE.md](../docs/PROVIDER-DATA-COVERAGE.md). Apply `202612190001_provider_pipeline.sql` before deploying this version: it adds provider sources, private candidate/run-output queues, reviewed catalogue insertion and public provenance. Register discovery sources explicitly in **Provider review**; no hospital/doctor records are silently seeded. New run details link findings, evidence and prepared drafts; older runs may have no linked output snapshots.
+
 For the card-free academic/demo deployment, follow **[FREE-HOSTING.md](FREE-HOSTING.md)**. It deploys the dashboard and bounded Node worker on Vercel with Supabase Cron, enforces shared runtime budgets and uses labelled no-API draft templates. This is the preferred free path; Oracle/Docker hosting is optional. Free-mode email delivery, paid model calls, gateway API reads and the research solver endpoint are disabled. Human review and portal effect guards remain enabled.
 
 An explicit `AGENTOPS_FREE_GROQ=true` opt-in can restore AI drafting using your verified Groq Free organisation, with hard request/input/output/token caps and no paid fallback; see the optional step in the guide. The default ignores model keys and uses templates.

@@ -63,12 +63,14 @@ const NAV = [
   ["enquiries", "Care enquiries", "chat"],
   ["partners", "Partner success", "partner"],
   ["sources", "Source registry", "source"],
+  ["providers", "Provider review", "source"],
   ["evidence", "Evidence library", "file"],
   ["outreach", "Outreach desk", "send"],
   ["content", "Content studio", "pen"],
   ["settings", "Settings & audit", "settings"],
 ];
 const headings = {
+  providers: ["Review discovered providers", "Verify the official source, identity and branch before publishing. Discovery samples do not establish full city or disease coverage."],
   overview: [
     "Your operations, connected.",
     "A live view of the work your agents are doing, what needs a person, and what happens next.",
@@ -440,6 +442,7 @@ function agents() {
 }
 function controls(type, extra = "") {
   const statuses = {
+    providers: ["pending", "published", "rejected", "duplicate"],
     jobs: ["queued", "running", "succeeded", "failed", "cancelled"],
     actions: [
       "proposed",
@@ -489,7 +492,9 @@ function recordView() {
     tab = state.tab;
   let type = collection();
   let content = "";
-  if (tab === "jobs")
+  if (tab === "providers")
+    content = table(["Provider", "City", "State", "Actions"],d.map(r=>`<tr><td>${esc(r.record.name)}<div class="sub">${esc(r.record.kind)} · ${esc(r.record.attribution)}</div></td><td>${esc(r.record.discovery_city)}</td><td>${badge(r.status)}</td><td>${button("Review candidate","provider-review",r.id)}</td></tr>`),"No candidates yet","Register map discovery, then queue Source research. Source registry displays fetch failures.");
+  else if (tab === "jobs")
     content = table(
       ["Agent / run", "State", "Attempt", "Started", "Actions"],
       d.map(
@@ -610,7 +615,7 @@ function recordView() {
             ? `<select id="content-view" aria-label="Content view"><option value="briefs">Briefs</option><option value="publications" ${state.contentTab === "publications" ? "selected" : ""}>Publications</option></select>`
             : "",
     ) +
-    content +
+    (tab === "providers" ? `<section class="note"><h3>Coverage of discovered samples</h3><p>Missing cities have no collected sample. Counts are not a complete registry or disease coverage claim.</p>${(state.data?.coverage || []).map(c=>`<p>${esc(c.city)}: ${c.discovered} discovered · ${c.pending} pending · ${c.published} published · ${c.duplicates} duplicates · ${c.rejected} rejected</p>`).join("")}</section>` : "") + content +
     paginate()
   );
 }
@@ -638,7 +643,9 @@ function render() {
   else if (state.tab === "agents") markup = agents();
   else {
     let actions =
-      state.tab === "sources"
+      state.tab === "providers"
+        ? button("Register map discovery", "provider-sources", "", "primary")
+        : state.tab === "sources"
         ? button("Official API sources", "default-sources") +
           button("+ Add source", "new-source", "", "primary")
         : state.tab === "finance"
@@ -761,7 +768,8 @@ async function nav(tab) {
   window.scrollTo({ top: 0, behavior: "instant" });
   if (state.loading) await loadRecords();
 }
-const current = (id) => (state.data?.records || []).find((r) => r.id === id);
+let runOutputs = [];
+const current = (id) => [...(state.data?.records || []), ...runOutputs].find((r) => r.id === id);
 function dialog(title, html, footer = "") {
   const d = $("#dialog");
   d.innerHTML = `<div class="dialog-head"><h2 id="dialog-title">${esc(title)}</h2><button data-action="close" aria-label="Close dialog">×</button></div><div class="dialog-body">${html}</div>${footer ? `<div class="dialog-foot">${footer}</div>` : ""}`;
@@ -911,6 +919,26 @@ async function detail(action, id) {
     );
 }
 async function handle(action, id) {
+  if(action === "provider-sources") {
+    if(!await confirmDecision("Register map discovery?", "Register 12 city samples from OpenStreetMap. Results require review and ODbL attribution; they do not establish full coverage.", "Register"))return;
+    await api('/api/providers/sources',{reviewed:true});await refresh();toast("Sources registered. Queue Source research.");return;
+  }
+  if(action === "provider-review") {
+    const r=current(id);if(!r)return;const p=r.record;
+    if(r.status!=="pending"){dialog("Provider review",dataRows({state:r.status,note:r.review_note,source:p.source_url,target:r.target_id}));return;}
+    form("Review provider",`<p class="field wide">${esc(p.attribution)} · ${esc(p.license)}. <a href="${esc(p.source_url)}" target="_blank" rel="noopener">Inspect source</a>. Verify the official identity and branch. Map practices cannot become individual doctors.</p>`+
+      field("name","Provider name","text",p.name,"required")+field("city","Verified city","text",p.reported_city || p.discovery_city,"required")+
+      select("kind","Catalogue type",[["hospital","Hospital"],["doctor","Individual doctor"]],p.kind==='doctor'?'doctor':'hospital')+
+      field("official_url","Official profile URL (required to publish)","url",p.website || "","")+
+      field("specialty","Doctor specialty","text","")+field("registration_reference","Doctor registration reference","text","")+
+      field("qualifications","Verified qualifications","text","")+field("services","Verified services or diseases: one name | HTTPS source per line","textarea","")+field("target_id","Existing UUID (duplicate only)","text","")+
+      select("decision","Decision",[["publish","Publish new listing"],["duplicate","Link duplicate"],["reject","Reject"]])+field("note","Evidence and branch review","textarea","",'required minlength="10"'),async fd=>{
+        const b=Object.fromEntries(fd),decision=b.decision;delete b.decision;if(!b.target_id)delete b.target_id;
+        const services=String(b.services || '').split('\n').filter(l=>l.trim()).map(l=>{const [name,...parts]=l.split('|');return {name:name.trim(),url:parts.join('|').trim()};});delete b.services;
+        if(decision!=="reject" && !await confirmDecision("Confirm catalogue publication?","This saves your review and adds or links a public listing. Check its identity and branch.","Confirm"))throw Error("Publication cancelled");
+        await api('/api/providers/review',{id:r.id,revision:r.revision,decision,review:b,services});
+      },"Save review");return;
+  }
   if (action === "close") {
     $("#dialog").close();
     return;
@@ -997,9 +1025,10 @@ async function handle(action, id) {
   }
   if (action === "job") {
     const d = await api("/api/job?id=" + encodeURIComponent(id));
+    runOutputs = d.outputs || [];
     dialog(
       "Run · " + d.job.agent_id,
-      `${dataRows({ state: d.job.status, attempt: d.job.attempts, created: date(d.job.created_at), error: d.job.error_code || "None" })}<h3>Execution history</h3><ol class="timeline top-gap">${d.events.map((e) => `<li><small>${date(e.created_at)} · ${esc(e.step)}</small><p>${esc(e.message)}</p>${Object.keys(e.metrics || {}).length ? json(e.metrics) : ""}</li>`).join("")}</ol><h3>Persisted checkpoint</h3>${json(d.job.checkpoint)}<h3>Outcome</h3>${json(d.job.summary)}`,
+      `${dataRows({ state: d.job.status, started: date(d.job.started_at || d.job.created_at), issue: d.job.error_code || "None" })}<section class="detail-section"><h3>What this run produced</h3><p class="prose">${esc(d.outcome?.message || "Open the agent workspace to review its results.")}</p>${d.outcome?.metrics?.length ? dataRows(Object.fromEntries(d.outcome.metrics)) : ""}${d.outcome?.destination ? `<button data-nav="${esc(d.outcome.destination[0])}" data-action="close">${esc(d.outcome.destination[1])}</button>` : ""}</section><section class="detail-section"><h3>Prepared drafts</h3>${d.outputs?.length ? d.outputs.map(o => `<p>${button(o.title, "action-detail", o.id, "text-button")} ${badge(o.status)}</p>`).join("") : '<p>No new drafts were created by this run.</p>'}</section><section class="detail-section"><h3>Findings and collected evidence</h3>${(d.results || []).map(r=>`<article><h4>${esc(r.title)}</h4><p>${esc(r.detail)}</p>${r.source_url ? `<a href="${esc(r.source_url)}" target="_blank" rel="noopener">Read source</a>` : ""}</article>`).join("") || "<p>No linked findings or evidence for this run. Older runs predate output linking.</p>"}</section><section class="detail-section"><h3>Provider discoveries</h3>${(d.candidates || []).map(r=>`<p>${esc(r.record.name)} · ${esc(r.record.discovery_city)} · ${esc(r.status)}</p>`).join("") || "<p>No new provider candidates linked to this run.</p>"}</section><details class="detail-section"><summary>Technical diagnostics</summary><ol class="timeline top-gap">${d.events.map(e => `<li><small>${date(e.created_at)}</small><p>${esc(e.message)}</p></li>`).join("")}</ol><h3>Saved progress</h3>${json(d.job.checkpoint)}</details>`,
     );
     return;
   }
@@ -1263,7 +1292,9 @@ async function handle(action, id) {
           "europe_pmc",
           "world_bank",
           "clinical_trials",
+          "official_providers",
         ]) +
+        field("city", "City (provider sources)", "text", "") +
         field("url", "Source URL", "url", "", "required") +
         field(
           "permission_url",
@@ -1308,7 +1339,7 @@ async function handle(action, id) {
           interval_seconds: Number(b.interval_seconds),
           requests_per_day: Number(b.requests_per_day),
           terms_reviewed_at: new Date().toISOString(),
-          config: { selector: b.selector, max_items: 10 },
+          config: { selector: b.selector, max_items: 10, ...(b.city ? {city:b.city}: {}) },
         });
       },
     );
@@ -1604,6 +1635,7 @@ async function handle(action, id) {
 document.addEventListener("click", async (e) => {
   const n = e.target.closest("[data-nav]");
   if (n) {
+    if ($("#dialog").open) $("#dialog").close();
     await nav(n.dataset.nav);
     return;
   }

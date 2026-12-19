@@ -1,0 +1,2 @@
+create table hospitals(id uuid primary key,name text,city text,country text,slug text unique,source_url text,source_tier text,retrieved_at timestamptz,verification text,compliance text,is_claimed boolean,is_sponsored boolean,has_intl_patient_dept boolean);
+create table doctors(id uuid primary key,full_name text,city text,country text,slug text unique,specialty text,qualifications text,source_url text,source_tier text,retrieved_at timestamptz,verification text,compliance text,is_claimed boolean,is_sponsored boolean);

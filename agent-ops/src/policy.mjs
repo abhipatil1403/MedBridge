@@ -62,7 +62,7 @@ export const ledgerSchema = z.object({
 });
 export const sourceSchema = z.object({
   name: text(3, 160),
-  kind: z.enum(["europe_pmc", "world_bank", "clinical_trials", "html"]),
+  kind: z.enum(["europe_pmc", "world_bank", "clinical_trials", "html", "osm_providers", "official_providers"]),
   url: z.url().max(1500),
   permission_url: z.url().max(1500),
   permission_note: text(20, 1000),
@@ -74,6 +74,7 @@ export const sourceSchema = z.object({
     .object({
       selector: z.string().max(120).optional(),
       max_items: z.number().int().min(1).max(40).optional(),
+      city: z.string().trim().min(2).max(100).optional(),
     })
     .default({}),
 });
@@ -97,7 +98,7 @@ export function sourcePolicy(source, hosts, now = Date.now()) {
     throw Object.assign(Error("Source terms review expired or invalid"), {
       code: "TERMS_REVIEW",
     });
-  if (s.kind === "html" && s.requests_per_day < 2)
+  if (["html","official_providers"].includes(s.kind) && s.requests_per_day < 2)
     throw Error(
       "HTML collection needs a cap of at least two requests, including robots.txt",
     );
@@ -107,6 +108,8 @@ export function sourcePolicy(source, hosts, now = Date.now()) {
     clinical_trials: ["clinicaltrials.gov", "/api/v2/studies"],
   };
   const spec = kinds[s.kind];
+  if (['osm_providers','official_providers'].includes(s.kind) && !s.config.city) throw Error('Provider source requires a city');
+  if (s.kind === 'osm_providers' && (url.hostname !== 'overpass-api.de' || url.pathname !== '/api/interpreter')) throw Error('Map discovery requires the approved Overpass endpoint');
   if (spec && (url.hostname !== spec[0] || !url.pathname.startsWith(spec[1])))
     throw Error("Source adapter does not match its official API");
   if (

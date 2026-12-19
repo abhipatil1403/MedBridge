@@ -32,7 +32,7 @@ export function configuration(env = process.env) {
     host: env.HOST || "127.0.0.1",
     allowedHosts: (
       env.AGENTOPS_ALLOWED_SOURCE_HOSTS ||
-      "www.ebi.ac.uk,api.worldbank.org,clinicaltrials.gov"
+      "www.ebi.ac.uk,api.worldbank.org,clinicaltrials.gov,overpass-api.de"
     )
       .split(",")
       .map((s) => s.trim().toLowerCase())

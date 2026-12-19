@@ -62,6 +62,10 @@ async function dashboard(options = {}) {
   w.fetch = async (url, init = {}) => {
     calls.push({ url, body: init.body ? JSON.parse(init.body) : null });
     let data = overview;
+    if (url.startsWith("/api/job?")) data = {
+      job: { agent_id: "outreach", status: "succeeded", summary: { campaigns: 0, drafted: 0 }, checkpoint: {}, attempts: 1 },
+      events: [], outputs: [], outcome: { message: "No active campaigns. Create a campaign and add permitted contacts.", metrics: [["Drafts prepared", 0]], destination: ["outreach", "Open campaigns and contacts"] },
+    };
     if (url.startsWith("/api/records")) {
       const type = new URL(url, "https://agents.example").searchParams.get(
         "type",
@@ -126,9 +130,24 @@ async function dashboard(options = {}) {
 test("dashboard uses the independent operations shell and exposes its agent and review sections", async () => {
   const { dom, w } = await dashboard();
   assert.match(w.document.body.textContent, /Overview/);
-  assert.equal(w.document.querySelectorAll("[data-nav]").length, 12);
+  assert.equal(w.document.querySelectorAll("[data-nav]").length, 13);
   assert.match(w.document.body.textContent, /Worker offline/);
   dom.window.close();
+});
+
+test("run results explain empty output and navigate to setup while diagnostics stay collapsed", async () => {
+  const { dom, w } = await dashboard();
+  try {
+    await w.eval('handle("job", "example-job")');
+    const dialog = w.document.querySelector("#dialog");
+    assert.match(dialog.textContent, /No active campaigns/);
+    assert.equal(dialog.querySelector("details").open, false);
+    assert.match(dialog.textContent, /No new drafts/);
+    dialog.querySelector('[data-nav="outreach"]').click();
+    await settle();
+    assert.equal(dialog.open, false);
+    assert.equal(w.location.hash, "#outreach");
+  } finally { dom.window.close(); }
 });
 
 for (const freeMode of [false, true]) {

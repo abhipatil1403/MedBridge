@@ -3,6 +3,7 @@ import robotsParser from "robots-parser";
 import { sourceRequest, retryAfter } from "./network.mjs";
 import { sourcePolicy, hash, plainError } from "./policy.mjs";
 import { value, iso } from "./config.mjs";
+import { collectProviders } from './provider-discovery.mjs';
 const excerpt = (v) =>
   String(v || "")
     .replace(/\s+/g, " ")
@@ -162,6 +163,7 @@ async function storeSourceBatch(ctx, source, batch, key) {
       batch.count++;
     }
     batch.cursor++;
+    if(ctx.job?.id)value(await ctx.db.from('agent_ops_run_outputs').upsert({job_id:ctx.job.id,kind:'evidence',ref:source.id+':'+record.external_id,title:record.title,detail:record.excerpt,source_url:record.url},{onConflict:'job_id,kind,ref'}));
     // Save each completed record, not only the entire fetched source.
     await ctx.saveCheckpoint();
   }
@@ -170,6 +172,7 @@ async function storeSourceBatch(ctx, source, batch, key) {
 }
 
 export async function collectSource(ctx, source, { request = sourceRequest } = {}) {
+  if (['osm_providers','official_providers'].includes(source.kind)) return collectProviders(ctx,source,{request});
   const key = "source-batch:" + source.id;
   if (source.enabled === false) {
     if (ctx.checkpoint) delete ctx.checkpoint[key];
@@ -281,6 +284,7 @@ export async function collectSource(ctx, source, { request = sourceRequest } = {
           ),
       );
       count++;
+      if(ctx.job?.id)value(await ctx.db.from('agent_ops_run_outputs').upsert({job_id:ctx.job.id,kind:'evidence',ref:claimed.id+':'+record.external_id,title:record.title,detail:record.excerpt,source_url:record.url},{onConflict:'job_id,kind,ref'}));
     }
     headers = {
       etag: result.headers.etag || null,
