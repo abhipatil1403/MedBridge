@@ -12,7 +12,8 @@ import {
 import { EditorialDialog } from "./editorial-dialog";
 import { CountrySelect } from "./country-fields";
 import { PartnerApplication } from "./partner-application";
-import { PARTNER_TYPES, SERVICE_CURRENCIES } from "@/lib/partner-marketplace";
+import { ServiceSchedule } from "./service-schedule";
+import { SERVICE_CURRENCIES } from "@/lib/partner-marketplace";
 import { responseJson } from "@/lib/http-response";
 export function PartnerServicesDesk({
   initial,
@@ -103,6 +104,12 @@ export function PartnerServicesDesk({
           Application: {business.status}
         </span>
       </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <a className="editorial-button" href="/workspace/services">Service bookings · {initial.requests} open</a>
+        {business.status === "approved" && business.service_type !== "Other services" &&
+          <ServiceSchedule mode="inventory" role="local_partner"/>}
+        {business.service_type === "Transport" && <a className="partner-text-link" href="/partner?view=assignments">Assigned trips</a>}
+      </div>
       {business.status !== "approved" && (
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-7 text-amber-800">
           {business.status === "pending"
@@ -120,8 +127,8 @@ export function PartnerServicesDesk({
           ],
           [
             MessagesSquare,
-            "New enquiries",
-            enquiries.filter((e: any) => e.status === "new").length,
+            "Open booking requests",
+            initial.requests,
           ],
         ].map(([Icon, label, count]) => {
           const I = Icon as typeof Building2;
@@ -148,7 +155,7 @@ export function PartnerServicesDesk({
               }
               onClick={() => setTab(t)}
             >
-              {t === "services" ? "My services & offers" : "Customer enquiries"}
+              {t === "services" ? "My services & offers" : "Direct enquiries"}
             </button>
           ))}
         </div>
@@ -280,8 +287,7 @@ export function PartnerServicesDesk({
           ))}
           {!enquiries.length && (
             <p className="text-sm text-slate-500">
-              Customer enquiries will appear here when someone requests a
-              published service and agrees to share their contact details.
+              No direct enquiries. Open Service bookings for requests from the public directory.
             </p>
           )}
         </div>
@@ -349,10 +355,10 @@ export function PartnerServicesDesk({
                 Category
                 <select
                   name="category"
-                  defaultValue={editing.category || business.service_type}
+                  defaultValue={business.service_type}
                   className="editorial-field mt-2"
                 >
-                  {PARTNER_TYPES.map((t) => (
+                  {[business.service_type as string].map((t) => (
                     <option key={t}>{t}</option>
                   ))}
                 </select>

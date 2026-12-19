@@ -7,7 +7,8 @@ export default async function Page() {
   const actor = await getActor();
   if (!actor?.is_active) redirect("/login?next=/admin/partners");
   if (actor.role !== "admin") redirect("/profile");
-  const [businesses, listings] = await Promise.all([
+  const [hospitals, businesses, listings] = await Promise.all([
+    db.from("hospitals").select("id,name,city").order("name"),
     db
       .from("partner_businesses")
       .select("*")
@@ -19,11 +20,12 @@ export default async function Page() {
       .order("created_at", { ascending: false })
       .limit(1000),
   ]);
-  if (businesses.error || listings.error)
+  if (hospitals.error || businesses.error || listings.error)
     throw Error("Partner reviews could not be loaded.");
   return (
     <PortalShell role="admin" title="Partner applications & listings">
       <AdminPartnerReviews
+        hospitals={hospitals.data || []}
         initial={{ businesses: businesses.data, listings: listings.data }}
       />
     </PortalShell>

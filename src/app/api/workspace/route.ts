@@ -504,6 +504,21 @@ export async function POST(req: NextRequest) {
     }
     if (!["create", "comment", "transition", "assign"].includes(b.action))
       throw Error("Choose a supported action.");
+    if (b.action === "transition") {
+      const item = await itemAccess(a,b.id);
+      if (item.kind === "partner_order") {
+        const buyer = a.role === "patient" && a.id === item.owner_id;
+        const staff = operationsRoles.includes(a.role);
+        const business = check(await db.from("partner_businesses").select("owner_id,status")
+          .eq("id",item.business_id).single());
+        const seller = a.role === "local_partner" && business.owner_id === a.id && business.status === "approved";
+        const allowed = buyer ? ["accepted","cancelled","disputed"] :
+          seller ? ["quoted","rejected","in_progress","completed"] :
+          staff ? ["resolved","rejected","quoted","in_progress","completed"] : [];
+        if (!allowed.includes(b.status) || !Number.isInteger(b.version))
+          return json({error:"This booking decision is unavailable."},403);
+      }
+    }
     if (b.action === "create") {
       if (
         b.kind === "reschedule" &&

@@ -2,6 +2,7 @@
 import { confirmAction } from "@/components/confirmation-provider";
 import { FeedbackMessage } from "@/components/feedback";
 import Link from "@/components/workspace-link";
+import { ServiceSchedule } from "./service-schedule";
 import { SystemReadiness } from "./system-readiness";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -189,6 +190,7 @@ export function ReadinessWorkspace({
     return (
       (
         {
+          quoted: "Send quote",
           reviewing: "Start review",
           waiting_patient: "Request patient reply",
           completed: "Mark complete",
@@ -1087,6 +1089,10 @@ export function ReadinessWorkspace({
                   </div>
                   <h2 className="mt-4">{w.title}</h2>
                   <p className="whitespace-pre-wrap">{w.description}</p>
+                  {w.kind === "partner_order" && w.data?.quoteTerms && <p>Quote terms · {w.data.quoteTerms}</p>}
+                  {w.kind === "partner_order" && ["patient","local_partner"].includes(actor.role) &&
+                    ["accepted","in_progress","completed","disputed","resolved","cancelled"].includes(w.status) &&
+                    <ServiceSchedule mode="read" role={actor.role} order={w.id} active={["accepted","in_progress"].includes(w.status)}/>}
                   {w.kind === "partner_order" &&
                     data.contacts?.find((p: any) => p.id === w.owner_id) && (
                       <p>
@@ -1249,6 +1255,9 @@ export function ReadinessWorkspace({
       >
         <div className="space-y-5">
           <p>{detail?.item?.description}</p>
+          {detail?.item?.kind === "partner_order" && ["patient","local_partner"].includes(actor.role) &&
+            ["accepted","in_progress","completed","disputed","resolved","cancelled"].includes(detail.item.status) &&
+            <ServiceSchedule mode="read" role={actor.role} order={detail.item.id} active={["accepted","in_progress"].includes(detail.item.status)}/>}
           {detail?.events?.map((e: any) => (
             <div className="readiness-card" key={e.id}>
               <p className="text-sm">

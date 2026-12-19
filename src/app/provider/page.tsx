@@ -2,6 +2,7 @@ import { ConsultationDesk } from "@/components/consultation-desk";
 import { consultationList } from "@/lib/consultations";
 import { requireRole, withoutGuestTokens } from "@/lib/workflow";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { ServiceSchedule } from "@/components/service-schedule";
 import { ProviderClient } from "./provider-client";
 import { PortalShell } from "@/components/portal-shell";
 import { ShieldCheck, Building2 } from "@/components/ui-icons";
@@ -136,6 +137,7 @@ export default async function ProviderPortalPage({
       {userProfile.role === "admin" && (
         <HospitalSelector hospitals={hospitalOptions} selected={hospId} />
       )}
+      {userProfile.role === "provider_owner" && <ServiceSchedule mode="hospital" role="provider_owner"/>}
       <ProviderClient
         actor={userProfile}
         checkins={checkins || []}

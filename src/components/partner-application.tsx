@@ -63,7 +63,7 @@ export function PartnerApplication({
         })
         .catch(() => {});
   }, []);
-  if (profile && !["local_partner", "admin"].includes(profile.role))
+  if (profile && profile.role !== "local_partner")
     return (
       <section className="rounded-2xl border border-slate-200 bg-[#f5f8f6] p-6">
         <h2 className="text-xl font-medium">Use a dedicated partner account</h2>

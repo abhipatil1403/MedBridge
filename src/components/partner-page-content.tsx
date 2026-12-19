@@ -60,6 +60,14 @@ export function PartnerPageContent({profile,business,listings}:{profile:any;busi
     return ()=>window.removeEventListener("hashchange",reveal);
   },[]);
 
+  if (profile?.role === "admin") return <div className="partner-page editorial-page">
+    <section className="partner-existing-account">
+      <div><PageHeading className="text-2xl">Partner management</PageHeading>
+        <p>Review applications, verify hospital links and publish approved services.</p></div>
+      <Link href="/admin/partners" className="editorial-button">Review partners <ArrowUpRight size={16}/></Link>
+    </section>
+    {listings.length > 0 && <PublicPartnerServices listings={listings} profile={profile}/>}
+  </div>;
   return <div className="partner-page editorial-page">
     {!business && <section className="partner-hero" aria-label="Partner with MedBridge">
       <header>
@@ -77,7 +85,7 @@ export function PartnerPageContent({profile,business,listings}:{profile:any;busi
         <p className="partner-example" aria-live="polite">{category==="Other services"?"Tell us how your service supports patients travelling to India.":selected[3]}</p>
         <div className="partner-hero-actions">
           {listings.length > 0 && <a href="#partner-services" className="partner-text-link">Browse services</a>}
-          {profile?.role === "admin" && <Link href="/admin/partners" className="partner-text-link">Review partners</Link>}
+
         </div>
       </header>
       <section className="partner-builder" aria-labelledby="offer-heading">

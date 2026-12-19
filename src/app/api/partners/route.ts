@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { sameOrigin } from "@/lib/request-security";
 import { getActor } from "@/lib/workflow";
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
 import { businessInput, listingInput } from "@/lib/partner-marketplace";
@@ -113,7 +114,27 @@ export async function GET(req: NextRequest) {
 }
 export async function POST(req: NextRequest) {
   try {
+    sameOrigin(req);
     const b = await req.json();
+    if (b.action === "schedule") {
+      const actor = await actorFor(["local_partner","patient","provider_owner","admin"]);
+      const permissions: Record<string,string[]> = {
+        local_partner: ["inventory","add","toggle","read","schedule","cancel","complete"],
+        patient: ["read","confirm","cancel"],
+        provider_owner: ["hospital","approve","decline"],
+        admin: ["link"],
+      };
+      if (!permissions[actor.role]?.includes(b.input?.action))
+        return privateJson({error:"This scheduling action is not available."},403);
+      const result = await db.rpc("mb_partner_schedule", {p_actor:actor.id,p_input:b.input});
+      if (result.error) {
+        const message = result.error.code === "P0001" ? result.error.message :
+          result.error.code === "23505" ? "This resource already exists." :
+          "Could not update the schedule. Check the details and schedule migration.";
+        return privateJson({error:message},400);
+      }
+      return privateJson(result.data);
+    }
     if (b.action === "enquire") {
       const actor = await actorFor(["patient"]);
       if (
@@ -171,6 +192,8 @@ export async function POST(req: NextRequest) {
       return privateJson({ id: saved.data.id, saved: true });
     }
     const actor = await actorFor(["local_partner", "admin"]);
+    if (actor.role === "admin" && b.action !== "review-listing")
+      return privateJson({error:"Use a dedicated partner account."},403);
     if (b.action === "apply") {
       const payload = businessInput(b);
       const r = await db.rpc("mb_partner_apply", {
@@ -259,6 +282,8 @@ export async function POST(req: NextRequest) {
       return privateJson({ saved: true });
     }
     const input = listingInput(b);
+    if (input.category !== business.service_type)
+      throw Error("Submit services under your verified business category.");
     const payload = {
       ...input,
       business_id: business.id,

@@ -1,0 +1,121 @@
+import { execFileSync } from "node:child_process";
+import { mkdtempSync,readFileSync,writeFileSync,rmSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { randomUUID } from "node:crypto";
+
+const dir=mkdtempSync(join(tmpdir(),"partner-check-"));
+const db=join(dir,"data"), pass=join(dir,"pw");
+const port=String(52000+Math.floor(Math.random()*9000));
+const env={...process.env,PGPASSWORD:randomUUID()};
+const run=(cmd,...args)=>{console.log(cmd);execFileSync(cmd,args,{env,timeout:30000,stdio:["ignore","ignore","inherit"]});};
+let started=false;
+try {
+ writeFileSync(pass,env.PGPASSWORD);
+ run("initdb","-D",db,"-E","UTF8","-U","postgres","-A","scram-sha-256","--pwfile="+pass);
+ run("pg_ctl","-D",db,"-l",join(dir,"postgres.log"),"-o","-h 127.0.0.1 -p "+port,"-w","start");
+ started=true;
+ const sql=(...args)=>run("psql","-X","-h","127.0.0.1","-p",port,"-U","postgres","-d","postgres","-v","ON_ERROR_STOP=1",...args);
+ sql("-c",`
+ create role anon; create role authenticated; create role service_role;
+ create table user_profiles(id uuid primary key,role text,is_active boolean default true,affiliated_hospital_id uuid);
+ create table hospitals(id uuid primary key);
+ alter table user_profiles add column full_name text default 'Test', add column phone text default '123',add column email text default 'test@example.com',add column country text default 'India',add column affiliated_doctor_id uuid;
+ create schema auth; create table auth.users(id uuid);
+ create table cases(id uuid primary key,patient_id uuid,shortlisted_hospital_ids uuid[]);
+ create table teleconsultations(id uuid primary key, doctor_id uuid, patient_id uuid,hospital_id uuid,case_id uuid,status text,schedule_version int);
+ create table partner_applications(id uuid primary key default gen_random_uuid(),applicant_user_id uuid,applicant_name text,organization_name text,email text,phone text,city text,country text,partner_type text,services text,consent_at timestamptz,status text default 'pending');
+ create table notifications(user_id uuid,title text,body text,link_url text);`);
+ // Load the actual application, approval, booking and quote functions with minimal supporting tables.
+ const part=(name,first,last)=>{
+   const source=readFileSync("supabase/migrations/"+name+".sql","utf8");
+   const start=source.indexOf(first),end=source.indexOf(last,start);
+   if(start<0||end<0) throw Error("Migration fragment unavailable");
+   return source.slice(start,end);
+ };
+ const partners="202612060002_regional_vault_partners", workspace="202612070001_readiness_workflows";
+ for(const chunk of [
+   part(partners,"create table if not exists public.partner_businesses","do $$ declare t text"),
+   part(partners,"create or replace function public.mb_partner_apply","notify pgrst"),
+   part(workspace,"create table if not exists public.workspace_items","create table if not exists public.doctor_availability"),
+   part(workspace,"create or replace function public.mb_workspace_readable","create or replace function public.mb_whatsapp_receive"),
+   part("202612070008_service_and_retention_guards","do $$","-- Preserve execution errors")
+ ]) {
+   writeFileSync(join(dir,"fixture.sql"),chunk);
+   sql("-f",join(dir,"fixture.sql"));
+ }
+ sql("-f","supabase/migrations/202612210001_partner_schedule.sql");
+ sql("-c",`do $$
+ declare partner uuid:=gen_random_uuid(); patient uuid:=gen_random_uuid(); admin uuid:=gen_random_uuid();
+ provider uuid:=gen_random_uuid(); h uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); w uuid:=gen_random_uuid();
+ other uuid:=gen_random_uuid(); label text; payload jsonb; resource uuid; slot uuid; cmd jsonb; listing uuid;
+ begin
+ insert into hospitals values(h);
+ insert into user_profiles(id,role,is_active,affiliated_hospital_id) values(partner,'local_partner',true,null),(patient,'patient',true,null),(other,'patient',true,null),(admin,'admin',true,null),(provider,'provider_owner',true,h);
+ insert into auth.users select id from user_profiles;
+ begin perform mb_partner_apply(admin,'{}'); raise exception 'admin applied';
+ exception when others then if sqlerrm<>'Use your dedicated partner account to apply' then raise; end if; end;
+ b:=(mb_partner_apply(partner,'{"name":"Example","city":"Pune","category":"Transport","description":"Local patient transport"}')->>'id')::uuid;
+ update partner_applications set status='approved' where applicant_user_id=partner;
+ if not exists(select 1 from partner_businesses where id=b and status='approved') then raise exception 'approval failed'; end if;
+ perform mb_partner_schedule(partner,'{"action":"add","label":"Unit 1"}');
+ select id into resource from partner_resources;
+ begin perform mb_partner_schedule(patient,'{"action":"inventory"}'); raise exception 'patient read inventory';
+ exception when others then if sqlerrm<>'Approved partner required' then raise; end if; end;
+ begin perform mb_partner_schedule(partner,jsonb_build_object('action','link','business',b,'hospital',h)); raise exception 'linked without admin';
+ exception when others then if sqlerrm<>'Admin required' then raise; end if; end;
+ foreach label in array array['Transport','Accommodation','Interpretation','Rehabilitation','Travel agent','Hospital'] loop
+ update partner_businesses set service_type=label;
+ insert into partner_service_listings(business_id,title,description,category,city,country,status)
+ values(b,label,'Test service for partner workflow',label,'Pune','India','approved') returning id into listing;
+ w:=(mb_workspace_action(patient,'create',jsonb_build_object('kind','partner_order','title','Test order','businessId',b,'consent',true,'data',jsonb_build_object('listingId',listing)))->>'id')::uuid;
+ perform mb_workspace_action(partner,'transition',jsonb_build_object('id',w,'note','Rates','version',1,'status','quoted','data','{"amount":200,"currency":"INR"}'::jsonb));
+ perform mb_workspace_action(patient,'transition',jsonb_build_object('id',w,'note','Agreed','version',2,'status','accepted'));
+ if label='Hospital' then perform mb_partner_schedule(admin,jsonb_build_object('action','link','business',b,'hospital',h)); end if;
+ payload:=jsonb_build_object('action','schedule','order',w,'resource',resource,'starts',now()+interval '2 days','ends',now()+interval '3 days','details',
+ (case label when 'Hospital' then '{"Department":"Test","Visit type":"Consult"}'
+ when 'Accommodation' then '{"Room type":"Twin","Guests":"2"}'
+ when 'Interpretation' then '{"Languages":"Arabic-English","Format":"Video"}'
+ when 'Transport' then '{"Pickup":"Airport","Destination":"Hotel","Driver":"A"}'
+ when 'Rehabilitation' then '{"Programme":"Mobility","Session goal":"Review"}'
+ else '{"From":"DEL","To":"PNQ","Flight number":"XX1"}' end)::jsonb);
+ perform mb_partner_schedule(partner,payload);
+ select id into slot from partner_sessions where status in ('proposed','hospital_review');
+ cmd:=jsonb_build_object('order',w,'session',slot);
+ begin perform mb_partner_schedule(partner,payload); raise exception 'overlap accepted';
+ exception when others then if sqlerrm<>'This time is already reserved' then raise; end if; end;
+ begin perform mb_partner_schedule(other,cmd||'{"action":"read"}'); raise exception 'wrong patient';
+ exception when others then if sqlerrm<>'Booking unavailable' then raise; end if; end;
+ if label='Hospital' then
+ update user_profiles set affiliated_hospital_id=gen_random_uuid() where id=provider;
+ begin perform mb_partner_schedule(provider,cmd||'{"action":"approve"}'); raise exception 'wrong hospital';
+ exception when others then if sqlerrm<>'Booking unavailable' then raise; end if; end;
+ update user_profiles set affiliated_hospital_id=h where id=provider;
+ perform mb_partner_schedule(provider,'{"action":"hospital"}');
+ perform mb_partner_schedule(provider,cmd||'{"action":"approve"}'); end if;
+ perform mb_partner_schedule(patient,cmd||'{"action":"confirm"}');
+ perform mb_partner_schedule(partner,'{"action":"inventory"}');
+ perform mb_partner_schedule(patient,cmd||'{"action":"read"}');
+ begin update workspace_items set status='completed' where id=w; raise exception 'completed with pending sessions';
+ exception when others then if sqlerrm<>'Finish or cancel outstanding sessions first' then raise; end if; end;
+ if label='Rehabilitation' then
+   update partner_sessions set starts=now()-interval '2 days',ends=now()-interval '1 day' where id=slot;
+   perform mb_partner_schedule(partner,cmd||'{"action":"complete"}');
+   if not exists(select 1 from partner_sessions where id=slot and status='completed') then raise exception 'missing completion'; end if;
+ elsif label='Accommodation' then
+   update workspace_items set status='cancelled' where id=w;
+   if not exists(select 1 from partner_sessions where id=slot and status='cancelled') then raise exception 'room not released'; end if;
+   update workspace_items set status='accepted' where id=w;
+ else
+   perform mb_partner_schedule(partner,cmd||'{"action":"cancel"}');
+ end if;
+ perform mb_workspace_action(partner,'transition',jsonb_build_object('id',w,'note','Started','version',3,'status','in_progress'));
+ perform mb_workspace_action(partner,'transition',jsonb_build_object('id',w,'note','Delivered','version',4,'status','completed'));
+ raise notice '% passed', label;
+ end loop;
+ end $$;`);
+} finally {
+ if(started) run("pg_ctl","-D",db,"-m","fast","-w","stop");
+ rmSync(dir,{recursive:true,force:true});
+}
+

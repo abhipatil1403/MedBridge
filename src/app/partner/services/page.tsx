@@ -6,7 +6,8 @@ import { PartnerServicesDesk } from "@/components/partner-services-desk";
 export default async function Page() {
   const actor = await getActor();
   if (!actor?.is_active) redirect("/login?next=/partner/services");
-  if (!["local_partner", "admin"].includes(actor.role))
+  if (actor.role === "admin") redirect("/admin/partners");
+  if (actor.role !== "local_partner")
     redirect("/partner-with-us#apply");
   const business = await db
     .from("partner_businesses")
@@ -14,6 +15,10 @@ export default async function Page() {
     .eq("owner_id", actor.id)
     .maybeSingle();
   if (business.error) throw Error("Your partner business could not be loaded.");
+  const bookings = business.data ? await db.from("workspace_items")
+    .select("id",{head:true,count:"exact"}).eq("business_id",business.data.id)
+    .eq("kind","partner_order").eq("status","open") : null;
+  if (bookings?.error) throw Error("Booking count unavailable.");
   const listings = business.data
     ? await db
         .from("partner_service_listings")
@@ -36,6 +41,7 @@ export default async function Page() {
     <PortalShell role="local_partner" title="My business & services">
       <PartnerServicesDesk
         initial={{
+          requests: bookings?.count || 0,
           business: business.data,
           listings: listings.data,
           enquiries: leads.data,

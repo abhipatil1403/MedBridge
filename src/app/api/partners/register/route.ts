@@ -1,3 +1,4 @@
+import { getActor } from "@/lib/workflow";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
@@ -7,6 +8,7 @@ import { signupErrorResponse } from "@/lib/signup-errors";
 export async function POST(req: NextRequest) {
   let created: string | undefined;
   try {
+    if (await getActor()) return NextResponse.json({error:"Sign out before registering a dedicated partner account."},{status:403});
     const b = await req.json();
     const payload = businessInput(b);
     const country = countryFor(b.country);

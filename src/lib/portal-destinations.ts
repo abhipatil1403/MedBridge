@@ -108,7 +108,7 @@ export const NAV: Record<
     ],
   },
   local_partner: {
-    title: "Transport",
+    title: "Partner",
     home: "/partner",
     items: [
       {
@@ -226,7 +226,7 @@ export function sharedDestinations(role: PortalRole, pathname: string): NavItem[
               },
             ]
           : []),
-        ...(role === "local_partner"
+        ...(["local_partner","patient"].includes(role)
           ? [
               {
                 label: "Service bookings",

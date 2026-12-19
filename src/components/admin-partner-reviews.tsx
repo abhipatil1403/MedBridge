@@ -4,7 +4,8 @@ import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
 import { EditorialDialog } from "./editorial-dialog";
 import { responseJson } from "@/lib/http-response";
-export function AdminPartnerReviews({ initial }: { initial: any }) {
+import { HospitalLink } from "./service-schedule";
+export function AdminPartnerReviews({ initial, hospitals }: { initial: any; hospitals: {id:string;name:string;city:string}[] }) {
   const [data, setData] = useState(initial),
     [selected, setSelected] = useState<any>(null),
     [note, setNote] = useState(""),
@@ -113,6 +114,9 @@ export function AdminPartnerReviews({ initial }: { initial: any }) {
               </p>
             )}
             <p className="text-sm leading-7 text-slate-600">{r.description}</p>
+            {r.service_type === "Hospital" && r.status === "approved" &&
+              (r.verified_hospital_id ? <p>Linked to {hospitals.find(h=>h.id===r.verified_hospital_id)?.name || "hospital"}</p>
+                : <HospitalLink business={r.id} hospitals={hospitals}/>)}
             <button
               className="editorial-button-outline"
               onClick={() => {
