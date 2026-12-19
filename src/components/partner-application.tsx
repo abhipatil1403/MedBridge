@@ -24,9 +24,13 @@ export function PartnerApplication({
   onSaved,
   category,
   onCategoryChange,
+  description,
+  onDescriptionChange,
 }: {
   profile?: any;
   category?: string;
+  description?: string;
+  onDescriptionChange?: (value: string) => void;
   onCategoryChange?: (value: string) => void;
   onSaved?: () => void;
 }) {
@@ -324,6 +328,8 @@ export function PartnerApplication({
         <textarea
           required
           name="description"
+          value={description}
+          onChange={event => onDescriptionChange?.(event.target.value)}
           rows={4}
           minLength={20}
           maxLength={3000}

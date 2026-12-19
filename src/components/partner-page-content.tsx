@@ -1,5 +1,4 @@
 "use client";
-import { PartnerPreview, QuotePreview, FlightPreview, RidePreview, StayPreview, LanguagePreview, RecoveryPreview } from "./partner-preview";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Building2, CarFront, Plane, BedDouble, Languages, HeartHandshake, ShieldCheck, Tag, MessagesSquare, ArrowUpRight } from "@/components/ui-icons";
@@ -10,13 +9,25 @@ import { PartnerApplication } from "./partner-application";
 import { PublicPartnerServices } from "./public-partner-services";
 
 const services = [
-  [Building2, "Hospital care", "Hospital", QuotePreview, "Show patients your facilities and the treatments you offer."],
-  [Plane, "Travel", "Travel agent", FlightPreview, "Help families plan flights and transfers around hospital visits."],
-  [CarFront, "Transport", "Transport", RidePreview, "Offer airport pickups and rides to appointments."],
-  [BedDouble, "Accommodation", "Accommodation", StayPreview, "List accessible rooms close to hospitals for patients and families."],
-  [Languages, "Interpretation", "Interpretation", LanguagePreview, "Help patients speak with their care team in their own language."],
-  [HeartHandshake, "Recovery", "Rehabilitation", RecoveryPreview, "Offer rehabilitation and follow-up support after discharge."],
+  [Building2, "Hospital care", "Hospital", "Show patients your facilities and the treatments you offer."],
+  [Plane, "Travel", "Travel agent", "Help families plan flights and transfers around hospital visits."],
+  [CarFront, "Transport", "Transport", "Offer airport pickups and rides to appointments."],
+  [BedDouble, "Accommodation", "Accommodation", "List accessible rooms close to hospitals for patients and families."],
+  [Languages, "Interpretation", "Interpretation", "Help patients speak with their care team in their own language."],
+  [HeartHandshake, "Recovery", "Rehabilitation", "Offer rehabilitation and follow-up support after discharge."],
 ] as const;
+
+const offerings: Record<string, string[]> = {
+  Hospital: ["Specialist consultations", "Diagnostic testing", "Inpatient treatment", "Second opinions"],
+  "Travel agent": ["Flight reservations", "Flexible rebooking", "Travel documentation", "Companion travel"],
+  "Travel platform": ["Flight search", "Hotel reservations", "Itinerary management", "Booking support"],
+  Transport: ["Airport transfers", "Hospital visits", "Wheelchair-accessible rides", "Intercity transfers"],
+  Accommodation: ["Short stays", "Extended stays", "Accessible rooms", "Family accommodation"],
+  Interpretation: ["In-person interpretation", "Video interpretation", "Telephone interpretation", "Document translation"],
+  Rehabilitation: ["Physiotherapy", "Occupational therapy", "Speech therapy", "Home visits"],
+  "Care coordination": ["Appointment planning", "Discharge coordination", "Home support", "Follow-up scheduling"],
+  "Other services": ["Patient assistance", "Family support", "Local logistics", "Remote support"],
+};
 
 const steps = [
   [ShieldCheck,"Business review","Our team checks your details and credentials."],
@@ -28,7 +39,13 @@ export function PartnerPageContent({profile,business,listings}:{profile:any;busi
   const [category,setCategory]=useState("Hospital");
   const selected = services.find(s=>s[2]===category) ??
     services[category==="Travel platform"?1:category==="Care coordination"?5:0];
-  const Preview = selected[3];
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const description = drafts[category] ?? "";
+  const updateDescription = (value: string) =>
+    setDrafts(previous => ({ ...previous, [category]: value }));
+  const lines = description.split("\n");
+  const choices = offerings[category] ?? [];
+  const count = choices.filter(item => lines.includes(item)).length;
   const [applying, setApplying] = useState(false);
   useEffect(()=>{
     const reveal = () => {
@@ -44,12 +61,12 @@ export function PartnerPageContent({profile,business,listings}:{profile:any;busi
   },[]);
 
   return <div className="partner-page editorial-page">
-    <section className="partner-hero" aria-label="Partner with MedBridge">
+    {!business && <section className="partner-hero" aria-label="Partner with MedBridge">
       <header>
         <p className="editorial-eyebrow">Partner with MedBridge</p>
         <PageHeading className="editorial-title">Grow your business.<br />Support better care.</PageHeading>
         <fieldset className="partner-choices">
-          <legend>Choose a service to try the workspace</legend>
+          <legend>Which field do you work in?</legend>
           <div>{services.map(([Icon,label,value])=>(
             <button type="button" key={value} aria-pressed={selected[2]===value && category!=="Other services"}
               onClick={()=>setCategory(value)}>
@@ -57,23 +74,41 @@ export function PartnerPageContent({profile,business,listings}:{profile:any;busi
             </button>
           ))}</div>
         </fieldset>
-        <p className="partner-example" aria-live="polite">{category==="Other services"?"Tell us how your service supports patients travelling to India.":selected[4]}</p>
+        <p className="partner-example" aria-live="polite">{category==="Other services"?"Tell us how your service supports patients travelling to India.":selected[3]}</p>
         <div className="partner-hero-actions">
-          {business ? <Link href="/partner/services" className="editorial-button">Open partner dashboard <ArrowUpRight size={16}/></Link> :
-            <button type="button" className="editorial-button" aria-haspopup="dialog"
-              onClick={() => setApplying(true)}>
-              Apply as a partner <ArrowUpRight size={16}/>
-            </button>}
           {listings.length > 0 && <a href="#partner-services" className="partner-text-link">Browse services</a>}
           {profile?.role === "admin" && <Link href="/admin/partners" className="partner-text-link">Review partners</Link>}
         </div>
       </header>
-      <PartnerPreview title={selected[1]}>
-        <Preview />
-      </PartnerPreview>
-    </section>
+      <section className="partner-builder" aria-labelledby="offer-heading">
+        <p className="editorial-eyebrow" aria-live="polite">{category}</p>
+        <h2 id="offer-heading">What do you offer?</h2>
+        <p>Choose any that apply. You can edit the details in your application.</p>
+        <fieldset key={category}>
+          <legend className="sr-only">Services offered</legend>
+          {choices.map(item => {
+            const checked = lines.includes(item);
+            const next = description ? description + "\n" + item : item;
+            return <label key={item}>
+              <input type="checkbox" checked={checked} disabled={!checked && next.length > 3000}
+                onChange={() => updateDescription(checked
+                  ? lines.filter(line => line !== item).join("\n")
+                  : next)} />
+              {item}
+            </label>;
+          })}
+        </fieldset>
+        <div className="partner-hero-actions">
+          <button type="button" className="editorial-button" aria-haspopup="dialog"
+            onClick={() => setApplying(true)}>
+            {count ? "Continue application" : "Apply as a partner"} <ArrowUpRight size={16}/>
+          </button>
+          <span role="status">{count ? count + " selected" : "Optional"}</span>
+        </div>
+      </section>
+    </section>}
 
-    <section className="partner-onboarding" id="how-partnership-works" aria-labelledby="partner-process-title">
+    {!business && <section className="partner-onboarding" id="how-partnership-works" aria-labelledby="partner-process-title">
       <div>
         <p className="editorial-eyebrow">How it works</p>
         <h2 id="partner-process-title">From application to first enquiry</h2>
@@ -81,18 +116,18 @@ export function PartnerPageContent({profile,business,listings}:{profile:any;busi
       <ol>{steps.map(([Icon,title,copy])=><li key={title}>
         <Icon size={21} aria-hidden="true"/><div><h3>{title}</h3><p>{copy}</p></div>
       </li>)}</ol>
-    </section>
+    </section>}
 
     {business ? <section id="partner-apply" className="partner-existing-account">
       <div><h2>{business.name}</h2><p>Application status · {business.status}</p></div>
+      {listings.length > 0 && <a href="#partner-services" className="partner-text-link">Browse services</a>}
       <Link href="/partner/services" className="editorial-button">Manage services <ArrowUpRight size={16}/></Link>
     </section> :
       <EditorialDialog
         open={applying}
-        drawer
         keepMounted
         widthClass="max-w-2xl"
-        title={category + " partner application"}
+        title="Partner application"
         onClose={() => {
           setApplying(false);
           if (["#apply","#partner-apply"].includes(location.hash)) {
@@ -100,7 +135,8 @@ export function PartnerPageContent({profile,business,listings}:{profile:any;busi
           }
         }}
       >
-        <PartnerApplication profile={profile} category={category} onCategoryChange={setCategory}/>
+        <PartnerApplication profile={profile} category={category} onCategoryChange={setCategory}
+          description={description} onDescriptionChange={updateDescription}/>
       </EditorialDialog>}
     {listings.length > 0 && <PublicPartnerServices listings={listings} profile={profile}/>}
   </div>;
