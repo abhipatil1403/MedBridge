@@ -84,6 +84,7 @@ export function PublicPartnerServices({
                 {l.business?.name} · {l.category}
               </p>
               <h3 className="mt-2 text-xl font-medium">{l.title}</h3>
+              {l.feedback && <p className="text-sm text-[#0b5c4c]">{l.feedback.rating}/5 · {l.feedback.reviews} verified booking ratings</p>}
               <p className="mt-2 text-sm text-slate-500">
                 {l.city} · {l.country}
               </p>
@@ -195,6 +196,7 @@ export function PublicPartnerServices({
                       action: "create",
                       section: "services",
                       kind: "partner_order",
+                      caseId: new FormData(e.currentTarget).get("journey") || undefined,
                       title: "Service request",
                       description: message,
                       data: { listingId: selected.id },
@@ -217,6 +219,10 @@ export function PublicPartnerServices({
               {selected?.title} · {selected?.business?.name}
             </p>
             <label className="block text-sm">
+              {profile?.cases?.length>0 && <select aria-label="Link to care journey" className="editorial-field mb-4" name="journey">
+                <option value="">No linked case</option>
+                {profile.cases.map((c:any)=><option key={c.id} value={c.id}>{c.case_number}</option>)}
+              </select>}
               What service do you need?
               <textarea
                 rows={4}

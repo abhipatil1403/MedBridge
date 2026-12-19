@@ -8,7 +8,7 @@ const dir=mkdtempSync(join(tmpdir(),"partner-check-"));
 const db=join(dir,"data"), pass=join(dir,"pw");
 const port=String(52000+Math.floor(Math.random()*9000));
 const env={...process.env,PGPASSWORD:randomUUID()};
-const run=(cmd,...args)=>{console.log(cmd);execFileSync(cmd,args,{env,timeout:30000,stdio:["ignore","ignore","inherit"]});};
+const run=(cmd,...args)=>{console.log(cmd);execFileSync(cmd,args,{env,timeout:90000,stdio:["ignore","ignore","inherit"]});};
 let started=false;
 try {
  writeFileSync(pass,env.PGPASSWORD);
@@ -19,10 +19,13 @@ try {
  sql("-c",`
  create role anon; create role authenticated; create role service_role;
  create table user_profiles(id uuid primary key,role text,is_active boolean default true,affiliated_hospital_id uuid);
- create table hospitals(id uuid primary key);
+ create table hospitals(id uuid primary key,city text,is_active boolean,deleted_at timestamptz,retrieved_at timestamptz);
+ create table doctors(primary_hospital_id uuid);
+ create table agent_ops_jobs(agent_id text,status text,created_at timestamptz,error_code text,summary jsonb);
  alter table user_profiles add column full_name text default 'Test', add column phone text default '123',add column email text default 'test@example.com',add column country text default 'India',add column affiliated_doctor_id uuid;
  create schema auth; create table auth.users(id uuid);
- create table cases(id uuid primary key,patient_id uuid,shortlisted_hospital_ids uuid[]);
+ create table cases(id uuid primary key,patient_id uuid,shortlisted_hospital_ids uuid[],assigned_coordinator_id uuid,assigned_case_manager_id uuid);
+ create table quotes(case_id uuid,hospital_id uuid,status text,is_verified boolean);
  create table teleconsultations(id uuid primary key, doctor_id uuid, patient_id uuid,hospital_id uuid,case_id uuid,status text,schedule_version int);
  create table partner_applications(id uuid primary key default gen_random_uuid(),applicant_user_id uuid,applicant_name text,organization_name text,email text,phone text,city text,country text,partner_type text,services text,consent_at timestamptz,status text default 'pending');
  create table notifications(user_id uuid,title text,body text,link_url text);`);
@@ -45,14 +48,29 @@ try {
    sql("-f",join(dir,"fixture.sql"));
  }
  sql("-f","supabase/migrations/202612210001_partner_schedule.sql");
+ sql("-f","supabase/migrations/202612220001_journey.sql");
  sql("-c",`do $$
  declare partner uuid:=gen_random_uuid(); patient uuid:=gen_random_uuid(); admin uuid:=gen_random_uuid();
  provider uuid:=gen_random_uuid(); h uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); w uuid:=gen_random_uuid();
- other uuid:=gen_random_uuid(); label text; payload jsonb; resource uuid; slot uuid; cmd jsonb; listing uuid;
+ other uuid:=gen_random_uuid(); label text; payload jsonb; resource uuid; slot uuid; cmd jsonb; listing uuid; cid uuid:=gen_random_uuid(); prior uuid; step text;
  begin
  insert into hospitals values(h);
  insert into user_profiles(id,role,is_active,affiliated_hospital_id) values(partner,'local_partner',true,null),(patient,'patient',true,null),(other,'patient',true,null),(admin,'admin',true,null),(provider,'provider_owner',true,h);
  insert into auth.users select id from user_profiles;
+ insert into cases(id,patient_id) values(cid,patient);
+ insert into quotes values(cid,h,'accepted',true);
+ cmd:=jsonb_build_object('caseId',cid,'hospital',h,'note','Example','when',now()+interval '1 day');
+ begin perform mb_journey_event(other,cmd||'{"kind":"request"}'); raise exception 'wrong patient admitted';
+ exception when others then if sqlerrm<>'Case unavailable' then raise; end if; end;
+ prior:=mb_journey_event(patient,cmd||'{"kind":"request"}');
+ begin perform mb_journey_event(provider,cmd||jsonb_build_object('kind','discharge','previous',prior)); raise exception 'skipped admission';
+ exception when others then if sqlerrm<>'Invalid hospital transition' then raise; end if; end;
+ foreach step in array array['scheduled','admitted','treatment','discharge','follow_up','reviewed'] loop
+   prior:=mb_journey_event(provider,cmd||jsonb_build_object('kind',step,'previous',prior));
+ end loop;
+ perform mb_journey_event(patient,cmd||'{"kind":"expense","actual":"100.25","estimated":"102","currency":"USD"}');
+ if exists(select 1 from journey_events where kind='expense' and hospital_id is not null) then raise exception 'expense shared'; end if;
+ raise notice 'Journey lifecycle passed';
  begin perform mb_partner_apply(admin,'{}'); raise exception 'admin applied';
  exception when others then if sqlerrm<>'Use your dedicated partner account to apply' then raise; end if; end;
  b:=(mb_partner_apply(partner,'{"name":"Example","city":"Pune","category":"Transport","description":"Local patient transport"}')->>'id')::uuid;
@@ -111,6 +129,10 @@ try {
  end if;
  perform mb_workspace_action(partner,'transition',jsonb_build_object('id',w,'note','Started','version',3,'status','in_progress'));
  perform mb_workspace_action(partner,'transition',jsonb_build_object('id',w,'note','Delivered','version',4,'status','completed'));
+ perform mb_journey_event(patient,jsonb_build_object('kind','rating','order',w,'stars',4));
+ begin perform mb_journey_event(patient,jsonb_build_object('kind','rating','order',w,'stars',5)); raise exception 'duplicate';
+ exception when unique_violation then null; end;
+ if not exists(select 1 from partner_rating_summary where listing_id=listing and rating=4 and reviews=1) then raise exception 'rating not published'; end if;
  raise notice '% passed', label;
  end loop;
  end $$;`);

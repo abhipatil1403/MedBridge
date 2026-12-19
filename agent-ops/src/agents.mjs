@@ -579,7 +579,20 @@ export async function partners(ctx) {
             scheduled_at: t.scheduled_at,
           },
         });
+    const orders = await rows(() => ctx.db.from("workspace_items")
+      .select("id,created_at").eq("kind","partner_order").eq("status","open").order("created_at"));
+    for (const order of orders) {
+      if (age(order.created_at) <= 24) continue;
+      await ctx.finding({
+        key: "partner-order:" + order.id,
+        title: "A partner booking is awaiting a quote",
+        detail: "Review the booking and follow up with the assigned business.",
+        priority: 60, entityType: "workspace_item", entityId: order.id,
+        evidence: {waiting_hours:Math.floor(age(order.created_at))},
+      });
+    }
     return {
+      open_bookings: orders.length,
       new_enquiries: leads.length,
       pending_businesses: businesses.length,
       active_ground_tasks: tasks.length,

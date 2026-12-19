@@ -28,8 +28,11 @@ export default async function Page() {
       : null;
   if (ownBusiness?.error)
     throw Error("Your partner workspace could not be checked. Please retry.");
+  const ratings = result.data.length ? await db.from("partner_rating_summary").select("*").in("listing_id",result.data.map(r=>r.id)) : null;
+  const cases = actor?.role==="patient" ? await db.from("cases").select("id,case_number").eq("patient_id",actor.id).order("created_at",{ascending:false}) : null;
   const profile = actor
     ? {
+        cases: cases?.data || [],
         id: actor.id,
         full_name: actor.full_name,
         role: actor.role,
@@ -39,5 +42,5 @@ export default async function Page() {
         phone: actor.phone,
       }
     : null;
-  return <PartnerPageContent profile={profile} business={ownBusiness?.data || null} listings={result.data || []} />;
+  return <PartnerPageContent profile={profile} business={ownBusiness?.data || null} listings={result.data.map(row=>({...row,feedback:ratings?.data?.find(r=>r.listing_id===row.id)}))} />;
 }

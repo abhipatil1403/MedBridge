@@ -31,7 +31,7 @@ export function rolePages(role:string) {
   ];
   return role === "family_co_decider" ? pages.filter(p =>
     !["/profile/reports","/patient/tools/appointments","/patient/tools/visa",
-      "/workspace/intake","/workspace/caregivers","/workspace/sharing","/workspace/privacy"].includes(p.href)) : pages;
+      "/workspace/journey","/workspace/services","/workspace/intake","/workspace/caregivers","/workspace/sharing","/workspace/privacy"].includes(p.href)) : pages;
 }
 
 export function destinations(role:string) {
@@ -43,6 +43,7 @@ export function allowedDestination(role:string, href:unknown): href is string {
       !/^\/(?!\/)/.test(href) || /[\\\s\u0000-\u001f]/.test(href)) return false;
   const path = href.split(/[?#]/)[0];
   if (path.includes("%") || path.includes("..") || !canOpenWorkspace(role,href)) return false;
+  if (path==="/workspace/journey" && /^\/workspace\/journey\?case=[a-f0-9-]{36}$/i.test(href)) return role==="patient";
   if (Object.hasOwn(publicPages,path) || ["/profile","/profile/security","/profile/password"].includes(path)) return true;
   if (/^\/(hospitals?|doctors?|treatments|city|patient-stories|recovery-packages|insights)\/[\w-]+$/.test(path)) return true;
   if (/^\/consultations(\/[\w-]+)?$/.test(path)) return canConsult(role);

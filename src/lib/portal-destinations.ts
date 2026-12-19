@@ -166,10 +166,9 @@ export const NAV: Record<
 };
 export function sharedDestinations(role: PortalRole, pathname: string): NavItem[] {
   return [
-        {
-          label: "Care plan & next steps",
-          href: "/workspace/care"
-        },
+        ...(["patient","admin","provider_owner","coordinator"].includes(role)
+          ? [{label:"Care journey",href:"/workspace/journey"}] : []),
+        {label:"Care plan & next steps",href:"/workspace/care"},
         {
           label: "Support & resolutions",
           href: "/workspace/support"

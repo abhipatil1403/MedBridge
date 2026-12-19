@@ -28,6 +28,8 @@ export async function readinessActor(section: string) {
   if (!Object.hasOwn(workSections, section))
     throw Error("Workspace not found.");
   const a = await getAiActor();
+  if (section === "services" && !["patient","local_partner",...operationsRoles].includes(a.role))
+    throw Object.assign(Error("Service booking access required."), {status:403});
   if (section === "operations" && !operationsRoles.includes(a.role))
     throw Object.assign(Error("Operations access required."), { status: 403 });
   if (section === "team" && !["admin", "provider_owner"].includes(a.role))
@@ -59,7 +61,8 @@ export async function scopeItems(a: any, section: WorkSection, page = 0) {
   let q = db.from("workspace_items").select("*", { count: "exact" });
   const kinds = sectionKinds[section];
   if (kinds) q = q.in("kind", kinds);
-  if (a.role === "admin") {
+  if (section === "services" && a.role === "patient") q=q.eq("owner_id",a.id);
+  else if (a.role === "admin") {
     /* full operational scope */
   } else if (operationsRoles.includes(a.role)) q = q.neq("kind", "credential");
   else if (a.role === "compliance_reviewer")

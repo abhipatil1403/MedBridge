@@ -1,0 +1,120 @@
+import { getActor } from "@/lib/workflow";
+import { supabaseAdmin as db } from "@/lib/supabase/admin";
+import { redirect, notFound } from "next/navigation";
+import { PortalShell, type PortalRole } from "@/components/portal-shell";
+import { JourneyForm } from "@/components/journey-form";
+import Link from "next/link";
+
+const date = (v:string) => new Date(v).toLocaleString("en-GB",{timeZone:"UTC"})+" UTC";
+export default async function Journey({searchParams}:{searchParams:Promise<{case?:string;page?:string}>}) {
+  const a=await getActor();
+  if(!a?.is_active || !["patient","provider_owner","admin","coordinator","case_manager"].includes(a.role)) redirect("/profile");
+  const patient=a.role==="patient", hospital=a.role==="provider_owner";
+  const params=await searchParams;
+  const page=Math.max(0,Math.floor(Number(params.page)||0));
+  let query=db.from("cases").select("id,case_number,target_specialty,stage,visa_invitation_status");
+  if(patient) query=query.eq("patient_id",a.id);
+  if(a.role==="coordinator") query=query.eq("assigned_coordinator_id",a.id);
+  if(a.role==="case_manager") query=query.eq("assigned_case_manager_id",a.id);
+  if(hospital){
+    if(!a.affiliated_hospital_id) redirect("/provider");
+    const accepted=await db.from("quotes").select("case_id").eq("status","accepted").eq("is_verified",true)
+      .eq("hospital_id",a.affiliated_hospital_id);
+    if(accepted.error) throw Error("Unable to load accepted plans.");
+    query=query.in("id",accepted.data.map(q=>q.case_id));
+  }
+  if(params.case) query=query.eq("id",params.case);
+  const rows=await query.order("created_at",{ascending:false}).range(params.case?0:page*30,params.case?0:page*30+30);
+  if(rows.error) throw Error("Unable to load journeys.");
+  const c=rows.data[0];
+  if(params.case&&!c) notFound();
+  const role=(a.role==="case_manager"?"coordinator":a.role) as PortalRole;
+  const shell=(children:React.ReactNode)=><PortalShell role={role} title="Care journey">{children}</PortalShell>;
+  if(!params.case) return shell(<div className="space-y-4">
+    <h2 className="text-2xl">Choose a case</h2>
+    {!c && <p>No eligible cases yet.</p>}
+    {rows.data.slice(0,30).map(row=><Link key={row.id} className="block rounded-2xl border p-5 hover:bg-emerald-50" href={"/workspace/journey?case="+row.id}>
+      {row.case_number} · {row.target_specialty} · {row.stage.replaceAll("_"," ")}
+    </Link>)}
+    {page>0 && <Link href={"?page="+(page-1)}>Previous </Link>}
+    {rows.data.length>30 && <Link href={"?page="+(page+1)}>Next</Link>}
+  </div>);
+  let events=db.from("journey_events").select("id,hospital_id,kind,note,occurs_at,estimated,actual,currency,created_at").eq("case_id",c.id);
+  if(!patient) events=events.not("hospital_id","is",null);
+  if(hospital) events=events.eq("hospital_id",a.affiliated_hospital_id);
+  let quotes=db.from("quotes").select("id,hospital_id,status,total_amount_usd,estimated_stay_days,inclusions,exclusions,valid_until,hospital:hospitals(name)")
+    .eq("case_id",c.id).eq("is_verified",true).in("status",["sent","accepted"]);
+  if(hospital) quotes=quotes.eq("hospital_id",a.affiliated_hospital_id).eq("status","accepted");
+  const [history,plans,bookings,visits,trips]=await Promise.all([
+    events.order("created_at",{ascending:false}),quotes,
+    patient?db.from("workspace_items").select("id,title,status").eq("owner_id",a.id).eq("case_id",c.id).eq("kind","partner_order"):null,
+    patient?db.from("teleconsultations").select("consult_type,status,starts_at").eq("patient_id",a.id).eq("case_id",c.id):null,
+    patient?db.from("logistics_tasks").select("task_type,status,scheduled_at").eq("case_id",c.id):null
+  ]);
+  if(history.error||plans.error||bookings?.error||visits?.error||trips?.error) throw Error("Journey unavailable. Verify the journey migration.");
+  const last=history.data.find(e=>e.hospital_id);
+  const accepted=plans.data.filter(q=>q.status==="accepted");
+  const totals:Record<string,number[]>={};
+  for(const e of history.data.filter(e=>e.kind==="expense")){
+    const row=totals[e.currency]??=[0,0];
+    row[0]+=Math.round(e.estimated*100); row[1]+=Math.round(e.actual*100);
+  }
+  const allTerms=[...new Set<string>(plans.data.flatMap(q=>[...(q.inclusions||[]),...(q.exclusions||[])])
+    .map(s=>String(s).trim().toLowerCase()).filter(Boolean))];
+  const panel="rounded-2xl border border-slate-200 bg-white p-5 space-y-3";
+  return shell(<div className="space-y-5 text-sm">
+    <Link className="partner-text-link" href="/workspace/journey">All journeys</Link>
+    <header className="rounded-2xl bg-[#eff7f3] p-6 space-y-3">
+      <h2 className="text-2xl">{c.case_number} · {c.target_specialty}</h2>
+      <p>Case stage · {c.stage.replaceAll("_"," ")} {patient && " · Visa invitation · "+(c.visa_invitation_status||"not requested").replaceAll("_"," ")}</p>
+      <strong>{last?"Hospital update · "+last.kind.replaceAll("_"," "):accepted.length?"Awaiting admission request":plans.data.length?"Review your quotes":"Waiting for verified quotes"}</strong>
+      {patient && <div className="flex flex-wrap gap-4">
+        <Link className="partner-text-link" href={"/patient/cases/"+c.id}>Open case &amp; reports</Link>
+        <Link className="partner-text-link" href="/medical-visa">Visa checklist</Link>
+        <Link className="partner-text-link" href="/partner-with-us#partner-services">Find services</Link>
+        <Link className="partner-text-link" href="/workspace/services">Service bookings</Link>
+      </div>}
+    </header>
+    <div className="grid gap-4 md:grid-cols-2">{plans.data.map((q:any)=><article className={panel} key={q.id}>
+      <h3 className="text-lg">{q.hospital?.name} · {q.status}</h3>
+      <p>USD {q.total_amount_usd} · {q.estimated_stay_days??"Unspecified"} days · Valid until {q.valid_until||"unconfirmed"}</p>
+      <p>Included · {q.inclusions?.join(", ")||"Ask hospital"}</p>
+      <p>Excluded · {q.exclusions?.join(", ")||"Ask hospital"}</p>
+      {q.status==="accepted" && (patient||hospital) && (!last||last.kind==="withdrawn"||last.hospital_id===q.hospital_id) &&
+        <JourneyForm key={last?.id||"initial"} caseId={c.id} hospital={q.hospital_id} patient={patient} previous={last?.id} stage={last?.kind}/>}
+    </article>)}</div>
+    {patient && plans.data.length>1 && allTerms.length>0 && <section className={panel}>
+      <h3 className="text-xl">Compare quote terms</h3>
+      <p>Exact wording only. Ask each hospital to clarify missing or differently named items.</p>
+      <div className="overflow-x-auto"><table className="w-full text-left"><thead><tr>
+        <th>Item</th>{plans.data.map((q:any)=><th key={q.id} className="p-2">{q.hospital?.name} · USD {q.total_amount_usd}</th>)}
+      </tr></thead><tbody>{allTerms.map(term=><tr key={term} className="border-t"><th className="font-medium">{term}</th>
+        {plans.data.map(q=>{
+          const matches=(s:string)=>s.trim().toLowerCase()===term;
+          const included=q.inclusions?.some(matches),excluded=q.exclusions?.some(matches);
+          return <td key={q.id} className="p-2">{included&&excluded?"Conflicting terms":included?"Included":excluded?"Excluded":"Ask hospital"}</td>;
+        })}</tr>)}</tbody></table></div>
+    </section>}
+    {patient && <section className={panel}>
+      <h3 className="text-xl">Appointments and travel</h3>
+      {visits?.data?.map((v,i)=><p key={i}>{v.consult_type} · {v.status} · {v.starts_at?date(v.starts_at):"Time pending"}</p>)}
+      {trips?.data?.map((v,i)=><p key={i}>{v.task_type} · {v.status} · {v.scheduled_at?date(v.scheduled_at):"Time pending"}</p>)}
+      {bookings?.data?.map(v=><Link className="block partner-text-link" key={v.id} href={"/workspace/services?item="+v.id}>{v.title} · {v.status}</Link>)}
+      {!visits?.data?.length&&!trips?.data?.length&&!bookings?.data?.length&&<p>No linked arrangements yet.</p>}
+    </section>}
+    {patient && <section className={panel}>
+      <h3 className="text-xl">Private trip journal</h3>
+      <p>Self-reported entries only. Use your case for messages to your care team.</p>
+      {Object.entries(totals).map(([currency,[budget,spent]])=><p key={currency}>{currency} · Planned {(budget/100).toFixed(2)} · Spent {(spent/100).toFixed(2)} · Balance {((budget-spent)/100).toFixed(2)}</p>)}
+      <JourneyForm caseId={c.id} patient/>
+    </section>}
+    <section className={panel}><h3 className="text-xl">Journey history</h3>
+      {!history.data.length&&<p>No updates yet.</p>}
+      {history.data.map(e=><div className="border-t pt-3 break-words" key={e.id}>
+        <strong>{e.kind.replaceAll("_"," ")}</strong> · {date(e.created_at)}
+        <p>{e.note} {e.occurs_at&&" · "+date(e.occurs_at)}</p>
+        {e.currency&&<p>{e.currency} · Planned {e.estimated} · Spent {e.actual}</p>}
+      </div>)}
+    </section>
+  </div>);
+}

@@ -3,6 +3,7 @@ import { confirmAction } from "@/components/confirmation-provider";
 import { FeedbackMessage } from "@/components/feedback";
 import Link from "@/components/workspace-link";
 import { ServiceSchedule } from "./service-schedule";
+import { JourneyForm } from "./journey-form";
 import { SystemReadiness } from "./system-readiness";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -1089,6 +1090,8 @@ export function ReadinessWorkspace({
                   </div>
                   <h2 className="mt-4">{w.title}</h2>
                   <p className="whitespace-pre-wrap">{w.description}</p>
+                  {w.kind==="partner_order" && actor.role==="patient" && w.status==="completed" &&
+                    (data.rated?.includes(w.id)?<p>Rating submitted</p>:<JourneyForm order={w.id} patient/>)}
                   {w.kind === "partner_order" && w.data?.quoteTerms && <p>Quote terms · {w.data.quoteTerms}</p>}
                   {w.kind === "partner_order" && ["patient","local_partner"].includes(actor.role) &&
                     ["accepted","in_progress","completed","disputed","resolved","cancelled"].includes(w.status) &&

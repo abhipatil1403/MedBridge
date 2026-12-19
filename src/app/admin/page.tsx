@@ -1,3 +1,4 @@
+import { AdminPulse } from "@/components/admin-pulse";
 import { requireRole } from "@/lib/workflow";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { AdminClient } from "./admin-client";
@@ -115,6 +116,7 @@ export default async function AdminPage() {
       title="Administration"
       subtitle="Manage directories, partner applications and account activity."
     >
+      <AdminPulse/>
       <AdminClient
         overview={overview}
         hospitalCount={hospitalCount ?? 0}

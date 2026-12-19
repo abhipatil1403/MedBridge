@@ -107,6 +107,7 @@ export default async function PatientCaseDetailPage({
       caseNumber={currentCase.case_number}
       stage={`Stage: ${currentCase.stage?.replaceAll("_", " ")}`}
     >
+      {scope.patientId && <a className="editorial-button-outline mb-4" href={"/workspace/journey?case="+id}>Care journey, admissions &amp; expenses</a>}
       <CaseDetailClient
         initialCase={currentCase as Case}
         initialQuotes={(quotes || []) as Quote[]}

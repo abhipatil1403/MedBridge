@@ -73,6 +73,10 @@ export async function GET(req: NextRequest) {
       );
     }
     if (section === "services" && result.items.length) {
+      if(a.role==="patient") {
+        const completed=result.items.filter((w:any)=>w.owner_id===a.id&&w.status==="completed").map((w:any)=>w.id);
+        result.rated=completed.length?check(await db.from("booking_feedback").select("order_id").in("order_id",completed)).map((r:any)=>r.order_id):[];
+      }
       const owners = [...new Set(result.items.map((w: any) => w.owner_id))];
       result.contacts = check(
         await db
