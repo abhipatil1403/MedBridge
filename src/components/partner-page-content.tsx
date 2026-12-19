@@ -1,91 +1,95 @@
+"use client";
+import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { Building2, CarFront, Plane, BedDouble, Languages, HeartHandshake, ShieldCheck, Tag, MessagesSquare, ArrowUpRight, Check } from "@/components/ui-icons";
 import { PageHeading } from "./page-heading";
 import { PartnerApplication } from "./partner-application";
 import { PublicPartnerServices } from "./public-partner-services";
 
 const services = [
-  [Building2, "Hospital care", "Hospitals & clinical services"],
-  [Plane, "Travel", "Agents & booking platforms"],
-  [CarFront, "Local transport", "Airport & city journeys"],
-  [BedDouble, "Accommodation", "Stays near the care team"],
-  [Languages, "Interpretation", "Support across languages"],
-  [HeartHandshake, "Recovery support", "Rehabilitation & coordination"],
+  [Building2, "Hospital care", "Hospital", "hero-care-hub", "Show patients your facilities and the treatments you offer."],
+  [Plane, "Travel", "Travel agent", "arrival-care-support", "Help families plan flights and transfers around hospital visits."],
+  [CarFront, "Transport", "Transport", "concierge-arrival", "Offer airport pickups and rides to appointments."],
+  [BedDouble, "Accommodation", "Accommodation", "journey-treat", "List accessible rooms close to hospitals for patients and families."],
+  [Languages, "Interpretation", "Interpretation", "recovery-home", "Help patients speak with their care team in their own language."],
+  [HeartHandshake, "Recovery", "Rehabilitation", "neuro-rehab-hero", "Offer rehabilitation and follow-up support after discharge."],
 ] as const;
+
 const steps = [
-  ["Introduce your business", "Share your services, service area and credentials."],
-  ["Complete a review", "An administrator checks your business application."],
-  ["Prepare your listings", "Add rates, booking links and agreed offer terms for review."],
-  ["Manage enquiries", "Follow up on consented requests in your partner workspace."],
+  [ShieldCheck,"Business review","Our team checks your details and credentials."],
+  [Tag,"Service listings","Add rates or offer a quote. We review listings before publication."],
+  [MessagesSquare,"Patient enquiries","Reply to requests in your partner dashboard."],
 ] as const;
 
-export function PartnerPageContent({ profile, business, listings }: { profile: any; business: any; listings: any[] }) {
-  return (
-    <div className="partner-page editorial-page">
-      <section className="partner-hero" aria-label="Partner with MedBridge">
-        <header>
-          <p className="editorial-eyebrow">Partner with MedBridge</p>
-          <PageHeading className="editorial-title">
-            Be part of a patient’s care journey.
-          </PageHeading>
-          <p className="partner-hero-intro">
-            From hospital care to the journey home, good services make a difference.
-            Bring yours to MedBridge with a reviewed listing and a workspace of your own.
-          </p>
-          <div className="partner-hero-actions">
-            <a href="#partner-apply" className="editorial-button">{business ? "Manage your partnership" : "Become a partner"} <ArrowUpRight size={16} /></a>
-            <a href="#how-partnership-works" className="partner-text-link">See how it works <span aria-hidden="true">↓</span></a>
-          </div>
-          <ul className="partner-hero-assurances">
-            <li><ShieldCheck size={16} /> Business review</li>
-            <li><Tag size={16} /> Clear rates & terms</li>
-            <li><MessagesSquare size={16} /> Enquiry management</li>
-          </ul>
-        </header>
-        <aside className="partner-network" aria-label="Partner service categories">
-          <div className="partner-network-heading"><span className="partner-network-mark"><HeartHandshake size={24} strokeWidth={1.4} /></span><div><p>Care connects us.</p><span>Find your place in the journey.</span></div></div>
-          <ul>
-            {services.map(([Icon, name, description]) => (
-              <li key={name}><Icon size={24} strokeWidth={1.4} aria-hidden="true" /><div><strong>{name}</strong><span>{description}</span></div></li>
-            ))}
-          </ul>
-          <p className="partner-network-note">For service providers who want to support people planning care in India.</p>
-        </aside>
-      </section>
+export function PartnerPageContent({profile,business,listings}:{profile:any;business:any;listings:any[]}) {
+  const [category,setCategory]=useState("Hospital");
+  const selected = services.find(s=>s[2]===category) ??
+    services[category==="Travel platform"?1:category==="Care coordination"?5:0];
+  const application = useRef<HTMLDetailsElement>(null);
+  useEffect(()=>{
+    const reveal = () => {
+      if (application.current && ["#apply","#partner-apply"].includes(location.hash)) {
+        application.current.open=true;
+        application.current.scrollIntoView({block:"start"});
+      }
+    };
+    reveal();
+    window.addEventListener("hashchange",reveal);
+    return ()=>window.removeEventListener("hashchange",reveal);
+  },[]);
 
-      <section className="partner-process" id="how-partnership-works" aria-labelledby="partner-process-title">
-        <div className="partner-section-heading"><div><p className="editorial-eyebrow">From application to enquiries</p><h2 id="partner-process-title">A clear route to getting listed.</h2></div><a href="#partner-services" className="partner-text-link">Explore published services <ArrowUpRight size={16} /></a></div>
-        <ol>{steps.map(([title, description], index) => <li key={title}><span className="partner-step-number">0{index + 1}</span><h3>{title}</h3><p>{description}</p></li>)}</ol>
-      </section>
+  return <div className="partner-page editorial-page">
+    <section className="partner-hero" aria-label="Partner with MedBridge">
+      <header>
+        <p className="editorial-eyebrow">Partner with MedBridge</p>
+        <PageHeading className="editorial-title">Help patients feel at home in India.</PageHeading>
+        <fieldset className="partner-choices">
+          <legend>What do you offer?</legend>
+          <div>{services.map(([Icon,label,value])=>(
+            <button type="button" key={value} aria-pressed={selected[2]===value && category!=="Other services"}
+              onClick={()=>setCategory(value)}>
+              <Icon size={22} strokeWidth={1.4} aria-hidden="true"/>{label}
+            </button>
+          ))}</div>
+        </fieldset>
+        <p className="partner-example" aria-live="polite">{category==="Other services"?"Tell us how your service supports patients travelling to India.":selected[4]}</p>
+        <div className="partner-hero-actions">
+          {business ? <Link href="/partner/services" className="editorial-button">Open partner dashboard <ArrowUpRight size={16}/></Link> :
+            <a href="#partner-apply" className="editorial-button" onClick={()=>{if(application.current)application.current.open=true;}}>Start application <ArrowUpRight size={16}/></a>}
+          <a href="#partner-services" className="partner-text-link">Browse services</a>
+        </div>
+      </header>
+      <div className="partner-photo">
+        <Image key={selected[3]} src={"/images/"+selected[3]+".webp"} alt="" fill priority sizes="(max-width: 800px) 94vw, 48vw" />
+      </div>
+    </section>
 
-      <section className="partner-onboarding" aria-labelledby="partner-apply-title">
-        <div className="partner-apply-guide">
-          <p className="editorial-eyebrow">Your partner workspace</p>
-          <h2 id="partner-apply-title">Your services.<br />Your details, kept together.</h2>
-          <p>Build a clear picture of what you offer, then manage the conversation from one place.</p>
-          <ul>
-            {[
-              ["Present your services", "Describe your service, coverage and how customers can book."],
-              ["Set out rates and offers", "Publish a rate or request-a-quote option. Include the terms of any agreed coupon."],
-              ["Follow each enquiry", "Receive consented requests, reply and keep their status up to date."],
-            ].map(([title, description]) => <li key={title}><Check size={18} /><div><h3>{title}</h3><p>{description}</p></div></li>)}
-          </ul>
-          <div className="partner-review-note"><ShieldCheck size={20} /><p>Business approval and listing approval are separate checks. New listings and updates are reviewed before publication.</p></div>
-          <p className="partner-commercial-note">Commercial terms are agreed individually. A listing does not imply an API integration or a partnership with another brand. Offers appear only when submitted with terms and approved.</p>
+    <section className="partner-onboarding" id="how-partnership-works" aria-labelledby="partner-process-title">
+      <div>
+        <p className="editorial-eyebrow">How it works</p>
+        <h2 id="partner-process-title">From application to first enquiry</h2>
+      </div>
+      <ol>{steps.map(([Icon,title,copy])=><li key={title}>
+        <Icon size={21} aria-hidden="true"/><div><h3>{title}</h3><p>{copy}</p></div>
+      </li>)}</ol>
+    </section>
+
+    {business ? <section id="partner-apply" className="partner-existing-account">
+      <div><h2>{business.name}</h2><p>Application status · {business.status}</p></div>
+      <Link href="/partner/services" className="editorial-button">Manage services <ArrowUpRight size={16}/></Link>
+    </section> :
+      <details ref={application} id="partner-apply" className="partner-join">
+        <summary>Partner application <span>{category} <ArrowUpRight size={16}/></span></summary>
+        <div className="partner-join-body">
+          <aside>
+            <h2>Before you apply</h2>
+            {["Business contact details","Service area","Relevant credentials"].map(item=><p key={item}><Check size={17}/>{item}</p>)}
+            <small>We agree commercial terms individually. A listing does not imply a technical integration or endorsement.</small>
+          </aside>
+          <PartnerApplication profile={profile} category={category} onCategoryChange={setCategory}/>
         </div>
-        <div className="partner-application-panel" id="partner-apply">
-          {business ? (
-            <section className="partner-existing-account">
-              <p className="editorial-eyebrow">Your registered business</p>
-              <h2>{business.name}</h2>
-              <span className="partner-business-status">Application: {business.status}</span>
-              <p>Manage your services, rates, offers and customer enquiries from your partner dashboard.</p>
-              <Link href="/partner/services" className="editorial-button">Open partner dashboard <ArrowUpRight size={16} /></Link>
-            </section>
-          ) : <PartnerApplication profile={profile} />}
-        </div>
-      </section>
-      <PublicPartnerServices listings={listings} profile={profile} />
-    </div>
-  );
+      </details>}
+    <PublicPartnerServices listings={listings} profile={profile}/>
+  </div>;
 }

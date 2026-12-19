@@ -11,8 +11,12 @@ import { responseJson } from "@/lib/http-response";
 export function PartnerApplication({
   profile,
   onSaved,
+  category,
+  onCategoryChange,
 }: {
   profile?: any;
+  category?: string;
+  onCategoryChange?: (value: string) => void;
   onSaved?: () => void;
 }) {
   const [country, setCountry] = useState(
@@ -139,10 +143,6 @@ export function PartnerApplication({
         <h2 className="text-2xl font-medium tracking-tight">
           {profile ? "List your business" : "Create your partner workspace"}
         </h2>
-        <p className="mt-2 text-sm leading-6 text-slate-500">
-          For hospitals, travel agents, booking platforms, cab services, stays
-          and care support providers.
-        </p>
       </div>
       {!profile && (
         <>
@@ -273,7 +273,12 @@ export function PartnerApplication({
         </label>
         <label className="text-sm">
           Service type
-          <select name="category" className="editorial-field mt-2">
+          <select
+            name="category"
+            value={category}
+            onChange={(event) => onCategoryChange?.(event.target.value)}
+            className="editorial-field mt-2"
+          >
             {PARTNER_TYPES.map((t) => (
               <option key={t}>{t}</option>
             ))}

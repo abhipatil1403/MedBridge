@@ -34,18 +34,16 @@ export function PublicPartnerServices({
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <p className="editorial-eyebrow">Published partner services</p>
-          <h2 className="landing-title">Find the support around your care.</h2>
+          <h2 className="landing-title">Find a service</h2>
           <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-500">
-            View partner-supplied rates, service areas and offer terms.
-            Enquiries go to the provider; availability, final prices and any
-            external booking are confirmed with them.
+            Partners confirm availability, final rates and bookings.
           </p>
         </div>
         <span className="text-sm text-slate-500">
           {shown.length} published services
         </span>
       </div>
-      <div className="grid gap-4 sm:grid-cols-[1fr_240px]">
+      {listings.length > 0 && <div className="grid gap-4 sm:grid-cols-[1fr_240px]">
         <input
           aria-label="Search partner services"
           value={query}
@@ -64,7 +62,7 @@ export function PublicPartnerServices({
             <option key={t}>{t}</option>
           ))}
         </select>
-      </div>
+      </div>}
       {notice && (
         <FeedbackMessage role="status" className="text-sm text-[#0b5c4c]">
           {notice}
@@ -171,7 +169,7 @@ export function PublicPartnerServices({
           <p className="mt-2 text-sm leading-7 text-slate-500">
             {listings.length
               ? "Try another category, business name or city."
-              : "Approved businesses and reviewed services will appear here with their own rates and offer terms. No unconfirmed brand partnerships or discounts are displayed."}
+              : "Services will appear here after review."}
           </p>
         </div>
       )}
