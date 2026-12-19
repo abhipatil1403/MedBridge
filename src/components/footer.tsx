@@ -22,6 +22,7 @@ const COLUMNS = [
       ["Travel concierge", "/travel-concierge"],
       ["Second opinion", "/second-opinion"],
       ["Recovery support plans", "/recovery-packages"],
+      ["Neurorehabilitation", "/neuro-rehab"],
     ],
   },
   {

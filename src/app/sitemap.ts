@@ -101,7 +101,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
 
   const careRoutes: MetadataRoute.Sitemap = [
-    "/about-us", "/medical-visa", "/recovery-packages", "/patient-stories",
+    "/about-us", "/medical-visa", "/recovery-packages", "/neuro-rehab", "/patient-stories",
     ...recoveryPackages.map(p => `/recovery-packages/${p.slug}`),
     ...recoveryStories.map(s => `/patient-stories/${s.id}`),
   ].map(route => ({ url: `${baseUrl}${route}`, changeFrequency: "monthly" as const, priority: 0.6 }));
