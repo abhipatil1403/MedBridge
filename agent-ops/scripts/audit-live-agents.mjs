@@ -18,6 +18,12 @@ async function check(name,query,format=data=>data){
 await check('agents',db.from('agent_ops_agents').select('id,enabled,interval_seconds'));
 if(report.checks.agents?.available===false){console.log(JSON.stringify(report,null,2));process.exitCode=1;}else{
 await check('paused',db.from('agent_ops_settings').select('paused').single());
+if(process.argv.includes('--care-quality')){
+ await check('care_quality_runs',db.from('agent_ops_jobs').select('id,agent_id,status,error_code,created_at,started_at,finished_at,summary,checkpoint').in('agent_id',['enquiries','quality']).order('created_at',{ascending:false}).limit(10),data=>data.map(r=>({...r,checkpoint:undefined,saved_steps:Object.keys(r.checkpoint || {}),saved_findings:Object.keys(r.checkpoint?.__findings || {}).length})));
+ await check('care_quality_findings',db.from('agent_ops_findings').select('id,agent_id,title,state,last_seen_at').in('agent_id',['enquiries','quality']).order('last_seen_at',{ascending:false}).limit(15));
+ await check('worker',db.from('agent_ops_workers').select('id,status,heartbeat_at').eq('id','serverless'));
+ console.log(JSON.stringify(report,null,2));
+}else{
 await check('worker',db.from('agent_ops_workers').select('id,status,heartbeat_at').eq('id','serverless'));
 await check('recent_runs',db.from('agent_ops_jobs').select('id,agent_id,status,error_code,started_at,finished_at,summary').order('created_at',{ascending:false}).limit(30));
 await check('runtime_budget',db.from('agent_ops_free_runtime').select('day,runs,reserved_ms,cpu_ms,lease_until'));
@@ -43,4 +49,5 @@ if(process.argv.includes('--compact')){
  report.checks.source_health={total:report.checks.source_health.length,failures:report.checks.source_health.filter(s=>s.last_error)};
 }
 console.log(JSON.stringify(report,null,2));
+}
 }

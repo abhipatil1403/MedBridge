@@ -130,9 +130,21 @@ async function dashboard(options = {}) {
 test("dashboard uses the independent operations shell and exposes its agent and review sections", async () => {
   const { dom, w } = await dashboard();
   assert.match(w.document.body.textContent, /Overview/);
-  assert.equal(w.document.querySelectorAll("[data-nav]").length, 13);
+  assert.equal(w.document.querySelectorAll("[data-nav]").length, 14);
   assert.match(w.document.body.textContent, /Worker offline/);
   dom.window.close();
+});
+
+test("Quality findings opens its persisted findings collection with the quality agent filter", async () => {
+  const { dom, w, calls } = await dashboard();
+  try {
+    w.document.querySelector('[data-nav="quality"]').click();
+    await settle();
+    const request=calls.find(c=>c.url.startsWith('/api/records') && new URL(c.url,'https://agents.example').searchParams.get('agent')==='quality');
+    assert.ok(request);
+    assert.equal(new URL(request.url,'https://agents.example').searchParams.get('type'),'findings');
+    assert.match(w.document.querySelector('#main').textContent,/Quality findings/);
+  } finally { dom.window.close(); }
 });
 
 test("run results explain empty output and navigate to setup while diagnostics stay collapsed", async () => {

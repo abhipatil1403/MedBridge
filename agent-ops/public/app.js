@@ -62,6 +62,7 @@ const NAV = [
   ["finance", "Finance watch", "finance"],
   ["enquiries", "Care enquiries", "chat"],
   ["partners", "Partner success", "partner"],
+  ["quality", "Quality findings", "check"],
   ["sources", "Source registry", "source"],
   ["providers", "Provider review", "source"],
   ["evidence", "Evidence library", "file"],
@@ -70,6 +71,7 @@ const NAV = [
   ["settings", "Settings & audit", "settings"],
 ];
 const headings = {
+  quality: ["Operational issues to resolve", "Inspect blocked drafts, stale sources and overdue work. Open the evidence before resolving a finding."],
   providers: ["Review discovered providers", "Verify the official source, identity and branch before publishing. Discovery samples do not establish full city or disease coverage."],
   overview: [
     "Your operations, connected.",
@@ -622,7 +624,7 @@ function recordView() {
 function collection() {
   return state.tab === "finance"
     ? state.financeView || "findings"
-    : ["enquiries", "partners"].includes(state.tab)
+    : ["enquiries", "partners", "quality"].includes(state.tab)
       ? "findings"
       : state.tab === "outreach"
         ? state.outreachTab
@@ -708,6 +710,7 @@ async function loadRecords() {
     finance: "finance",
     enquiries: "enquiries",
     partners: "partners",
+    quality: "quality",
   }[state.tab];
   const url =
     "/api/records?" +
@@ -754,7 +757,7 @@ async function nav(tab) {
   state.filter =
     tab === "actions"
       ? "proposed"
-      : ["finance", "enquiries", "partners"].includes(tab)
+      : ["finance", "enquiries", "partners", "quality"].includes(tab)
         ? "open"
         : "";
   sidebarScroll = $(".sidebar nav")?.scrollTop ?? sidebarScroll;

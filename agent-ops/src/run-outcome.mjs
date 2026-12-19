@@ -3,7 +3,7 @@ export function runOutcome(job) {
   const destinations = {
     research: ["providers", "Open provider candidates"], content: ["actions", "Read prepared content drafts"],
     outreach: ["outreach", "Open campaigns and contacts"], finance: ["finance", "Open finance findings"],
-    enquiries: ["enquiries", "Open care findings"], partners: ["partners", "Open partner findings"], quality: ["overview", "Open operations overview"],
+    enquiries: ["enquiries", "Open care findings"], partners: ["partners", "Open partner findings"], quality: ["quality", "Open quality findings"],
   };
   let message = job.status === "succeeded" ? "Checks completed. Review the results below." : job.status === "queued" && job.error_code === "SERVERLESS_YIELD" ? "Work is saved for a later scheduled turn. This run has not finished." : job.status === "failed" ? "This run needs attention. Check the issue and retry after fixing it." : "This run has not completed yet.";
   if (job.status === "succeeded") {
