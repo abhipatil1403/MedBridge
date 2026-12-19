@@ -1,4 +1,5 @@
 import currencyRegions from "@/data/region-currencies.json";
+import { visibleCards } from "@/lib/assistant-navigation";
 import { languageCode } from "@/lib/languages";
 import { NextRequest, NextResponse } from "next/server";
 import {
@@ -33,6 +34,8 @@ export async function POST(req: NextRequest) {
     )
       throw new AiError("Enter a message of 1–8,000 characters.");
     session = await ownSession(actor.id, body.sessionId);
+    if ((body.caseId || session.case_id) && actor.role !== "patient")
+      throw new AiError("Start a new chat for your current role.",403);
     if (body.caseId) {
       await ownCase(actor.id, body.caseId);
       const r = await db
@@ -138,7 +141,7 @@ export async function POST(req: NextRequest) {
             user_id: actor.id,
             role: "assistant",
             content: result.content.slice(0, 16000),
-            cards: result.cards,
+            cards: visibleCards(actor.role, result.cards),
             activity: result.activity,
           })
           .select("id,role,content,cards,activity,created_at")

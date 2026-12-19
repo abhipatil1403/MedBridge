@@ -28,6 +28,7 @@ import { CurrencySelector } from "./currency-selector";
 import { LanguageSelector } from "./language-selector";
 import { AssistantMessage } from "./assistant-message";
 import { AssistantMark } from "./assistant-mark";
+import { allowedDestination, visibleCards, rolePages } from "@/lib/assistant-navigation";
 import { AiActionCards } from "./ai-action-cards";
 import { EditorialDialog } from "./editorial-dialog";
 import { createClient } from "@/lib/supabase/client";
@@ -65,15 +66,6 @@ async function json(response: Response) {
   }
   return data;
 }
-function internal(href: unknown) {
-  return (
-    typeof href === "string" &&
-    /^\/(?:ai|hospitals|hospital|doctors|doctor|treatments|cost-comparison|medical-visa|patient|ops|provider|admin|compliance|partner)(?:\/|\?|$)/.test(
-      href,
-    ) &&
-    !/[\\\u0000-\u0020]/.test(href)
-  );
-}
 export function AiWorkspace({
   actor,
   initialSession,
@@ -82,6 +74,7 @@ export function AiWorkspace({
   compact = false,
   onSessionChange,
 }: Props) {
+  const internal = (href: unknown) => allowedDestination(actor.role, href);
   const router = useRouter(),
     { t, language } = useLanguage(),
     { selectedCurrency } = useCurrency();
@@ -126,10 +119,16 @@ export function AiWorkspace({
     const data = await json(
       await fetch("/api/ai/sessions", { cache: "no-store" }),
     );
+    if (data.actor.id !== actor.id || data.actor.role !== actor.role) {
+      setMessages([]);
+      setSessions([]);
+      window.location.replace("/ai");
+      throw new Error("Your account changed. Reopening the assistant.");
+    }
     setSessions(data.sessions || []);
     setContext(data.context);
     return data;
-  }, []);
+  }, [actor.id, actor.role]);
   const choose = useCallback(
     async (id: string) => {
       if (locked.current) return;
@@ -763,8 +762,8 @@ export function AiWorkspace({
               </p>
               <div className="ai-starters">
                 {(actor.role === "patient"
-                  ? starters
-                  : [starters[0], starters[2], "Hospitals", "Workspaces"]
+                  ? [...starters, "What needs my attention today?", "Show my tools"]
+                  : [...rolePages(actor.role).slice(1, 4).map(p => "Open " + p.label), "My workspace summary", "Show my tools"]
                 ).map((s, i) => (
                   <button
                     key={s}
@@ -776,13 +775,7 @@ export function AiWorkspace({
                               `ai-file-${compact ? "compact" : "full"}`,
                             )
                             ?.click()
-                        : void send(
-                            actor.role !== "patient" && i === 2
-                              ? "Open the hospital directory"
-                              : actor.role !== "patient" && i === 3
-                                ? "Open my workspace"
-                                : t(s),
-                          )
+                        : void send(s)
                     }
                   >
                     {t(s)} <span><ActionArrow external /></span>
@@ -819,7 +812,7 @@ export function AiWorkspace({
                     }
                   />
                   <AiActionCards
-                    cards={m.cards || []}
+                    cards={visibleCards(actor.role, m.cards || [])}
                     onAsk={(s) => void send(s)}
                     onNavigate={navigate}
                   />

@@ -26,6 +26,7 @@ import {
 } from "@/components/ui-icons";
 
 interface TravelBookingEngineProps {
+  initialTab?: "flights" | "hotels";
   caseId?: string;
   initialOrigin?: string;
   initialDestHub?: string;
@@ -38,62 +39,7 @@ interface TravelBookingEngineProps {
   onSaved?: (details: any) => void;
 }
 
-// Popular origin airports for international medical travelers arriving in India
-const POPULAR_ORIGINS = [
-  { code: "DXB", city: "Dubai", country: "United Arab Emirates" },
-  { code: "NBO", city: "Nairobi", country: "Kenya" },
-  { code: "DAC", city: "Dhaka", country: "Bangladesh" },
-  { code: "LHR", city: "London Heathrow", country: "United Kingdom" },
-  { code: "JFK", city: "New York JFK", country: "United States" },
-  { code: "RUH", city: "Riyadh", country: "Saudi Arabia" },
-  { code: "KWI", city: "Kuwait City", country: "Kuwait" },
-  { code: "DOH", city: "Doha", country: "Qatar" },
-  { code: "MCT", city: "Muscat", country: "Oman" },
-  { code: "KBL", city: "Kabul", country: "Afghanistan" },
-  { code: "TAS", city: "Tashkent", country: "Uzbekistan" },
-  { code: "LOS", city: "Lagos", country: "Nigeria" },
-  { code: "EBB", city: "Entebbe / Kampala", country: "Uganda" },
-  { code: "BAH", city: "Manama", country: "Bahrain" },
-];
-
-// Major Indian Hospital Hubs
-const INDIAN_HUBS = [
-  {
-    code: "DEL",
-    name: "Delhi NCR (IGI Airport)",
-    city: "Delhi",
-    hospitals: "BLK-Max, Medanta, Apollo, Fortis",
-    mmtCityCode: "CTDEL",
-  },
-  {
-    code: "BOM",
-    name: "Mumbai (CSMIA Airport)",
-    city: "Mumbai",
-    hospitals: "Kokilaben, Hinduja, Lilavati, Tata Memorial",
-    mmtCityCode: "CTBOM",
-  },
-  {
-    code: "MAA",
-    name: "Chennai (MAA Airport)",
-    city: "Chennai",
-    hospitals: "Apollo Greams Road, MGM Healthcare, MIOT",
-    mmtCityCode: "CTMAA",
-  },
-  {
-    code: "BLR",
-    name: "Bangalore (Kempegowda)",
-    city: "Bangalore",
-    hospitals: "Manipal Hospital, Narayana Health, Aster CMI",
-    mmtCityCode: "CTBLR",
-  },
-  {
-    code: "HYD",
-    name: "Hyderabad (RGIA Airport)",
-    city: "Hyderabad",
-    hospitals: "Yashoda Hospitals, Apollo Jubilee Hills, AIG",
-    mmtCityCode: "CTHYD",
-  },
-];
+import { INDIAN_HUBS, ORIGINS } from "@/lib/travel-hubs";
 
 const HOSPITAL_NEIGHBORHOODS: Record<string, string[]> = {
   DEL: [
@@ -161,6 +107,7 @@ export function formatMMDDYYYY(dateStr: string): string {
 
 export function TravelBookingEngine({
   caseId,
+  initialTab = "flights",
   initialOrigin = "DXB",
   initialDestHub = "DEL",
   initialCity = "Delhi",
@@ -171,7 +118,7 @@ export function TravelBookingEngine({
   initialFlightNo = "",
   onSaved,
 }: TravelBookingEngineProps) {
-  const [activeTab, setActiveTab] = useState<"flights" | "hotels">("flights");
+  const [activeTab, setActiveTab] = useState<"flights" | "hotels">(initialTab);
 
   // Flight Search State
   const [origin, setOrigin] = useState(initialOrigin);
@@ -309,7 +256,7 @@ export function TravelBookingEngine({
         body: JSON.stringify({
           caseId,
           passportCountry:
-            POPULAR_ORIGINS.find((o) => o.code === origin)?.country ||
+            ORIGINS.find((o) => o.code === origin)?.country ||
             "International",
           companionCount: Math.max(0, passengers - 1),
           arrivalFlightNumber:
@@ -429,7 +376,7 @@ export function TravelBookingEngine({
                   onChange={(e) => setOrigin(e.target.value)}
                   className="editorial-field mt-2"
                 >
-                  {POPULAR_ORIGINS.map((o) => (
+                  {ORIGINS.map((o) => (
                     <option key={o.code} value={o.code}>
                       {o.city} ({o.code})
                     </option>
@@ -630,7 +577,7 @@ export function TravelBookingEngine({
                     );
                     setHotelCity(h?.city || "Delhi");
                     setHospitalArea(
-                      HOSPITAL_NEIGHBORHOODS[e.target.value]?.[0] || "",
+                      HOSPITAL_NEIGHBORHOODS[e.target.value]?.[0] || h?.city || "",
                     );
                   }}
                   className="editorial-field mt-2"

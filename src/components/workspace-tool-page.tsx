@@ -91,7 +91,7 @@ export async function WorkspaceToolPage({
     if (slug) notFound();
     if (tool === "cost-comparison") content = <CostsPage {...props} />;
     else if (tool === "compare") content = <ComparePage />;
-    else if (tool === "book-flights") content = <FlightsPage />;
+    else if (tool === "book-flights") content = <FlightsPage {...props} />;
     else if (tool === "medical-visa") content = <VisaPage />;
     else if (tool === "travel-concierge") content = <TravelPage />;
     else if (tool === "second-opinion") content = <OpinionPage />;

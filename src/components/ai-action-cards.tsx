@@ -151,7 +151,8 @@ export function AiActionCards({
               className="ai-navigation-pill"
               onClick={() =>
                 onAsk(
-                  "Start a care case for me. Please ask for any missing treatment details.",
+                  c.request ? "Start a care case for me. My request: " + c.request :
+                    "Start a care case for me. Please ask for any missing treatment details.",
                 )
               }
             >

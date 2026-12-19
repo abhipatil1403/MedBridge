@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { visibleCards } from "@/lib/assistant-navigation";
 import {
   getAiActor,
   ownCase,
@@ -30,7 +31,9 @@ export async function GET(req: NextRequest) {
           session: await ownSession(actor.id, id),
           messages: await hydrateAiCards(
             actor.id,
-            await sessionMessages(actor.id, id),
+            (await sessionMessages(actor.id, id)).map(m => ({
+              ...m, cards: visibleCards(actor.role, Array.isArray(m.cards) ? m.cards : []),
+            })),
           ),
         },
         { headers: { "Cache-Control": "private, no-store" } },
@@ -42,7 +45,7 @@ export async function GET(req: NextRequest) {
         .eq("user_id", actor.id)
         .order("updated_at", { ascending: false })
         .limit(60),
-      aiContext(actor.id),
+      actor.role === "patient" ? aiContext(actor.id) : { cases: [], escalations: [], checkins: [] },
     ]);
     if (sessions.error) throw sessions.error;
     return NextResponse.json(
@@ -57,6 +60,7 @@ export async function POST(req: NextRequest) {
   try {
     const actor = await getAiActor(),
       body = await req.json();
+    if (body.caseId && actor.role !== "patient") throw new AiError("Patient account required.",403);
     if (body.caseId) await ownCase(actor.id, body.caseId);
     const { data, error } = await db
       .from("ai_sessions")
