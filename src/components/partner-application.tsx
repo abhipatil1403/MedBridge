@@ -8,6 +8,17 @@ import { COUNTRIES, browserTimezone, countryFor } from "@/lib/geography";
 import { PARTNER_TYPES } from "@/lib/partner-marketplace";
 import { SearchableSelect } from "./searchable-select";
 import { responseJson } from "@/lib/http-response";
+const serviceHints: Record<string, string> = {
+  Hospital: "Which departments and treatments do you offer? Include your location and accreditations.",
+  "Travel agent": "Tell us which routes you cover and how you handle changes to travel dates.",
+  "Travel platform": "Describe your booking options, destinations and traveller support.",
+  Transport: "List pickup areas, vehicle types and wheelchair access.",
+  Accommodation: "Describe your rooms, nearby hospitals and accessibility features.",
+  Interpretation: "List language pairs, qualifications and whether you work online or in person.",
+  Rehabilitation: "Describe your programmes, therapist credentials and follow-up options.",
+  "Care coordination": "Describe your service area and how you coordinate patient care.",
+};
+
 export function PartnerApplication({
   profile,
   onSaved,
@@ -66,7 +77,8 @@ export function PartnerApplication({
             try {
               const r = await fetch("/api/auth/logout", { method: "POST" });
               if (!r.ok) throw Error("We could not switch accounts. Please try again.");
-              window.location.assign("/partner-with-us#apply");
+              const query = category ? "?service=" + encodeURIComponent(category) : "";
+              window.location.assign("/partner-with-us" + query + "#apply");
             } catch (e) {
               setError((e as Error).message);
               setBusy(false);
@@ -101,7 +113,7 @@ export function PartnerApplication({
   return (
     <form
       id="apply"
-      className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7"
+      className={category ? "space-y-5" : "space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7"}
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
@@ -139,11 +151,15 @@ export function PartnerApplication({
         }
       }}
     >
-      <div>
+      {category ? (
+        <p className="text-sm leading-6 text-slate-600">
+          {serviceHints[category] || "Tell us how you support patients travelling to India."}
+        </p>
+      ) : (
         <h2 className="text-2xl font-medium tracking-tight">
           {profile ? "List your business" : "Create your partner workspace"}
         </h2>
-      </div>
+      )}
       {!profile && (
         <>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -315,6 +331,9 @@ export function PartnerApplication({
           placeholder="Describe what you provide, where you operate and the credentials our review team should check."
         />
       </label>
+      {category && <p className="text-xs leading-5 text-slate-500">
+        We agree commercial terms individually. A listing does not imply a technical integration or endorsement.
+      </p>}
       <label className="flex items-start gap-3 text-sm leading-6 text-slate-600">
         <input
           type="checkbox"

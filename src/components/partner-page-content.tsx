@@ -1,9 +1,11 @@
 "use client";
 import { PartnerPreview, QuotePreview, FlightPreview, RidePreview, StayPreview, LanguagePreview, RecoveryPreview } from "./partner-preview";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { Building2, CarFront, Plane, BedDouble, Languages, HeartHandshake, ShieldCheck, Tag, MessagesSquare, ArrowUpRight, Check } from "@/components/ui-icons";
+import { useEffect, useState } from "react";
+import { Building2, CarFront, Plane, BedDouble, Languages, HeartHandshake, ShieldCheck, Tag, MessagesSquare, ArrowUpRight } from "@/components/ui-icons";
 import { PageHeading } from "./page-heading";
+import { EditorialDialog } from "./editorial-dialog";
+import { PARTNER_TYPES } from "@/lib/partner-marketplace";
 import { PartnerApplication } from "./partner-application";
 import { PublicPartnerServices } from "./public-partner-services";
 
@@ -27,12 +29,13 @@ export function PartnerPageContent({profile,business,listings}:{profile:any;busi
   const selected = services.find(s=>s[2]===category) ??
     services[category==="Travel platform"?1:category==="Care coordination"?5:0];
   const Preview = selected[3];
-  const application = useRef<HTMLDetailsElement>(null);
+  const [applying, setApplying] = useState(false);
   useEffect(()=>{
     const reveal = () => {
-      if (application.current && ["#apply","#partner-apply"].includes(location.hash)) {
-        application.current.open=true;
-        application.current.scrollIntoView({block:"start"});
+      if (["#apply","#partner-apply"].includes(location.hash)) {
+        const service = new URLSearchParams(location.search).get("service");
+        if (service && PARTNER_TYPES.some(type => type === service)) setCategory(service);
+        setApplying(true);
       }
     };
     reveal();
@@ -57,8 +60,12 @@ export function PartnerPageContent({profile,business,listings}:{profile:any;busi
         <p className="partner-example" aria-live="polite">{category==="Other services"?"Tell us how your service supports patients travelling to India.":selected[4]}</p>
         <div className="partner-hero-actions">
           {business ? <Link href="/partner/services" className="editorial-button">Open partner dashboard <ArrowUpRight size={16}/></Link> :
-            <a href="#partner-apply" className="editorial-button" onClick={()=>{if(application.current)application.current.open=true;}}>Start application <ArrowUpRight size={16}/></a>}
-          <a href="#partner-services" className="partner-text-link">Browse services</a>
+            <button type="button" className="editorial-button" aria-haspopup="dialog"
+              onClick={() => setApplying(true)}>
+              Apply as a partner <ArrowUpRight size={16}/>
+            </button>}
+          {listings.length > 0 && <a href="#partner-services" className="partner-text-link">Browse services</a>}
+          {profile?.role === "admin" && <Link href="/admin/partners" className="partner-text-link">Review partners</Link>}
         </div>
       </header>
       <PartnerPreview title={selected[1]}>
@@ -80,17 +87,21 @@ export function PartnerPageContent({profile,business,listings}:{profile:any;busi
       <div><h2>{business.name}</h2><p>Application status · {business.status}</p></div>
       <Link href="/partner/services" className="editorial-button">Manage services <ArrowUpRight size={16}/></Link>
     </section> :
-      <details ref={application} id="partner-apply" className="partner-join">
-        <summary>Partner application <span>{category} <ArrowUpRight size={16}/></span></summary>
-        <div className="partner-join-body">
-          <aside>
-            <h2>Before you apply</h2>
-            {["Business contact details","Service area","Relevant credentials"].map(item=><p key={item}><Check size={17}/>{item}</p>)}
-            <small>We agree commercial terms individually. A listing does not imply a technical integration or endorsement.</small>
-          </aside>
-          <PartnerApplication profile={profile} category={category} onCategoryChange={setCategory}/>
-        </div>
-      </details>}
-    <PublicPartnerServices listings={listings} profile={profile}/>
+      <EditorialDialog
+        open={applying}
+        drawer
+        keepMounted
+        widthClass="max-w-2xl"
+        title={category + " partner application"}
+        onClose={() => {
+          setApplying(false);
+          if (["#apply","#partner-apply"].includes(location.hash)) {
+            window.history.replaceState(window.history.state, "", location.pathname + location.search);
+          }
+        }}
+      >
+        <PartnerApplication profile={profile} category={category} onCategoryChange={setCategory}/>
+      </EditorialDialog>}
+    {listings.length > 0 && <PublicPartnerServices listings={listings} profile={profile}/>}
   </div>;
 }
