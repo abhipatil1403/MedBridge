@@ -57,8 +57,13 @@ export async function collectProviders(ctx, source, {request=sourceRequest}={}) 
    }else records=parseOfficialProviders(r.body,source);
    batch={records,cursor:0,staged:0,fingerprint:hash({url:source.url,config:source.config,terms:source.terms_reviewed_at})};
    ctx.checkpoint[key]=batch;await ctx.saveCheckpoint();
-  }catch(e){error=e.code || 'PROVIDER_FETCH_FAILED';throw e;}
-  finally {value(await (ctx.config.controlDb || ctx.db).from('agent_ops_sources').update({last_fetched_at:iso(),next_fetch_at:new Date(Date.now()+source.interval_seconds*1000).toISOString(),last_error:error,failures:error?(claim.failures||0)+1:0,lease_token:null,lease_until:null}).eq('id',source.id).eq('lease_token',claim.lease_token));}
+  }catch(e){error=e.name==='AbortError' || e.name==='TimeoutError' || e.code==='ABORT_ERR' ? 'SOURCE_TIMEOUT' : e.code || 'PROVIDER_FETCH_FAILED';throw Object.assign(e,{code:error});}
+  finally {
+   // Failure backoff is separate from successful refresh cadence. The atomic
+   // source-claim daily budget still prevents another request on the same day.
+   const wait=error ? Math.min(86400,3600*2**Math.min(4,claim.failures||0)) : source.interval_seconds;
+   value(await (ctx.config.controlDb || ctx.db).from('agent_ops_sources').update({last_fetched_at:iso(),next_fetch_at:new Date(Date.now()+wait*1000).toISOString(),last_error:error,failures:error?(claim.failures||0)+1:0,lease_token:null,lease_until:null}).eq('id',source.id).eq('lease_token',claim.lease_token));
+  }
  }
  while(batch.cursor<batch.records.length){
   ctx.checkBudget();const r=batch.records[batch.cursor];

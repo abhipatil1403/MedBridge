@@ -36,8 +36,8 @@ export async function freeTick(config, { db = database(config), makeDb = databas
     if (clock() < bounded.deadline) {
       const job = value(await db.rpc("mb_agent_free_claim", { p_worker: "serverless:" + randomUUID() }));
       if (job) {
-        await run(workDb, bounded, job, settings, handlers);
-        outcome = "processed";
+        const completed = await run(workDb, bounded, job, settings, handlers);
+        outcome = completed === false ? "job_incomplete" : "processed";
       } else outcome = actions.length ? "dispatched" : "idle";
     } else outcome = "deferred";
     return { status: outcome, mode: "free", next_run: "next scheduled half-hour", drafting: config.draftMode === "template" ? "labelled templates; no model calls" : "explicit Groq Free opt-in; capped requests" };

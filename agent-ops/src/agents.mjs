@@ -338,8 +338,9 @@ export async function enquiries(ctx) {
     let patient = 0,
       hospital = 0;
     for (const c of cases) {
+      const progress = await ctx.step("care-case:" + c.id, async () => {
       const p = people.get(c.patient_id);
-      if (!p?.is_active) continue;
+      if (!p?.is_active) return { waiting: 0 };
       const latest = value(
         await ctx.db
           .from("case_messages")
@@ -349,8 +350,7 @@ export async function enquiries(ctx) {
           .order("created_at", { ascending: false })
           .limit(1),
       )[0];
-      if (!latest || latest.sender_type !== "patient") continue;
-      patient++;
+      if (!latest || latest.sender_type !== "patient") return { waiting: 0 };
       const waiting = age(latest.created_at),
         rank = enquiryPriority({
           emergency: c.emergency_flagged || latest.emergency_triggered,
@@ -422,6 +422,9 @@ export async function enquiries(ctx) {
           payload,
         });
       }
+      return { waiting: 1 };
+      });
+      patient += progress.waiting || 0;
     }
     const requests = await rows(() =>
       ctx.db
