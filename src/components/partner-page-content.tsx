@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import { PartnerPreview, QuotePreview, FlightPreview, RidePreview, StayPreview, LanguagePreview, RecoveryPreview } from "./partner-preview";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Building2, CarFront, Plane, BedDouble, Languages, HeartHandshake, ShieldCheck, Tag, MessagesSquare, ArrowUpRight, Check } from "@/components/ui-icons";
@@ -8,12 +8,12 @@ import { PartnerApplication } from "./partner-application";
 import { PublicPartnerServices } from "./public-partner-services";
 
 const services = [
-  [Building2, "Hospital care", "Hospital", "hero-care-hub", "Show patients your facilities and the treatments you offer."],
-  [Plane, "Travel", "Travel agent", "arrival-care-support", "Help families plan flights and transfers around hospital visits."],
-  [CarFront, "Transport", "Transport", "concierge-arrival", "Offer airport pickups and rides to appointments."],
-  [BedDouble, "Accommodation", "Accommodation", "journey-treat", "List accessible rooms close to hospitals for patients and families."],
-  [Languages, "Interpretation", "Interpretation", "recovery-home", "Help patients speak with their care team in their own language."],
-  [HeartHandshake, "Recovery", "Rehabilitation", "neuro-rehab-hero", "Offer rehabilitation and follow-up support after discharge."],
+  [Building2, "Hospital care", "Hospital", QuotePreview, "Show patients your facilities and the treatments you offer."],
+  [Plane, "Travel", "Travel agent", FlightPreview, "Help families plan flights and transfers around hospital visits."],
+  [CarFront, "Transport", "Transport", RidePreview, "Offer airport pickups and rides to appointments."],
+  [BedDouble, "Accommodation", "Accommodation", StayPreview, "List accessible rooms close to hospitals for patients and families."],
+  [Languages, "Interpretation", "Interpretation", LanguagePreview, "Help patients speak with their care team in their own language."],
+  [HeartHandshake, "Recovery", "Rehabilitation", RecoveryPreview, "Offer rehabilitation and follow-up support after discharge."],
 ] as const;
 
 const steps = [
@@ -26,6 +26,7 @@ export function PartnerPageContent({profile,business,listings}:{profile:any;busi
   const [category,setCategory]=useState("Hospital");
   const selected = services.find(s=>s[2]===category) ??
     services[category==="Travel platform"?1:category==="Care coordination"?5:0];
+  const Preview = selected[3];
   const application = useRef<HTMLDetailsElement>(null);
   useEffect(()=>{
     const reveal = () => {
@@ -43,9 +44,9 @@ export function PartnerPageContent({profile,business,listings}:{profile:any;busi
     <section className="partner-hero" aria-label="Partner with MedBridge">
       <header>
         <p className="editorial-eyebrow">Partner with MedBridge</p>
-        <PageHeading className="editorial-title">Help patients feel at home in India.</PageHeading>
+        <PageHeading className="editorial-title">Grow your business.<br />Support better care.</PageHeading>
         <fieldset className="partner-choices">
-          <legend>What do you offer?</legend>
+          <legend>Choose a service to try the workspace</legend>
           <div>{services.map(([Icon,label,value])=>(
             <button type="button" key={value} aria-pressed={selected[2]===value && category!=="Other services"}
               onClick={()=>setCategory(value)}>
@@ -60,9 +61,9 @@ export function PartnerPageContent({profile,business,listings}:{profile:any;busi
           <a href="#partner-services" className="partner-text-link">Browse services</a>
         </div>
       </header>
-      <div className="partner-photo">
-        <Image key={selected[3]} src={"/images/"+selected[3]+".webp"} alt="" fill priority sizes="(max-width: 800px) 94vw, 48vw" />
-      </div>
+      <PartnerPreview title={selected[1]}>
+        <Preview />
+      </PartnerPreview>
     </section>
 
     <section className="partner-onboarding" id="how-partnership-works" aria-labelledby="partner-process-title">
