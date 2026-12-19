@@ -8,12 +8,15 @@ import { PriceDisplay } from "./price-display";
 import { EditorialDialog } from "./editorial-dialog";
 import { useLanguage } from "@/context/language-context";
 import { DocumentPreviews } from "./document-previews";
+import { AssistantActionForm } from "./assistant-action-form";
 export function AiActionCards({
+  messageId,
   cards,
   onAsk,
   onNavigate,
 }: {
   cards: any[];
+  messageId: string;
   onAsk: (text: string) => void;
   onNavigate: (href: string) => void;
 }) {
@@ -43,6 +46,7 @@ export function AiActionCards({
           className={`ai-action-card ai-card-${c.type}`}
           key={`${c.type}:${c.id || i}`}
         >
+          {c.type === "patient_action" && <AssistantActionForm card={c} messageId={messageId}/>}
           {c.type === "hospital" && (
             <>
               <p className="ai-card-kicker">

@@ -10,6 +10,8 @@ import {
 } from "./ai-search";
 import { ROLE_HOMES } from "@/lib/auth-navigation";
 import { assistantDestination } from "./assistant-destinations";
+import { patientActions } from "./patient-assistant";
+import { planningIntent } from "./patient-planning";
 import { allowedDestination, canConsult, destinations, navCard, navigationRequest } from "./assistant-navigation";
 import { aiContext } from "./ai-workspace";
 import Groq from "groq-sdk";
@@ -793,6 +795,12 @@ export async function runAiTurn(
     };
   }
   const role = ctx.actor.role;
+  const planIntent = planningIntent(ctx.message);
+  if (planIntent && role !== "patient")
+    return {content:"These personal actions require a patient account.",cards:[navCard("My workspace",ROLE_HOMES[role])],activity};
+  const personal = role === "patient" && !/^Start a care case for me/i.test(ctx.message)
+    ? await patientActions(ctx) : undefined;
+  if (personal && planIntent && planIntent!=="plan") return {...personal,activity};
   if (/^(?:show |give me |summari[sz]e |check )?(?:my )?(?:workspace summary|work summary|task summary|payment status|support tickets|service booking status)[?.! ]*$/i.test(ctx.message.trim())) {
     const { scopeItems } = await import("./readiness");
     const sections = (["care","finance","support","services"] as const).filter(section =>
@@ -854,8 +862,10 @@ export async function runAiTurn(
           {type:"create_case",request:request.slice(0,1500)});
         summary.push("Review the options before continuing. No case, reservation or payment has been made.");
       }
-      return {content:summary.join(" "),cards:[...cards,...destination.cards],activity};
+      if(personal) summary.push(personal.content);
+      return {content:summary.join(" "),cards:[...cards,...destination.cards,...(personal?.cards||[])],activity};
     }
+    if(personal) return {...personal,activity};
   }
   ctx.requestText = history
     .filter((m) => m.role === "user")

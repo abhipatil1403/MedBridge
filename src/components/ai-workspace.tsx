@@ -30,6 +30,7 @@ import { AssistantMessage } from "./assistant-message";
 import { AssistantMark } from "./assistant-mark";
 import { allowedDestination, visibleCards, rolePages } from "@/lib/assistant-navigation";
 import { AiActionCards } from "./ai-action-cards";
+import { AssistantVoice, ReadAnswer } from "./assistant-action-form";
 import { EditorialDialog } from "./editorial-dialog";
 import { createClient } from "@/lib/supabase/client";
 import { careAnswer } from "@/lib/ai-answer";
@@ -762,7 +763,7 @@ export function AiWorkspace({
               </p>
               <div className="ai-starters">
                 {(actor.role === "patient"
-                  ? [...starters, "What needs my attention today?", "Show my tools"]
+                  ? [...starters, "What needs my attention today?", "Plan my medical trip", "My preferences", "Set a reminder", "My action history", "Show my tools"]
                   : [...rolePages(actor.role).slice(1, 4).map(p => "Open " + p.label), "My workspace summary", "Show my tools"]
                 ).map((s, i) => (
                   <button
@@ -812,12 +813,13 @@ export function AiWorkspace({
                     }
                   />
                   <AiActionCards
+                    messageId={m.id}
                     cards={visibleCards(actor.role, m.cards || [])}
                     onAsk={(s) => void send(s)}
                     onNavigate={navigate}
                   />
                   {m.role === "assistant" && (
-                    <AssistantFeedback messageId={m.id} />
+                    <><ReadAnswer text={t(careAnswer(m.content,m.cards))} language={language}/><AssistantFeedback messageId={m.id} /></>
                   )}
                 </article>
               ))}
@@ -881,6 +883,7 @@ export function AiWorkspace({
               }}
             />
             <div className="ai-composer-actions">
+              <AssistantVoice language={language} onText={value=>setPrompt(p=>(p+" "+value).trim().slice(0,8000))}/>
               {actor.role === "patient" && (
                 <button
                   type="button"

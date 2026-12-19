@@ -73,7 +73,7 @@ export async function ownCase(actorId: string, caseId: unknown) {
   const { data, error } = await db
     .from("cases")
     .select(
-      "id,case_number,patient_id,stage,condition_summary,target_specialty,preferred_cities,preferred_language,visa_invitation_status,created_at",
+      "id,case_number,patient_id,stage,condition_summary,target_specialty,preferred_cities,shortlisted_hospital_ids,preferred_language,visa_invitation_status,created_at",
     )
     .eq("id", caseId)
     .eq("patient_id", actorId)
@@ -122,7 +122,8 @@ export async function hydrateAiCards(actorId: string, messages: any[]) {
       cards.filter((c) => c.type === "quote" && uuid(c.id)).map((c) => c.id),
     ),
   ];
-  const [h, q] = await Promise.all([
+  const actionIds = cards.filter(c=>c.type==="patient_action" && uuid(c.id)).map(c=>c.id);
+  const [h, q, actions] = await Promise.all([
     handoffs.length
       ? db
           .from("escalations")
@@ -138,6 +139,8 @@ export async function hydrateAiCards(actorId: string, messages: any[]) {
           .in("id", quotes)
           .in("status", ["sent", "accepted", "declined"])
       : Promise.resolve({ data: [], error: null }),
+    actionIds.length ? db.from("ai_patient_actions").select("id,status,item_id")
+      .eq("user_id",actorId).in("id",actionIds) : Promise.resolve({data:[],error:null}),
   ]);
   if (h.error || q.error)
     throw new AiError(
@@ -147,6 +150,10 @@ export async function hydrateAiCards(actorId: string, messages: any[]) {
   return messages.map((m) => ({
     ...m,
     cards: (m.cards || []).map((c: any) => {
+      if(c.type==="patient_action"){
+        const saved=actions.data?.find(row=>row.id===c.id);
+        return saved ? {...c,receipt:saved} : c;
+      }
       if (c.type === "handoff") {
         const current = h.data?.find((row) => row.id === c.id);
         return { ...c, status: current?.status || "unavailable" };

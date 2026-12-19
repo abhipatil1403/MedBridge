@@ -53,7 +53,7 @@ export function allowedDestination(role:string, href:unknown): href is string {
 export function visibleCards<T extends {type:string; href?:unknown; chatSessionId?:unknown}>(role:string,cards:T[]) {
   if (!Object.hasOwn(ROLE_HOMES,role)) return [];
   return cards.filter(c => c && (c.href === undefined || allowedDestination(role,c.href)) &&
-    (role==="patient" || (c.type==="document" ? !!c.chatSessionId : !["case","create_case","handoff","quote"].includes(c.type))));
+    (role==="patient" || (c.type==="document" ? !!c.chatSessionId : !["patient_action","case","create_case","handoff","quote"].includes(c.type))));
 }
 
 export const navCard = (title:string,href:string) => ({type:"navigation" as const,title,href,auto:false});

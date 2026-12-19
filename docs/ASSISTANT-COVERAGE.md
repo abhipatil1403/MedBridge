@@ -18,6 +18,35 @@ Source review of the signed-in assistant. The floating launcher, case chat and f
 | Language, currency, voice, notifications and profile preferences | Use existing website controls. | No general chat tool for changing preferences. |
 | Hospitals, doctors, partners, compliance, operations and admin | Separate role tools include quote drafting and operations assistance. | Patient chat cannot manage staff workflows, provider credentials, listings, outreach, publishing or approvals. |
 
+## Patient actions in chat
+
+Apply `supabase/migrations/202612200001_assistant_actions.sql` in Supabase SQL Editor before deploying. The migration uses the existing workspace workflows, notification table and pg_cron. It adds one five-minute database job. No extra Vercel worker or paid integration is required. Like other database work it uses the project's compute and storage quotas.
+
+| Try this as a patient | Expected result |
+|---|---|
+| Remember that I need wheelchair access | Save or edit the preference. It appears privately on planning and partner cards. Saving empty text clears the current preference. Earlier chat messages remain in history. |
+| Prepare a 15-day itinerary for Pune with my wife | Edit dates, add costs in one currency, preview, change daily notes and save. Shared accommodation uses days minus one. Blank costs remain excluded. |
+| Show my saved plans | Reopen a recent plan, calculate and edit a copy. |
+| Remind me about my visa paperwork | Pick a future device-local time and schedule. Check the MedBridge notification bell after the next five-minute run. |
+| Arrange airport pickup in Pune | Select an active approved listing, specify time and location and agree to share contact details. Confirm submission. Check the partner's Service bookings. If the city has no matching listing the assistant cannot submit an order. |
+| Reschedule my consultation | Select an upcoming appointment, propose a new time and submit. The provider must accept before the appointment moves. |
+| Which documents are missing? | Select a case first. Check likely report, passport, photo and letter uploads. File names and categories are hints and cannot verify legal or clinical completeness. |
+| Compare my shortlisted hospitals | Select a case with shortlisted hospitals. Review city and specialty matches. This ranks published descriptions, not medical quality. |
+| Show my action history | View the 30 latest actions in the new workflow, including failed submissions and current linked order statuses. Older workflows retain separate case and chat records. |
+
+Dictate and Read aloud use browser speech capabilities where available. Review dictated text before sending. Browser speech processing may involve the browser provider. No audio file is uploaded to MedBridge.
+
+Each card allows one recorded submission. For a new request, ask again. The account limit is 60 recorded actions per day. Only active patients can submit these actions. Staff continue to process incoming requests in their own workspaces. Partner catalogue prices are not confirmed inventory. Live airline tickets and hotel rooms still require external provider access.
+
+After deploying, check reminder scheduling without reading any patient's information.
+
+```sql
+select jobname, active, schedule from cron.job
+where jobname='medbridge-patient-reminders';
+select kind,status,count(*) from public.ai_patient_actions
+group by kind,status order by kind,status;
+```
+
 ## Signed-in workspace commands
 
 The server reads the active profile on each request. The portal and assistant share menu definitions. New and saved cards are filtered by role. The destination still enforces its own record permissions.
