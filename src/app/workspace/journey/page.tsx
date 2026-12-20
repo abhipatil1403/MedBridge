@@ -49,14 +49,16 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
   let quotes=db.from("quotes").select("id,hospital_id,status,total_amount_usd,estimated_stay_days,inclusions,exclusions,valid_until,hospital:hospitals(name,city,retrieved_at)")
     .eq("case_id",c.id).eq("is_verified",true).in("status",["sent","accepted"]);
   if(hospital) quotes=quotes.eq("hospital_id",a.affiliated_hospital_id).eq("status","accepted");
-  const [history,plans,bookings,visits,trips,obligations,checkins,inboxRequests]=await Promise.all([
+  const [history,plans,bookings,visits,trips,obligations,checkins,inboxRequests,caseMessages,escalationsList]=await Promise.all([
     events.order("created_at",{ascending:false}),quotes,
     patient?db.from("workspace_items").select("id,title,status,due_at").eq("owner_id",a.id).eq("case_id",c.id).eq("kind","partner_order"):null,
     patient?db.from("teleconsultations").select("id,consult_type,status,starts_at").eq("patient_id",a.id).eq("case_id",c.id):null,
     patient?db.from("logistics_tasks").select("id,task_type,status,scheduled_at").eq("case_id",c.id):null,
     patient?db.from("workspace_items").select("id,title,status,data").eq("owner_id",a.id).eq("kind","obligation"):null,
     patient?db.from("recovery_checkins").select("id,milestone_days,status,due_on").eq("patient_id",a.id).eq("case_id",c.id).order("milestone_days"):null,
-    patient?db.from("mb_requests").select("id,kind,state,due").eq("source",c.id).or(`sender.eq.${a.id},receiver.eq.${a.id}`).eq("state","open"):null,
+    patient?db.from("mb_requests").select("id,kind,state,due,body,reply,changed_at").eq("source",c.id).or(`sender.eq.${a.id},receiver.eq.${a.id}`):null,
+    patient?db.from("case_messages").select("id,sender_type,channel,message_text,created_at").eq("case_id",c.id).order("created_at",{ascending:false}).limit(20):null,
+    patient?db.from("escalations").select("id,escalation_reason,status,created_at").eq("patient_id",a.id).eq("case_id",c.id).order("created_at",{ascending:false}).limit(15):null,
   ]);
   if(history.error||plans.error||bookings?.error||visits?.error||trips?.error) throw Error("Journey unavailable. Verify the journey migration.");
   const routes=patient?await db.from("mb_routes").select("kind,source,receiver,label").eq("sender",a.id).eq("source",c.id).eq("kind","quote clarification"):null;
@@ -74,8 +76,13 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
     transfers:trips?.data||[],
     bookings:bookings?.data||[],
     checkins:checkins?.data||[],
-    requests:inboxRequests?.data||[],
+    requests:(inboxRequests?.data||[]).filter(r=>r.state==="open"),
   }):[];
+  const communications=patient?[
+    ...(caseMessages?.data||[]).map(m=>({id:`msg:${m.id}`,kind:"Case message",label:`${m.sender_type} · ${m.channel.replaceAll("_"," ")}`,body:String(m.message_text||"").slice(0,220),at:m.created_at,href:`/patient/cases/${c.id}?tab=messages`})),
+    ...(escalationsList?.data||[]).map(e=>({id:`esc:${e.id}`,kind:"Care team escalation",label:e.status,body:String(e.escalation_reason||"").slice(0,220),at:e.created_at,href:`/patient/cases/${c.id}?tab=messages`})),
+    ...(inboxRequests?.data||[]).map(r=>({id:`req:${r.id}`,kind:"Task request",label:`${r.kind} · ${r.state}`,body:String(r.reply||r.body||"").slice(0,220),at:r.changed_at||todayIso,href:"/workspace/inbox"})),
+  ].sort((x,y)=>String(y.at||"").localeCompare(String(x.at||""))).slice(0,25):[];
   const overdueCount=timeline.filter(item=>item.overdue).length;
   const progress=patient?computeJourneyProgress({
     caseId:c.id,
@@ -180,6 +187,21 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
             <p className="text-xs text-[#475569]">{item.kind} · {item.status.replaceAll("_"," ")} · {item.at?date(item.at):"Date pending"}</p>
           </div>
           {item.overdue&&<span className="inline-flex rounded-full border border-red-300 bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-900">Overdue</span>}
+        </li>)}
+      </ul>
+    </section>}
+    {patient && <section className={panel}>
+      <h3 className="text-xl font-medium text-[#0B1F3A]">Communication history</h3>
+      <p className="text-xs text-[#475569]">Combined recent case messages, care-team requests and task inbox threads.</p>
+      {!communications.length&&<p className="text-[#475569]">No messages recorded on this case yet.</p>}
+      <ul className="divide-y divide-slate-200">
+        {communications.map(entry=><li key={entry.id} className="py-2.5 space-y-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <strong className="text-[#0B5C4C]">{entry.kind} · {entry.label}</strong>
+            <span className="text-[#475569]">{entry.at?date(entry.at):""}</span>
+          </div>
+          <p className="text-[#0B1F3A] whitespace-pre-wrap break-words">{entry.body}</p>
+          <Link className="partner-text-link text-xs" href={entry.href}>Open thread</Link>
         </li>)}
       </ul>
     </section>}

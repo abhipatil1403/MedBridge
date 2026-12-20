@@ -3,6 +3,7 @@ import { readinessActor } from "@/lib/readiness";
 import { workSections, type WorkSection } from "@/lib/readiness-labels";
 import { PortalShell, type PortalRole } from "@/components/portal-shell";
 import { ReadinessWorkspace } from "@/components/readiness-workspace";
+import { FinancialPlanner } from "@/components/financial-planner";
 export const dynamic = "force-dynamic";
 export default async function Page({
   params,
@@ -37,6 +38,7 @@ export default async function Page({
           full_name: a.full_name,
         }}
       />
+      {section === "finance" && <FinancialPlanner />}
     </PortalShell>
   );
 }

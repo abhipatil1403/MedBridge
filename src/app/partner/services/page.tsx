@@ -3,6 +3,8 @@ import { getActor } from "@/lib/workflow";
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
 import { PortalShell } from "@/components/portal-shell";
 import { PartnerServicesDesk } from "@/components/partner-services-desk";
+import { PartnerExportButton } from "@/components/partner-export-button";
+import { computePartnerScorecard } from "@/lib/partner-scorecard";
 export default async function Page() {
   const actor = await getActor();
   if (!actor?.is_active) redirect("/login?next=/partner/services");
@@ -16,8 +18,8 @@ export default async function Page() {
     .maybeSingle();
   if (business.error) throw Error("Your partner business could not be loaded.");
   const bookings = business.data ? await db.from("workspace_items")
-    .select("id",{head:true,count:"exact"}).eq("business_id",business.data.id)
-    .eq("kind","partner_order").eq("status","open") : null;
+    .select("status").eq("business_id",business.data.id)
+    .eq("kind","partner_order").limit(1000) : null;
   if (bookings?.error) throw Error("Booking count unavailable.");
   const listings = business.data
     ? await db
@@ -37,11 +39,47 @@ export default async function Page() {
         .limit(500)
     : { data: [], error: null };
   if (leads.error) throw Error("Your enquiries could not be loaded.");
+  const openOrders = (bookings?.data || []).filter((b) => b.status === "open").length;
+  const scorecard = business.data
+    ? computePartnerScorecard({
+        orders: bookings?.data || [],
+        listings: listings.data || [],
+        enquiryCount: leads.data?.length || 0,
+      })
+    : null;
   return (
     <PortalShell role="local_partner" title="My business & services">
+      {scorecard && (
+        <section className="mb-5 rounded-2xl border border-slate-200 bg-white p-5 space-y-3 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-medium text-[#0B1F3A]">Performance &amp; inventory summary</h2>
+              <p className="text-xs text-[#475569]">Derived from your recorded orders, listings and enquiries only.</p>
+            </div>
+            <PartnerExportButton listings={listings.data || []} />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+            {[
+              ["Completed bookings", scorecard.completed],
+              ["Open / active orders", scorecard.active],
+              ["Completion rate", scorecard.completionRate !== null ? `${scorecard.completionRate}%` : "No closed orders"],
+              ["Cancellation rate", scorecard.cancellationRate !== null ? `${scorecard.cancellationRate}%` : "No closed orders"],
+              ["Approved active listings", scorecard.activeListings],
+              ["Pending review listings", scorecard.pendingListings],
+              ["Cancelled / declined", scorecard.cancelled],
+              ["Enquiries received", scorecard.enquiryCount],
+            ].map(([label, value]) => (
+              <div key={String(label)} className="rounded-xl border border-slate-200 bg-[#FAFAF9] p-3">
+                <p className="text-[#475569]">{label}</p>
+                <p className="mt-1 text-lg font-medium text-[#0B1F3A]">{value}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
       <PartnerServicesDesk
         initial={{
-          requests: bookings?.count || 0,
+          requests: openOrders,
           business: business.data,
           listings: listings.data,
           enquiries: leads.data,

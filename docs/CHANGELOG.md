@@ -1,6 +1,23 @@
 # MedBridge changelog
 
-## Unreleased (wave 2: journey intelligence, condition directory, matching, data intelligence & rehab chart)
+## Unreleased (wave 3: rehab templates & alerts, financial planner, ward census, partner scorecard, comms timeline & security audit)
+
+### Added
+- `src/lib/rehab-library.ts`: 5 curated clinician starter rehabilitation templates plus `formatRehabThreshold`, `parseRehabThreshold`, and `evaluateRehabAlert`.
+- `src/lib/financial-planning.ts` and `src/components/financial-planner.tsx`: scenario budget calculator (min/expected/max + contingency), deposit & instalment schedule builder (penny-exact rounding), partial refund estimator, CSV export, and printable summary on `/workspace/finance`.
+- `src/lib/partner-scorecard.ts` and `src/components/partner-export-button.tsx`: partner completion/cancellation rates, listing/enquiry metrics, and CSV export on `/partner/services`.
+- `src/components/security-audit-panel.tsx`: admin-only account status, caregiver grants, document access events, pending Auth retries, and retention rule table inside `/admin`.
+- `scripts/wave3.test.ts` covering rehab templates/alerts, scenario budgets, instalment rounding, partial refunds, and partner scorecards.
+
+### Changed
+- `src/components/operation-form.tsx` and `src/app/api/operations/route.ts`: doctors can choose starter templates and escalation thresholds when assigning rehab programmes; patient assessments crossing thresholds notify the assigning doctor without leaking raw scores in push notifications.
+- `src/app/workspace/care-services/page.tsx`: added hospital active/released ward census board and threshold alert badges on rehabilitation programmes.
+- `src/app/workspace/journey/page.tsx`: added unified case communication timeline combining `case_messages`, `escalations`, and `mb_requests`.
+- `src/app/workspace/[section]/page.tsx`: rendered `FinancialPlanner` on `/workspace/finance`.
+- `src/app/partner/services/page.tsx`: added performance & inventory summary with CSV export.
+- `src/components/admin-pulse.tsx`: included `SecurityAuditPanel`.
+
+## `c171245` — Unified journey intelligence, condition directory, matching explanations, data intelligence centre & rehab chart
 
 ### Added
 - `src/lib/journey-intelligence.ts`: deterministic journey progress & next action, specialty-aware document checklist, unified upcoming calendar across consultations/transfers/bookings/check-ins/task deadlines with overdue detection, and multi-currency open obligation aggregation.

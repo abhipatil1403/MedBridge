@@ -7,6 +7,7 @@ import {OperationForm as Form,PrintReport} from "@/components/operation-form";
 import {PushPreferences} from "@/components/push-preferences";
 import {RehabChart} from "@/components/rehab-chart";
 import {summarizeRehabProgramme,vehicleExpiryStatus,parseSettlementNote} from "@/lib/operations-metrics";
+import {evaluateRehabAlert} from "@/lib/rehab-library";
 
 async function rows(query:PromiseLike<{data:any;error:any}>):Promise<any[]>{
  const {data,error}=await query;
@@ -118,6 +119,18 @@ export default async function Operations(){
    {hospital&&<section className={box}>
      <h2 className="text-xl font-medium text-[#0B1F3A]"><TranslatedText text="Ward allocations"/></h2>
      <p className="text-[#475569]">Use a unique ward and bed identifier. Discharge releases the allocation.</p>
+     <div className="grid gap-3 md:grid-cols-2 text-xs">
+       <div className="rounded-xl border border-slate-200 bg-[#FAFAF9] p-3 space-y-1.5">
+         <strong className="text-[#0B5C4C]">Active bed census ({active.length})</strong>
+         {!active.length&&<p className="text-[#475569]">No beds currently allocated.</p>}
+         {active.map(b=><p key={b.id} className="border-t pt-1.5 text-[#0B1F3A]"><strong>{b.label}</strong> · {b.note}</p>)}
+       </div>
+       <div className="rounded-xl border border-slate-200 bg-[#FAFAF9] p-3 space-y-1.5">
+         <strong className="text-[#0B1F3A]">Released beds ({releasedBeds.length})</strong>
+         {!releasedBeds.length&&<p className="text-[#475569]">No released allocations yet.</p>}
+         {releasedBeds.slice(0,8).map(b=><p key={b.id} className="border-t pt-1.5 text-[#475569]">{b.label} · {b.note}</p>)}
+       </div>
+     </div>
      {!eligibleAdmissions.length&&<p className="text-[#475569]">No scheduled or active admissions currently awaiting a bed assignment.</p>}
      {eligibleAdmissions.map(e=>
        <details key={e.case_id} className="border-t pt-3"><summary className="cursor-pointer font-medium">{e.cases?.case_number||e.case_id} · {e.kind}</summary><Form kind="bed" source={e.case_id}/></details>)}
@@ -134,11 +147,17 @@ export default async function Operations(){
    {programmes.map(p=>{
      const scores=assessments.filter(s=>s.source===p.id);
      const stats=summarizeRehabProgramme(scores,p.due,p.state,today);
+     const latestEntry=[...scores].sort((x,y)=>String(y.due||"").localeCompare(String(x.due||"")))[0];
+     const alert=latestEntry?evaluateRehabAlert(latestEntry.label,p.note):null;
      return <article className={box} key={p.id}>
        <div className="flex flex-wrap items-center justify-between gap-2">
          <h2 className="text-xl font-medium text-[#0B1F3A]">{p.label} · {p.state}</h2>
-         {stats.overdue&&<span className={`${pill} border-amber-300 bg-amber-50 text-amber-900`}>Review overdue</span>}
+         <div className="flex flex-wrap gap-2">
+           {alert?.triggered&&<span className={`${pill} border-red-300 bg-red-50 text-red-900`}>Threshold alert</span>}
+           {stats.overdue&&<span className={`${pill} border-amber-300 bg-amber-50 text-amber-900`}>Review overdue</span>}
+         </div>
        </div>
+       {alert?.triggered&&<p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-900">Review flagged · {alert.reasons.join(" · ")}</p>}
        <p className="text-[#475569]">{visits.find(v=>v.id===p.source)?.patient?.full_name} · Review {p.due} · {stats.count} {stats.count===1?"entry":"entries"}</p>
        {stats.count>0&&<p className="rounded-xl bg-[#F4F5F4] px-3 py-2 text-xs text-[#0B1F3A]">
          Self-reported summary · Average pain {stats.avgPain}/10 · Average mobility {stats.avgMobility}/10 · Latest {stats.latestPain}/10 pain, {stats.latestMobility}/10 mobility

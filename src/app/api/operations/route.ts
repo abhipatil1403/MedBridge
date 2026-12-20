@@ -4,6 +4,7 @@ import {sameOrigin,limitRequest} from "@/lib/request-security";
 import {getActor} from "@/lib/workflow";
 import {supabaseAdmin as db} from "@/lib/supabase/admin";
 import {validPushEndpoint} from "@/lib/push-endpoint";
+import {evaluateRehabAlert} from "@/lib/rehab-library";
 const fail=(error:string,status=400)=>NextResponse.json({error},{status});
 
 export async function POST(req:NextRequest){
@@ -47,6 +48,22 @@ export async function POST(req:NextRequest){
    const {data,error}=await db.rpc("mb_work_write",{actor:a.id,p});
    if(error)return fail(error.code==="23505"?"Already recorded or unavailable.":error.code==="P0001"?error.message:"Unable to save. Check all fields.");
    if(!data)return fail("Incorrect or expired code. Five attempts allowed.");
-   return NextResponse.json({id:data});
+   let thresholdAlert=false;
+   if(p.kind==="assessment"&&a.role==="patient"&&p.source&&typeof p.label==="string"){
+     const {data:prog}=await db.from("mb_work").select("author,label,note").eq("id",p.source).eq("kind","programme").eq("recipient",a.id).maybeSingle();
+     if(prog){
+       const check=evaluateRehabAlert(p.label,prog.note);
+       if(check.triggered){
+         thresholdAlert=true;
+         await db.from("notifications").insert({
+           user_id:prog.author,
+           title:"Rehabilitation review threshold reached",
+           body:`A patient assessment in "${prog.label}" reached a configured review threshold. Sign in to review Care operations.`,
+           link_url:"/workspace/care-services",
+         });
+       }
+     }
+   }
+   return NextResponse.json({id:data,thresholdAlert});
  }catch{return fail("Request unavailable. Check your session and retry.");}
 }
