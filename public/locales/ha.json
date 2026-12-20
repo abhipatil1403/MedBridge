@@ -1013,5 +1013,21 @@
   "answered": "An amsa",
   "withdrawn": "An janye",
   "published": "An wallafa",
-  "declined": "An ƙi"
+  "declined": "An ƙi",
+  "Care operations": "Ayyukan kulawa",
+  "Browser notifications": "Sanarwar burauza",
+  "Enable push": "Kunna sanarwa",
+  "Disable push": "Kashe sanarwa",
+  "Driver assignments": "Ayyukan direba",
+  "Ward allocations": "Rarraba gadaje",
+  "Register vehicle": "Yi rajistar mota",
+  "Allocate bed": "Ware gado",
+  "Confirm pickup": "Tabbatar da ɗauka",
+  "Record daily assessment": "Rubuta kimar yau",
+  "Assign programme": "Sanya shiri",
+  "Release bed": "Saki gado",
+  "Start trip": "Fara tafiya",
+  "Complete trip": "Kammala tafiya",
+  "Reconcile settlement": "Daidaita lissafi",
+  "Read a hospital quotation": "Karanta farashin asibiti"
 }

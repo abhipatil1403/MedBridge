@@ -24,6 +24,7 @@ export function TaskForm({action,route,id,initial}:{initial?:string;action:strin
      <textarea className="editorial-field mt-1" name="body" defaultValue={initial} required maxLength={1200}/>
    </label>}
    {route?.receiver&&<label className="block">{t("Due date")}<input type="date" name="due" className="editorial-field"/></label>}
+   {route?.kind==="account closure"&&<label className="block"><input type="checkbox" name="deleteLogin" value="yes"/> Request permanent removal of my patient sign-in after admin review. My public reviews will be withdrawn. Clinical, financial and audit records are retained separately. Leave unchecked to request information only.</label>}
    {review&&<label className="block"><input type="checkbox" name="consent" required value="yes"/> I consent to public display of this text without my name after moderation. Leave out identifying and medical details. I can withdraw it here.</label>}
    <button className="editorial-button-outline" disabled={busy}>{t(label)}</button>
    <p role="status">{notice}</p>

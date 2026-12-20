@@ -188,8 +188,11 @@ export async function mutate(db, config, actor, path, b) {
   if(path === '/api/providers/sources') {
     if(b.reviewed!==true)throw Error('Review the OpenStreetMap licence and sampling limits first');
     let added=0;
-    for(const source of discoverySources(b.area)){
-      sourcePolicy(source,config.allowedHosts);
+    const proposed=b.areas===undefined?discoverySources(b.area):z.array(z.object({
+      city:z.string().trim().min(2).max(80),lat:z.number().min(6).max(38),lon:z.number().min(68).max(98)
+    })).min(1).max(20).parse(b.areas).flatMap(area=>discoverySources(area));
+    for(const source of proposed)sourcePolicy(source,config.allowedHosts);
+    for(const source of proposed){
       if(value(await db.from('agent_ops_sources').select('id').eq('url',source.url).maybeSingle()))continue;
       value(await db.from('agent_ops_sources').insert(source));added++;
     }

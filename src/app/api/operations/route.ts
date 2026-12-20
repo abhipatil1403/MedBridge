@@ -1,0 +1,52 @@
+import {randomInt} from "node:crypto";
+import {NextRequest,NextResponse} from "next/server";
+import {sameOrigin,limitRequest} from "@/lib/request-security";
+import {getActor} from "@/lib/workflow";
+import {supabaseAdmin as db} from "@/lib/supabase/admin";
+import {validPushEndpoint} from "@/lib/push-endpoint";
+const fail=(error:string,status=400)=>NextResponse.json({error},{status});
+
+export async function POST(req:NextRequest){
+ try{
+   sameOrigin(req);
+   const a=await getActor();
+   if(!a?.is_active)return fail("Sign in required",403);
+   await limitRequest("operations:"+a.id,30,60);
+   const p=await req.json();
+   if(!p||typeof p.kind!=="string"||JSON.stringify(p).length>5000)return fail("Check details");
+   if(p.kind==="subscribe"||p.kind==="unsubscribe"){
+     if(!validPushEndpoint(p.endpoint))return fail("Unsupported push provider.");
+     if(p.kind==="unsubscribe"){
+       const {error}=await db.from("mb_push").delete().eq("owner_id",a.id).eq("endpoint",p.endpoint);
+       if(error)return fail("Could not remove subscription");
+     }else{
+       if(!process.env.VAPID_PRIVATE_KEY||!process.env.VAPID_SUBJECT||!process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY)return fail("Push is not configured.");
+       if(!/^[A-Za-z0-9_-]{87}$/.test(p.keys?.p256dh||"")||!/^[A-Za-z0-9_-]{22}$/.test(p.keys?.auth||""))return fail("Invalid browser keys");
+       const {error}=await db.from("mb_push").upsert({owner_id:a.id,endpoint:p.endpoint,keys:p.keys,pending:new Date().toISOString(),attempts:0});
+       if(error)return fail("Could not enable push.");
+     }
+     return NextResponse.json({ok:true});
+   }
+   if(p.kind==="closure"||p.kind==="retry"){
+     if(a.role!=="admin"||p.confirm!=="yes"||!p.source)return fail("Administrator confirmation required",403);
+     if(p.kind==="closure"){
+       const {data}=await db.from("mb_requests").select("body").eq("id",p.source).eq("kind","account closure").maybeSingle();
+       if(!data?.body?.startsWith("[Delete sign-in confirmed] "))return fail("A confirmed deletion request is required.");
+       const {error}=await db.rpc("mb_work_write",{actor:a.id,p});
+       if(error)return fail("Check the open patient closure request.");
+     }
+     const {data:job}=await db.from("mb_privacy").select("subject").eq("request",p.source).eq("state","approved").maybeSingle();
+     if(!job||job.subject===a.id)return fail("No approved closure found.");
+     const {error}=await db.auth.admin.deleteUser(job.subject,true);
+     if(error&&error.code!=="user_not_found")return fail("Sign-in disabled. Auth removal pending. Check storage ownership and retry.");
+     const saved=await db.from("mb_privacy").update({state:"removed",finished_at:new Date().toISOString()}).eq("request",p.source);
+     if(saved.error)return fail("Check removal status before retry.");
+     return NextResponse.json({ok:true});
+   }
+   if(p.kind==="pickup")p.code=String(randomInt(100000,1000000));
+   const {data,error}=await db.rpc("mb_work_write",{actor:a.id,p});
+   if(error)return fail(error.code==="23505"?"Already recorded or unavailable.":error.code==="P0001"?error.message:"Unable to save. Check all fields.");
+   if(!data)return fail("Incorrect or expired code. Five attempts allowed.");
+   return NextResponse.json({id:data});
+ }catch{return fail("Request unavailable. Check your session and retry.");}
+}

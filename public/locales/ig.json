@@ -1013,5 +1013,21 @@
   "answered": "A zara",
   "withdrawn": "E wepụrụ",
   "published": "E bipụtara",
-  "declined": "A jụrụ"
+  "declined": "A jụrụ",
+  "Care operations": "Ọrụ nlekọta",
+  "Browser notifications": "Ọkwa nchọgharị",
+  "Enable push": "Gbanye ọkwa",
+  "Disable push": "Gbanyụọ ọkwa",
+  "Driver assignments": "Ọrụ onye ọkwọ ụgbọala",
+  "Ward allocations": "Nkesa akwa",
+  "Register vehicle": "Debanye ụgbọala",
+  "Allocate bed": "Kenye akwa",
+  "Confirm pickup": "Kwenye mburu",
+  "Record daily assessment": "Dekọọ nyocha ụbọchị",
+  "Assign programme": "Kenye mmemme",
+  "Release bed": "Hapụ akwa",
+  "Start trip": "Malite njem",
+  "Complete trip": "Mechaa njem",
+  "Reconcile settlement": "Dakọrịta ụgwọ",
+  "Read a hospital quotation": "Gụọ ọnụahịa ụlọ ọgwụ"
 }

@@ -54,6 +54,7 @@ try {
  sql("-f","supabase/migrations/202612240001_follow_through.sql");
  sql("-c","alter table agent_ops_jobs add column id uuid;create table agent_ops_run_outputs(job_id uuid);");
  sql("-f","supabase/migrations/202612240002_inventory_reports.sql");
+ sql("-f","supabase/migrations/202612250001_operations.sql");
  sql("-c",`do $$
  declare partner uuid:=gen_random_uuid(); patient uuid:=gen_random_uuid(); admin uuid:=gen_random_uuid();
  provider uuid:=gen_random_uuid(); h uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); w uuid:=gen_random_uuid();
@@ -73,6 +74,8 @@ try {
  exception when others then if sqlerrm<>'Invalid hospital transition' then raise; end if; end;
  foreach step in array array['scheduled','admitted','treatment','discharge','follow_up','reviewed'] loop
    prior:=mb_journey_event(provider,cmd||jsonb_build_object('kind',step,'previous',prior));
+   if step='admitted' then perform mb_work_write(provider,jsonb_build_object('kind','bed','source',cid,'label','B1','note','Ward 2'));end if;
+   if step='discharge' and exists(select 1 from mb_work where kind='bed' and state='active') then raise exception 'bed retained';end if;
  end loop;
  perform mb_journey_event(patient,cmd||'{"kind":"expense","actual":"100.25","estimated":"102","currency":"USD"}');
  if exists(select 1 from journey_events where kind='expense' and hospital_id is not null) then raise exception 'expense shared'; end if;
@@ -108,12 +111,28 @@ try {
  prior:=mb_request(doc,jsonb_build_object('action','create','source',visit,'receiver',patient,'kind','rehabilitation plan','body','Exercise'));
  perform mb_request(patient,jsonb_build_object('id',prior,'action','answer','body','Completed'));
  if (select count(*) from mb_request_log where request_id=prior)<>2 then raise exception 'audit';end if;
+ item:=mb_work_write(doc,jsonb_build_object('kind','programme','source',visit,'label','Test','note','Demo','due',current_date+7));
+ payload:=jsonb_build_object('kind','assessment','source',item,'label','3/7','note','Demo');
+ begin perform mb_work_write(other,payload); raise exception 'other assessment';exception when others then if sqlerrm<>'Check daily scores' then raise;end if;end;
+ perform mb_work_write(patient,payload);
+ begin perform mb_work_write(patient,payload);raise exception 'duplicate daily';exception when unique_violation then null;end;
+ perform mb_work_write(doc,jsonb_build_object('kind','complete','source',item));
+ item:=mb_work_write(doc,jsonb_build_object('kind','guide','label','Test','note','Demo'));
+ begin perform mb_work_write(doc,jsonb_build_object('source',item,'kind','approve'));raise exception 'self approval';exception when others then if sqlerrm<>'Action unavailable' then raise;end if;end;
  raise notice 'Journey and clinical lifecycle passed';
  begin perform mb_partner_apply(admin,'{}'); raise exception 'admin applied';
  exception when others then if sqlerrm<>'Use your dedicated partner account to apply' then raise; end if; end;
  b:=(mb_partner_apply(partner,'{"name":"Example","city":"Pune","category":"Transport","description":"Local patient transport"}')->>'id')::uuid;
  update partner_applications set status='approved' where applicant_user_id=partner;
  if not exists(select 1 from partner_businesses where id=b and status='approved') then raise exception 'approval failed'; end if;
+ item:=mb_work_write(partner,jsonb_build_object('kind','vehicle','label','TEST','note','Demo','due',current_date+30));
+ perform mb_work_write(admin,jsonb_build_object('kind','approve','source',item));
+ update logistics_tasks set status='en_route' where id=visit;
+ perform mb_work_write(partner,jsonb_build_object('kind','pickup','source',visit,'vehicle',item,'code','123456'));
+ if mb_work_write(partner,jsonb_build_object('kind','verify','source',visit,'code','000000')) is not null then raise exception 'wrong code';end if;
+ begin update logistics_tasks set status='completed' where id=visit;raise exception 'bypass';exception when others then if sqlerrm<>'Verify the pickup first' then raise;end if;end;
+ if mb_work_write(partner,jsonb_build_object('kind','verify','source',visit,'code','123456')) is null then raise exception 'verification';end if;
+ update logistics_tasks set status='completed' where id=visit;
  update user_profiles set email='staff@example.com' where id=staff;
  perform mb_care_write(partner,jsonb_build_object('category','branch','source',b,'details','{"Branch":"Main","City":"Pune","Address":"Example"}'::jsonb));
  cmd:=jsonb_build_object('category','delegate','source',b,'details','{"Branch":"Main","Staff email":"staff@example.com","Access":"Grant"}'::jsonb);
@@ -192,8 +211,13 @@ try {
  if not exists(select 1 from partner_rating_summary where listing_id=listing and rating=4 and reviews=1) then raise exception 'rating not published'; end if;
  perform mb_care_write(admin,jsonb_build_object('category','settlement','source',w,'details','{"Commission percent":"10","Settlement reference":"Example"}'::jsonb));
  if not exists(select 1 from care_entries where source_id=w and (details->>'Net')::numeric=180) then raise exception 'net incorrect'; end if;
+ select id into item from care_entries where category='settlement' and source_id=w;
+ perform mb_work_write(admin,jsonb_build_object('kind','invoice','source',item,'label','Example','note','180'));
  raise notice '% passed', label;
  end loop;
+ prior:=mb_request(other,'{"action":"create","kind":"account closure","body":"Demo"}'::jsonb||jsonb_build_object('source',other));
+ perform mb_work_write(admin,jsonb_build_object('kind','closure','source',prior,'confirm','yes'));
+ if exists(select 1 from user_profiles where id=other and is_active) then raise exception 'closure';end if;
  end $$;`);
 } finally {
  if(started) run("pg_ctl","-D",db,"-m","fast","-w","stop");

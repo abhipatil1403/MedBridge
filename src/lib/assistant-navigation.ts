@@ -31,7 +31,7 @@ export function rolePages(role:string) {
   ];
   return role === "family_co_decider" ? pages.filter(p =>
     !["/profile/reports","/patient/tools/appointments","/patient/tools/visa",
-      "/workspace/inbox","/workspace/desk","/workspace/journey","/workspace/services","/workspace/intake","/workspace/caregivers","/workspace/sharing","/workspace/privacy"].includes(p.href)) : pages;
+      "/workspace/care-services","/workspace/inbox","/workspace/desk","/workspace/journey","/workspace/services","/workspace/intake","/workspace/caregivers","/workspace/sharing","/workspace/privacy"].includes(p.href)) : pages;
 }
 
 export function destinations(role:string) {
@@ -54,6 +54,7 @@ export function allowedDestination(role:string, href:unknown): href is string {
 export function visibleCards<T extends {type:string; href?:unknown; chatSessionId?:unknown}>(role:string,cards:T[]) {
   if (!Object.hasOwn(ROLE_HOMES,role)) return [];
   return cards.filter(c => c &&
+    (c.type!=="operation_form"||({patient:["assessment"],doctor:["programme","guide"],provider_owner:["bed"],local_partner:["vehicle"],admin:["invoice"]} as Record<string,string[]>)[role]?.includes((c as any).kind)) &&
     (c.type!=="task_form" || ({patient:["quote clarification","travel change","budget review","visa documents","insurance documents","pickup confirmation","booking change"],provider_owner:["admission checklist","room and department","procedure appointment","discharge instructions"],doctor:["investigation request","rehabilitation plan","specialist follow-up"]} as Record<string,string[]>)[role]?.includes((c as any).route?.kind)) &&
     (c.type!=="desk_action" || (role==="local_partner"&&(c as any).category==="branch") || (role==="patient"&&["visa","claim"].includes((c as any).category))) &&
     (c.href === undefined || allowedDestination(role,c.href)) &&

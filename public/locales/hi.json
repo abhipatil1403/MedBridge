@@ -1013,5 +1013,21 @@
   "answered": "उत्तर दिया गया",
   "withdrawn": "वापस लिया गया",
   "published": "प्रकाशित",
-  "declined": "अस्वीकृत"
+  "declined": "अस्वीकृत",
+  "Care operations": "देखभाल प्रबंधन",
+  "Browser notifications": "ब्राउज़र सूचनाएँ",
+  "Enable push": "सूचनाएँ चालू करें",
+  "Disable push": "सूचनाएँ बंद करें",
+  "Driver assignments": "चालक के कार्य",
+  "Ward allocations": "बिस्तर आवंटन",
+  "Register vehicle": "वाहन दर्ज करें",
+  "Allocate bed": "बिस्तर आवंटित करें",
+  "Confirm pickup": "पिकअप की पुष्टि करें",
+  "Record daily assessment": "दैनिक मूल्यांकन दर्ज करें",
+  "Assign programme": "कार्यक्रम सौंपें",
+  "Release bed": "बिस्तर खाली करें",
+  "Start trip": "यात्रा शुरू करें",
+  "Complete trip": "यात्रा पूरी करें",
+  "Reconcile settlement": "भुगतान मिलाएँ",
+  "Read a hospital quotation": "अस्पताल का खर्च अनुमान पढ़ें"
 }

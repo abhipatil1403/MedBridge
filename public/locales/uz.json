@@ -1013,5 +1013,21 @@
   "answered": "Javob berildi",
   "withdrawn": "Qaytarildi",
   "published": "Nashr qilindi",
-  "declined": "Rad etildi"
+  "declined": "Rad etildi",
+  "Care operations": "Parvarish boshqaruvi",
+  "Browser notifications": "Brauzer bildirishnomalari",
+  "Enable push": "Bildirishnomalarni yoqish",
+  "Disable push": "Bildirishnomalarni oʻchirish",
+  "Driver assignments": "Haydovchi topshiriqlari",
+  "Ward allocations": "Yotoq taqsimoti",
+  "Register vehicle": "Transportni ro‘yxatga olish",
+  "Allocate bed": "Yotoq ajratish",
+  "Confirm pickup": "Olib ketishni tasdiqlash",
+  "Record daily assessment": "Kunlik bahoni yozish",
+  "Assign programme": "Dastur belgilash",
+  "Release bed": "Yotoqni bo‘shatish",
+  "Start trip": "Safarni boshlash",
+  "Complete trip": "Safarni tugatish",
+  "Reconcile settlement": "Hisobni solishtirish",
+  "Read a hospital quotation": "Shifoxona smetasini o‘qish"
 }

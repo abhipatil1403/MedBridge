@@ -1013,5 +1013,21 @@
   "answered": "تم الرد",
   "withdrawn": "مسحوب",
   "published": "منشور",
-  "declined": "مرفوض"
+  "declined": "مرفوض",
+  "Care operations": "عمليات الرعاية",
+  "Browser notifications": "إشعارات المتصفح",
+  "Enable push": "تفعيل الإشعارات",
+  "Disable push": "إيقاف الإشعارات",
+  "Driver assignments": "مهام السائق",
+  "Ward allocations": "تخصيص الأسرّة",
+  "Register vehicle": "تسجيل مركبة",
+  "Allocate bed": "تخصيص سرير",
+  "Confirm pickup": "تأكيد الاستلام",
+  "Record daily assessment": "تسجيل التقييم اليومي",
+  "Assign programme": "تعيين برنامج",
+  "Release bed": "تحرير السرير",
+  "Start trip": "بدء الرحلة",
+  "Complete trip": "إنهاء الرحلة",
+  "Reconcile settlement": "مطابقة التسوية",
+  "Read a hospital quotation": "قراءة عرض سعر المستشفى"
 }

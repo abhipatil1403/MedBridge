@@ -646,7 +646,7 @@ function render() {
   else {
     let actions =
       state.tab === "providers"
-        ? button("Register map discovery", "provider-sources", "", "primary")+button("Add city or district","provider-area")
+        ? button("Register map discovery", "provider-sources", "", "primary")+button("Add city or district","provider-area")+button("Import city centres","provider-batch")
         : state.tab === "sources"
         ? button("Official API sources", "default-sources") +
           button("+ Add source", "new-source", "", "primary")
@@ -922,6 +922,22 @@ async function detail(action, id) {
     );
 }
 async function handle(action, id) {
+  if(action==="provider-batch"){
+    form("Register Indian city centres",
+      '<p>Enter up to 20 public locations, one per line, as City,latitude,longitude. Each location samples up to 25 results weekly. Never enter patient addresses.</p>'+
+      field("locations","City centres","textarea","","required")+
+      '<label class="field wide"><input required type="checkbox"> I reviewed the <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">licence</a> and sampling limits.</label>',
+      async fd=>{
+        const areas=String(fd.get("locations")).trim().split(/\r?\n/).map((line,i)=>{
+          const parts=line.split(",").map(x=>x.trim());
+          if(parts.length!==3||parts.some(x=>!x))throw Error("Check row "+(i+1));
+          return {city:parts[0],lat:Number(parts[1]),lon:Number(parts[2])};
+        });
+        const result=await api("/api/providers/sources",{areas,reviewed:true});
+        if(!result.added)throw Error("These centres are already registered.");
+      },"Register sources");
+    return;
+  }
   if(action === "provider-area"){
     form("Add a map sample",
       '<p class="field wide">Use a public city centre. Never enter a patient address. Source research checks up to 25 facilities within 18 km weekly. Review each listing before publication.</p>'+

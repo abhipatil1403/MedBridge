@@ -1013,5 +1013,21 @@
   "answered": "Beantwortet",
   "withdrawn": "Zurückgezogen",
   "published": "Veröffentlicht",
-  "declined": "Abgelehnt"
+  "declined": "Abgelehnt",
+  "Care operations": "Versorgung",
+  "Browser notifications": "Browser-Benachrichtigungen",
+  "Enable push": "Push aktivieren",
+  "Disable push": "Push deaktivieren",
+  "Driver assignments": "Fahraufträge",
+  "Ward allocations": "Bettenbelegung",
+  "Register vehicle": "Fahrzeug registrieren",
+  "Allocate bed": "Bett zuweisen",
+  "Confirm pickup": "Abholung bestätigen",
+  "Record daily assessment": "Tagesbewertung erfassen",
+  "Assign programme": "Programm zuweisen",
+  "Release bed": "Bett freigeben",
+  "Start trip": "Fahrt starten",
+  "Complete trip": "Fahrt beenden",
+  "Reconcile settlement": "Abrechnung abgleichen",
+  "Read a hospital quotation": "Kostenvoranschlag lesen"
 }

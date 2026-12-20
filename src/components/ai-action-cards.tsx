@@ -1,4 +1,5 @@
 "use client";
+import {OperationForm} from "./operation-form";
 import {TaskForm} from "./task-form";
 import {DeskForm} from "./desk-form";
 import { ActionArrow } from "@/components/action-arrow";
@@ -48,6 +49,7 @@ export function AiActionCards({
           className={`ai-action-card ai-card-${c.type}`}
           key={`${c.type}:${c.id || i}`}
         >
+          {c.type==="operation_form"&&<OperationForm kind={c.kind} source={c.source}/>}
           {c.type==="task_form"&&<div><strong>{c.route.kind} · {c.route.label}</strong><TaskForm action="create" route={c.route}/></div>}
           {c.type==="desk_action" && ["visa","claim","branch"].includes(c.category) &&
             <div>{c.label}<DeskForm category={c.category} source={c.source}/></div>}

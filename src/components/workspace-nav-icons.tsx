@@ -25,7 +25,7 @@ export const workspaceNavIcons: Record<string, LucideIcon> = {
   Hospitals: Building2, "Hospital details": Building2,
   "Hospital directory": Building2, "Hospitals & providers": Building2,
   Specialists: Stethoscope,
-  "Care plan & next steps": CarePlan, "Care journey": HeartPulse, "Task inbox": List, "Service desk": ClipboardCheck,
+  "Care plan & next steps": CarePlan, "Care journey": HeartPulse, "Care operations": LayoutDashboard, "Task inbox": List, "Service desk": ClipboardCheck,
   "Support & resolutions": HelpCircle,
   "Payments & obligations": CreditCard,
   "Patient intake": PatientIntake, "Family access": Users,

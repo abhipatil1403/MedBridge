@@ -17,6 +17,7 @@ export default async function Page() {
     .neq("hospital.verification", "Disputed")
     .order("min_cost_usd");
   if (error) throw new Error("Treatment catalog unavailable");
+  const guides=await supabaseAdmin.from("mb_work").select("id,label,note,decided_at").eq("kind","guide").eq("state","approved").order("label");
   const directory = await getPublicTreatments();
   if (directory.error) throw Error("Treatment directory unavailable");
   return (
@@ -36,6 +37,15 @@ export default async function Page() {
           />
         </p>
       </header>
+      {!!guides.data?.length&&<section className="mb-6 rounded-2xl border p-5 space-y-4">
+       <h2 className="text-xl">Condition guides reviewed by a second doctor</h2>
+       {guides.data.map(g=><details key={g.id}>
+        <summary className="cursor-pointer">{g.label}</summary>
+        <p className="whitespace-pre-wrap break-words">{g.note}</p>
+        <p>Reviewed {g.decided_at.slice(0,10)}</p>
+        <a className="partner-text-link" href={"/doctors?search="+encodeURIComponent(g.label)}>Search specialists</a>
+       </details>)}
+      </section>}
       <TreatmentsClient
         initialCosts={data || []}
         directory={directory.data || []}

@@ -1013,5 +1013,21 @@
   "answered": "Respondido",
   "withdrawn": "Retirado",
   "published": "Publicado",
-  "declined": "Recusado"
+  "declined": "Recusado",
+  "Care operations": "Gestão de cuidados",
+  "Browser notifications": "Notificações do navegador",
+  "Enable push": "Ativar notificações",
+  "Disable push": "Desativar notificações",
+  "Driver assignments": "Viagens atribuídas",
+  "Ward allocations": "Atribuição de camas",
+  "Register vehicle": "Registar veículo",
+  "Allocate bed": "Atribuir cama",
+  "Confirm pickup": "Confirmar recolha",
+  "Record daily assessment": "Registar avaliação diária",
+  "Assign programme": "Atribuir programa",
+  "Release bed": "Libertar cama",
+  "Start trip": "Iniciar viagem",
+  "Complete trip": "Terminar viagem",
+  "Reconcile settlement": "Conciliar pagamento",
+  "Read a hospital quotation": "Ler orçamento hospitalar"
 }

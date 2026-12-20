@@ -1013,5 +1013,21 @@
   "answered": "Жооп берилди",
   "withdrawn": "Кайтарылды",
   "published": "Жарыяланды",
-  "declined": "Четке кагылды"
+  "declined": "Четке кагылды",
+  "Care operations": "Кам көрүү иштери",
+  "Browser notifications": "Браузер эскертмелери",
+  "Enable push": "Билдирүүлөрдү күйгүзүү",
+  "Disable push": "Билдирүүлөрдү өчүрүү",
+  "Driver assignments": "Айдоочунун тапшырмалары",
+  "Ward allocations": "Керебет бөлүштүрүү",
+  "Register vehicle": "Унааны каттоо",
+  "Allocate bed": "Керебет бөлүү",
+  "Confirm pickup": "Алып кетүүнү ырастоо",
+  "Record daily assessment": "Күнүмдүк баалоону жазуу",
+  "Assign programme": "Программа дайындоо",
+  "Release bed": "Керебетти бошотуу",
+  "Start trip": "Сапарды баштоо",
+  "Complete trip": "Сапарды бүтүрүү",
+  "Reconcile settlement": "Төлөмдү салыштыруу",
+  "Read a hospital quotation": "Оорукананын баасын окуу"
 }

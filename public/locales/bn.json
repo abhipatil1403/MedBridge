@@ -1013,5 +1013,21 @@
   "answered": "উত্তর দেওয়া হয়েছে",
   "withdrawn": "প্রত্যাহৃত",
   "published": "প্রকাশিত",
-  "declined": "প্রত্যাখ্যাত"
+  "declined": "প্রত্যাখ্যাত",
+  "Care operations": "সেবা কার্যক্রম",
+  "Browser notifications": "ব্রাউজার বিজ্ঞপ্তি",
+  "Enable push": "বিজ্ঞপ্তি চালু করুন",
+  "Disable push": "বিজ্ঞপ্তি বন্ধ করুন",
+  "Driver assignments": "চালকের কাজ",
+  "Ward allocations": "শয্যা বরাদ্দ",
+  "Register vehicle": "গাড়ি নিবন্ধন",
+  "Allocate bed": "শয্যা বরাদ্দ করুন",
+  "Confirm pickup": "পিকআপ নিশ্চিত করুন",
+  "Record daily assessment": "দৈনিক মূল্যায়ন লিখুন",
+  "Assign programme": "প্রোগ্রাম দিন",
+  "Release bed": "শয্যা খালি করুন",
+  "Start trip": "যাত্রা শুরু",
+  "Complete trip": "যাত্রা শেষ",
+  "Reconcile settlement": "হিসাব মেলান",
+  "Read a hospital quotation": "হাসপাতালের মূল্য প্রস্তাব পড়ুন"
 }

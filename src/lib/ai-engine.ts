@@ -795,6 +795,26 @@ export async function runAiTurn(
     };
   }
   const role = ctx.actor.role;
+  const operation=ctx.message.toLowerCase().trim().replace(/^please /,"").replace(/[.!?]+$/,"");
+  const kind:Record<string,[string,string]>={
+    "register vehicle":["local_partner","vehicle"],"write condition guide":["doctor","guide"],
+    "record daily assessment":["patient","assessment"],"assign rehabilitation programme":["doctor","programme"],
+    "allocate bed":["provider_owner","bed"],"reconcile settlement":["admin","invoice"]
+  };
+  if(Object.hasOwn(kind,operation)){
+    const [required,task]=kind[operation];
+    if(required!==role)return {content:"This action is unavailable for your role.",cards:[],activity};
+    const page=navCard("Care operations","/workspace/care-services");
+    if(task==="invoice"||task==="bed")return {content:"Choose the exact settlement or admission before confirming.",cards:[page],activity};
+    let source:string|undefined;
+    if(task==="assessment"||task==="programme"){
+      const matches=task==="assessment"?await db.from("mb_work").select("id").eq("recipient",ctx.actor.id).eq("state","active").eq("kind","programme").limit(2):
+       ctx.actor.affiliated_doctor_id?await db.from("teleconsultations").select("id").eq("doctor_id",ctx.actor.affiliated_doctor_id).eq("status","completed").limit(2):null;
+      if(matches?.data?.length!==1)return {content:"Choose an eligible programme or visit.",cards:[page],activity};
+      source=matches.data[0].id;
+    }
+    return {content:"Check the details before confirming.",cards:[{type:"operation_form",kind:task,source},page],activity};
+  }
   if(["patient","provider_owner","doctor","coordinator","case_manager","admin","local_partner"].includes(role)){
     const inbox=navCard("Task inbox","/workspace/inbox");
     const request=ctx.message.trim().toLowerCase().match(/^(?:please )?(?:request|send|create|ask for|start) (?:a |an )?(quote clarification|travel change|budget review|booking change|visa documents|insurance documents|pickup confirmation|admission checklist|room and department|procedure appointment|discharge instructions|investigation request|rehabilitation plan|specialist follow-up)[.!?]?$/);

@@ -1013,5 +1013,21 @@
   "answered": "Получен ответ",
   "withdrawn": "Отозван",
   "published": "Опубликован",
-  "declined": "Отклонён"
+  "declined": "Отклонён",
+  "Care operations": "Управление уходом",
+  "Browser notifications": "Уведомления браузера",
+  "Enable push": "Включить уведомления",
+  "Disable push": "Отключить уведомления",
+  "Driver assignments": "Задания водителя",
+  "Ward allocations": "Распределение коек",
+  "Register vehicle": "Зарегистрировать автомобиль",
+  "Allocate bed": "Назначить койку",
+  "Confirm pickup": "Подтвердить посадку",
+  "Record daily assessment": "Внести ежедневную оценку",
+  "Assign programme": "Назначить программу",
+  "Release bed": "Освободить койку",
+  "Start trip": "Начать поездку",
+  "Complete trip": "Завершить поездку",
+  "Reconcile settlement": "Сверить расчёт",
+  "Read a hospital quotation": "Прочитать смету больницы"
 }

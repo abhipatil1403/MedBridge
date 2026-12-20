@@ -12,4 +12,6 @@ await copyFile(
   require.resolve("tesseract.js/dist/worker.min.js"),
   path.join(target, "worker.min.js"),
 );
+await copyFile(require.resolve("@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz"),path.join(target,"eng.traineddata.gz"));
+await copyFile(require.resolve("pdfjs-dist/legacy/build/pdf.worker.min.mjs"),path.join(target,"pdf.worker.min.mjs"));
 console.log("Prepared local report OCR runtime.");

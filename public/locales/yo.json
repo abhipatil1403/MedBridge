@@ -1013,5 +1013,21 @@
   "answered": "A ti dáhùn",
   "withdrawn": "A ti fagilé",
   "published": "A ti tẹ̀ jáde",
-  "declined": "A ti kọ̀"
+  "declined": "A ti kọ̀",
+  "Care operations": "Ìṣàkóso ìtọju",
+  "Browser notifications": "Ìfitónilétí aṣàwákiri",
+  "Enable push": "Tan ìfitónilétí",
+  "Disable push": "Pa ìfitónilétí",
+  "Driver assignments": "Iṣẹ́ awakọ̀",
+  "Ward allocations": "Pínpín ibùsùn",
+  "Register vehicle": "Forúkọ ọkọ̀ sílẹ̀",
+  "Allocate bed": "Pín ibùsùn",
+  "Confirm pickup": "Jẹ́rìí gbígbé",
+  "Record daily assessment": "Ṣàkọsílẹ̀ ìdánwò ojoojúmọ́",
+  "Assign programme": "Yan ètò",
+  "Release bed": "Tú ibùsùn sílẹ̀",
+  "Start trip": "Bẹ̀rẹ̀ ìrìnàjò",
+  "Complete trip": "Parí ìrìnàjò",
+  "Reconcile settlement": "Ṣàyẹ̀wò ìsanwó",
+  "Read a hospital quotation": "Ka iye owó ilé ìwòsàn"
 }

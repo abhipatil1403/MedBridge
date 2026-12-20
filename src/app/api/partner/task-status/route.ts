@@ -1,3 +1,4 @@
+import {sameOrigin,limitRequest} from "@/lib/request-security";
 import { requireRole } from "@/lib/workflow";
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -7,7 +8,9 @@ import { cookies } from "next/headers";
 
 export async function POST(req: NextRequest) {
   try {
+    sameOrigin(req);
     const actor = await requireRole(["local_partner", "admin"]);
+    await limitRequest("trip:"+actor.id);
     const body = await req.json();
     const { taskId } = body;
     const status = body.status === "in_progress" ? "en_route" : body.status;

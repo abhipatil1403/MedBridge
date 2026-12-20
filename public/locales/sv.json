@@ -1013,5 +1013,21 @@
   "answered": "Besvarad",
   "withdrawn": "Återkallad",
   "published": "Publicerad",
-  "declined": "Avvisad"
+  "declined": "Avvisad",
+  "Care operations": "Vårdhantering",
+  "Browser notifications": "Webbläsaraviseringar",
+  "Enable push": "Aktivera aviseringar",
+  "Disable push": "Stäng av aviseringar",
+  "Driver assignments": "Köruppdrag",
+  "Ward allocations": "Vårdplatser",
+  "Register vehicle": "Registrera fordon",
+  "Allocate bed": "Tilldela säng",
+  "Confirm pickup": "Bekräfta hämtning",
+  "Record daily assessment": "Registrera daglig bedömning",
+  "Assign programme": "Tilldela program",
+  "Release bed": "Frigör säng",
+  "Start trip": "Starta resa",
+  "Complete trip": "Avsluta resa",
+  "Reconcile settlement": "Stäm av betalning",
+  "Read a hospital quotation": "Läs sjukhusets offert"
 }

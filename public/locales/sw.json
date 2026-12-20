@@ -1013,5 +1013,21 @@
   "answered": "Limejibiwa",
   "withdrawn": "Limeondolewa",
   "published": "Limechapishwa",
-  "declined": "Limekataliwa"
+  "declined": "Limekataliwa",
+  "Care operations": "Usimamizi wa huduma",
+  "Browser notifications": "Arifa za kivinjari",
+  "Enable push": "Washa arifa",
+  "Disable push": "Zima arifa",
+  "Driver assignments": "Kazi za dereva",
+  "Ward allocations": "Ugawaji wa vitanda",
+  "Register vehicle": "Sajili gari",
+  "Allocate bed": "Gawa kitanda",
+  "Confirm pickup": "Thibitisha kuchukua",
+  "Record daily assessment": "Rekodi tathmini ya kila siku",
+  "Assign programme": "Panga programu",
+  "Release bed": "Achia kitanda",
+  "Start trip": "Anza safari",
+  "Complete trip": "Maliza safari",
+  "Reconcile settlement": "Linganisha malipo",
+  "Read a hospital quotation": "Soma makadirio ya hospitali"
 }

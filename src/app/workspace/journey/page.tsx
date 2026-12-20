@@ -1,3 +1,4 @@
+import {QuoteReader} from "@/components/quote-reader";
 import {JourneyTools} from "@/components/journey-tools";
 import {quoteLabel} from "@/lib/care-matching";
 import { getActor } from "@/lib/workflow";
@@ -86,6 +87,7 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
         <Link className="partner-text-link" href="/workspace/services">Service bookings</Link>
       </div>}
     </header>
+    {patient&&<QuoteReader/>}
     {patient&&<JourneyTools offers={plans.data as any} totals={totals} routes={links} initialBudget={Number(c.budget_max_usd)||0} today={new Date().toISOString().slice(0,10)}/>}
     <div className="grid gap-4 md:grid-cols-2">{plans.data.map((q:any)=><article className={panel} key={q.id}>
       <h3 className="text-lg">{q.hospital?.name} · {q.status}</h3>

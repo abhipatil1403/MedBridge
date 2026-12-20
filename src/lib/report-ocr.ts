@@ -4,7 +4,7 @@ export async function readReportImage(file: File) {
   const worker = await createWorker("eng", 1, {
     workerPath: "/ocr/worker.min.js",
     corePath: "/ocr",
-    langPath: "https://tessdata.projectnaptha.com/4.0.0_fast",
+    langPath: location.origin + "/ocr",
   });
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {

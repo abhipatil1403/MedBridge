@@ -43,12 +43,13 @@ export default async function Inbox({searchParams}:{searchParams:Promise<{page?:
        <h2 className="text-lg capitalize">{r.kind} · {r.source.slice(0,8)}</h2>
        {r.due&&<p className={r.state==="open"&&r.due<new Date().toISOString().slice(0,10)?"text-red-800":""}>Due {r.due}</p>}
        <p className="whitespace-pre-wrap">{r.body}</p>
+       {!own&&r.kind==="account closure"&&r.body.startsWith("[Delete sign-in confirmed] ")&&<a className="partner-text-link" href="/workspace/care-services">Review sign-in removal</a>}
        {r.reply&&<p className="bg-emerald-50 p-4 rounded-xl whitespace-pre-wrap">{r.reply}</p>}
        {moderate&&r.state==="open"&&<p>Publish only after checking consent, anonymity and accuracy. Decline identifying information.</p>}
        <div className="flex gap-3 flex-wrap">
        {own&&r.state==="answered"&&<TaskForm action="close" id={r.id}/>}
        {own&&["open","answered","published"].includes(r.state)&&<TaskForm action="withdraw" id={r.id}/>}
-       {!own&&!moderate&&r.state==="open"&&<TaskForm action="answer" id={r.id}/>}
+       {!own&&!moderate&&r.state==="open"&&!r.body.startsWith("[Delete sign-in confirmed] ")&&<TaskForm action="answer" id={r.id}/>}
        {moderate&&r.state==="open"&&<TaskForm action="publish" id={r.id}/>}
        {moderate&&["open","published"].includes(r.state)&&<TaskForm action="decline" id={r.id}/>}
        </div>
