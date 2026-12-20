@@ -1,0 +1,62 @@
+# MedBridge deployment guide
+
+Target environment: Windows PowerShell 5.1, Node.js 22, Vercel (portal + separate `agent-ops` project), Supabase PostgreSQL/Auth/Storage/Realtime.
+
+## 1. Local verification commands
+
+```powershell
+npm test
+npx tsc --noEmit
+node scripts/test-partner-schedule.mjs
+node --test agent-ops/test/provider-discovery.test.mjs
+node scripts/check-operations-browser.mjs
+npm run build
+git diff --check
+```
+
+Notes:
+- `node scripts/test-partner-schedule.mjs` requires PostgreSQL CLI binaries (`initdb`, `pg_ctl`, `psql`) on `PATH` and spins up an isolated temporary database.
+- `node scripts/check-operations-browser.mjs` requires Chrome and runs real local OCR + 4 operation forms against an isolated in-memory fixture server.
+- `scripts/check-roles-browser.mjs` requires a disposable HTTPS staging deployment and private Playwright storage state JSONs (`MB_TEST_STATES`, `MB_TEST_PROJECT=disposable`, `MB_TEST_ORIGIN`). Never run against production.
+
+## 2. Database migrations
+
+Forward-only migrations live in `supabase/migrations/`. Migrations through `202612250001_operations.sql` have already been applied to production (confirmed by owner). No new migration is required for the latest hardening, OCR, Care operations UI, condition guides, export, or AI coverage edits.
+
+For any future migration `supabase/migrations/<timestamp>_<name>.sql`:
+
+```powershell
+Get-Content -Raw "supabase\migrations\<timestamp>_<name>.sql" | Set-Clipboard
+```
+
+1. Paste and run once in Supabase SQL Editor (test on a disposable project first).
+2. Run verification SQL (`to_regclass`, `to_regprocedure`, `has_function_privilege('authenticated', ..., 'execute')` must be `false` for service-role RPCs).
+3. Check `pg_cron` jobs remain active (`mb-ephemeral`, `medbridge-task-reminders`, `medbridge-patient-reminders`, `medbridge-recovery-reminders`).
+
+```sql
+select jobname, schedule, active
+from cron.job
+where jobname in ('mb-ephemeral','medbridge-task-reminders','medbridge-patient-reminders','medbridge-recovery-reminders')
+order by jobname;
+```
+
+## 3. Environment variables
+
+Portal (Vercel root project):
+- Existing Supabase URL, anon key, service-role key (server-only)
+- `GROQ_API_KEY` (server-only)
+- `CONSULTATION_CRON_SECRET` (server-only; used by `/api/consultations/reminders`)
+- `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (configured; keep private key server-only)
+- Optional: `NEXT_PUBLIC_CARE_WHATSAPP`, `AGENTOPS_DASHBOARD_URL`, LiveKit and Razorpay credentials where enabled
+
+Separate `agent-ops` Vercel project:
+- `AGENTOPS_ALLOWED_SOURCE_HOSTS` (e.g. `www.ebi.ac.uk,api.worldbank.org,clinicaltrials.gov,overpass-api.de` plus approved official hospital hosts)
+- See `agent-ops/FREE-HOSTING.md` and `agent-ops/free.env.example`.
+
+Never commit `.env*` files, storage states, or keys.
+
+## 4. Recovery notes
+
+- If an account removal succeeds in disabling `user_profiles.is_active` but `auth.admin.deleteUser` fails, resolve the Auth/storage ownership issue and click **Retry sign-in removal** in `/workspace/care-services`.
+- If a push delivery fails with HTTP `404`/`410`, the worker deletes the stale subscription automatically; other errors retry up to 3 times.
+- Always inspect `git status --short` and `git diff --staged` before pushing.

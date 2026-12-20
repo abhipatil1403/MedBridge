@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
       !existing.partner_id ||
       (actor.role !== "admin" && existing.partner_id !== actor.id)
     )
-      throw new Error("Unauthorized task");
+      return NextResponse.json({ error: "Unauthorized task" }, { status: 403 });
     const next: Record<string, string[]> = {
       assigned: ["en_route", "delayed"],
       en_route: ["completed", "delayed"],
@@ -50,7 +50,10 @@ export async function POST(req: NextRequest) {
       completed: [],
     };
     if (existing.status !== status && !next[existing.status]?.includes(status))
-      throw new Error("Invalid status transition");
+      return NextResponse.json(
+        { error: "Invalid status transition" },
+        { status: 400 },
+      );
     const { data: updatedTask, error: taskError } = await supabaseAdmin
       .from("logistics_tasks")
       .update({ status })
@@ -61,7 +64,15 @@ export async function POST(req: NextRequest) {
       .single();
 
     if (taskError) {
-      return NextResponse.json({ error: taskError.message }, { status: 500 });
+      return NextResponse.json(
+        {
+          error:
+            taskError.code === "P0001"
+              ? taskError.message
+              : "Could not update task status.",
+        },
+        { status: taskError.code === "P0001" ? 400 : 500 },
+      );
     }
 
     await logAuditEvent({
@@ -108,6 +119,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, task: updatedTask });
   } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    const message = err instanceof Error ? err.message : "Task update failed";
+    const status = message === "Unauthorized" ? 403 : 400;
+    return NextResponse.json({ error: message }, { status });
   }
 }

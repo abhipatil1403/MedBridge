@@ -2,7 +2,7 @@
 import {TranslatedText} from "@/components/translated-text";
 import {useState} from "react";
 import {readReportImage} from "@/lib/report-ocr";
-import {quoteFields} from "@/lib/quote-extract";
+import {quoteSummary} from "@/lib/quote-extract";
 async function extract(file:File){
  if(file.size>10*1024*1024)throw Error("Choose a file under 10 MB.");
  if(["image/png","image/jpeg","image/webp"].includes(file.type))return readReportImage(file);
@@ -33,7 +33,16 @@ async function extract(file:File){
 }
 export function QuoteReader(){
  const [text,set]=useState(""),[busy,start]=useState(false),[notice,say]=useState("");
- const fields=quoteFields(text);
+ const fields=quoteSummary(text);
+ const rows:[string,string][]=[
+  ["Total",fields.total],
+  ["Detected amount",fields.parsedTotal?`${fields.parsedTotal.currency} ${fields.parsedTotal.amount.toLocaleString()}`:""],
+  ["Deposit",fields.deposit],
+  ["Stay",fields.stay],
+  ["Included",fields.includes],
+  ["Excluded",fields.excludes],
+  ["Validity",fields.validity],
+ ];
  return <details className="rounded-2xl border p-5 space-y-3 print:hidden">
   <summary className="cursor-pointer font-medium"><TranslatedText text="Read a hospital quotation"/></summary>
   <p>Runs on this device. Check extracted English text against the original. No upload or change to verified prices.</p>
@@ -45,7 +54,9 @@ export function QuoteReader(){
   }}/>
   <p role="status">{notice}</p>
   <textarea className="editorial-field" rows={7} aria-label="Quotation text" placeholder="Or paste quotation text" value={text} onChange={e=>set(e.target.value)}/>
-  {text&&<>{Object.entries(fields).map(([key,v])=><p className="whitespace-pre-wrap break-words" key={key}><strong>{key}</strong> · {v||"Confirm with hospital"}</p>)}
-    <button className="editorial-button-outline" onClick={()=>{set("");say("");}}>Clear quotation</button></>}
+  {text&&<>{rows.map(([key,v])=><p className="whitespace-pre-wrap break-words" key={key}><strong><TranslatedText text={key}/></strong> · {v||"Confirm with hospital"}</p>)}
+    <div className="flex flex-wrap gap-3">
+      <button type="button" className="editorial-button-outline" onClick={()=>{set("");say("");}}>Clear quotation</button>
+    </div></>}
  </details>;
 }

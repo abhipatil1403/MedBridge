@@ -1,0 +1,42 @@
+# MedBridge feature inventory
+
+Source-verified inventory against repository root (`main` after `ccece1a`). See [Implementation status](IMPLEMENTATION-STATUS.md) for verification tiers and [Role permissions](ROLE-PERMISSIONS.md) for access boundaries.
+
+## Public website (`src/app/`)
+
+| Module | Route(s) | Key files |
+|---|---|---|
+| Landing & discovery | `/`, `/search` | `src/app/page.tsx`, `src/app/search/page.tsx`, `src/lib/hero-search.ts` |
+| Treatments & guides | `/treatments`, `/treatments/[slug]` | `src/app/treatments/page.tsx`, `src/app/treatments/[slug]/page.tsx`, `src/lib/treatment-benchmarks.ts`, `src/lib/operations-metrics.ts` |
+| Hospitals & cities | `/hospitals`, `/hospitals/[slug]`, `/city/[slug]`, `/provider-data` | `src/lib/public-catalogue.ts`, `src/lib/catalogue-integrity.ts`, `src/app/provider-data/page.tsx` |
+| Specialists | `/doctors`, `/doctors/[slug]` | `src/app/doctors/page.tsx`, `src/app/doctors/[slug]/page.tsx` |
+| Cost & comparison | `/cost-comparison`, `/compare` | `src/lib/cost-benchmarks.ts`, `src/lib/compare-store.ts`, `src/app/api/fx-rates/route.ts` |
+| Travel & visa | `/medical-visa`, `/book-flights`, `/travel-concierge` | `src/lib/travel-hubs.ts`, `src/lib/assistant-destinations.ts` |
+| Clinical consultations | `/second-opinion`, `/video-consult`, `/consultations`, `/consultations/[id]` | `src/lib/consultations.ts`, `src/lib/livekit.ts`, `src/lib/razorpay.ts` |
+| Recovery & rehab | `/recovery-packages`, `/recovery-packages/[slug]`, `/neuro-rehab`, `/care-packages` | `src/lib/recovery-policy.ts` |
+| Stories, insights & trust | `/patient-stories`, `/insights`, `/about-us`, `/partner-with-us`, `/ccp`, `/privacy-policy`, `/terms-of-service`, `/medical-disclaimer` | `src/app/patient-stories/page.tsx`, `src/app/api/partner-applications/route.ts` |
+| Global controls | All routes | `src/lib/languages.ts` (16 locales under `public/locales/`), currency switcher, voice search (`/api/search/voice`) |
+
+## Role workspaces
+
+| Workspace | Route(s) | Core capabilities |
+|---|---|---|
+| Patient cases & vault | `/patient/cases`, `/patient/cases/[id]`, `/profile/reports` | Case creation, medical report upload (`case-vault`), quote acceptance, messages, recovery check-ins, DPDP export (`/api/patient/export-data`), deletion review |
+| Care journey | `/workspace/journey` | Verified quote comparison & CSV export, admission/treatment/discharge/follow-up timeline (`mb_journey_event`), private expense journal, local browser quotation OCR (`QuoteReader`) |
+| Service desk | `/workspace/desk` | Visa & insurance claim trackers, completed visit notes/medication/exercises, exercise self-reports, visit ratings, partner branches/delegates/shifts, resource blackouts (`mb_blackouts`), external settlement recording |
+| Task inbox | `/workspace/inbox` | Assignment-derived human handoffs (`mb_routes`, `mb_requests`, `mb_inbox`), due reminders (`mb_remind_tasks`), public review moderation & withdrawal, account closure requests |
+| Care operations | `/workspace/care-services` | Role-specific summary strip, hospital bed allocation/release (`mb_work`), transport vehicle registration/expiry badges/approval, 6-digit pickup OTP (`mb_pickup`), completed trip history, doctor peer-reviewed guides, rehabilitation programmes & daily pain/mobility summaries, printable settlement reconciliation statements, browser Web Push (`PushPreferences`), admin sign-in removal & Auth retry |
+| Shared readiness workspaces | `/workspace/{care,support,finance,intake,caregivers,sharing,privacy,availability,credentials,operations,team,services}` | `src/components/readiness-workspace.tsx`, `src/app/api/workspace/route.ts`, `src/lib/readiness.ts` |
+| Hospital & Doctor | `/provider`, `/provider/tools/*` | Quote requests, consultations, specialists, visa letters, hospital details, treatment directory |
+| Partner marketplace | `/partner`, `/partner/services`, `/partner/tools/*` | Business onboarding, service listings, bookings, resource scheduling across 6 categories (`Transport`, `Accommodation`, `Interpretation`, `Rehabilitation`, `Travel agent`, `Hospital`), shifts, live pickup position sharing |
+| Coordinator / Operations | `/ops/cases`, `/ops/copilot`, `/ops/transport`, `/workspace/operations` | Case triage, stage updates, call intake, transport assignment, restricted exceptions & performance |
+| Compliance | `/compliance`, `/compliance/tools/*` | Account privacy requests, profile reviews, outcome claims, duplicate profile review |
+| Administration | `/admin`, `/admin/agents`, `/admin/partners`, `/admin/accounts`, `/admin/providers`, `/admin/catalogue/*`, `/admin/operations`, `/admin/reviews`, `/admin/intake`, `/admin/transport` | Platform overview, partner & listing approvals, catalogue CRUD, operating reports (`mb_city_report`, `mb_settlement_report`, `mb_agent_report`), link to separate `agent-ops` dashboard |
+
+## Autonomous agents (`agent-ops/`)
+
+Seven agents: `research`, `content`, `outreach`, `finance`, `care_enquiries`, `partner_success`, `quality`. Deployed as a separate Vercel project (`agent-ops/api/index.mjs`, `agent-ops/api/tick.mjs`) with Supabase checkpoints, source quotas (`osm_providers`, `official_providers`, World Bank, ClinicalTrials, EBI), candidate staging, human approval workflows, and free-runtime mode.
+
+## Preserved research assets
+
+Review-renewal and residual-planning research scripts, baselines, and benchmark results live in `agent-ops/research/`, `agent-ops/src/residual-*.mjs`, `agent-ops/src/review-renewal.mjs`, and `.github/workflows/residual-research.yml`. Keep these intact.

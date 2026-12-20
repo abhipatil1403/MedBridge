@@ -73,6 +73,8 @@ const aliases:Record<string,string> = {
   doctors:"specialists", "video consult":"video consultation", "hospital details":"hospital details",
   "cost comparison":"cost calculator", "privacy":"privacy requests", "family":"family access",
   "travel support":"travel concierge", "account":"account and preferences", "partner applications":"partner applications",
+  operations:"care operations", "care services":"care operations", inbox:"task inbox", "my inbox":"task inbox",
+  desk:"service desk", journey:"care journey", "my journey":"care journey",
 };
 
 export function navigationRequest(role:string, text:string, caseId?:string|null) {

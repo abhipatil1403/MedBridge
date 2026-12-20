@@ -1,0 +1,45 @@
+# MedBridge role permissions
+
+Authoritative reference derived from `src/lib/auth-navigation.ts`, `src/lib/portal-destinations.ts`, `src/lib/assistant-navigation.ts`, `src/lib/workflow.ts`, and PostgreSQL RPCs through `202612250001_operations.sql`.
+
+## Roles
+
+All nine database roles recognized by `ROLE_HOMES`:
+
+- `patient` — home `/patient/cases`
+- `family_co_decider` — home `/patient/cases` (restricted; no private reports, appointments, visa, `/workspace/care-services`, `/workspace/inbox`, `/workspace/desk`, `/workspace/journey`, `/workspace/services`, `/workspace/intake`, `/workspace/caregivers`, `/workspace/sharing`, `/workspace/privacy`)
+- `provider_owner` — home `/provider` (scoped to `affiliated_hospital_id`)
+- `doctor` — home `/provider` (scoped to `affiliated_doctor_id`)
+- `coordinator` — home `/ops/cases` (scoped to assigned cases on journey/inbox)
+- `case_manager` — home `/ops/cases` (scoped to assigned cases)
+- `local_partner` — home `/partner` (scoped to owned `partner_businesses`, assigned `logistics_tasks`, delegated branch shifts)
+- `compliance_reviewer` — home `/compliance` (no `/workspace/inbox` menu item; separate privacy vault deletion lease workflow)
+- `admin` — home `/admin` (platform administration, vehicle/partner/listing approvals, reconciliation, confirmed closure execution)
+
+## Key boundary rules
+
+| Surface / RPC | Allowed actors | Server-side enforcement |
+|---|---|---|
+| `/api/operations` → `mb_work_write` | Active authenticated users | `sameOrigin`, `limitRequest("operations:" + id, 30, 60)`, role + ownership + state transitions inside SQL; `authenticated`/`anon` revoked on `mb_work`, `mb_pickup`, `mb_push`, `mb_privacy` |
+| `guide` submit / peer review | `doctor` with `affiliated_doctor_id` | Author cannot approve own guide; reviewer must be a different active doctor with a different `affiliated_doctor_id` |
+| `bed` allocate / release | `provider_owner` | Case must have accepted verified quote for `affiliated_hospital_id` and active admission event (`scheduled`/`admitted`/`treatment`); unique active ward/bed label per hospital and one active bed per case; auto-released on `discharge`/`withdrawn` trigger |
+| `vehicle` register / approve | `local_partner` (approved Transport business) / `admin` | Future expiry required; unique active/pending registration; admin cannot self-approve own submission |
+| `pickup` / `verify` OTP | Assigned `local_partner` (`en_route`) | Requires approved unexpired vehicle; 6-digit code expires in 10 min; max 5 tries; `mb_trip_guard` trigger blocks completion until verified when vehicle/code exists |
+| `programme` / `assessment` | `doctor` / assigned `patient` | Programme requires completed consultation owned by doctor; assessment requires active programme assigned to patient, `0–10 / 0–10` format, unique per UTC day |
+| `invoice` reconciliation | `admin` | Must match exact `Settlement reference` and `Net` amount on existing `care_entries` settlement for a completed partner order |
+| `closure` / `retry` sign-in removal | `admin` | Requires open patient `account closure` request beginning with `[Delete sign-in confirmed] `, explicit `confirm === "yes"`, cannot target self; disables profile, deletes `mb_push`, withdraws public reviews, calls `auth.admin.deleteUser(subject, true)` |
+| `/api/tasks` → `mb_request` | Assigned sender/receiver per `mb_routes` | Active profile check, assignment re-verified on every read/answer/reminder, consent required for `public review`, admin moderates reviews |
+| `/api/desk` → `mb_care_write` | Role-scoped per category | Advisory transaction lock on `source_id`; revoking branch delegate immediately blocks shift writes |
+| `/api/journey` → `mb_journey_event` | `patient` owner / `provider_owner` with accepted verified quote | Strict transition graph with optimistic `previous` event check; private expenses keep `hospital_id = null` |
+| `/api/partner/task-status` | Assigned `local_partner` or `admin` | `sameOrigin`, `limitRequest`, transition validation (`400`/`403` on rejection, not `500`), trigger enforcement |
+| `/api/patient/export-data` | `patient` only | Always binds every query to `actor.id` or patient's own case/order IDs; excludes ephemeral GPS `position` rows |
+| `/workspace/operations` | `admin`, `coordinator` (and `case_manager`) | Preserved separate from `/workspace/care-services`; negative tests in `scripts/assistant-navigation.test.ts` enforce rejection for `patient` |
+| `/api/ai/orchestrate` | Active authenticated profile | Session & case ownership checked; `visibleCards(actor.role, cards)` filters returned action/navigation cards on server |
+
+## Service-role rule
+
+`src/lib/supabase/admin.ts` is server-only. Every privileged query must apply explicit actor/role/ownership/affiliation filters in code. Never pass service-role keys to client bundles.
+
+## MFA rule
+
+`getActor()` (`src/lib/workflow.ts`) checks `needsMfa(role, aal)` and verified auth factors; accounts requiring MFA receive HTTP `403` until `aal2` is completed at `/profile/security`.

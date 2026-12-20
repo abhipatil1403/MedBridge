@@ -8,6 +8,8 @@ import {
   slugifyTreatment,
 } from "@/lib/treatment-benchmarks";
 import { getPublicTreatments } from "@/lib/public-catalogue";
+import { matchesTreatment } from "@/lib/care-matching";
+import { extractGuideSources, guideFreshnessLabel } from "@/lib/operations-metrics";
 import { TreatmentsClient } from "../treatments-client";
 export const dynamic = "force-dynamic";
 export async function generateMetadata({
@@ -56,6 +58,19 @@ export default async function Page({
   );
 
   const name = procedure.name;
+  const guidesResult = await supabaseAdmin
+    .from("mb_work")
+    .select("id,label,note,decided_at")
+    .eq("kind", "guide")
+    .eq("state", "approved")
+    .order("label");
+  const relatedGuides = (guidesResult.error ? [] : guidesResult.data || []).filter(
+    (g) =>
+      matchesTreatment(name, [g.label, g.note]) ||
+      (benchmark &&
+        benchmark.searchKeywords.some((k) => matchesTreatment(k, [g.label]))),
+  );
+  const today = new Date().toISOString().slice(0, 10);
   return (
     <div className="editorial-page">
       <Link href="/treatments" className="text-sm text-slate-500">
@@ -74,6 +89,52 @@ export default async function Page({
           />
         </p>
       </header>
+      {!!relatedGuides.length && (
+        <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+          <h2 className="text-lg font-medium text-[#0B1F3A]">
+            <TranslatedText text={"Peer-reviewed condition guides"} />
+          </h2>
+          {relatedGuides.map((g) => {
+            const sources = extractGuideSources(g.note);
+            const freshness = guideFreshnessLabel(g.decided_at, today);
+            return (
+              <details key={g.id} className="border-t pt-3 space-y-2">
+                <summary className="cursor-pointer font-medium text-[#0B1F3A]">
+                  {g.label}
+                  {freshness.stale && (
+                    <span className="ml-2 inline-flex rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs text-amber-900">
+                      Due for review
+                    </span>
+                  )}
+                </summary>
+                <p className="whitespace-pre-wrap break-words text-sm text-[#475569]">
+                  {g.note}
+                </p>
+                {freshness.date && (
+                  <p className="text-xs text-[#475569]">
+                    Reviewed {freshness.date}
+                  </p>
+                )}
+                {!!sources.length && (
+                  <div className="flex flex-wrap gap-3 text-xs">
+                    {sources.map((src, idx) => (
+                      <a
+                        key={src}
+                        className="partner-text-link"
+                        href={src}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Source reference {idx + 1}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </details>
+            );
+          })}
+        </section>
+      )}
       <TreatmentsClient initialCosts={costs} procedureName={name} />
     </div>
   );

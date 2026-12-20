@@ -65,6 +65,20 @@ export async function GET() {
         .from("workspace_items")
         .select("*")
         .eq("owner_id", actor.id),
+      supabaseAdmin
+        .from("care_entries")
+        .select("id,category,source_id,author,recipient,details,created_at")
+        .neq("category", "position")
+        .or(`author.eq.${actor.id},recipient.eq.${actor.id}`),
+      supabaseAdmin
+        .from("mb_requests")
+        .select("id,sender,receiver,source,kind,body,due,state,reply,created_at,changed_at")
+        .or(`sender.eq.${actor.id},receiver.eq.${actor.id}`),
+      supabaseAdmin
+        .from("mb_work")
+        .select("id,kind,source,author,recipient,hospital,label,note,state,due,created_at,decided_at")
+        .in("kind", ["programme", "assessment"])
+        .or(`author.eq.${actor.id},recipient.eq.${actor.id}`),
     ]);
     if (extra.some((r) => r.error))
       throw Error("Your assistant records could not be exported.");
@@ -79,16 +93,39 @@ export async function GET() {
       family_access_grants: extra[7].data,
       report_access_history: extra[8].data,
       care_and_support_requests: extra[9].data,
+      service_desk_entries: extra[10].data,
+      task_inbox_requests: extra[11].data,
+      rehabilitation_records: extra[12].data,
     });
+    const caseIds = (data.medical_cases || []).map((c: any) => c.id);
+    if (caseIds.length) {
+      const journey = await supabaseAdmin
+        .from("journey_events")
+        .select("id,case_id,hospital_id,kind,note,occurs_at,estimated,actual,currency,created_at")
+        .in("case_id", caseIds)
+        .order("created_at", { ascending: false });
+      if (journey.error)
+        throw Error("Your care journey records could not be exported.");
+      Object.assign(data, { journey_events: journey.data });
+    }
     const workIds = (extra[9].data || []).map((w: any) => w.id);
     if (workIds.length) {
-      const events = await supabaseAdmin
-        .from("workspace_events")
-        .select("item_id,from_status,to_status,note,created_at")
-        .in("item_id", workIds);
-      if (events.error)
+      const [events, feedback] = await Promise.all([
+        supabaseAdmin
+          .from("workspace_events")
+          .select("item_id,from_status,to_status,note,created_at")
+          .in("item_id", workIds),
+        supabaseAdmin
+          .from("booking_feedback")
+          .select("order_id,listing_id,stars,created_at")
+          .in("order_id", workIds),
+      ]);
+      if (events.error || feedback.error)
         throw Error("Your care request history could not be exported.");
-      Object.assign(data, { care_request_history: events.data });
+      Object.assign(data, {
+        care_request_history: events.data,
+        booking_ratings: feedback.data,
+      });
     }
     await logAuditEvent({
       actorId: actor.id,

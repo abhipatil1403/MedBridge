@@ -795,11 +795,14 @@ export async function runAiTurn(
     };
   }
   const role = ctx.actor.role;
-  const operation=ctx.message.toLowerCase().trim().replace(/^please /,"").replace(/[.!?]+$/,"");
+  const operation=ctx.message.toLowerCase().trim().replace(/^(?:please |can you |help me )/,"").replace(/[.!?]+$/,"");
   const kind:Record<string,[string,string]>={
-    "register vehicle":["local_partner","vehicle"],"write condition guide":["doctor","guide"],
-    "record daily assessment":["patient","assessment"],"assign rehabilitation programme":["doctor","programme"],
-    "allocate bed":["provider_owner","bed"],"reconcile settlement":["admin","invoice"]
+    "register vehicle":["local_partner","vehicle"],"add vehicle":["local_partner","vehicle"],"register my vehicle":["local_partner","vehicle"],
+    "write condition guide":["doctor","guide"],"submit condition guide":["doctor","guide"],"create condition guide":["doctor","guide"],
+    "record daily assessment":["patient","assessment"],"log daily assessment":["patient","assessment"],"record rehab assessment":["patient","assessment"],
+    "assign rehabilitation programme":["doctor","programme"],"create rehabilitation programme":["doctor","programme"],"assign rehab programme":["doctor","programme"],
+    "allocate bed":["provider_owner","bed"],"assign bed":["provider_owner","bed"],"allocate hospital bed":["provider_owner","bed"],
+    "reconcile settlement":["admin","invoice"],"match settlement":["admin","invoice"],"reconcile payment":["admin","invoice"],
   };
   if(Object.hasOwn(kind,operation)){
     const [required,task]=kind[operation];
@@ -814,6 +817,47 @@ export async function runAiTurn(
       source=matches.data[0].id;
     }
     return {content:"Check the details before confirming.",cards:[{type:"operation_form",kind:task,source},page],activity};
+  }
+  if(/^(?:show |check |summarize |summari[sz]e )?(?:my )?(?:care operations|operations summary|rehabilitation progress|rehab progress|bed allocations|my vehicles|pending guides|pickup code)[?.! ]*$/i.test(ctx.message.trim())
+    && ["patient","doctor","provider_owner","local_partner","admin","coordinator","case_manager","compliance_reviewer"].includes(role)){
+    const page=navCard("Care operations","/workspace/care-services");
+    let query=db.from("mb_work").select("kind,state,label,due,author").order("created_at",{ascending:false}).limit(100);
+    if(role==="admin")query=query.in("kind",["vehicle","invoice","guide"]);
+    else if(role==="doctor")query=query.or("author.eq."+ctx.actor.id+",recipient.eq."+ctx.actor.id+",and(kind.eq.guide,state.eq.pending)");
+    else if(role==="provider_owner"&&ctx.actor.affiliated_hospital_id)query=query.eq("hospital",ctx.actor.affiliated_hospital_id).eq("kind","bed");
+    else query=query.or("author.eq."+ctx.actor.id+",recipient.eq."+ctx.actor.id);
+    const work=await query;
+    if(work.error)throw new AiError("Care operations are temporarily unavailable.",503);
+    const rows=work.data||[];
+    const today=new Date().toISOString().slice(0,10);
+    const lines:string[]=[];
+    if(role==="patient"){
+      const activeProg=rows.filter(r=>r.kind==="programme"&&r.state==="active").length;
+      const logged=rows.filter(r=>r.kind==="assessment").length;
+      const pickups=await db.from("mb_pickup").select("task,expires,verified_at").eq("patient",ctx.actor.id);
+      const activePickups=(pickups.data||[]).filter(p=>!p.verified_at&&Date.parse(p.expires)>Date.now()).length;
+      lines.push(`Active rehabilitation programmes: ${activeProg}`,`Daily assessments logged: ${logged}`,`Active pickup verification codes: ${activePickups}`);
+    }else if(role==="doctor"){
+      const activeProg=rows.filter(r=>r.kind==="programme"&&r.state==="active").length;
+      const peerGuides=rows.filter(r=>r.kind==="guide"&&r.state==="pending"&&r.author!==ctx.actor.id).length;
+      lines.push(`Active rehabilitation programmes: ${activeProg}`,`Condition guides awaiting review: ${peerGuides}`);
+    }else if(role==="provider_owner"){
+      const activeBeds=rows.filter(r=>r.kind==="bed"&&r.state==="active").length;
+      const released=rows.filter(r=>r.kind==="bed"&&r.state==="released").length;
+      lines.push(`Active bed allocations: ${activeBeds}`,`Released bed allocations: ${released}`);
+    }else if(role==="local_partner"){
+      const approvedV=rows.filter(r=>r.kind==="vehicle"&&r.state==="approved"&&(!r.due||r.due>=today)).length;
+      const pendingV=rows.filter(r=>r.kind==="vehicle"&&r.state==="pending").length;
+      lines.push(`Approved vehicles: ${approvedV}`,`Pending vehicle approvals: ${pendingV}`);
+    }else if(role==="admin"){
+      const pendingV=rows.filter(r=>r.kind==="vehicle"&&r.state==="pending").length;
+      const pendingG=rows.filter(r=>r.kind==="guide"&&r.state==="pending").length;
+      const reconciled=rows.filter(r=>r.kind==="invoice").length;
+      lines.push(`Pending vehicle approvals: ${pendingV}`,`Pending condition guides: ${pendingG}`,`Reconciled statements: ${reconciled}`);
+    }else{
+      lines.push(`Assigned operation records visible to your role: ${rows.length}`);
+    }
+    return {content:lines.join(" · "),cards:[page],activity};
   }
   if(["patient","provider_owner","doctor","coordinator","case_manager","admin","local_partner"].includes(role)){
     const inbox=navCard("Task inbox","/workspace/inbox");

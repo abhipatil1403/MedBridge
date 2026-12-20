@@ -1,15 +1,33 @@
 "use client";
 import {TranslatedText} from "@/components/translated-text";
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import {responseJson} from "@/lib/http-response";
 export function PushPreferences(){
  const [note,set]=useState("");
+ const [state,setState]=useState<"checking"|"unsupported"|"unconfigured"|"denied"|"enabled"|"disabled">("checking");
+ useEffect(()=>{
+   let active=true;
+   async function inspect(){
+     if(typeof window==="undefined"||!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
+       if(active)setState("unsupported");return;
+     }
+     if(!process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY){if(active)setState("unconfigured");return;}
+     if(Notification.permission==="denied"){if(active)setState("denied");return;}
+     try{
+       const reg=await navigator.serviceWorker.getRegistration("/medbridge-push.js");
+       const sub=reg?await reg.pushManager.getSubscription():null;
+       if(active)setState(sub?"enabled":"disabled");
+     }catch{if(active)setState("disabled");}
+   }
+   inspect();
+   return ()=>{active=false;};
+ },[]);
  async function change(enable:boolean){
    try{
      if(!("serviceWorker" in navigator)||!("PushManager" in window))throw Error("Push unavailable on this device.");
      const key=process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
      if(enable&&!key)throw Error("Push configuration is pending.");
-     if(enable&&await Notification.requestPermission()!=="granted")throw Error("Browser permission required.");
+     if(enable&&await Notification.requestPermission()!=="granted"){setState("denied");throw Error("Browser permission required.");}
      await navigator.serviceWorker.register("/medbridge-push.js");
      const worker=await navigator.serviceWorker.ready;
      const current=await worker.pushManager.getSubscription();
@@ -18,14 +36,22 @@ export function PushPreferences(){
        await responseJson(await fetch("/api/operations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...sub.toJSON(),kind:enable?"subscribe":"unsubscribe"})}));
        if(!enable)await sub.unsubscribe();
      }
+     setState(enable?"enabled":"disabled");
      set(enable?"Enabled. The next reminder run will send a test update.":"Disabled on this browser.");
    }catch(err){set((err as Error).message);}
  }
- return <section className="space-y-3">
-  <h2 className="text-xl"><TranslatedText text="Browser notifications"/></h2>
-  <p>Generic updates only. Disable before sharing this device.</p>
-  <button className="editorial-button-outline" onClick={()=>change(true)}><TranslatedText text="Enable push"/></button>{" "}
-  <button className="editorial-button-outline" onClick={()=>change(false)}><TranslatedText text="Disable push"/></button>
-  <p role="status">{note}</p>
+ const badgeLabel=state==="enabled"?"Enabled on this device":state==="denied"?"Blocked in browser settings":state==="unsupported"?"Unavailable on this device":state==="unconfigured"?"Configuration pending":state==="checking"?"Checking status":"Off on this device";
+ const badgeTone=state==="enabled"?"border-[#0B5C4C]/30 bg-[#eff7f3] text-[#0B5C4C]":"border-slate-200 bg-[#FAFAF9] text-[#475569]";
+ return <section className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+  <div className="flex flex-wrap items-center justify-between gap-2">
+    <h2 className="text-xl font-medium text-[#0B1F3A]"><TranslatedText text="Browser notifications"/></h2>
+    <span className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium ${badgeTone}`}><TranslatedText text={badgeLabel}/></span>
+  </div>
+  <p className="text-slate-600"><TranslatedText text="Generic updates only. Disable before sharing this device."/></p>
+  <div className="flex flex-wrap gap-2">
+    <button type="button" className="editorial-button-outline" disabled={state==="unsupported"||state==="unconfigured"} onClick={()=>change(true)}><TranslatedText text="Enable push"/></button>
+    <button type="button" className="editorial-button-outline" disabled={state==="unsupported"||state==="disabled"} onClick={()=>change(false)}><TranslatedText text="Disable push"/></button>
+  </div>
+  <p role="status" className="text-xs text-[#475569]">{note}</p>
  </section>;
 }
