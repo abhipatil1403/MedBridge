@@ -41,6 +41,9 @@ export async function AdminPulse(){
    </section>)}</div>
    <OperatingReports/>
    <SecurityAuditPanel/>
-   <a className="editorial-button-outline mt-4" href="/admin/agents">Open agent operations</a>
+   <div className="mt-4 flex flex-wrap gap-3">
+     <a className="editorial-button-outline" href="/admin/agents">Open agent operations</a>
+     <a className="editorial-button-outline" href="/admin/integrations">External integrations &amp; readiness</a>
+   </div>
  </details>;
 }

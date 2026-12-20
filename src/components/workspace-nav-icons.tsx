@@ -4,7 +4,7 @@ import type { LucideIcon } from "./ui-icons";
 import {
   CalendarDays, Calculator, Building2, Stethoscope, HelpCircle, CreditCard,
   Users, History, Lock, PhoneCall, Truck, HeartPulse, UserCheck, Copy,
-  TrendingUp, List, MapPin, Clock, Award, LayoutDashboard, Settings,
+  TrendingUp, List, MapPin, Clock, Award, LayoutDashboard, Settings, Layers,
   Handshake, Bot, ClipboardCheck, Mail, UserCircle,
   CaseFolder, ReportVault, VisaPassport, CompareOptions, FlightsStays, CarePlan,
   PatientIntake, PrivacyRequests, QuoteRequests, BusinessServices, AccountRequests,
@@ -40,7 +40,7 @@ export const workspaceNavIcons: Record<string, LucideIcon> = {
   Availability: Clock, Credentials: Award, "Team permissions": TeamPermissions,
   "Exceptions & performance": LayoutDashboard,
   "Overview & settings": Settings, "Partner listings": Handshake,
-  "Agent operations": Bot, Accounts: Users, "Hospital catalogue": BookOpen,
+  "Agent operations": Bot, "External integrations": Layers, Accounts: Users, "Hospital catalogue": BookOpen,
   "Partner applications": ClipboardCheck,
 };
 

@@ -135,6 +135,10 @@ export const NAV: Record<
         label: "Agent operations",
         href: "/admin/agents"
       },
+      {
+        label: "External integrations",
+        href: "/admin/integrations"
+      },
       { label: "Cases", href: "/admin/operations" },
       {
         label: "Appointments",

@@ -1,6 +1,16 @@
 # MedBridge changelog
 
-## Unreleased (wave 4: doctor calendar, mark-completed & attendance flow, earnings ledger, hospital procedure calendar, OCR draft copy & partner CSV import)
+## Unreleased (wave 5: admin external integrations & paid/regulatory readiness hub)
+
+### Added
+- `src/lib/integration-registry.ts`: server-side boolean-only environment readiness registry covering all active free/optional adapters, paid commercial services, and external institutional/regulatory dependencies (never exposing secret values or simulating fake transactions).
+- `src/app/admin/integrations/page.tsx`: admin-only printable readiness console with live counters, filter pills (`All`, `Configured`, `Not configured`, `Paid services`, `External access`), clickable live free fallbacks, exact env var labels, adapter endpoints, and commercial/regulatory boundary notes.
+- `scripts/integrations.test.ts` verifying zero secret leakage, accurate status categorization, internal fallback links, and strict admin-only access.
+
+### Changed
+- Linked `/admin/integrations` from `src/lib/portal-destinations.ts`, `src/components/workspace-nav-icons.tsx`, and `src/components/admin-pulse.tsx`.
+
+## `999d101` — Doctor calendar, mark-completed & attendance flow, earnings ledger, procedure calendar, OCR draft copy & partner CSV import
 
 ### Added
 - `src/lib/calendar-grid.ts` and `src/components/consultation-calendar.tsx`: timezone-aware Month / Week / Day Google/Teams-style interactive calendar with Today/Prev/Next controls, color-coded status pills, Unscheduled requests rail, and appointment details modal with direct actions (Join video room, Mark as completed, Schedule/Reschedule, Download `.ics`, Cancel).
