@@ -1,6 +1,24 @@
 # MedBridge changelog
 
-## Unreleased (takeover hardening & documentation)
+## Unreleased (wave 2: journey intelligence, condition directory, matching, data intelligence & rehab chart)
+
+### Added
+- `src/lib/journey-intelligence.ts`: deterministic journey progress & next action, specialty-aware document checklist, unified upcoming calendar across consultations/transfers/bookings/check-ins/task deadlines with overdue detection, and multi-currency open obligation aggregation.
+- `src/lib/condition-directory.ts`, `src/app/conditions/page.tsx`, and `src/app/conditions/[slug]/page.tsx`: public non-diagnostic condition-to-specialty/treatment care pathways dynamically querying live published hospitals, specialists, and peer-reviewed doctor guides.
+- `src/lib/data-intelligence.ts`: pure provider quality auditing, stale timestamp checks, and normalized duplicate-hospital grouping for the Admin Data Intelligence Centre.
+- `src/components/rehab-chart.tsx`: accessible zero-dependency inline SVG trend chart for self-reported pain & mobility scores with formula-injection-safe CSV export.
+- `scripts/intelligence.test.ts` covering all new helpers, navigation permissions, and locale keys.
+
+### Changed
+- `src/app/workspace/journey/page.tsx`: rendered journey progress strip, next recommended action, open obligations summary, document readiness checklist, and unified upcoming calendar.
+- `src/lib/journey-planning.ts` and `src/components/journey-tools.tsx`: added evidence completeness score (0–100%), >180-day hospital record freshness checks, optional required-inclusion pill filters, and detailed matched/missing explanations.
+- `src/components/operating-reports.tsx`: upgraded with the Admin Provider Data Intelligence Centre (active counts, missing-data progress bars, duplicate hospital groups, candidate funnel, and failed source alerts).
+- `src/app/workspace/care-services/page.tsx`: integrated `RehabChart` inside each rehabilitation programme card with assessments.
+- `src/app/treatments/page.tsx`: added link to `/conditions`.
+- `src/lib/ai-engine.ts` and `src/lib/assistant-navigation.ts`: added condition pathway lookup and safe `/conditions` navigation aliases.
+- Updated all 15 non-English locale packs in `public/locales/*.json`.
+
+## `798c614` — Takeover hardening & documentation
 
 ### Added
 - `src/lib/operations-metrics.ts` with pure helpers for rehabilitation summaries (`summarizeRehabProgramme`), vehicle expiry checks (`vehicleExpiryStatus`), structured settlement statement parsing (`parseSettlementNote`), HTTPS guide source extraction (`extractGuideSources`), and review freshness flags (`guideFreshnessLabel`).

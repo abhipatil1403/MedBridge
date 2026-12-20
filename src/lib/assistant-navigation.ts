@@ -3,7 +3,7 @@ import { NAV, sharedDestinations, type PortalRole } from "./portal-destinations"
 import { workspaceAccountHref } from "./workspace-navigation";
 
 const publicPages = {
-  "/": "Home", "/search": "Search", "/hospitals": "Hospital directory",
+  "/": "Home", "/search": "Search", "/hospitals": "Hospital directory", "/conditions": "Conditions",
   "/doctors": "Doctor directory", "/treatments": "Treatments", "/compare": "Compare options",
   "/medical-visa": "Medical visa", "/cost-comparison": "Cost calculator",
   "/book-flights": "Flights and stays", "/travel-concierge": "Travel concierge",
@@ -45,7 +45,7 @@ export function allowedDestination(role:string, href:unknown): href is string {
   if (path.includes("%") || path.includes("..") || !canOpenWorkspace(role,href)) return false;
   if (path==="/workspace/journey" && /^\/workspace\/journey\?case=[a-f0-9-]{36}$/i.test(href)) return role==="patient";
   if (Object.hasOwn(publicPages,path) || ["/profile","/profile/security","/profile/password"].includes(path)) return true;
-  if (/^\/(hospitals?|doctors?|treatments|city|patient-stories|recovery-packages|insights)\/[\w-]+$/.test(path)) return true;
+  if (/^\/(hospitals?|doctors?|treatments|conditions|city|patient-stories|recovery-packages|insights)\/[\w-]+$/.test(path)) return true;
   if (/^\/consultations(\/[\w-]+)?$/.test(path)) return canConsult(role);
   if (/^\/patient\/cases\/[\w-]+$/.test(path)) return role === "patient";
   return rolePages(role).some(p=>p.href===href);
@@ -75,6 +75,7 @@ const aliases:Record<string,string> = {
   "travel support":"travel concierge", "account":"account and preferences", "partner applications":"partner applications",
   operations:"care operations", "care services":"care operations", inbox:"task inbox", "my inbox":"task inbox",
   desk:"service desk", journey:"care journey", "my journey":"care journey",
+  "condition directory":"conditions", "health conditions":"conditions", diseases:"conditions",
 };
 
 export function navigationRequest(role:string, text:string, caseId?:string|null) {

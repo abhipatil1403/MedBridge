@@ -13,6 +13,7 @@ import { assistantDestination } from "./assistant-destinations";
 import { patientActions } from "./patient-assistant";
 import { planningIntent } from "./patient-planning";
 import { allowedDestination, canConsult, destinations, navCard, navigationRequest } from "./assistant-navigation";
+import { matchConditionFromText } from "./condition-directory";
 import { aiContext } from "./ai-workspace";
 import Groq from "groq-sdk";
 import type { ChatCompletionCreateParamsNonStreaming } from "groq-sdk/resources/chat/completions";
@@ -919,6 +920,21 @@ export async function runAiTurn(
   }
   const navigation = navigationRequest(role,ctx.message,ctx.caseId);
   if (navigation) return {...navigation,activity};
+  if (/^(?:explore|show|find|what are|care pathway for|pathway for|options for|guide for|condition(?:s)? for)\b/i.test(ctx.message.trim())) {
+    const matched=matchConditionFromText(ctx.message);
+    if(matched){
+      return {
+        content:`${matched.name} (${matched.category}) connects ${matched.specialties.slice(0,3).join(", ")}. This is navigation guidance only — confirm clinical suitability with a qualified specialist.`,
+        cards:[
+          navCard(matched.name,"/conditions/"+matched.slug),
+          navCard("All conditions","/conditions"),
+          navCard("Search specialists","/doctors?search="+encodeURIComponent(matched.specialties[0])),
+          navCard("Search hospitals","/hospitals?search="+encodeURIComponent(matched.specialties[0])),
+        ],
+        activity,
+      };
+    }
+  }
   if (role === "patient" && /^(?:what needs my attention|show my pending tasks|my daily summary|what is due)(?: today)?[?.! ]*$/i.test(ctx.message.trim())) {
     const snapshot = await aiContext(ctx.actor.id);
     const today = new Date().toISOString().slice(0,10);

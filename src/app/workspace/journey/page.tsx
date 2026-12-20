@@ -1,6 +1,7 @@
 import {QuoteReader} from "@/components/quote-reader";
 import {JourneyTools} from "@/components/journey-tools";
 import {quoteLabel} from "@/lib/care-matching";
+import {computeJourneyProgress,checkDocumentChecklist,buildUnifiedTimeline,summarizeObligations} from "@/lib/journey-intelligence";
 import { getActor } from "@/lib/workflow";
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
 import { redirect, notFound } from "next/navigation";
@@ -45,23 +46,49 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
   let events=db.from("journey_events").select("id,hospital_id,kind,note,occurs_at,estimated,actual,currency,created_at").eq("case_id",c.id);
   if(!patient) events=events.not("hospital_id","is",null);
   if(hospital) events=events.eq("hospital_id",a.affiliated_hospital_id);
-  let quotes=db.from("quotes").select("id,hospital_id,status,total_amount_usd,estimated_stay_days,inclusions,exclusions,valid_until,hospital:hospitals(name,city)")
+  let quotes=db.from("quotes").select("id,hospital_id,status,total_amount_usd,estimated_stay_days,inclusions,exclusions,valid_until,hospital:hospitals(name,city,retrieved_at)")
     .eq("case_id",c.id).eq("is_verified",true).in("status",["sent","accepted"]);
   if(hospital) quotes=quotes.eq("hospital_id",a.affiliated_hospital_id).eq("status","accepted");
-  const [history,plans,bookings,visits,trips]=await Promise.all([
+  const [history,plans,bookings,visits,trips,obligations,checkins,inboxRequests]=await Promise.all([
     events.order("created_at",{ascending:false}),quotes,
-    patient?db.from("workspace_items").select("id,title,status").eq("owner_id",a.id).eq("case_id",c.id).eq("kind","partner_order"):null,
-    patient?db.from("teleconsultations").select("consult_type,status,starts_at").eq("patient_id",a.id).eq("case_id",c.id):null,
-    patient?db.from("logistics_tasks").select("task_type,status,scheduled_at").eq("case_id",c.id):null
+    patient?db.from("workspace_items").select("id,title,status,due_at").eq("owner_id",a.id).eq("case_id",c.id).eq("kind","partner_order"):null,
+    patient?db.from("teleconsultations").select("id,consult_type,status,starts_at").eq("patient_id",a.id).eq("case_id",c.id):null,
+    patient?db.from("logistics_tasks").select("id,task_type,status,scheduled_at").eq("case_id",c.id):null,
+    patient?db.from("workspace_items").select("id,title,status,data").eq("owner_id",a.id).eq("kind","obligation"):null,
+    patient?db.from("recovery_checkins").select("id,milestone_days,status,due_on").eq("patient_id",a.id).eq("case_id",c.id).order("milestone_days"):null,
+    patient?db.from("mb_requests").select("id,kind,state,due").eq("source",c.id).or(`sender.eq.${a.id},receiver.eq.${a.id}`).eq("state","open"):null,
   ]);
   if(history.error||plans.error||bookings?.error||visits?.error||trips?.error) throw Error("Journey unavailable. Verify the journey migration.");
   const routes=patient?await db.from("mb_routes").select("kind,source,receiver,label").eq("sender",a.id).eq("source",c.id).eq("kind","quote clarification"):null;
   const recipients=routes?.data?.length?await db.from("user_profiles").select("id,affiliated_hospital_id").in("id",routes.data.map(r=>r.receiver)).eq("is_active",true).eq("role","provider_owner"):null;
   const links=(routes?.data||[]).map(r=>({...r,hospital_id:recipients?.data?.find(u=>u.id===r.receiver)?.affiliated_hospital_id}));
   const coordinator=patient&&c.assigned_coordinator_id?await db.from("user_profiles").select("full_name").eq("id",c.assigned_coordinator_id).eq("is_active",true).maybeSingle():null;
-  const docs=patient?await db.from("case_documents").select("doc_category").eq("case_id",c.id).eq("uploaded_by",a.id):null;
+  const docs=patient?await db.from("case_documents").select("doc_category,file_name").eq("case_id",c.id).eq("uploaded_by",a.id):null;
   const last=history.data.find(e=>e.hospital_id);
   const accepted=plans.data.filter(q=>q.status==="accepted");
+  const todayIso=new Date().toISOString().slice(0,10);
+  const obligationSummary=summarizeObligations((obligations?.data||[]) as any);
+  const timeline=patient?buildUnifiedTimeline({
+    todayIso,
+    consultations:visits?.data||[],
+    transfers:trips?.data||[],
+    bookings:bookings?.data||[],
+    checkins:checkins?.data||[],
+    requests:inboxRequests?.data||[],
+  }):[];
+  const overdueCount=timeline.filter(item=>item.overdue).length;
+  const progress=patient?computeJourneyProgress({
+    caseId:c.id,
+    documentCount:docs?.data?.length||0,
+    verifiedQuoteCount:plans.data.length,
+    acceptedQuoteCount:accepted.length,
+    latestHospitalEvent:last?.kind||null,
+    visaStatus:c.visa_invitation_status||null,
+    completedVisits:(visits?.data||[]).filter(v=>v.status==="completed").length,
+    openObligations:obligationSummary.openCount,
+    overdueCount,
+  }):null;
+  const docChecklist=patient?checkDocumentChecklist(c.target_specialty,docs?.data||[]):[];
   const totals:Record<string,number[]>={};
   for(const e of history.data.filter(e=>e.kind==="expense")){
     const row=totals[e.currency]??=[0,0];
@@ -87,8 +114,41 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
         <Link className="partner-text-link" href="/workspace/services">Service bookings</Link>
       </div>}
     </header>
+    {patient&&progress&&<section className={panel}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-xl font-medium text-[#0B1F3A]">Journey progress · {progress.completed}/{progress.total} ({progress.percent}%)</h3>
+        {overdueCount>0&&<span className="inline-flex rounded-full border border-amber-300 bg-amber-50 px-3 py-0.5 text-xs font-medium text-amber-900">{overdueCount} overdue</span>}
+      </div>
+      <progress className="w-full accent-[#0B5C4C]" max={progress.total} value={progress.completed}/>
+      <div className="rounded-xl border border-[#0B5C4C]/20 bg-[#eff7f3] p-4">
+        <p className="text-xs font-medium uppercase tracking-wide text-[#0B5C4C]">Next recommended action</p>
+        <p className="mt-1 font-medium text-[#0B1F3A]">{progress.nextAction.title}</p>
+        <p className="text-xs text-[#475569]">{progress.nextAction.detail}</p>
+        <Link className="partner-text-link mt-2 inline-block" href={progress.nextAction.href}>Open next step</Link>
+      </div>
+      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 text-xs">
+        {progress.milestones.map(m=><li key={m.id} className={`rounded-xl border px-3 py-2 ${m.done?"border-[#0B5C4C]/30 bg-[#eff7f3] text-[#0B1F3A]":"border-slate-200 bg-[#FAFAF9] text-[#475569]"}`}>
+          <span className="font-medium">{m.done?"Completed":"Pending"}</span> · {m.label}{m.detail?` (${m.detail})`:""}
+        </li>)}
+      </ul>
+      {obligationSummary.openCount>0&&<p className="text-xs text-[#0B1F3A]">
+        <strong>Open payment obligations:</strong> {obligationSummary.openCount}
+        {Object.entries(obligationSummary.totalsByCurrency).map(([cur,amt])=>` · ${cur} ${amt.toFixed(2)}`).join("")}
+        {" "}— <Link className="partner-text-link" href="/workspace/finance">Review obligations</Link>
+      </p>}
+    </section>}
+    {patient&&!!docChecklist.length&&<section className={panel}>
+      <h3 className="text-xl font-medium text-[#0B1F3A]">Document readiness checklist</h3>
+      <p className="text-xs text-[#475569]">Filename and category hints only. Confirm exact clinical and embassy requirements with your coordinator.</p>
+      <ul className="grid gap-2 sm:grid-cols-2 text-xs">
+        {docChecklist.map(item=><li key={item.id} className="rounded-xl border border-slate-200 bg-[#FAFAF9] p-3">
+          <strong className={item.found?"text-[#0B5C4C]":"text-[#0B1F3A]"}>{item.found?"Likely uploaded":"Check / upload"} · {item.label}</strong>
+          <p className="mt-1 text-[#475569]">{item.hint}</p>
+        </li>)}
+      </ul>
+    </section>}
     {patient&&<QuoteReader/>}
-    {patient&&<JourneyTools offers={plans.data as any} totals={totals} routes={links} initialBudget={Number(c.budget_max_usd)||0} today={new Date().toISOString().slice(0,10)}/>}
+    {patient&&<JourneyTools offers={plans.data as any} totals={totals} routes={links} initialBudget={Number(c.budget_max_usd)||0} today={todayIso}/>}
     <div className="grid gap-4 md:grid-cols-2">{plans.data.map((q:any)=><article className={panel} key={q.id}>
       <h3 className="text-lg">{q.hospital?.name} · {q.status}</h3>
       <p>USD {q.total_amount_usd} · {q.estimated_stay_days??"Unspecified"} days · Valid until {q.valid_until||"unconfirmed"}</p>
@@ -110,11 +170,18 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
         })}</tr>)}</tbody></table></div>
     </section>}
     {patient && <section className={panel}>
-      <h3 className="text-xl">Appointments and travel</h3>
-      {visits?.data?.map((v,i)=><p key={i}>{v.consult_type} · {v.status} · {v.starts_at?date(v.starts_at):"Time pending"}</p>)}
-      {trips?.data?.map((v,i)=><p key={i}>{v.task_type} · {v.status} · {v.scheduled_at?date(v.scheduled_at):"Time pending"}</p>)}
-      {bookings?.data?.map(v=><Link className="block partner-text-link" key={v.id} href={"/workspace/services?item="+v.id}>{v.title} · {v.status}</Link>)}
-      {!visits?.data?.length&&!trips?.data?.length&&!bookings?.data?.length&&<p>No linked arrangements yet.</p>}
+      <h3 className="text-xl font-medium text-[#0B1F3A]">Unified upcoming calendar</h3>
+      <p className="text-xs text-[#475569]">Appointments, transfers, partner bookings, recovery check-ins and open task deadlines.</p>
+      {!timeline.length&&<p className="text-[#475569]">No linked arrangements yet.</p>}
+      <ul className="divide-y divide-slate-200">
+        {timeline.map(item=><li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+          <div>
+            <Link className="font-medium text-[#0B1F3A] hover:underline" href={item.href}>{item.title}</Link>
+            <p className="text-xs text-[#475569]">{item.kind} · {item.status.replaceAll("_"," ")} · {item.at?date(item.at):"Date pending"}</p>
+          </div>
+          {item.overdue&&<span className="inline-flex rounded-full border border-red-300 bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-900">Overdue</span>}
+        </li>)}
+      </ul>
     </section>}
     {patient && <section className={panel}>
       <h3 className="text-xl">Private trip journal</h3>

@@ -39,6 +39,11 @@ export default async function Page() {
             }
           />
         </p>
+        <p className="mt-3 text-sm">
+          <a className="partner-text-link" href="/conditions">
+            <TranslatedText text="Explore care by condition" />
+          </a>
+        </p>
       </header>
       {!!approvedGuides.length&&<section className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
        <div className="space-y-1">

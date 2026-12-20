@@ -5,6 +5,7 @@ import {supabaseAdmin as db} from "@/lib/supabase/admin";
 import {PortalShell,type PortalRole} from "@/components/portal-shell";
 import {OperationForm as Form,PrintReport} from "@/components/operation-form";
 import {PushPreferences} from "@/components/push-preferences";
+import {RehabChart} from "@/components/rehab-chart";
 import {summarizeRehabProgramme,vehicleExpiryStatus,parseSettlementNote} from "@/lib/operations-metrics";
 
 async function rows(query:PromiseLike<{data:any;error:any}>):Promise<any[]>{
@@ -142,6 +143,7 @@ export default async function Operations(){
        {stats.count>0&&<p className="rounded-xl bg-[#F4F5F4] px-3 py-2 text-xs text-[#0B1F3A]">
          Self-reported summary · Average pain {stats.avgPain}/10 · Average mobility {stats.avgMobility}/10 · Latest {stats.latestPain}/10 pain, {stats.latestMobility}/10 mobility
        </p>}
+       {stats.count>0&&<RehabChart title={p.label} entries={scores}/>}
        <p className="whitespace-pre-wrap">{p.note}</p>
        {patient&&p.state==="active"&&!scores.some(s=>s.due===today)&&<Form kind="assessment" source={p.id}/>}
        {doctor&&p.state==="active"&&<Form kind="complete" source={p.id}/>}
