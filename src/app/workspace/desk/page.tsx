@@ -1,3 +1,4 @@
+import {Blackouts} from "@/components/blackouts";
 import {getActor} from "@/lib/workflow";
 import {supabaseAdmin as db} from "@/lib/supabase/admin";
 import {redirect} from "next/navigation";
@@ -21,7 +22,9 @@ export default async function Desk(){
  const trips=partner||cases.length?checked(await db.from("logistics_tasks").select("id,city,scheduled_at,task_type")
    .eq("status","en_route").in("task_type",["airport_pickup","hospital_transfer"])
    .in(partner?"partner_id":"case_id",partner?[a.id]:cases.map(c=>c.id))):[];
- const businesses=partner?checked(await db.from("partner_businesses").select("id,name").eq("owner_id",a.id).eq("status","approved")):[];
+ const businesses=partner?checked(await db.from("partner_businesses").select("id,name,service_type").eq("owner_id",a.id).eq("status","approved")):[];
+ const resources=businesses.length?checked(await db.from("partner_resources").select("id,label,business_id").in("business_id",businesses.map(b=>b.id))):[];
+ const periods=resources.length?checked(await db.from("mb_blackouts").select("id,resource,starts,ends").eq("owner_id",a.id).gt("ends",new Date().toISOString()).order("starts")):[];
  const orders=admin?checked(await db.from("workspace_items").select("id,title,data,partner_businesses(name)").eq("kind","partner_order").eq("status","completed")):[];
  const card="rounded-2xl border border-slate-200 p-5 space-y-3 break-words";
  const has=(category:string,id:string)=>entries.some(e=>e.category===category&&e.source_id===id);
@@ -53,6 +56,7 @@ export default async function Desk(){
        !has("review",v.id)&&v.hospital&&<DeskForm category="review" source={v.id}/>}
     </article>)}
     {businesses.map(b=><article className={card} key={b.id}><strong>{b.name}</strong>
+      {!["Travel agent","Travel platform"].includes(b.service_type)&&<Blackouts items={resources.filter(r=>r.business_id===b.id)} periods={periods.filter(p=>resources.some(r=>r.business_id===b.id&&r.id===p.resource))}/> }
       <DeskForm category="branch" source={b.id}/><DeskForm category="delegate" source={b.id}/>
     </article>)}
     {grants.map(g=><article className={card} key={g.id}><strong>{g.details.Branch}</strong><DeskForm category="rota" branch={g.details.Branch} source={g.source_id}/></article>)}
@@ -61,6 +65,17 @@ export default async function Desk(){
       <p>{w.id}</p><DeskForm category="settlement" source={w.id}/>
     </article>)}
     </div>
+    {history.filter(e=>e.category==="exercise").map(e=>{
+      const responses=history.filter(r=>r.category==="progress"&&r.source_id===e.id);
+      const done=responses.filter(r=>r.details.Status==="Done").length;
+      return <article className={card} key={e.id}>
+        <h3 className="font-medium">{contextFor(e)} · {e.details.Exercise}</h3>
+        <p>{e.details.Frequency} · Review {e.details["Review date"]}</p>
+        <progress className="w-full accent-emerald-800" max={responses.length||1} value={done}/>
+        <p>{done} completed out of {responses.length} self-reports. Latest · {responses[0]?.details.Status||"No report yet"}</p>
+        {responses[0]?.details.Status==="Need help"&&<strong>Help requested · contact the care team directly for time-sensitive concerns.</strong>}
+      </article>;
+    })}
     <h2 className="text-xl"><TranslatedText text="History"/></h2>
     {!history.length&&<p>No updates yet.</p>}
     {history.map(e=><article key={e.id} className={card}>

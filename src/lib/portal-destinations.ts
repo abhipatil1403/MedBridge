@@ -166,6 +166,7 @@ export const NAV: Record<
 };
 export function sharedDestinations(role: PortalRole, pathname: string): NavItem[] {
   return [
+        ...(role!=="compliance_reviewer"?[{label:"Task inbox",href:"/workspace/inbox"}]:[]),
         ...(["patient","admin","doctor","local_partner"].includes(role)
           ? [{label:"Service desk",href:"/workspace/desk"}] : []),
         ...(["patient","admin","provider_owner","coordinator"].includes(role)

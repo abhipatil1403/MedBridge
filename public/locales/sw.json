@@ -1001,5 +1001,17 @@
   "reports": "Ripoti",
   "Credentials": "Vitambulisho",
   "Team permissions": "Ruhusa za timu",
-  "Forgot password?": "Umesahau nywila?"
+  "Forgot password?": "Umesahau nywila?",
+  "Task inbox": "Kikasha cha kazi",
+  "New request": "Ombi jipya",
+  "Send request": "Tuma ombi",
+  "Respond": "Jibu",
+  "Withdraw": "Ondoa",
+  "Publish": "Chapisha",
+  "Decline": "Kataa",
+  "Explore by condition": "Tafuta kwa hali ya afya",
+  "answered": "Limejibiwa",
+  "withdrawn": "Limeondolewa",
+  "published": "Limechapishwa",
+  "declined": "Limekataliwa"
 }

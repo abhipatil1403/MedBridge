@@ -25,6 +25,7 @@ export function TreatmentsClient({
   }[];
 }) {
   const { t } = useLanguage();
+  const [topic,setTopic]=useState("");
   const [search, setSearch] = useState("");
   const [specialty, setSpecialty] = useState("");
   const [procedure, setProcedure] = useState("");
@@ -51,6 +52,23 @@ export function TreatmentsClient({
     );
     return (
       <div className="space-y-6">
+        <details className="rounded-2xl bg-[#eff7f3] p-5">
+          <summary className="cursor-pointer font-medium">{t("Explore by condition")}</summary>
+          <p className="my-3">Browse catalogue topics. Your care team can confirm which options apply to you.</p>
+          <label>{t("Search")}<input className="editorial-field" value={topic} onChange={e=>setTopic(e.target.value)} /></label>
+          <div className="my-4 flex flex-wrap gap-2">
+           {[...new Set(["Stroke recovery","Cancer","Heart disease","IVF","Kidney transplant","Neurorehabilitation",...specialties,...directory.map(p=>p.name)])]
+             .filter(s=>s&&matchesTreatment(topic,[s,t(s)])).slice(0,24).map(s=>
+             <button className="editorial-button-outline" key={s} onClick={()=>{setSpecialty("");setSearch(s);setTopic(s);}}>{t(s)}</button>)}
+          </div>
+          {!!topic.trim()&&<div className="flex flex-wrap gap-4 text-[#0B5C4C]">
+           <Link href={"/hospitals?search="+encodeURIComponent(topic)}>{t("Hospitals")}</Link>
+           <Link href={"/doctors?search="+encodeURIComponent(topic)}>{t("Specialists")}</Link>
+           <Link href="/neuro-rehab">{t("Neurorehabilitation")}</Link>
+           <Link href="/second-opinion">{t("Second opinion")}</Link>
+           <button onClick={()=>{setSearch("");setTopic("");setSpecialty("");}}>{t("Clear")}</button>
+          </div>}
+        </details>
         <div className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2">
           <label className="text-sm">
             <TranslatedText text={"Find a procedure"} />

@@ -1001,5 +1001,17 @@
   "Parent or guardian name (for a minor patient)": "Kichik bemor uchun ota-ona yoki vasiy ismi (kichik bemor uchun)",
   "Relationship to minor patient": "Kichik bemor bilan munosabat",
   "I am authorised to arrange care for this minor patient.": "Men ushbu kichik bemor uchun g'amxo'rlik qilishga vakolatli man.",
-  "Booked by": "Buyurtma qilgan"
+  "Booked by": "Buyurtma qilgan",
+  "Task inbox": "Vazifalar qutisi",
+  "New request": "Yangi so‘rov",
+  "Send request": "So‘rov yuborish",
+  "Respond": "Javob berish",
+  "Withdraw": "Qaytarib olish",
+  "Publish": "Nashr qilish",
+  "Decline": "Rad etish",
+  "Explore by condition": "Kasallik bo‘yicha izlash",
+  "answered": "Javob berildi",
+  "withdrawn": "Qaytarildi",
+  "published": "Nashr qilindi",
+  "declined": "Rad etildi"
 }

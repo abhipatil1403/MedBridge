@@ -1001,5 +1001,17 @@
   "reports": "akụkọ",
   "Credentials": "Akwụkwọ ikike",
   "Team permissions": "Ikike otu",
-  "Forgot password?": "Chefuru okwuntughe?"
+  "Forgot password?": "Chefuru okwuntughe?",
+  "Task inbox": "Igbe ọrụ",
+  "New request": "Arịrịọ ọhụrụ",
+  "Send request": "Ziga arịrịọ",
+  "Respond": "Zaa",
+  "Withdraw": "Wepụ",
+  "Publish": "Bipụta",
+  "Decline": "Jụ",
+  "Explore by condition": "Chọọ site n’ọrịa",
+  "answered": "A zara",
+  "withdrawn": "E wepụrụ",
+  "published": "E bipụtara",
+  "declined": "A jụrụ"
 }

@@ -1001,5 +1001,17 @@
   "Parent or guardian name (for a minor patient)": "Имя родителя или опекуна (для несовершеннолетнего пациента)",
   "Relationship to minor patient": "Степень родства с несовершеннолетним пациентом",
   "I am authorised to arrange care for this minor patient.": "Я уполномочен организовать уход за этим несовершеннолетним пациентом.",
-  "Booked by": "Забронировано"
+  "Booked by": "Забронировано",
+  "Task inbox": "Входящие задачи",
+  "New request": "Новый запрос",
+  "Send request": "Отправить запрос",
+  "Respond": "Ответить",
+  "Withdraw": "Отозвать",
+  "Publish": "Опубликовать",
+  "Decline": "Отклонить",
+  "Explore by condition": "Поиск по заболеванию",
+  "answered": "Получен ответ",
+  "withdrawn": "Отозван",
+  "published": "Опубликован",
+  "declined": "Отклонён"
 }

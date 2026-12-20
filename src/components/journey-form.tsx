@@ -47,8 +47,9 @@ export function JourneyForm({caseId,hospital,patient,previous,stage,order}:{
        {[1,2,3,4,5].map(n=><option value={n} key={n}>{n} / 5</option>)}
      </select></label>:<>
     <label className="block">{kind==="expense"?"Cost item":"Update details"}
-      <input className="editorial-field" name="note" required maxLength={600} placeholder={hospital?"Scheduling details only. No medical records.":"Add a short description"}/>
+      <input className="editorial-field" list={kind==="expense"?"cost-categories":undefined} name="note" required maxLength={600} placeholder={hospital?"Scheduling details only. No medical records.":"Add a short description"}/>
     </label>
+    {kind==="expense"&&<datalist id="cost-categories">{["Investigations","Consultations","Implants","Hospital stay","Attendant","Flights","Visa","Accommodation","Transfers","Interpreter","Rehabilitation","Medication","Follow-up","Contingency"].map(s=><option key={s} value={s}/>)}</datalist>}
     {scheduled&&<label className="block">Date and time in your device time zone<input type="datetime-local" required name="when" className="editorial-field"/></label>}
     {kind==="expense"&&<div className="grid gap-3 sm:grid-cols-3">
       <label>Currency<input className="editorial-field" name="currency" defaultValue="USD" required pattern="[A-Z]{3}"/></label>

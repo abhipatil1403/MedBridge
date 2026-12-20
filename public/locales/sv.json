@@ -1001,5 +1001,17 @@
   "Parent or guardian name (for a minor patient)": "Förälder eller vårdnadshavares namn (för en minderårig patient)",
   "Relationship to minor patient": "Relation till den minderåriga patienten",
   "I am authorised to arrange care for this minor patient.": "Jag är auktoriserad att ordna vård för denna minderåriga patient.",
-  "Booked by": "Bokat av"
+  "Booked by": "Bokat av",
+  "Task inbox": "Uppgiftsinkorg",
+  "New request": "Ny begäran",
+  "Send request": "Skicka begäran",
+  "Respond": "Svara",
+  "Withdraw": "Dra tillbaka",
+  "Publish": "Publicera",
+  "Decline": "Avvisa",
+  "Explore by condition": "Sök efter tillstånd",
+  "answered": "Besvarad",
+  "withdrawn": "Återkallad",
+  "published": "Publicerad",
+  "declined": "Avvisad"
 }

@@ -11,6 +11,7 @@ export function quoteLabel(s:string){
 }
 
 const discovery = [
+  ["stroke recovery","neurorehabilitation","stroke rehabilitation"],
   ["cabg","coronary artery bypass","cardiac bypass","heart bypass"],
   ["ivf","in vitro fertilisation","in vitro fertilization"],
   ["renal transplant","kidney transplant"],["hepatic transplant","liver transplant"],

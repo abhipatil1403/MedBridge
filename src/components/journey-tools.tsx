@@ -1,0 +1,57 @@
+"use client";
+import {useState} from "react";
+import {compareOffers,csvCell,forecast,type Offer,type Preferences} from "@/lib/journey-planning";
+import {TaskForm} from "./task-form";
+import {useLanguage} from "@/context/language-context";
+type Route={hospital_id:string;source:string;receiver:string;kind:string;label:string};
+export function JourneyTools({offers,totals,routes,initialBudget,today}:{
+ offers:Offer[];totals:Record<string,number[]>;routes:Route[];initialBudget:number;today:string;
+}){
+ const {t,language}=useLanguage();
+ const [prefs,set]=useState<Preferences>({city:"",budget:initialBudget,days:0,priority:"cost",strict:false});
+ const [reserve,setReserve]=useState(10);
+ const rows=compareOffers(offers,prefs,today);
+ const money=(n:number)=>new Intl.NumberFormat(language,{minimumFractionDigits:2,maximumFractionDigits:2}).format(n/100);
+ function download(){
+   const entries=[
+    ["Hospital","City","USD","Days","Validity","Includes","Excludes","Clarify"],
+    ...rows.map(({o,questions})=>[o.hospital?.name,o.hospital?.city,o.total_amount_usd,o.estimated_stay_days,o.valid_until,o.inclusions?.join(", "),o.exclusions?.join(", "),questions.join(", ")]),
+    [],["Currency","Planned","Spent","With reserve","Remaining"],
+    ...Object.entries(totals).map(([c,[p,s]])=>{const f=forecast(p,s,reserve);return [c,p/100,s/100,f.ceiling/100,f.remaining/100];})
+   ];
+   const url=URL.createObjectURL(new Blob(["\uFEFF"+entries.map(row=>row.map(csvCell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
+   const a=document.createElement("a");a.href=url;a.download="journey-comparison.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }
+ return <section className="rounded-2xl bg-white border p-5 space-y-4">
+  <h3 className="text-xl">{t("Compare options")}</h3>
+  {!!offers.length&&<>
+    <div className="grid gap-3 md:grid-cols-4">
+     <label>{t("City")}<input className="editorial-field" value={prefs.city} onChange={e=>set({...prefs,city:e.target.value})}/></label>
+     {(["budget","days"] as const).map(k=><label key={k}>{k==="budget"?"Budget (USD)":"Maximum days"}<input className="editorial-field" type="number" min="0" placeholder="Any" value={prefs[k]||""} onChange={e=>set({...prefs,[k]:Math.max(0,Number(e.target.value))})}/></label>)}
+     <label>Prioritise<select className="editorial-field" value={prefs.priority} onChange={e=>set({...prefs,priority:e.target.value as Preferences["priority"]})}><option value="cost">Budget</option><option value="city">City</option><option value="stay">Stay</option></select></label>
+    </div>
+    <p>Quotes within their stated dates appear first. Each preference matched counts once and your priority counts twice. Confirm price and availability with the hospital.</p>
+    <label><input type="checkbox" checked={prefs.strict} onChange={e=>set({...prefs,strict:e.target.checked})}/> Show only matches within the stated validity dates</label>
+    {!rows.length&&<button className="underline" onClick={()=>set({...prefs,strict:false})}>No exact match. Show alternatives</button>}
+    {rows.map(({o,reasons,issues,questions})=><div key={o.id} className="border-t pt-3 space-y-2">
+     <strong>{o.hospital?.name} · USD {o.total_amount_usd??"—"}</strong>
+     <p className="text-[#0B5C4C]">{reasons.join(" · ")}</p><p>{issues.join(" · ")}</p>
+     {!!questions.length&&<p>Excluded, conflicting or unspecified · {questions.join(", ")}</p>}
+     {routes.filter(r=>r.hospital_id===o.hospital_id).map(r=><details key={r.receiver}>
+       <summary className="cursor-pointer">Ask this hospital for clarification</summary>
+       <TaskForm action="create" route={r} initial={("Please clarify the final cost and validity for quote "+o.id+" and any additional charges. "+questions.join(", ")).slice(0,1200)}/>
+     </details>)}
+    </div>)}
+  </>}
+  {!!Object.keys(totals).length&&<>
+    <label>Reserve percentage<input className="editorial-field" type="number" min="0" max="100" value={reserve} onChange={e=>setReserve(Math.min(100,Math.max(0,Number(e.target.value))))}/></label>
+    {Object.entries(totals).map(([currency,[p,s]])=>{
+      const f=forecast(p,s,reserve);
+      return <p key={currency}>{currency} · Planned {money(p)} · With reserve {money(f.ceiling)} · Remaining {money(f.remaining)}
+       {f.overrun>0&&<strong className="text-red-800"> · Over plan by {money(f.overrun)}</strong>}</p>;
+    })}
+  </>}
+  <div className="flex gap-3 flex-wrap print:hidden"><button onClick={download} className="editorial-button-outline">Export comparison CSV</button>
+  <button onClick={()=>window.print()} className="editorial-button-outline">Print journey / Save PDF</button></div>
+ </section>;
+}

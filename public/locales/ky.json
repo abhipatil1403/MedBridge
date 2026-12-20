@@ -1001,5 +1001,17 @@
   "Parent or guardian name (for a minor patient)": "Ата-эненин же коргоочунун аты (жас пациент үчүн)",
   "Relationship to minor patient": "Жас пациентке болгон мамиле",
   "I am authorised to arrange care for this minor patient.": "Мен бул жаш пациентке камкордук көрсөтүүнү уюштурууга уруксат берилгенмин.",
-  "Booked by": "Брондоочунун аты"
+  "Booked by": "Брондоочунун аты",
+  "Task inbox": "Тапшырмалар",
+  "New request": "Жаңы өтүнүч",
+  "Send request": "Өтүнүч жөнөтүү",
+  "Respond": "Жооп берүү",
+  "Withdraw": "Кайтарып алуу",
+  "Publish": "Жарыялоо",
+  "Decline": "Четке кагуу",
+  "Explore by condition": "Оору боюнча издөө",
+  "answered": "Жооп берилди",
+  "withdrawn": "Кайтарылды",
+  "published": "Жарыяланды",
+  "declined": "Четке кагылды"
 }

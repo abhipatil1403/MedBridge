@@ -1001,5 +1001,17 @@
   "Parent or guardian name (for a minor patient)": "اسم الوالد أو الوصي (لمريض قاصر)",
   "Relationship to minor patient": "العلاقة بالمريض القاصر",
   "I am authorised to arrange care for this minor patient.": "أنا مخول بترتيب الرعاية لهذا المريض القاصر.",
-  "Booked by": "تم الحجز بواسطة"
+  "Booked by": "تم الحجز بواسطة",
+  "Task inbox": "صندوق المهام",
+  "New request": "طلب جديد",
+  "Send request": "إرسال الطلب",
+  "Respond": "رد",
+  "Withdraw": "سحب",
+  "Publish": "نشر",
+  "Decline": "رفض",
+  "Explore by condition": "استكشاف حسب الحالة",
+  "answered": "تم الرد",
+  "withdrawn": "مسحوب",
+  "published": "منشور",
+  "declined": "مرفوض"
 }

@@ -1001,5 +1001,17 @@
   "Parent or guardian name (for a minor patient)": "अभिभावक या अभिरक्षक का नाम (नाबालिग रोगी के लिए)",
   "Relationship to minor patient": "नाबालिग रोगी के साथ संबंध",
   "I am authorised to arrange care for this minor patient.": "मैं इस नाबालिग रोगी के लिए देखभाल की व्यवस्था करने के अधिकृत हूँ।",
-  "Booked by": "बुक किया गया (द्वारा)"
+  "Booked by": "बुक किया गया (द्वारा)",
+  "Task inbox": "कार्य इनबॉक्स",
+  "New request": "नया अनुरोध",
+  "Send request": "अनुरोध भेजें",
+  "Respond": "उत्तर दें",
+  "Withdraw": "वापस लें",
+  "Publish": "प्रकाशित करें",
+  "Decline": "अस्वीकार करें",
+  "Explore by condition": "स्थिति के अनुसार खोजें",
+  "answered": "उत्तर दिया गया",
+  "withdrawn": "वापस लिया गया",
+  "published": "प्रकाशित",
+  "declined": "अस्वीकृत"
 }

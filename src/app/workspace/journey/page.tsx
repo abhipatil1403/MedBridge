@@ -1,3 +1,4 @@
+import {JourneyTools} from "@/components/journey-tools";
 import {quoteLabel} from "@/lib/care-matching";
 import { getActor } from "@/lib/workflow";
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
@@ -13,7 +14,7 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
   const patient=a.role==="patient", hospital=a.role==="provider_owner";
   const params=await searchParams;
   const page=Math.max(0,Math.floor(Number(params.page)||0));
-  let query=db.from("cases").select("id,case_number,target_specialty,stage,visa_invitation_status");
+  let query=db.from("cases").select("id,case_number,target_specialty,stage,visa_invitation_status,budget_max_usd,assigned_coordinator_id");
   if(patient) query=query.eq("patient_id",a.id);
   if(a.role==="coordinator") query=query.eq("assigned_coordinator_id",a.id);
   if(a.role==="case_manager") query=query.eq("assigned_case_manager_id",a.id);
@@ -43,7 +44,7 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
   let events=db.from("journey_events").select("id,hospital_id,kind,note,occurs_at,estimated,actual,currency,created_at").eq("case_id",c.id);
   if(!patient) events=events.not("hospital_id","is",null);
   if(hospital) events=events.eq("hospital_id",a.affiliated_hospital_id);
-  let quotes=db.from("quotes").select("id,hospital_id,status,total_amount_usd,estimated_stay_days,inclusions,exclusions,valid_until,hospital:hospitals(name)")
+  let quotes=db.from("quotes").select("id,hospital_id,status,total_amount_usd,estimated_stay_days,inclusions,exclusions,valid_until,hospital:hospitals(name,city)")
     .eq("case_id",c.id).eq("is_verified",true).in("status",["sent","accepted"]);
   if(hospital) quotes=quotes.eq("hospital_id",a.affiliated_hospital_id).eq("status","accepted");
   const [history,plans,bookings,visits,trips]=await Promise.all([
@@ -53,6 +54,11 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
     patient?db.from("logistics_tasks").select("task_type,status,scheduled_at").eq("case_id",c.id):null
   ]);
   if(history.error||plans.error||bookings?.error||visits?.error||trips?.error) throw Error("Journey unavailable. Verify the journey migration.");
+  const routes=patient?await db.from("mb_routes").select("kind,source,receiver,label").eq("sender",a.id).eq("source",c.id).eq("kind","quote clarification"):null;
+  const recipients=routes?.data?.length?await db.from("user_profiles").select("id,affiliated_hospital_id").in("id",routes.data.map(r=>r.receiver)).eq("is_active",true).eq("role","provider_owner"):null;
+  const links=(routes?.data||[]).map(r=>({...r,hospital_id:recipients?.data?.find(u=>u.id===r.receiver)?.affiliated_hospital_id}));
+  const coordinator=patient&&c.assigned_coordinator_id?await db.from("user_profiles").select("full_name").eq("id",c.assigned_coordinator_id).eq("is_active",true).maybeSingle():null;
+  const docs=patient?await db.from("case_documents").select("doc_category").eq("case_id",c.id).eq("uploaded_by",a.id):null;
   const last=history.data.find(e=>e.hospital_id);
   const accepted=plans.data.filter(q=>q.status==="accepted");
   const totals:Record<string,number[]>={};
@@ -70,12 +76,17 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
       <p>Case stage · {c.stage.replaceAll("_"," ")} {patient && " · Visa invitation · "+(c.visa_invitation_status||"not requested").replaceAll("_"," ")}</p>
       <strong>{last?"Hospital update · "+last.kind.replaceAll("_"," "):accepted.length?"Awaiting admission request":plans.data.length?"Review your quotes":"Waiting for verified quotes"}</strong>
       {patient && <div className="flex flex-wrap gap-4">
+        <p className="w-full">Coordinator · {coordinator?.data?.full_name||"Assignment pending"} · {docs?.error?"Documents unavailable":(docs?.data?.length||0)+" uploads"}</p>
+        <Link className="partner-text-link" href="/workspace/inbox">Requests and replies</Link>
+        <Link className="partner-text-link" href="/workspace/desk">Recovery, visa and claims</Link>
+        <Link className="partner-text-link" href="/workspace/finance">Payment obligations</Link>
         <Link className="partner-text-link" href={"/patient/cases/"+c.id}>Open case &amp; reports</Link>
         <Link className="partner-text-link" href="/medical-visa">Visa checklist</Link>
         <Link className="partner-text-link" href="/partner-with-us#partner-services">Find services</Link>
         <Link className="partner-text-link" href="/workspace/services">Service bookings</Link>
       </div>}
     </header>
+    {patient&&<JourneyTools offers={plans.data as any} totals={totals} routes={links} initialBudget={Number(c.budget_max_usd)||0} today={new Date().toISOString().slice(0,10)}/>}
     <div className="grid gap-4 md:grid-cols-2">{plans.data.map((q:any)=><article className={panel} key={q.id}>
       <h3 className="text-lg">{q.hospital?.name} · {q.status}</h3>
       <p>USD {q.total_amount_usd} · {q.estimated_stay_days??"Unspecified"} days · Valid until {q.valid_until||"unconfirmed"}</p>

@@ -1001,5 +1001,17 @@
   "reports": "ìròyìn",
   "Credentials": "Ìwé-ẹ̀rí",
   "Team permissions": "Àṣẹ ẹgbẹ́",
-  "Forgot password?": "Ṣe o gbagbe ọrọìpamọ́?"
+  "Forgot password?": "Ṣe o gbagbe ọrọìpamọ́?",
+  "Task inbox": "Àpótí iṣẹ́",
+  "New request": "Ìbéèrè tuntun",
+  "Send request": "Fi ìbéèrè ránṣẹ́",
+  "Respond": "Dáhùn",
+  "Withdraw": "Fagilé",
+  "Publish": "Tẹ̀ jáde",
+  "Decline": "Kọ̀",
+  "Explore by condition": "Wá nípa àìsàn",
+  "answered": "A ti dáhùn",
+  "withdrawn": "A ti fagilé",
+  "published": "A ti tẹ̀ jáde",
+  "declined": "A ti kọ̀"
 }

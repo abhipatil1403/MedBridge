@@ -1001,5 +1001,17 @@
   "reports": "রিপোর্ট",
   "Credentials": "প্রমাণপত্রসমূহ",
   "Team permissions": "দলের অনুমতি",
-  "Forgot password?": "পাসওয়ার্ড ভুলে গেছেন?"
+  "Forgot password?": "পাসওয়ার্ড ভুলে গেছেন?",
+  "Task inbox": "কাজের ইনবক্স",
+  "New request": "নতুন অনুরোধ",
+  "Send request": "অনুরোধ পাঠান",
+  "Respond": "উত্তর দিন",
+  "Withdraw": "প্রত্যাহার করুন",
+  "Publish": "প্রকাশ করুন",
+  "Decline": "প্রত্যাখ্যান করুন",
+  "Explore by condition": "অবস্থা অনুযায়ী খুঁজুন",
+  "answered": "উত্তর দেওয়া হয়েছে",
+  "withdrawn": "প্রত্যাহৃত",
+  "published": "প্রকাশিত",
+  "declined": "প্রত্যাখ্যাত"
 }

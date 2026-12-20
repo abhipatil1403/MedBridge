@@ -795,6 +795,23 @@ export async function runAiTurn(
     };
   }
   const role = ctx.actor.role;
+  if(["patient","provider_owner","doctor","coordinator","case_manager","admin","local_partner"].includes(role)){
+    const inbox=navCard("Task inbox","/workspace/inbox");
+    const request=ctx.message.trim().toLowerCase().match(/^(?:please )?(?:request|send|create|ask for|start) (?:a |an )?(quote clarification|travel change|budget review|booking change|visa documents|insurance documents|pickup confirmation|admission checklist|room and department|procedure appointment|discharge instructions|investigation request|rehabilitation plan|specialist follow-up)[.!?]?$/);
+    if(request){
+      let q=db.from("mb_routes").select("kind,label,receiver,source").eq("sender",ctx.actor.id).eq("kind",request[1]);
+      if(ctx.caseId&&["quote clarification","travel change","budget review","visa documents","insurance documents","admission checklist","room and department","procedure appointment","discharge instructions"].includes(request[1]))q=q.eq("source",ctx.caseId);
+      const result=await q.limit(2);
+      if(result.error)throw new AiError("Inbox unavailable.",503);
+      if(result.data.length!==1)return {content:result.data.length?"Choose the correct recipient in New request.":"No eligible assignment for this action.",cards:[inbox],activity};
+      return {content:"Review the assignment and confirm your message. This sends a request for review.",cards:[{type:"task_form",route:result.data[0]},inbox],activity};
+    }
+    if(/^(?:show |check )?(?:my )?(?:task inbox|pending tasks|open requests)[.!? ]*$/i.test(ctx.message.trim())){
+      const tasks=await db.from("mb_inbox").select("id",{count:"exact",head:true}).eq("viewer",ctx.actor.id).neq("sender",ctx.actor.id).eq("state","open");
+      if(tasks.error)throw new AiError("Inbox unavailable.",503);
+      return {content:"Incoming requests awaiting a response · "+tasks.count,cards:[inbox],activity};
+    }
+  }
   const desk=navCard("Service desk","/workspace/desk");
   if(role==="patient" && /^(?:add|log|update|track) (?:my )?(?:visa(?: status)?|insurance claim)[.!? ]*$/i.test(ctx.message.trim())){
     if(!ctx.caseId) return {content:"Select your case in the service desk to record this update.",cards:[desk],activity};

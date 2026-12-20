@@ -1001,5 +1001,17 @@
   "Parent or guardian name (for a minor patient)": "Nom du parent ou du tuteur (pour un patient mineur)",
   "Relationship to minor patient": "Lien avec le patient mineur",
   "I am authorised to arrange care for this minor patient.": "Je suis autorisé(e) à organiser les soins pour ce patient mineur.",
-  "Booked by": "Réservé par"
+  "Booked by": "Réservé par",
+  "Task inbox": "Boîte des tâches",
+  "New request": "Nouvelle demande",
+  "Send request": "Envoyer la demande",
+  "Respond": "Répondre",
+  "Withdraw": "Retirer",
+  "Publish": "Publier",
+  "Decline": "Refuser",
+  "Explore by condition": "Explorer par maladie",
+  "answered": "Répondue",
+  "withdrawn": "Retirée",
+  "published": "Publiée",
+  "declined": "Refusée"
 }

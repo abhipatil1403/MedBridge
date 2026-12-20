@@ -51,6 +51,9 @@ try {
  sql("-f","supabase/migrations/202612210001_partner_schedule.sql");
  sql("-f","supabase/migrations/202612220001_journey.sql");
  sql("-f","supabase/migrations/202612230001_service_desk.sql");
+ sql("-f","supabase/migrations/202612240001_follow_through.sql");
+ sql("-c","alter table agent_ops_jobs add column id uuid;create table agent_ops_run_outputs(job_id uuid);");
+ sql("-f","supabase/migrations/202612240002_inventory_reports.sql");
  sql("-c",`do $$
  declare partner uuid:=gen_random_uuid(); patient uuid:=gen_random_uuid(); admin uuid:=gen_random_uuid();
  provider uuid:=gen_random_uuid(); h uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); w uuid:=gen_random_uuid();
@@ -81,10 +84,30 @@ try {
  perform mb_care_write(patient,jsonb_build_object('category','progress','source',item,'details','{"Status":"Done","Progress note":"Test"}'::jsonb));
  perform mb_care_write(patient,jsonb_build_object('category','review','source',visit,'details','{"Doctor rating":"4","Hospital rating":"5"}'::jsonb));
  perform mb_care_write(patient,jsonb_build_object('category','visa','source',cid,'details','{"Reference":"Example","Status":"Preparing","Due date":"2027-03-20","Next step":"Check"}'::jsonb));
+ perform mb_care_write(patient,jsonb_build_object('category','claim','source',cid,'details',jsonb_build_object('Reference','Due','Status','Preparing','Insurer','Demo','Due date',current_date,'Next step','Review')));
+ perform mb_remind_desk(); perform mb_remind_desk();
+ if (select count(*) from notifications where title='Review due')<>1 then raise exception 'desk reminder';end if;
  insert into logistics_tasks values(visit,cid,partner,'en_route','airport_pickup');
  perform mb_care_write(partner,jsonb_build_object('category','position','source',visit,'details','{"Latitude":"12","Longitude":"79"}'::jsonb));
+ cmd:=jsonb_build_object('source',visit,'kind','pickup confirmation','receiver',partner,'action','create','body','At the gate','due',current_date);
+ begin perform mb_request(other,cmd);raise exception 'wrong traveller';exception when others then if sqlerrm<>'Invalid assignment or missing consent' then raise; end if;end;
+ prior:=mb_request(patient,cmd);
+ perform mb_remind_tasks();perform mb_remind_tasks();
+ if (select count(*) from notifications where title='Tasks due')<>1 then raise exception 'reminder dedup'; end if;
+ cmd:=jsonb_build_object('action','answer','id',prior,'body','Arrived');
+ begin perform mb_request(other,cmd);raise exception 'wrong respondent';exception when others then if sqlerrm<>'Action unavailable' then raise; end if;end;
+ perform mb_request(partner,cmd);
+ perform mb_request(patient,jsonb_build_object('id',prior,'action','close'));
  update logistics_tasks set status='completed' where id=visit;
  if exists(select 1 from care_entries where category='position') then raise exception 'position retained'; end if;
+ if exists(select 1 from mb_inbox where viewer=partner and id=prior) then raise exception 'trip visibility'; end if;
+ prior:=mb_request(patient,jsonb_build_object('action','create','source',visit,'kind','public review','body','Example','consent','yes'));
+ perform mb_request(admin,jsonb_build_object('action','publish','id',prior));
+ perform mb_request(patient,jsonb_build_object('action','withdraw','id',prior));
+ if exists(select 1 from mb_requests where state='published') then raise exception 'withdrawal failed';end if;
+ prior:=mb_request(doc,jsonb_build_object('action','create','source',visit,'receiver',patient,'kind','rehabilitation plan','body','Exercise'));
+ perform mb_request(patient,jsonb_build_object('id',prior,'action','answer','body','Completed'));
+ if (select count(*) from mb_request_log where request_id=prior)<>2 then raise exception 'audit';end if;
  raise notice 'Journey and clinical lifecycle passed';
  begin perform mb_partner_apply(admin,'{}'); raise exception 'admin applied';
  exception when others then if sqlerrm<>'Use your dedicated partner account to apply' then raise; end if; end;
@@ -121,6 +144,16 @@ try {
  when 'Transport' then '{"Pickup":"Airport","Destination":"Hotel","Driver":"A"}'
  when 'Rehabilitation' then '{"Programme":"Mobility","Session goal":"Review"}'
  else '{"From":"DEL","To":"PNQ","Flight number":"XX1"}' end)::jsonb);
+ if label<>'Travel agent' then
+ cmd:=jsonb_build_object('resource',resource,'starts',now()+interval '2 days','ends',now()+interval '3 days','weeks',2);
+ begin perform mb_pause_resource(other,cmd);raise exception 'foreign blackout';exception when others then if sqlerrm<>'Resource unavailable' then raise;end if;end;
+ perform mb_pause_resource(partner,cmd);
+ begin perform mb_partner_schedule(partner,payload);raise exception 'blackout ignored';exception when others then if sqlerrm<>'Resource blocked for selected dates' then raise;end if;end;
+ if (select count(*) from mb_blackouts)<>2 then raise exception 'repeat';end if;
+ for prior in select id from mb_blackouts loop
+ perform mb_pause_resource(partner,jsonb_build_object('resource',resource,'action','remove','id',prior));
+ end loop;
+ end if;
  perform mb_partner_schedule(partner,payload);
  select id into slot from partner_sessions where status in ('proposed','hospital_review');
  cmd:=jsonb_build_object('order',w,'session',slot);

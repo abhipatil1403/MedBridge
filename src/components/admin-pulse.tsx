@@ -1,3 +1,4 @@
+import {OperatingReports} from "./operating-reports";
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
 import { requireRole } from "@/lib/workflow";
 
@@ -37,6 +38,7 @@ export async function AdminPulse(){
     <h3 className="font-medium">{i?"Awaiting approval":"Open findings"} · Top 8</h3>
     {set.error?"Unavailable":set.data.length?set.data.map((r,n)=><p key={n} className="mt-2 text-sm">{r.agent_id} · {r.title}</p>):"None pending"}
    </section>)}</div>
+   <OperatingReports/>
    <a className="editorial-button-outline mt-4" href="/admin/agents">Open agent operations</a>
  </details>;
 }

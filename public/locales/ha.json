@@ -1001,5 +1001,17 @@
   "reports": "rahotanni",
   "Credentials": "Takardun Shaida",
   "Team permissions": "Izinin ƙungiya",
-  "Forgot password?": "An manta kalmar sirri?"
+  "Forgot password?": "An manta kalmar sirri?",
+  "Task inbox": "Ayyuka",
+  "New request": "Sabuwar buƙata",
+  "Send request": "Aika buƙata",
+  "Respond": "Amsa",
+  "Withdraw": "Janye",
+  "Publish": "Wallafa",
+  "Decline": "Ƙi",
+  "Explore by condition": "Bincika bisa cuta",
+  "answered": "An amsa",
+  "withdrawn": "An janye",
+  "published": "An wallafa",
+  "declined": "An ƙi"
 }
