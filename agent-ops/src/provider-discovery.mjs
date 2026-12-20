@@ -5,8 +5,15 @@ import { hash, plainError, sourcePolicy } from './policy.mjs';
 import { sourceRequest } from './network.mjs';
 import { cities, normalizeProviders } from './provider-normalize.mjs';
 
-export function discoverySources() {
- return Object.entries(cities).map(([city,[lat,lon]])=>{
+export function discoverySources(area) {
+ if(area!==undefined){
+   const {city,lat,lon}=area||{};
+   if(typeof city!=="string"||city.trim().length<2||city.length>80||
+      !Number.isFinite(lat)||Math.abs(lat)>90||!Number.isFinite(lon)||Math.abs(lon)>180)
+     throw Error("Enter a city and valid decimal coordinates");
+ }
+ const locations=area?{[area.city.trim()]:[Number(area.lat.toFixed(4)),Number(area.lon.toFixed(4))]}:cities;
+ return Object.entries(locations).map(([city,[lat,lon]])=>{
   // Bounded sample per city; public endpoint is not a complete registry.
   const query=`[out:json][timeout:12];(nwr(around:18000,${lat},${lon})[amenity~"^(hospital|clinic|doctors)$"];);out center tags 25;`;
   return {name:`Provider discovery · ${city}`,kind:'osm_providers',url:'https://overpass-api.de/api/interpreter?data='+encodeURIComponent(query),permission_url:'https://www.openstreetmap.org/copyright',permission_note:'OpenStreetMap ODbL discovery sample; retain attribution, branch verification and licence obligations. Not a complete registry.',interval_seconds:604800,requests_per_day:1,config:{city},terms_reviewed_at:iso()};

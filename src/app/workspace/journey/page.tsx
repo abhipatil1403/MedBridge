@@ -1,3 +1,4 @@
+import {quoteLabel} from "@/lib/care-matching";
 import { getActor } from "@/lib/workflow";
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
 import { redirect, notFound } from "next/navigation";
@@ -60,7 +61,7 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
     row[0]+=Math.round(e.estimated*100); row[1]+=Math.round(e.actual*100);
   }
   const allTerms=[...new Set<string>(plans.data.flatMap(q=>[...(q.inclusions||[]),...(q.exclusions||[])])
-    .map(s=>String(s).trim().toLowerCase()).filter(Boolean))];
+    .map(s=>quoteLabel(String(s))).filter(Boolean))];
   const panel="rounded-2xl border border-slate-200 bg-white p-5 space-y-3";
   return shell(<div className="space-y-5 text-sm">
     <Link className="partner-text-link" href="/workspace/journey">All journeys</Link>
@@ -85,12 +86,12 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
     </article>)}</div>
     {patient && plans.data.length>1 && allTerms.length>0 && <section className={panel}>
       <h3 className="text-xl">Compare quote terms</h3>
-      <p>Exact wording only. Ask each hospital to clarify missing or differently named items.</p>
+      <p>Common equivalent labels are grouped. Quantities and limits stay separate. Ask each hospital to clarify missing or differently named items.</p>
       <div className="overflow-x-auto"><table className="w-full text-left"><thead><tr>
         <th>Item</th>{plans.data.map((q:any)=><th key={q.id} className="p-2">{q.hospital?.name} · USD {q.total_amount_usd}</th>)}
       </tr></thead><tbody>{allTerms.map(term=><tr key={term} className="border-t"><th className="font-medium">{term}</th>
         {plans.data.map(q=>{
-          const matches=(s:string)=>s.trim().toLowerCase()===term;
+          const matches=(s:string)=>quoteLabel(s)===term;
           const included=q.inclusions?.some(matches),excluded=q.exclusions?.some(matches);
           return <td key={q.id} className="p-2">{included&&excluded?"Conflicting terms":included?"Included":excluded?"Excluded":"Ask hospital"}</td>;
         })}</tr>)}</tbody></table></div>

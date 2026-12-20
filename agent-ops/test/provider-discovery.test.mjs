@@ -21,3 +21,10 @@ test('map candidates survive a yield and resume without a second network fetch',
  assert.equal(saved['providers:s'].cursor,1);ctx.checkpoint=saved;ctx.checkBudget=()=>{};
  const result=await collectProviders(ctx,s,{request});assert.equal(result.provider_candidates,2);assert.equal(requests,1);assert.equal(staged,2);
 });
+
+test("a custom map area uses one bounded source and rejects invalid coordinates",()=>{
+ const [s]=discoverySources({city:"Pune central",lat:18.52,lon:73.86});
+ assert.equal(sourcePolicy(s,["overpass-api.de"]).config.city,"Pune central");
+ assert.equal(s.url,discoverySources().find(x=>x.config.city==="Pune").url);
+ for(const lat of [null,"18",NaN,91])assert.throws(()=>discoverySources({city:"Pune",lat,lon:73}));
+});

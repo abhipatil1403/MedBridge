@@ -59,15 +59,22 @@ export async function patientActions(ctx:Context) {
     if(error) throw new AiError("The shortlist is unavailable.",503);
     const quotes=await db.from("quotes").select("hospital_id,total_amount_usd,valid_until").eq("case_id",c.id)
       .eq("is_verified",true).in("status",["sent","accepted"]).order("created_at",{ascending:false});
+    if(quotes.error) throw new AiError("Quotes are unavailable.",503);
     const ranked=(data||[]).map(h=>{
-      const offer=quotes.data?.find(q=>q.hospital_id===h.id && Date.parse(q.valid_until)>Date.now());
+      const offer=quotes.data?.find(q=>q.hospital_id===h.id);
+      const current=offer && Date.parse(offer.valid_until)>Date.now() && Number(offer.total_amount_usd)>0;
       const reasons=[];
       if((city?[city]:c.preferred_cities||[]).includes(h.city)) reasons.push("preferred city");
       if(c.target_specialty && catalogueScore(c.target_specialty,h.summary||"")>0) reasons.push("specialty mentioned");
-      if(offer) reasons.push("current verified quote USD "+offer.total_amount_usd);
-      return {...h,reasons};
-    }).sort((a,b)=>b.reasons.length-a.reasons.length);
-    return answer("Shortlist ordered by matching city, current quotes and specialty mentions in published descriptions. Confirm suitability and costs with each hospital.\n"+
+      if(current) reasons.push("current verified quote USD "+offer.total_amount_usd);
+      const budget=Number(c.budget_max_usd);
+      const fit=current&&budget>0?Number(offer.total_amount_usd)<=budget?1:-1:0;
+      const score=reasons.length+fit;
+      if(fit) reasons.push(fit>0?"within budget":"above budget");
+      if(!current) reasons.push("no current verified price");
+      return {...h,reasons,score};
+    }).sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
+    return answer("Shortlist ordered by budget fit, matching city, current quotes and specialty mentions in published descriptions. Confirm suitability and costs with each hospital.\n"+
       (ranked.map(h=>h.name+" — "+(h.reasons.join(", ")||"no preference match")).join("\n")||"No published matches."),
       ...ranked.map(h=>navCard(h.name,"/hospitals/"+h.slug)));
   }

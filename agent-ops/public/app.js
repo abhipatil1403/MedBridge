@@ -646,7 +646,7 @@ function render() {
   else {
     let actions =
       state.tab === "providers"
-        ? button("Register map discovery", "provider-sources", "", "primary")
+        ? button("Register map discovery", "provider-sources", "", "primary")+button("Add city or district","provider-area")
         : state.tab === "sources"
         ? button("Official API sources", "default-sources") +
           button("+ Add source", "new-source", "", "primary")
@@ -922,6 +922,19 @@ async function detail(action, id) {
     );
 }
 async function handle(action, id) {
+  if(action === "provider-area"){
+    form("Add a map sample",
+      '<p class="field wide">Use a public city centre. Never enter a patient address. Source research checks up to 25 facilities within 18 km weekly. Review each listing before publication.</p>'+
+      field("city","City or district","text","","required minlength=2 maxlength=80")+
+      field("lat","Latitude","number","","required step=any min=-90 max=90")+
+      field("lon","Longitude","number","","required step=any min=-180 max=180")+
+      '<label class="field wide"><input required type="checkbox"> I reviewed the <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap licence</a> and sampling limits.</label>',
+      async fd=>{
+        const result=await api("/api/providers/sources",{reviewed:true,area:{city:fd.get("city"),lat:Number(fd.get("lat")),lon:Number(fd.get("lon"))}});
+        if(!result.added)throw Error("This map centre is already registered.");
+      },"Register source");
+    return;
+  }
   if(action === "provider-sources") {
     if(!await confirmDecision("Register map discovery?", "Register 12 city samples from OpenStreetMap. Results require review and ODbL attribution; they do not establish full coverage.", "Register"))return;
     await api('/api/providers/sources',{reviewed:true});await refresh();toast("Sources registered. Queue Source research.");return;

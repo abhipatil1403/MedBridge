@@ -1,3 +1,4 @@
+import { VerifiedRating } from "@/components/verified-rating";
 import { notFound } from "next/navigation";
 import { getPublicHospital } from "@/lib/public-catalogue";
 import { HospitalDetail } from "@/components/provider-detail";
@@ -17,10 +18,10 @@ export default async function Page({ params }: Props) {
   if (!h) notFound();
   const { doctors, cost_estimates, ...hospital } = h;
   return (
-    <HospitalDetail
+    <><VerifiedRating kind="hospital" id={h.id}/><HospitalDetail
       hospital={hospital}
       doctors={doctors || []}
       costs={(cost_estimates || []).filter(hospitalProcedure)}
-    />
+    /></>
   );
 }

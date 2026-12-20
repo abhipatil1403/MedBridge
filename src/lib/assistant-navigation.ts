@@ -31,7 +31,7 @@ export function rolePages(role:string) {
   ];
   return role === "family_co_decider" ? pages.filter(p =>
     !["/profile/reports","/patient/tools/appointments","/patient/tools/visa",
-      "/workspace/journey","/workspace/services","/workspace/intake","/workspace/caregivers","/workspace/sharing","/workspace/privacy"].includes(p.href)) : pages;
+      "/workspace/desk","/workspace/journey","/workspace/services","/workspace/intake","/workspace/caregivers","/workspace/sharing","/workspace/privacy"].includes(p.href)) : pages;
 }
 
 export function destinations(role:string) {

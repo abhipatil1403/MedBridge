@@ -25,6 +25,7 @@ try {
  alter table user_profiles add column full_name text default 'Test', add column phone text default '123',add column email text default 'test@example.com',add column country text default 'India',add column affiliated_doctor_id uuid;
  create schema auth; create table auth.users(id uuid);
  create table cases(id uuid primary key,patient_id uuid,shortlisted_hospital_ids uuid[],assigned_coordinator_id uuid,assigned_case_manager_id uuid);
+ create table logistics_tasks(id uuid primary key,case_id uuid,partner_id uuid,status text,task_type text);
  create table quotes(case_id uuid,hospital_id uuid,status text,is_verified boolean);
  create table teleconsultations(id uuid primary key, doctor_id uuid, patient_id uuid,hospital_id uuid,case_id uuid,status text,schedule_version int);
  create table partner_applications(id uuid primary key default gen_random_uuid(),applicant_user_id uuid,applicant_name text,organization_name text,email text,phone text,city text,country text,partner_type text,services text,consent_at timestamptz,status text default 'pending');
@@ -49,13 +50,15 @@ try {
  }
  sql("-f","supabase/migrations/202612210001_partner_schedule.sql");
  sql("-f","supabase/migrations/202612220001_journey.sql");
+ sql("-f","supabase/migrations/202612230001_service_desk.sql");
  sql("-c",`do $$
  declare partner uuid:=gen_random_uuid(); patient uuid:=gen_random_uuid(); admin uuid:=gen_random_uuid();
  provider uuid:=gen_random_uuid(); h uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); w uuid:=gen_random_uuid();
- other uuid:=gen_random_uuid(); label text; payload jsonb; resource uuid; slot uuid; cmd jsonb; listing uuid; cid uuid:=gen_random_uuid(); prior uuid; step text;
+ other uuid:=gen_random_uuid(); label text; payload jsonb; resource uuid; slot uuid; cmd jsonb; listing uuid; cid uuid:=gen_random_uuid(); prior uuid; step text; doc uuid:=gen_random_uuid(); staff uuid:=gen_random_uuid(); visit uuid:=gen_random_uuid(); item uuid;
  begin
  insert into hospitals values(h);
  insert into user_profiles(id,role,is_active,affiliated_hospital_id) values(partner,'local_partner',true,null),(patient,'patient',true,null),(other,'patient',true,null),(admin,'admin',true,null),(provider,'provider_owner',true,h);
+ insert into user_profiles(id,role,affiliated_doctor_id) values(doc,'doctor',doc),(staff,'local_partner',null);
  insert into auth.users select id from user_profiles;
  insert into cases(id,patient_id) values(cid,patient);
  insert into quotes values(cid,h,'accepted',true);
@@ -70,12 +73,33 @@ try {
  end loop;
  perform mb_journey_event(patient,cmd||'{"kind":"expense","actual":"100.25","estimated":"102","currency":"USD"}');
  if exists(select 1 from journey_events where kind='expense' and hospital_id is not null) then raise exception 'expense shared'; end if;
- raise notice 'Journey lifecycle passed';
+ insert into teleconsultations(id,patient_id,doctor_id,hospital_id,status) values(visit,patient,doc,h,'completed');
+ cmd:=jsonb_build_object('category','exercise','source',visit,'details',jsonb_build_object('Exercise','Fixture','Instructions','Fixture','Frequency','Fixture','Review date',current_date+7));
+ begin perform mb_care_write(other,cmd); raise exception 'wrong user';
+ exception when others then if sqlerrm<>'Consultation unavailable' then raise; end if; end;
+ item:=mb_care_write(doc,cmd);
+ perform mb_care_write(patient,jsonb_build_object('category','progress','source',item,'details','{"Status":"Done","Progress note":"Test"}'::jsonb));
+ perform mb_care_write(patient,jsonb_build_object('category','review','source',visit,'details','{"Doctor rating":"4","Hospital rating":"5"}'::jsonb));
+ perform mb_care_write(patient,jsonb_build_object('category','visa','source',cid,'details','{"Reference":"Example","Status":"Preparing","Due date":"2027-03-20","Next step":"Check"}'::jsonb));
+ insert into logistics_tasks values(visit,cid,partner,'en_route','airport_pickup');
+ perform mb_care_write(partner,jsonb_build_object('category','position','source',visit,'details','{"Latitude":"12","Longitude":"79"}'::jsonb));
+ update logistics_tasks set status='completed' where id=visit;
+ if exists(select 1 from care_entries where category='position') then raise exception 'position retained'; end if;
+ raise notice 'Journey and clinical lifecycle passed';
  begin perform mb_partner_apply(admin,'{}'); raise exception 'admin applied';
  exception when others then if sqlerrm<>'Use your dedicated partner account to apply' then raise; end if; end;
  b:=(mb_partner_apply(partner,'{"name":"Example","city":"Pune","category":"Transport","description":"Local patient transport"}')->>'id')::uuid;
  update partner_applications set status='approved' where applicant_user_id=partner;
  if not exists(select 1 from partner_businesses where id=b and status='approved') then raise exception 'approval failed'; end if;
+ update user_profiles set email='staff@example.com' where id=staff;
+ perform mb_care_write(partner,jsonb_build_object('category','branch','source',b,'details','{"Branch":"Main","City":"Pune","Address":"Example"}'::jsonb));
+ cmd:=jsonb_build_object('category','delegate','source',b,'details','{"Branch":"Main","Staff email":"staff@example.com","Access":"Grant"}'::jsonb);
+ perform mb_care_write(partner,cmd);
+ payload:=jsonb_build_object('category','rota','source',b,'details',jsonb_build_object('Branch','Main','Date',current_date+2,'Shift','Morning'));
+ perform mb_care_write(staff,payload);
+ perform mb_care_write(partner,jsonb_set(cmd,'{details,Access}','"Revoke"'));
+ begin perform mb_care_write(staff,payload); raise exception 'revocation failed';
+ exception when others then if sqlerrm<>'Staff access required' then raise; end if; end;
  perform mb_partner_schedule(partner,'{"action":"add","label":"Unit 1"}');
  select id into resource from partner_resources;
  begin perform mb_partner_schedule(patient,'{"action":"inventory"}'); raise exception 'patient read inventory';
@@ -133,6 +157,8 @@ try {
  begin perform mb_journey_event(patient,jsonb_build_object('kind','rating','order',w,'stars',5)); raise exception 'duplicate';
  exception when unique_violation then null; end;
  if not exists(select 1 from partner_rating_summary where listing_id=listing and rating=4 and reviews=1) then raise exception 'rating not published'; end if;
+ perform mb_care_write(admin,jsonb_build_object('category','settlement','source',w,'details','{"Commission percent":"10","Settlement reference":"Example"}'::jsonb));
+ if not exists(select 1 from care_entries where source_id=w and (details->>'Net')::numeric=180) then raise exception 'net incorrect'; end if;
  raise notice '% passed', label;
  end loop;
  end $$;`);

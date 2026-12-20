@@ -795,12 +795,25 @@ export async function runAiTurn(
     };
   }
   const role = ctx.actor.role;
+  const desk=navCard("Service desk","/workspace/desk");
+  if(role==="patient" && /^(?:add|log|update|track) (?:my )?(?:visa(?: status)?|insurance claim)[.!? ]*$/i.test(ctx.message.trim())){
+    if(!ctx.caseId) return {content:"Select your case in the service desk to record this update.",cards:[desk],activity};
+    await ownCase(ctx.actor.id,ctx.caseId);
+    return {content:"Confirm this personal tracking update below. External applications are handled separately.",
+      cards:[{type:"desk_action",category:/visa/i.test(ctx.message)?"visa":"claim",source:ctx.caseId},desk],activity};
+  }
+  if(role==="local_partner" && /^(?:add|create) (?:a )?branch[.!? ]*$/i.test(ctx.message.trim())){
+    const businesses=await db.from("partner_businesses").select("id,name").eq("owner_id",ctx.actor.id).eq("status","approved");
+    if(businesses.error) throw new AiError("Businesses unavailable.",503);
+    return {content:businesses.data.length?"Choose your approved business and confirm the branch details.":"No approved business found.",
+      cards:[...businesses.data.map(b=>({type:"desk_action",category:"branch",source:b.id,label:b.name})),desk],activity};
+  }
   const planIntent = planningIntent(ctx.message);
   if (planIntent && role !== "patient")
     return {content:"These personal actions require a patient account.",cards:[navCard("My workspace",ROLE_HOMES[role])],activity};
   const personal = role === "patient" && !/^Start a care case for me/i.test(ctx.message)
     ? await patientActions(ctx) : undefined;
-  if (personal && planIntent && planIntent!=="plan") return {...personal,activity};
+  if (personal && ((planIntent && planIntent!=="plan") || /\bmy (journey|admission|expenses|hospital stay|trip costs)\b/i.test(ctx.message))) return {...personal,activity};
   if (/^(?:show |give me |summari[sz]e |check )?(?:my )?(?:workspace summary|work summary|task summary|payment status|support tickets|service booking status)[?.! ]*$/i.test(ctx.message.trim())) {
     const { scopeItems } = await import("./readiness");
     const sections = (["care","finance","support","services"] as const).filter(section =>

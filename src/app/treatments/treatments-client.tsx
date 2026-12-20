@@ -1,4 +1,5 @@
 "use client";
+import {matchesTreatment} from "@/lib/care-matching";
 import { TranslatedText, LocalizedInput } from "@/components/translated-text";
 import { useState } from "react";
 import { useLanguage } from "@/context/language-context";
@@ -35,10 +36,7 @@ export function TreatmentsClient({
     (c) =>
       (!specialty || c.specialty_name === specialty) &&
       (!search ||
-        [c.treatment_name, c.specialty_name, c.hospital?.name]
-          .join(" ")
-          .toLowerCase()
-          .includes(search.toLowerCase())),
+        matchesTreatment(search,[c.treatment_name, c.specialty_name, c.hospital?.name])),
   );
   const names = [...new Set(filtered.map((c) => c.treatment_name))].sort();
   const selected = names.includes(procedure) ? procedure : names[0];
@@ -49,10 +47,7 @@ export function TreatmentsClient({
     const procedures = directory.filter(
       (p) =>
         (!specialty || p.specialty === specialty) &&
-        [p.name, p.specialty, p.description, t(p.name), t(p.specialty)]
-          .join(" ")
-          .toLowerCase()
-          .includes(search.toLowerCase()),
+        matchesTreatment(search,[p.name, p.specialty, p.description, t(p.name), t(p.specialty)]),
     );
     return (
       <div className="space-y-6">

@@ -1,3 +1,4 @@
+import { VerifiedRating } from "@/components/verified-rating";
 import { notFound } from "next/navigation";
 import { getPublicDoctor } from "@/lib/public-catalogue";
 import { DoctorDetail } from "@/components/provider-detail";
@@ -18,5 +19,5 @@ export default async function Page({ params }: Props) {
   const { data: d, error } = await getPublicDoctor((await params).slug);
   if (error) throw new Error("Specialist catalog unavailable");
   if (!d) notFound();
-  return <DoctorDetail doctor={d} />;
+  return <><VerifiedRating kind="doctor" id={d.id}/><DoctorDetail doctor={d} /></>;
 }

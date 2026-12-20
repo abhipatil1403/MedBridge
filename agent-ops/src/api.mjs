@@ -188,7 +188,7 @@ export async function mutate(db, config, actor, path, b) {
   if(path === '/api/providers/sources') {
     if(b.reviewed!==true)throw Error('Review the OpenStreetMap licence and sampling limits first');
     let added=0;
-    for(const source of discoverySources()){
+    for(const source of discoverySources(b.area)){
       sourcePolicy(source,config.allowedHosts);
       if(value(await db.from('agent_ops_sources').select('id').eq('url',source.url).maybeSingle()))continue;
       value(await db.from('agent_ops_sources').insert(source));added++;

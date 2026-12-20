@@ -73,7 +73,7 @@ export async function ownCase(actorId: string, caseId: unknown) {
   const { data, error } = await db
     .from("cases")
     .select(
-      "id,case_number,patient_id,stage,condition_summary,target_specialty,preferred_cities,shortlisted_hospital_ids,preferred_language,visa_invitation_status,created_at",
+      "id,case_number,patient_id,stage,condition_summary,target_specialty,budget_max_usd,preferred_cities,shortlisted_hospital_ids,preferred_language,visa_invitation_status,created_at",
     )
     .eq("id", caseId)
     .eq("patient_id", actorId)

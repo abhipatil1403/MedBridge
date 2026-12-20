@@ -1,4 +1,5 @@
 "use client";
+import {DeskForm} from "./desk-form";
 import { ActionArrow } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
@@ -46,6 +47,8 @@ export function AiActionCards({
           className={`ai-action-card ai-card-${c.type}`}
           key={`${c.type}:${c.id || i}`}
         >
+          {c.type==="desk_action" && ["visa","claim","branch"].includes(c.category) &&
+            <div>{c.label}<DeskForm category={c.category} source={c.source}/></div>}
           {c.type === "patient_action" && <AssistantActionForm card={c} messageId={messageId}/>}
           {c.type === "hospital" && (
             <>
