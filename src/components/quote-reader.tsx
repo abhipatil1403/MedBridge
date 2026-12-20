@@ -56,6 +56,11 @@ export function QuoteReader(){
   <textarea className="editorial-field" rows={7} aria-label="Quotation text" placeholder="Or paste quotation text" value={text} onChange={e=>set(e.target.value)}/>
   {text&&<>{rows.map(([key,v])=><p className="whitespace-pre-wrap break-words" key={key}><strong><TranslatedText text={key}/></strong> · {v||"Confirm with hospital"}</p>)}
     <div className="flex flex-wrap gap-3">
+      <button type="button" className="editorial-button-outline" onClick={async()=>{
+        const draft=rows.map(([k,v])=>`${k}: ${v||"Confirm with hospital"}`).join("\n");
+        try{await navigator.clipboard.writeText(draft);say("Copied structured draft. Paste into a clarification request or hospital quote form after verifying.");}
+        catch{say("Could not copy automatically. Select and copy the extracted text above.");}
+      }}>Copy structured draft</button>
       <button type="button" className="editorial-button-outline" onClick={()=>{set("");say("");}}>Clear quotation</button>
     </div></>}
  </details>;

@@ -22,6 +22,7 @@ import { useCurrency } from "@/context/currency-context";
 import { PriceDisplay } from "./price-display";
 import { EditorialDialog } from "./editorial-dialog";
 import { ConsultBookingModal } from "./consult-booking-modal";
+import { ConsultationCalendar } from "./consultation-calendar";
 import { DocumentPreviews } from "./document-previews";
 import { OpinionBriefView } from "./opinion-brief-view";
 import { parseOpinionBrief } from "@/lib/second-opinion";
@@ -92,6 +93,8 @@ export function ConsultationDesk({
   const [mailNotice, setMailNotice] = useState("");
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [viewMode, setViewMode] = useState<"list" | "calendar">(!detail && actor.role === "doctor" ? "calendar" : "list");
+  const [attendanceNotice, setAttendanceNotice] = useState("");
   const filtered = items.filter((c) => {
     const state = c.workflow_state || c.status;
     return (
@@ -160,12 +163,14 @@ export function ConsultationDesk({
       setSchedule(null);
       setCancel(null);
       setCompleting(null);
+      return true;
     } catch (e) {
       setError(
         e instanceof Error
           ? e.message
           : t("The appointment could not be updated."),
       );
+      return false;
     } finally {
       setBusy("");
     }
@@ -328,11 +333,38 @@ export function ConsultationDesk({
           <div><p>{t("Completed")}</p><strong>{items.filter(c => c.status === "completed").length}</strong></div>
         </div>
       )}
+      {!detail && actor.role === "doctor" && (() => {
+        const paidCompleted = items.filter(c => c.payment_status === "paid" && c.status === "completed" && Number(c.fee_usd) > 0);
+        const paidUpcoming = items.filter(c => c.payment_status === "paid" && c.status === "confirmed" && Number(c.fee_usd) > 0);
+        const completedUsd = paidCompleted.reduce((sum, c) => sum + Math.round(Number(c.fee_usd) * 100), 0) / 100;
+        const upcomingUsd = paidUpcoming.reduce((sum, c) => sum + Math.round(Number(c.fee_usd) * 100), 0) / 100;
+        return (
+          <div className="mb-4 rounded-2xl border border-slate-200 bg-[#FAFAF9] px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <strong className="text-[#0B1F3A]">Consultation fee ledger (recorded USD fees)</strong>
+              <p className="text-[#475569]">Completed paid visits: {paidCompleted.length} · Upcoming paid visits: {paidUpcoming.length}. Settlement transfers are tracked separately by administration.</p>
+            </div>
+            <div className="flex flex-wrap gap-4">
+              <span><span className="text-[#475569]">Completed:</span> <strong className="text-[#0B5C4C]">USD {completedUsd.toFixed(2)}</strong></span>
+              <span><span className="text-[#475569]">Upcoming:</span> <strong className="text-[#0B1F3A]">USD {upcomingUsd.toFixed(2)}</strong></span>
+            </div>
+          </div>
+        );
+      })()}
+      {attendanceNotice && (
+        <p className="mb-3 rounded-xl border border-[#0B5C4C]/30 bg-[#eff7f3] px-4 py-2 text-xs text-[#0B5C4C]" role="status">{attendanceNotice}</p>
+      )}
       {!detail && (
         <div className="consultation-toolbar">
-          <p>
-            {items.length} {t("appointments")}
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <p>
+              {items.length} {t("appointments")}
+            </p>
+            <div className="inline-flex rounded-full border border-slate-200 bg-white p-0.5 text-xs" role="tablist" aria-label="Appointment view">
+              <button type="button" role="tab" aria-selected={viewMode === "calendar"} onClick={() => setViewMode("calendar")} className={`rounded-full px-3 py-1 transition ${viewMode === "calendar" ? "bg-[#0B5C4C] text-white font-medium" : "text-[#475569]"}`}>Calendar</button>
+              <button type="button" role="tab" aria-selected={viewMode === "list"} onClick={() => setViewMode("list")} className={`rounded-full px-3 py-1 transition ${viewMode === "list" ? "bg-[#0B5C4C] text-white font-medium" : "text-[#475569]"}`}>List</button>
+            </div>
+          </div>
           {actor.role === "patient" && (
             <Link href="/doctors" className="editorial-button">
               {t("Find a specialist")} <ActionArrow />
@@ -385,7 +417,30 @@ export function ConsultationDesk({
           )}
         </div>
       )}
-      {!items.length ? (
+      {!detail && viewMode === "calendar" ? (
+        <ConsultationCalendar
+          appointments={filtered}
+          viewerZone={viewerZone}
+          canManage={(c) => mayManageConsultation(actor, c)}
+          canComplete={(c) => mayCompleteConsultation(actor, c)}
+          onSchedule={(c) => {
+            setError("");
+            setSchedule(c);
+            const schedulingZone = actor.timezone || "Asia/Kolkata";
+            setScheduleZone(schedulingZone);
+            setStart(c.starts_at ? utcToLocalInput(c.starts_at, schedulingZone) : "");
+          }}
+          onComplete={(c) => {
+            setError("");
+            setCompleting(c);
+            setNotes(c.doctor_summary_notes || "");
+          }}
+          onCancel={(c) => {
+            setError("");
+            setCancel(c);
+          }}
+        />
+      ) : !items.length ? (
         <div className="consultation-empty">
           <Calendar size={28} strokeWidth={1.35} />
           <h2>{t("No appointments yet")}</h2>
@@ -441,9 +496,16 @@ export function ConsultationDesk({
                       </p>
                     </div>
                   </div>
-                  <span className={"consultation-status is-" + state}>
-                    {t(statusLabel(state))}
-                  </span>
+                  <div className="flex flex-col items-end gap-1">
+                    <span className={"consultation-status is-" + state}>
+                      {t(statusLabel(state))}
+                    </span>
+                    {c.attendance_status && (
+                      <span className="inline-flex rounded-full border border-slate-200 bg-[#FAFAF9] px-2.5 py-0.5 text-[11px] text-[#475569]">
+                        {String(c.attendance_status).replace(/_/g, " ")}
+                      </span>
+                    )}
+                  </div>
                 </div>
                 {(!patient || detail) && c.patient && (
                   <div className="consultation-contact">
@@ -652,14 +714,55 @@ export function ConsultationDesk({
                       (c.consult_type === "written_second_opinion" &&
                         c.status === "requested")) && (
                       <button
-                        className="ai-text-button"
+                        type="button"
+                        className="editorial-button"
                         onClick={() => {
+                          setError("");
                           setCompleting(c);
                           setNotes(c.doctor_summary_notes || "");
                         }}
                       >
-                        {t("Complete consultation")}
+                        {t("Mark as completed")}
                       </button>
+                    )}
+                  {mayCompleteConsultation(actor, c) &&
+                    c.consult_type === "video_consult" &&
+                    c.status === "confirmed" &&
+                    c.payment_status === "paid" && (
+                      <>
+                        <button
+                          type="button"
+                          className="editorial-button-outline"
+                          disabled={!!busy}
+                          onClick={async () => {
+                            setAttendanceNotice("");
+                            const ok = await action("attendance", c, { status: "attended", note: "Attended recorded from consultation desk" });
+                            if (ok) setAttendanceNotice("Attendance recorded as attended.");
+                          }}
+                        >
+                          Mark attended
+                        </button>
+                        <button
+                          type="button"
+                          className="editorial-button-outline"
+                          disabled={!!busy}
+                          onClick={async () => {
+                            setAttendanceNotice("");
+                            const ok = await action("attendance", c, { status: "patient_no_show", note: "Patient did not attend scheduled slot" });
+                            if (ok) setAttendanceNotice("Recorded as patient no-show.");
+                          }}
+                        >
+                          No-show
+                        </button>
+                      </>
+                    )}
+                  {mayCompleteConsultation(actor, c) &&
+                    c.consult_type === "video_consult" &&
+                    !["completed", "cancelled"].includes(c.status) &&
+                    c.payment_status !== "paid" && (
+                      <p className="w-full text-xs text-[#475569]">
+                        Waiting for patient payment verification before this video consultation can be marked completed.
+                      </p>
                     )}
                   {(patient || manage) &&
                     !["completed", "cancelled"].includes(c.status) && (
@@ -813,29 +916,43 @@ export function ConsultationDesk({
       </EditorialDialog>
       <EditorialDialog
         open={!!completing}
-        title={t("Complete consultation")}
+        title={t("Mark consultation as completed")}
         busy={!!busy}
         onClose={() => !busy && setCompleting(null)}
       >
         {error && <p className="ai-inline-error">{error}</p>}
         <form
-          className="space-y-5"
+          className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
             void action("complete", completing, { notes });
           }}
         >
+          <p className="text-xs text-[#475569]">
+            Saving your specialist summary closes the video room, marks this consultation completed, notifies the patient, and unlocks follow-up rehabilitation plans and patient reviews.
+          </p>
+          <div className="flex flex-wrap gap-2 text-xs">
+            <button
+              type="button"
+              className="rounded-full border border-slate-200 bg-[#FAFAF9] px-3 py-1 text-[#0B1F3A] hover:border-[#0B5C4C]"
+              onClick={() =>
+                setNotes((prev) => prev || "Consultation completed.\n\n1. Clinical review:\n2. Recommended investigations / next steps:\n3. Follow-up timing:\n\nNote: Discuss any urgent or changing symptoms with a local emergency service.")
+              }
+            >
+              Insert summary template
+            </button>
+          </div>
           <textarea
             required
             maxLength={10000}
             className="editorial-field"
-            rows={5}
+            rows={6}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder={t("Write the specialist summary for the patient")}
           />
           <button className="editorial-button" disabled={!!busy}>
-            {t("Save summary and complete")}
+            {t("Save summary and mark completed")}
           </button>
         </form>
       </EditorialDialog>

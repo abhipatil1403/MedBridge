@@ -1,6 +1,19 @@
 # MedBridge changelog
 
-## Unreleased (wave 3: rehab templates & alerts, financial planner, ward census, partner scorecard, comms timeline & security audit)
+## Unreleased (wave 4: doctor calendar, mark-completed & attendance flow, earnings ledger, hospital procedure calendar, OCR draft copy & partner CSV import)
+
+### Added
+- `src/lib/calendar-grid.ts` and `src/components/consultation-calendar.tsx`: timezone-aware Month / Week / Day Google/Teams-style interactive calendar with Today/Prev/Next controls, color-coded status pills, Unscheduled requests rail, and appointment details modal with direct actions (Join video room, Mark as completed, Schedule/Reschedule, Download `.ics`, Cancel).
+- `src/components/partner-csv-import.tsx`: preview-and-validate bulk CSV listing importer (up to 25 rows) aligned to `listingInput` validation (`price_unit`, `SERVICE_CURRENCIES`, 20+ char description, duplicate checks) submitting via `POST /api/partners` for admin approval.
+- `scripts/calendar.test.ts` covering timezone conversion, Monday-start week/month grids, and day grouping.
+
+### Changed
+- `src/components/consultation-desk.tsx`: added Calendar/List toggle (defaulting to Calendar for doctors), consultation fee ledger summary (recorded USD fees for completed vs upcoming paid visits), prominent **Mark as completed** button with summary template dialog, inline explanation when unpaid video consultations cannot yet be completed, **Mark attended** / **No-show** actions backed by `mb_attendance` (returning boolean success so notices never appear on error), and `attendance_status` badge.
+- `src/app/workspace/care-services/page.tsx`: added upcoming hospital procedure & follow-up calendar derived from scheduled `journey_events`.
+- `src/components/quote-reader.tsx`: added **Copy structured draft** action.
+- `src/app/partner/services/page.tsx`: added `PartnerCsvImport` for approved partners.
+
+## `wave 3` — Rehab templates & alerts, financial planner, ward census, partner scorecard, comms timeline & security audit
 
 ### Added
 - `src/lib/rehab-library.ts`: 5 curated clinician starter rehabilitation templates plus `formatRehabThreshold`, `parseRehabThreshold`, and `evaluateRehabAlert`.

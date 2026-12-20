@@ -30,7 +30,7 @@ export default async function Operations(){
  const [items,visits,events,trips,completedTrips,vehicles,codes,settlements,requests,retries]=await Promise.all([
    rows(work),
    doctor&&a.affiliated_doctor_id?rows(db.from("teleconsultations").select("id,starts_at,patient:user_profiles!patient_id(full_name)").eq("doctor_id",a.affiliated_doctor_id).eq("status","completed").order("starts_at",{ascending:false})):[],
-   hospital&&a.affiliated_hospital_id?rows(db.from("journey_events").select("case_id,kind,cases(case_number)").eq("hospital_id",a.affiliated_hospital_id).order("created_at",{ascending:false})):[],
+   hospital&&a.affiliated_hospital_id?rows(db.from("journey_events").select("id,case_id,kind,note,occurs_at,cases(case_number)").eq("hospital_id",a.affiliated_hospital_id).order("created_at",{ascending:false})):[],
    partner?rows(db.from("logistics_tasks").select("id,city,status,scheduled_at,task_type").eq("partner_id",a.id).in("task_type",["airport_pickup","hospital_transfer"]).in("status",["assigned","delayed","en_route"])):[],
    partner?rows(db.from("logistics_tasks").select("id,city,status,scheduled_at,task_type").eq("partner_id",a.id).in("task_type",["airport_pickup","hospital_transfer"]).eq("status","completed").order("scheduled_at",{ascending:false}).limit(20)):[],
    partner?rows(db.from("partner_businesses").select("id").eq("owner_id",a.id).eq("status","approved").eq("service_type","Transport")):[],
@@ -134,6 +134,19 @@ export default async function Operations(){
      {!eligibleAdmissions.length&&<p className="text-[#475569]">No scheduled or active admissions currently awaiting a bed assignment.</p>}
      {eligibleAdmissions.map(e=>
        <details key={e.case_id} className="border-t pt-3"><summary className="cursor-pointer font-medium">{e.cases?.case_number||e.case_id} · {e.kind}</summary><Form kind="bed" source={e.case_id}/></details>)}
+     {(()=>{
+       const scheduledEvents=events.filter(e=>e.occurs_at&&["scheduled","follow_up"].includes(e.kind)).sort((x,y)=>String(x.occurs_at).localeCompare(String(y.occurs_at))).slice(0,20);
+       return <div className="border-t pt-4 space-y-2">
+         <h3 className="text-base font-medium text-[#0B1F3A]">Upcoming hospital procedure &amp; follow-up calendar</h3>
+         {!scheduledEvents.length?<p className="text-xs text-[#475569]">No dated admission or follow-up events scheduled yet.</p>:
+         <ul className="divide-y divide-slate-100 text-xs">
+           {scheduledEvents.map(ev=><li key={ev.id||ev.case_id+ev.occurs_at} className="flex flex-wrap items-center justify-between gap-2 py-2">
+             <div><strong className="text-[#0B1F3A]">{ev.cases?.case_number||ev.case_id} · {ev.kind.replaceAll("_"," ")}</strong><p className="text-[#475569]">{ev.note}</p></div>
+             <span className="rounded-full border border-[#0B5C4C]/30 bg-[#eff7f3] px-2.5 py-0.5 text-[#0B5C4C]">{new Date(ev.occurs_at).toLocaleString("en-GB",{timeZone:"UTC"})} UTC</span>
+           </li>)}
+         </ul>}
+       </div>;
+     })()}
    </section>}
    {doctor&&<section className={box}>
     <h2 className="text-xl font-medium text-[#0B1F3A]">Clinical queue &amp; guides</h2>

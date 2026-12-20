@@ -4,6 +4,7 @@ import { supabaseAdmin as db } from "@/lib/supabase/admin";
 import { PortalShell } from "@/components/portal-shell";
 import { PartnerServicesDesk } from "@/components/partner-services-desk";
 import { PartnerExportButton } from "@/components/partner-export-button";
+import { PartnerCsvImport } from "@/components/partner-csv-import";
 import { computePartnerScorecard } from "@/lib/partner-scorecard";
 export default async function Page() {
   const actor = await getActor();
@@ -75,6 +76,13 @@ export default async function Page() {
               </div>
             ))}
           </div>
+          {business.data?.status === "approved" && (
+            <PartnerCsvImport
+              businessId={business.data.id}
+              category={business.data.service_type}
+              existingTitles={(listings.data || []).map((l) => String(l.title || ""))}
+            />
+          )}
         </section>
       )}
       <PartnerServicesDesk
