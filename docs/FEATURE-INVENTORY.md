@@ -1,5 +1,18 @@
 # MedBridge feature inventory
 
+## Changes after ccece1a
+
+| Screen | What to verify |
+|---|---|
+| Public conditions and treatments | Search and filter /conditions, open /conditions/[slug] and follow links to published providers. Coverage depends on curated mappings. |
+| Patient journey | /workspace/journey combines next steps, documents, upcoming visits, obligations and case communication. |
+| Care operations | /workspace/care-services shows role-specific ward census, procedure dates, rehabilitation templates, threshold alerts, score trends, transfers and pickup codes. |
+| Finance | /workspace/finance supports local scenarios, instalment estimates and refund modelling. Quote drafts require human verification. |
+| Partner | /partner/services shows inventory, scorecard and a CSV preview for up to 25 rows. Submitted listings require approval. |
+| Doctor | Consultation calendar and list support scheduling, evidence-based attendance entry and completion. Recorded fees are separate from payouts. |
+| Admin | Overview contains data and security checks. /admin/integrations reports configuration presence and links to existing workflows. A configured adapter still needs a provider test. |
+| Driver | /driver lists delegated open transfers and vehicle, code and trip actions. See [deployment](DRIVER-DEPLOYMENT.md). |
+
 Source-verified inventory against repository root (`main` after `ccece1a`). See [Implementation status](IMPLEMENTATION-STATUS.md) for verification tiers and [Role permissions](ROLE-PERMISSIONS.md) for access boundaries.
 
 ## Public website (`src/app/`)

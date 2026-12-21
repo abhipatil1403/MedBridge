@@ -55,6 +55,7 @@ try {
  sql("-c","alter table agent_ops_jobs add column id uuid;create table agent_ops_run_outputs(job_id uuid);");
  sql("-f","supabase/migrations/202612240002_inventory_reports.sql");
  sql("-f","supabase/migrations/202612250001_operations.sql");
+ sql("-f","supabase/migrations/202612260001_driver.sql");
  sql("-c",`do $$
  declare partner uuid:=gen_random_uuid(); patient uuid:=gen_random_uuid(); admin uuid:=gen_random_uuid();
  provider uuid:=gen_random_uuid(); h uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); w uuid:=gen_random_uuid();
@@ -128,6 +129,25 @@ try {
  item:=mb_work_write(partner,jsonb_build_object('kind','vehicle','label','TEST','note','Demo','due',current_date+30));
  perform mb_work_write(admin,jsonb_build_object('kind','approve','source',item));
  update logistics_tasks set status='en_route' where id=visit;
+ declare chauffeur uuid:=gen_random_uuid(); trip uuid:=gen_random_uuid();
+ begin
+ insert into user_profiles(id,role,email) values(chauffeur,'driver','driver@example.test');
+ insert into logistics_tasks values(trip,cid,partner,'assigned','airport_pickup');
+ perform mb_dispatch(partner,jsonb_build_object('action','assign','task',trip,'vehicle',item,'email','driver@example.test'));
+ if jsonb_array_length(mb_dispatch(chauffeur,'{"action":"list"}'))<>1 then raise exception 'missing trip';end if;
+ begin perform mb_dispatch(patient,jsonb_build_object('action','en_route','task',trip));raise exception 'patient bypass';
+ exception when others then if sqlerrm<>'Dispatch unavailable' then raise;end if;end;
+ perform mb_dispatch(partner,jsonb_build_object('action','release','task',trip));
+ begin perform mb_dispatch(chauffeur,jsonb_build_object('action','en_route','task',trip));raise exception 'revoked bypass';
+ exception when others then if sqlerrm<>'Dispatch unavailable' then raise;end if;end;
+ perform mb_dispatch(partner,jsonb_build_object('action','assign','task',trip,'vehicle',item,'email','driver@example.test'));
+ perform mb_dispatch(chauffeur,jsonb_build_object('action','en_route','task',trip));
+ perform mb_dispatch(chauffeur,jsonb_build_object('action','pickup','task',trip,'code','112233'));
+ if mb_dispatch(chauffeur,jsonb_build_object('action','verify','task',trip,'code','000000'))<>'false'::jsonb then raise exception 'wrong code accepted';end if;
+ perform mb_dispatch(chauffeur,jsonb_build_object('action','verify','task',trip,'code','112233'));
+ perform mb_dispatch(chauffeur,jsonb_build_object('action','completed','task',trip));
+ if mb_dispatch(chauffeur,'{"action":"list"}')<>'[]'::jsonb then raise exception 'stale trip';end if;
+ end;
  perform mb_work_write(partner,jsonb_build_object('kind','pickup','source',visit,'vehicle',item,'code','123456'));
  if mb_work_write(partner,jsonb_build_object('kind','verify','source',visit,'code','000000')) is not null then raise exception 'wrong code';end if;
  begin update logistics_tasks set status='completed' where id=visit;raise exception 'bypass';exception when others then if sqlerrm<>'Verify the pickup first' then raise;end if;end;

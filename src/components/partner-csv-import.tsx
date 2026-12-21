@@ -60,6 +60,11 @@ export function PartnerCsvImport({
       return;
     }
     const start = /^title\s*,/i.test(lines[0]) ? 1 : 0;
+    if (lines.length - start > 25) {
+      setRows([]);
+      setStatus("Choose a file with at most 25 listings. No rows were submitted.");
+      return;
+    }
     const seen = new Set<string>();
     const parsed: ParsedListing[] = lines.slice(start, start + 25).map((line, i) => {
       const [title = "", description = "", city = "", country = "India", price = "", currency = "INR", price_unit = "per service"] = splitCsvLine(line);
@@ -85,7 +90,7 @@ export function PartnerCsvImport({
     if (!valid.length || busy) return;
     if (!window.confirm(`Submit ${valid.length} listing(s) for admin review?`)) return;
     setBusy(true);
-    let saved = 0;
+    const submitted = new Set<number>();
     const failed: string[] = [];
     for (const r of valid) {
       try {
@@ -107,22 +112,22 @@ export function PartnerCsvImport({
             }),
           }),
         );
-        saved++;
+        submitted.add(r.row);
       } catch (e) {
         failed.push(`Row ${r.row}: ${(e as Error).message}`);
       }
     }
     setBusy(false);
-    setStatus(`Submitted ${saved} listing(s) for review.${failed.length ? " Errors: " + failed.join(" · ") : ""}`);
-    if (saved > 0) {
-      setRows([]);
+    setStatus(`Submitted ${submitted.size} listing(s) for review.${failed.length ? " Errors: " + failed.join(" · ") : ""}`);
+    if (submitted.size) {
+      setRows(current => current.filter(row => !submitted.has(row.row)));
       router.refresh();
     }
   }
 
   const validCount = rows.filter((r) => !r.error).length;
   return (
-    <details className="rounded-xl border border-slate-200 bg-[#FAFAF9] p-4 text-xs space-y-3">
+    <details className="rounded-2xl border border-slate-200 bg-white p-5 text-sm space-y-3">
       <summary className="cursor-pointer font-medium text-[#0B5C4C]">Bulk import listings from CSV (preview &amp; validate)</summary>
       <p className="text-[#475569]">
         Columns: <code>title,description,city,country,price,currency,priceUnit</code> (up to 25 rows). Category is automatically set to <strong>{category}</strong>. Every imported listing awaits admin approval.
@@ -130,12 +135,12 @@ export function PartnerCsvImport({
       <textarea
         rows={4}
         placeholder="Airport Sedan Transfer,Private AC sedan pickup from airport to hospital or hotel,Pune,India,1800,INR,per trip"
-        className="editorial-field bg-white"
+        disabled={busy} className="editorial-field bg-white"
         onChange={(e) => parseInput(e.target.value)}
       />
       {!!rows.length && (
         <div className="overflow-x-auto">
-          <table className="w-full text-left">
+          <table className="w-full text-start">
             <thead>
               <tr className="border-b border-slate-200 text-[#475569]">
                 <th className="py-1 pr-2">#</th>
@@ -160,7 +165,7 @@ export function PartnerCsvImport({
         </div>
       )}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" disabled={busy || validCount === 0} onClick={() => void submitValid()} className="editorial-button-outline bg-white">
+        <button type="button" disabled={busy || validCount === 0} onClick={() => void submitValid()} className="editorial-button-outline">
           {busy ? "Submitting…" : `Submit ${validCount} valid listing(s) for review`}
         </button>
         {status && <p role="status" className="text-[#0B1F3A]">{status}</p>}

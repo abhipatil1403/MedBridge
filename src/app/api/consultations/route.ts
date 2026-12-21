@@ -37,6 +37,9 @@ export async function POST(req: NextRequest) {
     const a = await consultationActor(),
       b = await req.json();
     if (b.action === "attendance") {
+      if (!["attended","patient_no_show","provider_no_show"].includes(b.status) ||
+          typeof b.note !== "string" || b.note.trim().length < 5 || b.note.length > 1000)
+        return NextResponse.json({error:"Check attendance status and evidence."},{status:400});
       await readConsultation(a, b.id);
       const { db } = await import("@/lib/consultations");
       const r = await db.rpc("mb_attendance", {

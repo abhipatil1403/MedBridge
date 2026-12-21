@@ -50,6 +50,7 @@ export const getAiActor = cache(async () => {
       "Your account could not be loaded. Please try again.",
       503,
     );
+  if (data?.role === "driver") throw new AiError("Use your driver dashboard.", 403);
   if (!data?.is_active) throw new AiError("Your account is unavailable.", 401);
   const { data: claims } = await (await createClient()).auth.getClaims();
   const assurance = claims?.claims?.aal;

@@ -1,5 +1,9 @@
 # MedBridge AI capabilities
 
+## Driver boundary
+
+Driver accounts use /driver directly. The AI actor guard excludes this role. No assistant command may dispatch a driver or verify a pickup code.
+
 Source-verified summary of the role-aware conversational assistant (`src/lib/ai-engine.ts`, `src/lib/assistant-navigation.ts`, `src/app/api/ai/orchestrate/route.ts`, `src/components/ai-action-cards.tsx`). The seven background autonomous agents in `agent-ops/` are separate and documented in [VERIFY-SEVEN-AGENTS-LIVE.md](VERIFY-SEVEN-AGENTS-LIVE.md).
 
 ## Safety & authorisation model

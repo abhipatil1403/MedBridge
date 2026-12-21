@@ -6,6 +6,7 @@ export const ROLE_HOMES: Record<string, string> = {
   provider_owner: "/provider",
   doctor: "/provider",
   compliance_reviewer: "/compliance",
+  driver: "/driver",
   local_partner: "/partner",
   admin: "/admin",
 };
@@ -15,6 +16,7 @@ const WORKSPACE_ROLES: Record<string, string[]> = {
   ops: ["coordinator", "case_manager", "admin"],
   provider: ["provider_owner", "doctor", "admin"],
   compliance: ["compliance_reviewer", "admin"],
+  driver: ["driver"],
   partner: ["local_partner", "admin"],
   admin: ["admin"],
 };
@@ -24,6 +26,7 @@ export function canOpenWorkspace(role: string, href: string) {
   const segment = new URL(href, "https://medbridge.invalid").pathname.split(
     "/",
   )[1];
+  if (role === "driver") return segment === "driver";
   if (segment === "profile") return Object.hasOwn(ROLE_HOMES, role);
   const roles = WORKSPACE_ROLES[segment];
   return !Array.isArray(roles) || roles.includes(role);
@@ -31,6 +34,7 @@ export function canOpenWorkspace(role: string, href: string) {
 
 /** Only resume an application page that the database profile may open. */
 export function loginDestination(role: string, requested?: unknown) {
+  if (role === "driver") return "/driver";
   const home = ROLE_HOMES[role] || "/profile";
   if (
     typeof requested !== "string" ||

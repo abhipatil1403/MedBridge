@@ -17,7 +17,7 @@ test("cross-role destinations and stale cards are rejected",()=>{
     assert.equal(visibleCards(role,[{type:"navigation",href:"/admin"}]).length,0);
     assert.equal(navigationRequest(role,"Open admin dashboard")?.cards[0].href,ROLE_HOMES[role]);
   }
-  for(const [role,path] of [["doctor","/provider?tab=rfps"],["local_partner","/patient/cases"],["patient","/workspace/team"],["patient","/workspace/operations"],["provider_owner","/ops/cases"],["family_co_decider","/workspace/services"],["doctor","/workspace/journey"],["admin","//example.org"],["patient","/api/ai/sessions"],["unknown","/profile"]])
+  for(const [role,path] of [["driver","/partner"],["driver","/workspace/care-services"],["local_partner","/driver"],["patient","/driver"],["doctor","/provider?tab=rfps"],["local_partner","/patient/cases"],["patient","/workspace/team"],["patient","/workspace/operations"],["provider_owner","/ops/cases"],["family_co_decider","/workspace/services"],["doctor","/workspace/journey"],["admin","//example.org"],["patient","/api/ai/sessions"],["unknown","/profile"]])
     assert.equal(allowedDestination(role,path),false,path);
 });
 test("multiple destinations, contextual case tabs and personal lookups",()=>{

@@ -63,7 +63,7 @@ export default async function ConditionsPage({
         <nav className="flex flex-wrap gap-2" aria-label="Condition categories">
           <Link
             href={query ? `/conditions?q=${encodeURIComponent(query)}` : "/conditions"}
-            className={`rounded-full border px-4 py-1.5 text-sm ${!category ? "border-[#0B5C4C] bg-[#eff7f3] text-[#0B5C4C] font-medium" : "border-slate-200 bg-white text-[#475569]"}`}
+            className={`mb-filter rounded-full border px-4 py-1.5 text-sm ${!category ? "border-[#0B5C4C] bg-[#eff7f3] text-[#0B5C4C] font-medium" : "border-slate-200 bg-white text-[#475569]"}`}
           >
             All
           </Link>
@@ -71,7 +71,7 @@ export default async function ConditionsPage({
             <Link
               key={cat}
               href={`/conditions?category=${encodeURIComponent(cat)}${query ? `&q=${encodeURIComponent(query)}` : ""}`}
-              className={`rounded-full border px-4 py-1.5 text-sm ${category === cat ? "border-[#0B5C4C] bg-[#eff7f3] text-[#0B5C4C] font-medium" : "border-slate-200 bg-white text-[#475569]"}`}
+              className={`mb-filter rounded-full border px-4 py-1.5 text-sm ${category === cat ? "border-[#0B5C4C] bg-[#eff7f3] text-[#0B5C4C] font-medium" : "border-slate-200 bg-white text-[#475569]"}`}
             >
               {cat}
             </Link>

@@ -1,6 +1,13 @@
 # MedBridge implementation status
 
-Baseline commit: `ccece1a` (`main...origin/main`) plus uncommitted takeover hardening edits in the working tree.
+Baseline commit `0ac94c1` plus the local driver and interface changes described below.
+
+## Changes since ccece1a
+
+- Waves 2 and 3 added condition pathways, journey planning, provider data checks, ward occupancy, rehab tracking, partner performance, finance estimates and a security summary.
+- Waves 4 and 5 added calendar actions, recorded fees, quote draft copying, listing import and integration readiness. See [inventory](FEATURE-INVENTORY.md) for entry points.
+- Local follow-up adds restricted driver dispatch, evidence entry from the calendar and list, handling of out-of-hours visits and partial CSV failures, plus selected translated controls. Apply [driver deployment](DRIVER-DEPLOYMENT.md) before using dispatch.
+- Local checks cover synthetic PostgreSQL cases and browser fixtures. Production deployment, actual browser push, provider ingestion, agent health, authenticated multi-role sessions and translation review still need independent evidence.
 
 ## Deployed infrastructure confirmed by project owner
 

@@ -16,8 +16,7 @@ import {
 import { EditorialDialog } from "./editorial-dialog";
 import { formatZonedTime } from "@/lib/geography";
 
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const HOURS = Array.from({ length: 15 }, (_, i) => i + 7); // 07:00 – 21:00
+import { useLanguage } from "@/context/language-context";
 
 function statusClasses(state: string) {
   if (["scheduled", "confirmed"].includes(state))
@@ -49,6 +48,7 @@ export function ConsultationCalendar({
   viewerZone,
   canManage,
   canComplete,
+  onAttendance,
   onSchedule,
   onComplete,
   onCancel,
@@ -57,6 +57,7 @@ export function ConsultationCalendar({
   viewerZone: string;
   canManage: (c: CalendarAppointment) => boolean;
   canComplete: (c: CalendarAppointment) => boolean;
+  onAttendance?: (c: CalendarAppointment) => void;
   onSchedule: (c: CalendarAppointment) => void;
   onComplete: (c: CalendarAppointment) => void;
   onCancel: (c: CalendarAppointment) => void;
@@ -73,19 +74,27 @@ export function ConsultationCalendar({
   const weekDays = useMemo(() => weekDaysFromKey(anchorKey), [anchorKey]);
   const monthCells = useMemo(() => monthGridFromKey(anchorKey), [anchorKey]);
 
+  const { language, t } = useLanguage();
+  const weekday = new Intl.DateTimeFormat(language, { weekday: "short", timeZone: "UTC" });
+  const WEEKDAYS = weekDays.map(key => weekday.format(parseDateKey(key)));
+  const slots = weekDays.flatMap(key => (byDay[key] || []).map(appt =>
+    Math.floor(timeMinutesInZone(appt.starts_at || appt.confirmed_slot || "", viewerZone) / 60)
+  )).filter(Number.isFinite);
+  const firstHour = Math.min(7, ...slots);
+  const HOURS = Array.from({ length: Math.max(21, ...slots) - firstHour + 1 }, (_, i) => firstHour + i);
   const heading = useMemo(() => {
     const dt = parseDateKey(anchorKey);
     if (view === "month") {
-      return new Intl.DateTimeFormat("en", { month: "long", year: "numeric", timeZone: "UTC" }).format(dt);
+      return new Intl.DateTimeFormat(language, { month: "long", year: "numeric", timeZone: "UTC" }).format(dt);
     }
     if (view === "day") {
-      return new Intl.DateTimeFormat("en", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(dt);
+      return new Intl.DateTimeFormat(language, { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(dt);
     }
     const first = parseDateKey(weekDays[0]);
     const last = parseDateKey(weekDays[6]);
-    const fmt = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
+    const fmt = new Intl.DateTimeFormat(language, { month: "short", day: "numeric", timeZone: "UTC" });
     return `${fmt.format(first)} – ${fmt.format(last)}, ${last.getUTCFullYear()}`;
-  }, [anchorKey, view, weekDays]);
+  }, [anchorKey, view, weekDays, language]);
 
   function step(dir: -1 | 1) {
     if (view === "day") setAnchorKey((k) => addDaysKey(k, dir));
@@ -105,51 +114,51 @@ export function ConsultationCalendar({
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
         <section className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
           <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 bg-[#FAFAF9]">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-[#0B1F3A] hover:border-[#0B5C4C]"
+                className="mb-filter rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-[#0B1F3A] hover:border-[#0B5C4C]"
                 onClick={() => setAnchorKey(todayKey)}
               >
-                Today
+                {t("Today")}
               </button>
               <button
                 type="button"
                 aria-label="Previous"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-[#0B1F3A] hover:border-[#0B5C4C]"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#0B1F3A] hover:border-[#0B5C4C]"
                 onClick={() => step(-1)}
               >
-                <ChevronLeft size={16} />
+                <ChevronLeft size={16} className="rtl:rotate-180" />
               </button>
               <button
                 type="button"
                 aria-label="Next"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-[#0B1F3A] hover:border-[#0B5C4C]"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#0B1F3A] hover:border-[#0B5C4C]"
                 onClick={() => step(1)}
               >
-                <ChevronRight size={16} />
+                <ChevronRight size={16} className="rtl:rotate-180" />
               </button>
-              <h2 className="ml-1 text-base font-medium text-[#0B1F3A]">{heading}</h2>
+              <h2 className="ms-1 text-base font-medium text-[#0B1F3A]">{heading}</h2>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs text-[#475569] hidden sm:inline">{viewerZone}</span>
               <div className="inline-flex rounded-full border border-slate-200 bg-white p-0.5 text-xs">
                 {(["day", "week", "month"] as const).map((mode) => (
                   <button
-                    key={mode}
+                    key={mode} aria-pressed={view === mode}
                     type="button"
                     onClick={() => setView(mode)}
-                    className={`rounded-full px-3 py-1 capitalize transition ${
+                    className={`mb-filter rounded-full px-3 py-1 capitalize transition ${
                       view === mode
                         ? "bg-[#0B5C4C] text-white font-medium"
                         : "text-[#475569] hover:text-[#0B1F3A]"
                     }`}
                   >
-                    {mode}
+                    {t(mode === "month" ? "Month" : mode === "week" ? "Week" : "Day")}
                   </button>
                 ))}
               </div>
@@ -171,7 +180,7 @@ export function ConsultationCalendar({
                     return (
                       <div
                         key={cell.key}
-                        className={`min-h-[96px] border-b border-r border-slate-100 p-1.5 ${
+                        className={`min-h-[96px] border-b border-e border-slate-100 p-1.5 ${
                           cell.inMonth ? "bg-white" : "bg-[#FAFAF9] text-slate-400"
                         }`}
                       >
@@ -200,7 +209,7 @@ export function ConsultationCalendar({
                                 key={appt.id}
                                 type="button"
                                 onClick={() => setSelected(appt)}
-                                className={`block w-full truncate rounded-md border px-1.5 py-0.5 text-left text-[11px] font-medium hover:opacity-90 ${statusClasses(state)}`}
+                                className={`block w-full truncate rounded-md border px-1.5 py-0.5 text-start text-[11px] font-medium hover:opacity-90 ${statusClasses(state)}`}
                               >
                                 {formatTimeInZone(startIso, viewerZone)}{" "}
                                 {appt.patient?.full_name || "Consultation"}
@@ -232,7 +241,7 @@ export function ConsultationCalendar({
             <div className="overflow-x-auto">
               <div className="min-w-[700px]">
                 <div className="grid grid-cols-[56px_repeat(7,1fr)] border-b border-slate-200 bg-white">
-                  <div className="border-r border-slate-100" />
+                  <div className="border-e border-slate-100" />
                   {weekDays.map((key, idx) => {
                     const isToday = key === todayKey;
                     const dayNum = parseDateKey(key).getUTCDate();
@@ -244,7 +253,7 @@ export function ConsultationCalendar({
                           setAnchorKey(key);
                           setView("day");
                         }}
-                        className="flex flex-col items-center border-r border-slate-100 py-2 text-xs hover:bg-[#FAFAF9]"
+                        className="flex flex-col items-center border-e border-slate-100 py-2 text-xs hover:bg-[#FAFAF9]"
                       >
                         <span className="text-[#475569]">{WEEKDAYS[idx]}</span>
                         <span
@@ -259,9 +268,9 @@ export function ConsultationCalendar({
                   })}
                 </div>
                 <div className="grid grid-cols-[56px_repeat(7,1fr)]">
-                  <div className="border-r border-slate-100 bg-[#FAFAF9]">
+                  <div className="border-e border-slate-100 bg-[#FAFAF9]">
                     {HOURS.map((h) => (
-                      <div key={h} className="h-14 border-b border-slate-100 pr-1.5 pt-1 text-right text-[10px] text-[#475569]">
+                      <div key={h} className="h-14 border-b border-slate-100 pe-1.5 pt-1 text-end text-[10px] text-[#475569]">
                         {`${String(h).padStart(2, "0")}:00`}
                       </div>
                     ))}
@@ -269,14 +278,14 @@ export function ConsultationCalendar({
                   {weekDays.map((key) => {
                     const dayItems = byDay[key] || [];
                     return (
-                      <div key={key} className="relative border-r border-slate-100">
+                      <div key={key} className="relative border-e border-slate-100">
                         {HOURS.map((h) => (
                           <div key={h} className="h-14 border-b border-slate-100" />
                         ))}
                         {dayItems.map((appt) => {
                           const startIso = appt.starts_at || appt.confirmed_slot || "";
                           const mins = timeMinutesInZone(startIso, viewerZone);
-                          const topPx = Math.max(0, ((mins - 7 * 60) / 60) * 56);
+                          const topPx = Math.max(0, ((mins - firstHour * 60) / 60) * 56);
                           const heightPx = Math.max(28, ((appt.duration_minutes || 30) / 60) * 56);
                           const state = appt.workflow_state || appt.status;
                           if (topPx > HOURS.length * 56) return null;
@@ -286,7 +295,7 @@ export function ConsultationCalendar({
                               type="button"
                               onClick={() => setSelected(appt)}
                               style={{ top: `${topPx}px`, height: `${heightPx}px` }}
-                              className={`absolute inset-x-0.5 z-10 overflow-hidden rounded-lg border px-1.5 py-1 text-left text-[11px] leading-tight shadow-sm hover:z-20 ${statusClasses(state)}`}
+                              className={`absolute inset-x-0.5 z-10 overflow-hidden rounded-lg border px-1.5 py-1 text-start text-[11px] leading-tight shadow-sm hover:z-20 ${statusClasses(state)}`}
                             >
                               <div className="font-medium truncate">
                                 {formatTimeInZone(startIso, viewerZone)}
@@ -335,16 +344,16 @@ export function ConsultationCalendar({
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {appt.status === "confirmed" && appt.payment_status === "paid" && appt.consult_type === "video_consult" && (
-                          <Link href={`/consultations/${appt.id}/room`} className="editorial-button py-1.5 text-xs">
+                          <Link href={`/consultations/${appt.id}/room`} className="editorial-button">
                             <Video size={14} /> Join room
                           </Link>
                         )}
                         {eligibleToComplete(appt) && (
-                          <button type="button" onClick={() => onComplete(appt)} className="editorial-button py-1.5 text-xs">
+                          <button type="button" onClick={() => onComplete(appt)} className="editorial-button">
                             Mark as completed
                           </button>
                         )}
-                        <button type="button" onClick={() => setSelected(appt)} className="editorial-button-outline py-1.5 text-xs bg-white">
+                        <button type="button" onClick={() => setSelected(appt)} className="editorial-button-outline">
                           Details
                         </button>
                       </div>
@@ -386,7 +395,7 @@ export function ConsultationCalendar({
                         <button
                           type="button"
                           onClick={() => onSchedule(appt)}
-                          className="rounded-full bg-[#0B5C4C] px-2.5 py-1 text-[11px] font-medium text-white"
+                          className="editorial-button"
                         >
                           Schedule
                         </button>
@@ -395,7 +404,7 @@ export function ConsultationCalendar({
                         <button
                           type="button"
                           onClick={() => onComplete(appt)}
-                          className="rounded-full bg-[#0B1F3A] px-2.5 py-1 text-[11px] font-medium text-white"
+                          className="editorial-button"
                         >
                           Mark done
                         </button>
@@ -403,7 +412,7 @@ export function ConsultationCalendar({
                       <button
                         type="button"
                         onClick={() => setSelected(appt)}
-                        className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] text-[#0B1F3A]"
+                        className="editorial-button-outline"
                       >
                         Open
                       </button>
@@ -456,6 +465,12 @@ export function ConsultationCalendar({
                   <Link href={`/consultations/${selected.id}/room`} className="editorial-button">
                     <Video size={16} /> Open video room
                   </Link>
+                  {onAttendance && canComplete(selected) && (
+                    <button type="button" className="editorial-button-outline" onClick={() => {
+                      setSelected(null);
+                      onAttendance(selected);
+                    }}>{t("Attendance")}</button>
+                  )}
                   <a href={`/api/consultations/calendar?id=${selected.id}`} className="editorial-button-outline">
                     Download .ics
                   </a>

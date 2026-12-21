@@ -3,17 +3,18 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ROLE_HOMES } from "@/lib/auth-navigation";
 const ROLE_PERMISSIONS: Record<string, string[]> = {
-  "/agent-context": Object.keys(ROLE_HOMES),
-  "/consultations": Object.keys(ROLE_HOMES),
-  "/ai": Object.keys(ROLE_HOMES),
+  "/agent-context": Object.keys(ROLE_HOMES).filter(role => role !== "driver"),
+  "/consultations": Object.keys(ROLE_HOMES).filter(role => role !== "driver"),
+  "/ai": Object.keys(ROLE_HOMES).filter(role => role !== "driver"),
   "/patient": ["patient", "family_co_decider", "admin"],
   "/ops": ["coordinator", "case_manager", "admin"],
   "/provider": ["provider_owner", "doctor", "admin"],
   "/compliance": ["compliance_reviewer", "admin"],
+  "/driver": ["driver"],
   "/partner": ["local_partner", "admin"],
   "/admin": ["admin"],
-  "/profile": Object.keys(ROLE_HOMES),
-  "/workspace": Object.keys(ROLE_HOMES),
+  "/profile": Object.keys(ROLE_HOMES).filter(role => role !== "driver"),
+  "/workspace": Object.keys(ROLE_HOMES).filter(role => role !== "driver"),
 };
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -111,6 +112,7 @@ export const config = {
     "/ops/:path*",
     "/compliance/:path*",
     "/provider/:path*",
+    "/driver/:path*",
     "/partner/:path*",
     "/admin/:path*",
     "/profile/:path*",

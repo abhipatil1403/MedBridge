@@ -1,5 +1,9 @@
 # MedBridge deployment guide
 
+## Driver rollout after 202612250001
+
+Follow [the driver migration, smoke tests and recovery guide](DRIVER-DEPLOYMENT.md). Run node scripts/check-dispatch-browser.mjs for local Arabic and English layout checks.
+
 Target environment: Windows PowerShell 5.1, Node.js 22, Vercel (portal + separate `agent-ops` project), Supabase PostgreSQL/Auth/Storage/Realtime.
 
 ## 1. Local verification commands

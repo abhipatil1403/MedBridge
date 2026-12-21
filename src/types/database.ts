@@ -13,6 +13,7 @@ export type UserRole =
   | "compliance_reviewer"
   | "doctor"
   | "provider_owner"
+  | "driver"
   | "local_partner"
   | "admin";
 

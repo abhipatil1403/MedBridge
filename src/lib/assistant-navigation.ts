@@ -21,6 +21,7 @@ const normalize = (s:string) => s.toLowerCase().replace(/&/g," and ")
 
 export function rolePages(role:string) {
   if (!Object.hasOwn(ROLE_HOMES, role)) return [];
+  if (role === "driver") return [{label:"Dashboard",href:"/driver"}];
   const key = (role === "case_manager" ? "coordinator" :
     role === "family_co_decider" ? "patient" : role) as PortalRole;
   const home = ROLE_HOMES[role];

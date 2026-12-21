@@ -1,5 +1,9 @@
 # MedBridge role permissions
 
+## Driver
+
+An administrator provisions a dedicated active driver profile. A transport owner assigns an existing transfer and approved vehicle by driver email in Care operations. Drivers have /driver only among protected pages. They cannot access the partner dashboard, AI workspace, patient records or unrelated transfers through dispatch. The driver RPC rechecks the current owner, business, vehicle, assignment and active roles. The existing owner remains responsible for the logistics task. See [driver setup](DRIVER-DEPLOYMENT.md).
+
 Authoritative reference derived from `src/lib/auth-navigation.ts`, `src/lib/portal-destinations.ts`, `src/lib/assistant-navigation.ts`, `src/lib/workflow.ts`, and PostgreSQL RPCs through `202612250001_operations.sql`.
 
 ## Roles

@@ -1,3 +1,4 @@
+import {DispatchControls,type Transfer} from "@/components/dispatch-controls";
 import {TranslatedText} from "@/components/translated-text";
 import {getActor} from "@/lib/workflow";
 import {redirect} from "next/navigation";
@@ -45,6 +46,7 @@ export default async function Operations(){
  const active=items.filter(i=>i.state==="active"&&i.kind==="bed");
  const releasedBeds=items.filter(i=>i.state==="released"&&i.kind==="bed");
  const eligibleAdmissions=events.filter((e,i)=>events.findIndex(v=>v.case_id===e.case_id)===i&&["scheduled","admitted","treatment"].includes(e.kind)&&!active.some(w=>w.source===e.case_id));
+ const dispatch=partner?await db.rpc("mb_dispatch",{actor:a.id,p:{action:"list"}}):null;
  const approved=items.filter(i=>i.kind==="vehicle"&&i.state==="approved"&&i.due>=today);
  const expiringVehicles=approved.filter(v=>vehicleExpiryStatus(v.due,today).status==="expiring_soon");
  const pendingReviews=items.filter(i=>i.kind==="guide"&&i.state==="pending"&&i.author!==a.id);
@@ -100,9 +102,12 @@ export default async function Operations(){
      {!trips.length&&<p className="text-[#475569]">No open transfers assigned to your account.</p>}
      {trips.map(v=>{
        const check=codes.find(c=>c.task===v.id);
+       const assignment=(dispatch?.data as Transfer[]|null)?.find(trip=>trip.id===v.id);
        return <article key={v.id} className="border-t pt-4">
          <strong>{v.city} · {v.task_type} · {v.scheduled_at} · {v.status}</strong>
-         {v.status!=="en_route"?<Form kind="en_route" source={v.id}/>:<>
+         {dispatch?.error?<p role="alert">Driver assignment unavailable. Check the dispatch migration.</p>:
+           (assignment||(!check&&approved.length>0))&&<DispatchControls task={v.id} trip={assignment} vehicles={approved}/>}
+         {assignment?null:v.status!=="en_route"?<Form kind="en_route" source={v.id}/>:<>
            {check?.verified_at||(!check&&!approved.length)?<Form kind="completed" source={v.id}/>:check&&Date.parse(check.expires)>Date.now()?
             <Form kind="verify" source={v.id}/>:<Form kind="pickup" source={v.id} vehicles={approved}/>}
            <Form kind="delayed" source={v.id}/>

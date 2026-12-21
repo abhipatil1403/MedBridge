@@ -1,5 +1,9 @@
 # MedBridge architecture
 
+## Transfer delegation
+
+The partner page and /driver read the service-only mb_dispatch list. DispatchControls submits same-origin commands to /api/driver. The server derives identity from the session and generates pickup codes. PostgreSQL serializes writes on logistics_tasks, validates delegation and reuses mb_work_write for pickup and verification. mb_driver_events stores actor, task, action and time. No GPS or medical notes are collected by this flow.
+
 [Handover](../AGENTS.md) · [Status](IMPLEMENTATION-STATUS.md) · [Role matrix](ROLE-PERMISSIONS.md)
 
 ## Runtime map

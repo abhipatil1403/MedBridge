@@ -1,5 +1,10 @@
 # MedBridge changelog
 
+## Local follow-up to 0ac94c1
+
+- Added dedicated driver assignments with revocation, pickup verification and a restricted dashboard. Database deployment required.
+- Updated filters, calendar navigation, attendance evidence, partner import recovery and integration details. Added selected translated labels and a local browser regression check.
+
 ## Unreleased (wave 5: admin external integrations & paid/regulatory readiness hub)
 
 ### Added

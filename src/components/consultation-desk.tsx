@@ -148,6 +148,12 @@ export function ConsultationDesk({
       void refresh().catch(() => {});
     },
   );
+  const [attendance, setAttendance] = useState<{id:string; starts_at?:string|null}|null>(null);
+  function openAttendance(visit: {id:string; starts_at?:string|null}) {
+    setAttendanceNotice("");
+    setError("");
+    setAttendance(visit);
+  }
   async function action(action: string, c: any, extra: any = {}) {
     setBusy(c.id);
     setError("");
@@ -361,8 +367,8 @@ export function ConsultationDesk({
               {items.length} {t("appointments")}
             </p>
             <div className="inline-flex rounded-full border border-slate-200 bg-white p-0.5 text-xs" role="tablist" aria-label="Appointment view">
-              <button type="button" role="tab" aria-selected={viewMode === "calendar"} onClick={() => setViewMode("calendar")} className={`rounded-full px-3 py-1 transition ${viewMode === "calendar" ? "bg-[#0B5C4C] text-white font-medium" : "text-[#475569]"}`}>Calendar</button>
-              <button type="button" role="tab" aria-selected={viewMode === "list"} onClick={() => setViewMode("list")} className={`rounded-full px-3 py-1 transition ${viewMode === "list" ? "bg-[#0B5C4C] text-white font-medium" : "text-[#475569]"}`}>List</button>
+              <button type="button" role="tab" aria-selected={viewMode === "calendar"} onClick={() => setViewMode("calendar")} className={`mb-filter rounded-full px-3 py-1 transition ${viewMode === "calendar" ? "bg-[#0B5C4C] text-white font-medium" : "text-[#475569]"}`}>{t("Calendar")}</button>
+              <button type="button" role="tab" aria-selected={viewMode === "list"} onClick={() => setViewMode("list")} className={`mb-filter rounded-full px-3 py-1 transition ${viewMode === "list" ? "bg-[#0B5C4C] text-white font-medium" : "text-[#475569]"}`}>{t("List")}</button>
             </div>
           </div>
           {actor.role === "patient" && (
@@ -420,6 +426,7 @@ export function ConsultationDesk({
       {!detail && viewMode === "calendar" ? (
         <ConsultationCalendar
           appointments={filtered}
+          onAttendance={openAttendance}
           viewerZone={viewerZone}
           canManage={(c) => mayManageConsultation(actor, c)}
           canComplete={(c) => mayCompleteConsultation(actor, c)}
@@ -729,32 +736,9 @@ export function ConsultationDesk({
                     c.consult_type === "video_consult" &&
                     c.status === "confirmed" &&
                     c.payment_status === "paid" && (
-                      <>
-                        <button
-                          type="button"
-                          className="editorial-button-outline"
-                          disabled={!!busy}
-                          onClick={async () => {
-                            setAttendanceNotice("");
-                            const ok = await action("attendance", c, { status: "attended", note: "Attended recorded from consultation desk" });
-                            if (ok) setAttendanceNotice("Attendance recorded as attended.");
-                          }}
-                        >
-                          Mark attended
-                        </button>
-                        <button
-                          type="button"
-                          className="editorial-button-outline"
-                          disabled={!!busy}
-                          onClick={async () => {
-                            setAttendanceNotice("");
-                            const ok = await action("attendance", c, { status: "patient_no_show", note: "Patient did not attend scheduled slot" });
-                            if (ok) setAttendanceNotice("Recorded as patient no-show.");
-                          }}
-                        >
-                          No-show
-                        </button>
-                      </>
+                      <button type="button" disabled={!!busy} className="editorial-button-outline" onClick={() => openAttendance(c)}>
+                        {t("Attendance")}
+                      </button>
                     )}
                   {mayCompleteConsultation(actor, c) &&
                     c.consult_type === "video_consult" &&
@@ -913,6 +897,33 @@ export function ConsultationDesk({
         >
           {t(busy ? "Cancelling…" : "Confirm cancellation")}
         </button>
+      </EditorialDialog>
+      <EditorialDialog open={!!attendance} title={t("Attendance")} busy={!!busy} onClose={() => !busy && setAttendance(null)}>
+        {attendance && <form className="space-y-4" onSubmit={async e => {
+          e.preventDefault();
+          const status = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement)?.value;
+          if (!status || busy) return;
+          if (!attendance.starts_at || !(Date.now() >= Date.parse(attendance.starts_at) + 900000)) {
+            setError(t("Record attendance 15 minutes after the start time."));
+            return;
+          }
+          const note = String(new FormData(e.currentTarget).get("note") || "").trim();
+          if (note.length < 5) return setError(t("Enter 5 to 1000 characters."));
+          if (await action("attendance", attendance, {status, note})) {
+            setAttendance(null);
+            setAttendanceNotice(t("Attendance recorded"));
+          }
+        }}>
+          <label className="block text-sm text-[#475569]">
+            {t("Add attendance evidence without clinical details.")}
+            <textarea className="editorial-field mt-2" required minLength={5} maxLength={1000} rows={3} name="note"/>
+          </label>
+          {error && <p role="alert" className="ai-inline-error">{error}</p>}
+          <div className="flex flex-wrap gap-2">
+            <button value="attended" disabled={!!busy} className="editorial-button">{t("Mark attended")}</button>
+            <button value="patient_no_show" disabled={!!busy} className="editorial-button-outline">{t("No-show")}</button>
+          </div>
+        </form>}
       </EditorialDialog>
       <EditorialDialog
         open={!!completing}

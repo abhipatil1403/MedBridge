@@ -1,3 +1,4 @@
+import {TranslatedText} from "./translated-text";
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
 import { requireRole } from "@/lib/workflow";
 
@@ -31,8 +32,8 @@ export async function SecurityAuditPanel() {
   const removedClosures = privacyRows.filter((r) => r.state === "removed").length;
 
   return (
-    <details className="rounded-xl border border-slate-200 bg-white p-4 space-y-4">
-      <summary className="cursor-pointer font-medium text-[#0B1F3A]">Security, privacy &amp; retention summary</summary>
+    <details className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+      <summary className="cursor-pointer font-medium text-[#0B1F3A]"><TranslatedText text="Security and privacy"/></summary>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
         {[
           ["Active user profiles", activeCount],
@@ -51,7 +52,7 @@ export async function SecurityAuditPanel() {
         ))}
       </div>
       <div className="overflow-x-auto text-xs">
-        <table className="w-full text-left">
+        <table className="w-full text-start">
           <thead>
             <tr className="border-b border-slate-200 text-[#475569]">
               <th className="py-1.5 pr-3">Data class</th>

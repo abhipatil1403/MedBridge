@@ -43,7 +43,7 @@ export function QuoteReader(){
   ["Excluded",fields.excludes],
   ["Validity",fields.validity],
  ];
- return <details className="rounded-2xl border p-5 space-y-3 print:hidden">
+ return <details className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3 print:hidden">
   <summary className="cursor-pointer font-medium"><TranslatedText text="Read a hospital quotation"/></summary>
   <p>Runs on this device. Check extracted English text against the original. No upload or change to verified prices.</p>
   <input type="file" aria-label="Quotation" accept="application/pdf,image/png,image/jpeg,image/webp" disabled={busy} onChange={async e=>{

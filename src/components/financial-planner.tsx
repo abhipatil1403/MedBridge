@@ -1,4 +1,5 @@
 "use client";
+import {useLanguage} from "@/context/language-context";
 import { useState } from "react";
 import {
   DEFAULT_BUDGET_CATEGORIES,
@@ -12,6 +13,7 @@ import { csvCell } from "@/lib/journey-planning";
 const currencies = ["USD", "INR", "EUR", "GBP", "AED", "SAR", "KES", "NGN"];
 
 export function FinancialPlanner() {
+  const { t } = useLanguage();
   const [currency, setCurrency] = useState("USD");
   const [items, setItems] = useState<BudgetCategoryItem[]>(DEFAULT_BUDGET_CATEGORIES);
   const [contingencyPct, setContingencyPct] = useState(15);
@@ -54,23 +56,23 @@ export function FinancialPlanner() {
   }
 
   return (
-    <section className="mt-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 text-sm">
+    <section className="mt-6 min-w-0 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-medium text-[#0B1F3A]">Scenario budget &amp; instalment planner</h2>
+          <h2 className="text-xl font-medium text-[#0B1F3A]">{t("Budget planner")}</h2>
           <p className="text-xs text-[#475569]">Local planning calculator only — does not collect payments, reserve funds, or issue tax invoices.</p>
         </div>
-        <div className="flex items-center gap-2 print:hidden">
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
           <select aria-label="Currency" className="editorial-field w-28" value={currency} onChange={(e) => setCurrency(e.target.value)}>
             {currencies.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
-          <button type="button" onClick={exportCsv} className="editorial-button-outline">Export CSV</button>
-          <button type="button" onClick={() => window.print()} className="editorial-button-outline">Print</button>
+          <button type="button" onClick={exportCsv} className="editorial-button-outline">{t("Export CSV")}</button>
+          <button type="button" onClick={() => window.print()} className="editorial-button-outline">{t("Print")}</button>
         </div>
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs">
+        <table className="w-full text-start text-xs">
           <thead>
             <tr className="border-b border-slate-200 text-[#475569]">
               <th className="py-2 pr-3">Category</th>

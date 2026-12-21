@@ -1,3 +1,4 @@
+import {TranslatedText} from "@/components/translated-text";
 import Link from "@/components/workspace-link";
 import { redirect } from "next/navigation";
 import { getActor } from "@/lib/workflow";
@@ -65,14 +66,7 @@ export default async function IntegrationsPage({
   return (
     <PortalShell role="admin" title="External integrations & readiness">
       <div className="space-y-5 text-sm">
-        <section className="rounded-2xl border border-slate-200 bg-[#eff7f3] p-5 space-y-2">
-          <h2 className="text-lg font-medium text-[#0B1F3A]">
-            Honest third-party boundary &amp; adapter readiness
-          </h2>
-          <p className="text-[#475569]">
-            MedBridge never simulates successful airline tickets, bank payouts, insurer approvals, government visas, or signed prescriptions. Every row below checks safe server-side environment presence (no secret values are exposed), links the live free workflow currently operating in MedBridge, and documents the exact commercial or institutional requirement needed to activate the third-party integration.
-          </p>
-        </section>
+        <p className="text-[#475569]">Configuration checks show which settings are present. Confirm connectivity with each provider before use.</p>
 
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
@@ -93,16 +87,17 @@ export default async function IntegrationsPage({
             <Link
               key={key}
               href={key === "all" ? "/admin/integrations" : `/admin/integrations?filter=${key}`}
-              className={`rounded-full border px-4 py-1.5 text-xs ${
+              aria-current={filter === key ? "page" : undefined}
+              className={`mb-filter rounded-full border px-4 py-1.5 text-sm ${
                 filter === key
                   ? "border-[#0B5C4C] bg-[#0B5C4C] text-white font-medium"
                   : "border-slate-200 bg-white text-[#475569] hover:border-[#0B5C4C]"
               }`}
             >
-              {label}
+              <TranslatedText text={label.split(" (")[0]}/> {label.slice(label.indexOf("("))}
             </Link>
           ))}
-          <div className="ml-auto">
+          <div className="ms-auto">
             <PrintReport />
           </div>
         </nav>
@@ -111,22 +106,17 @@ export default async function IntegrationsPage({
           {visible.map((item) => {
             const meta = statusMeta[item.status];
             return (
-              <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+              <article key={item.id} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 flex flex-col gap-4 [overflow-wrap:anywhere]">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <h3 className="font-medium text-[#0B1F3A]">{item.name}</h3>
                   <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${meta.tone}`}>
-                    {meta.label}
+                    <TranslatedText text={meta.label}/>
                   </span>
                 </div>
 
-                <div className="space-y-1.5 text-xs text-[#475569]">
-                  <p>
-                    <strong className="text-[#0B1F3A]">Live free fallback:</strong>{" "}
-                    {item.freeFallback} —{" "}
-                    <Link href={item.freeFallbackHref} className="partner-text-link">
-                      Open
-                    </Link>
-                  </p>
+                <p className="leading-relaxed text-[#475569]">{item.freeFallback}</p>
+                <details className="space-y-3 text-sm text-[#475569] print:contents">
+                  <summary className="cursor-pointer font-medium text-[#0B5C4C]"><TranslatedText text="Setup details"/></summary>
                   <p>
                     <strong className="text-[#0B1F3A]">Requirement to activate:</strong>{" "}
                     {item.commercialRequirement}
@@ -149,7 +139,7 @@ export default async function IntegrationsPage({
                         return (
                           <code
                             key={v}
-                            className={`mr-1.5 inline-block rounded px-1.5 py-0.5 text-[10px] ${
+                            className={`me-1.5 max-w-full inline-block rounded px-1.5 py-0.5 text-xs ${
                               missing ? "bg-amber-50 text-amber-900 border border-amber-200" : "bg-[#eff7f3] text-[#0B5C4C] border border-[#0B5C4C]/20"
                             }`}
                           >
@@ -159,7 +149,10 @@ export default async function IntegrationsPage({
                       })}
                     </p>
                   )}
-                </div>
+                </details>
+                <Link href={item.freeFallbackHref} className="editorial-button-outline mt-auto self-start print:hidden">
+                  <TranslatedText text="Open workflow"/>
+                </Link>
               </article>
             );
           })}
