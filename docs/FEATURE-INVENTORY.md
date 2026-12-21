@@ -57,3 +57,7 @@ Seven agents: `research`, `content`, `outreach`, `finance`, `care_enquiries`, `p
 ## Preserved research assets
 
 Review-renewal and residual-planning research scripts, baselines, and benchmark results live in `agent-ops/research/`, `agent-ops/src/residual-*.mjs`, `agent-ops/src/review-renewal.mjs`, and `.github/workflows/residual-research.yml`. Keep these intact.
+
+## Capacity and calendar update
+
+Hospitals directory switches between cards, compact list and filtered city counts. Ctrl+K or the search icon opens translated workspace destinations. Care services shows hospital capacity, transfer and recovery schedules where applicable. Journey shows dated arrangements, procedure times and spending by currency. Driver ledger shows shifts. Calendar dates use India time.

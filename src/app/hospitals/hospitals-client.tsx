@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { TranslatedText, LocalizedInput } from "@/components/translated-text";
 import { useMemo, useState } from "react";
 import { HospitalCard, ListedHospital } from "@/components/public-cards";
@@ -17,6 +18,7 @@ export function HospitalsDirectoryClient({
   const [city, setCity] = useState(initialCity);
   const [accreditation, setAccreditation] = useState("");
   const [specialty, setSpecialty] = useState("");
+  const [view,setView]=useState("Hospitals");
   const [budget, setBudget] = useState("");
   useRealtimeSync(["hospitals", "doctors", "cost_estimates"]);
   const cities = [...new Set(initialHospitals.map((h) => h.city))]
@@ -154,11 +156,22 @@ export function HospitalsDirectoryClient({
         <p className="mb-5 text-sm text-slate-500" aria-live="polite">
           {filtered.length} <TranslatedText text={"hospitals"} />
         </p>
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="mb-5 flex flex-wrap gap-2">
+          {["Hospitals","List","City"].map(label=><button type="button" key={label} aria-pressed={view===label} onClick={()=>setView(label)} className="mb-filter rounded-full aria-pressed:bg-[#0B5C4C] aria-pressed:text-white"><TranslatedText text={label}/></button>)}
+        </div>
+        {view==="City"?<div className="grid gap-3 sm:grid-cols-2">
+          {cities.map(name=>({name,count:filtered.filter(h=>h.city===name).length})).filter(x=>x.count).sort((a,b)=>b.count-a.count).map(({name,count})=>
+            <button key={name} className="rounded-2xl border border-slate-200 p-4 text-start hover:border-[#0B5C4C]" onClick={()=>{setCity(name);setView("List")}}>
+              <span className="flex justify-between gap-2">{name}<strong>{count}</strong></span>
+              <span className="mt-2 block h-1.5 rounded-full bg-[#eff7f3]"><span className="block h-full rounded-full bg-[#0B5C4C]" style={{width:100*count/filtered.length+"%"}}/></span>
+            </button>)}
+        </div>:view==="List"?<div className="divide-y divide-slate-200">
+          {filtered.map(h=><Link key={h.id} href={"/hospital/"+h.slug} className="flex flex-wrap justify-between gap-3 py-4 font-medium text-[#0B1F3A] hover:underline">{h.name}<span className="text-sm text-[#475569]">{h.city}</span></Link>)}
+        </div>:<div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((h) => (
             <HospitalCard key={h.id} hospital={h} />
           ))}
-        </div>
+        </div>}
         {!filtered.length && (
           <p className="border-t border-slate-200 py-16 text-slate-500">
             <TranslatedText

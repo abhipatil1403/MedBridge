@@ -1186,5 +1186,17 @@
   "Unscheduled requests",
   "All requests have a scheduled slot.",
   "Schedule",
-  "Download .ics"
+  "Download .ics",
+  "Occupied",
+  "Reserve theatre",
+  "Operating theatres",
+  "Operating theatre",
+  "Team code",
+  "Available",
+  "Maintenance",
+  "Ward and bed",
+  "Add bed",
+  "Restore bed",
+  "Start maintenance",
+  "Cancel reservation"
 ]

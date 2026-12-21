@@ -51,3 +51,7 @@ All nine database roles recognized by `ROLE_HOMES`:
 ## MFA rule
 
 `getActor()` (`src/lib/workflow.ts`) checks `needsMfa(role, aal)` and verified auth factors; accounts requiring MFA receive HTTP `403` until `aal2` is completed at `/profile/security`.
+
+## Capacity and calendar update
+
+Active provider owners manage only their affiliated hospital capacity. Booking requires a verified accepted quote and eligible admission. Patients see only upcoming start/end and slot ID for their own case. All writes require the authenticated operations endpoint. Workspace search uses existing role navigation.

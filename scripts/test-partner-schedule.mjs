@@ -15,7 +15,7 @@ try {
  run("initdb","-D",db,"-E","UTF8","-U","postgres","-A","scram-sha-256","--pwfile="+pass);
  run("pg_ctl","-D",db,"-l",join(dir,"postgres.log"),"-o","-h 127.0.0.1 -p "+port,"-w","start");
  started=true;
- const sql=(...args)=>run("psql","-X","-h","127.0.0.1","-p",port,"-U","postgres","-d","postgres","-v","ON_ERROR_STOP=1",...args);
+ const sql=(...args)=>run("psql","-X","-P","pager=off","-h","127.0.0.1","-p",port,"-U","postgres","-d","postgres","-v","ON_ERROR_STOP=1",...args);
  sql("-c",`
  create role anon; create role authenticated; create role service_role;
  create table user_profiles(id uuid primary key,role text,is_active boolean default true,affiliated_hospital_id uuid);
@@ -55,8 +55,13 @@ try {
  sql("-c","alter table agent_ops_jobs add column id uuid;create table agent_ops_run_outputs(job_id uuid);");
  sql("-f","supabase/migrations/202612240002_inventory_reports.sql");
  sql("-f","supabase/migrations/202612250001_operations.sql");
+ const dispatchCheck=readFileSync("supabase/verify-free-operations.sql","utf8").split("select state,count(*) shifts")[0];
+ sql("-c",dispatchCheck);
  sql("-f","supabase/migrations/202612260001_driver.sql");
+ sql("-c",dispatchCheck);
  sql("-f","supabase/migrations/202612270001_driver_ledger.sql");
+ sql("-f","supabase/migrations/202612280001_capacity.sql");
+ sql("-c",dispatchCheck);
  sql("-c",`do $$
  declare partner uuid:=gen_random_uuid(); patient uuid:=gen_random_uuid(); admin uuid:=gen_random_uuid();
  provider uuid:=gen_random_uuid(); h uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); w uuid:=gen_random_uuid();
@@ -76,6 +81,24 @@ try {
  exception when others then if sqlerrm<>'Invalid hospital transition' then raise; end if; end;
  foreach step in array array['scheduled','admitted','treatment','discharge','follow_up','reviewed'] loop
    prior:=mb_journey_event(provider,cmd||jsonb_build_object('kind',step,'previous',prior));
+   if step='scheduled' then
+     declare booking jsonb:=jsonb_build_object('op','book','unit','OT 1','case_id',cid,'team','A','start',now()+interval '2 days','end',now()+interval '2 days 2 hours');
+     begin
+       begin perform mb_capacity(patient,booking); raise exception 'patient booked';
+       exception when others then if sqlerrm<>'Access denied' then raise;end if;end;
+       perform mb_capacity(provider,booking);
+       if jsonb_array_length(mb_capacity(patient,jsonb_build_object('op','mine','case_id',cid)))<>1 or
+          jsonb_array_length(mb_capacity(other,jsonb_build_object('op','mine','case_id',cid)))<>0 then raise exception 'schedule visibility';end if;
+       begin perform mb_capacity(provider,booking||'{"op":"maintenance"}');raise exception 'double booked';
+       exception when others then if sqlerrm<>'Room, team or case already booked' then raise;end if;end;
+       perform mb_capacity(provider,'{"op":"register","unit":"B1"}');
+       perform mb_capacity(provider,'{"op":"block","unit":"b1"}');
+       begin perform mb_work_write(provider,jsonb_build_object('kind','bed','source',cid,'label','B1','note','Ward 2'));raise exception 'maintenance bypass';
+       exception when others then if sqlerrm<>'Bed unavailable' then raise;end if;end;
+       perform mb_capacity(provider,'{"op":"restore","unit":"B1"}');
+     end;
+   end if;
+   if step='discharge' and exists(select 1 from mb_theatre_slots where case_id=cid and cancelled_at is null) then raise exception 'future slot retained';end if;
    if step='admitted' then perform mb_work_write(provider,jsonb_build_object('kind','bed','source',cid,'label','B1','note','Ward 2'));end if;
    if step='discharge' and exists(select 1 from mb_work where kind='bed' and state='active') then raise exception 'bed retained';end if;
  end loop;

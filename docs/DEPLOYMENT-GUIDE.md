@@ -68,3 +68,18 @@ Never commit `.env*` files, storage states, or keys.
 - If an account removal succeeds in disabling `user_profiles.is_active` but `auth.admin.deleteUser` fails, resolve the Auth/storage ownership issue and click **Retry sign-in removal** in `/workspace/care-services`.
 - If a push delivery fails with HTTP `404`/`410`, the worker deletes the stale subscription automatically; other errors retry up to 3 times.
 - Always inspect `git status --short` and `git diff --staged` before pushing.
+
+## Capacity and calendar update
+
+Apply supabase/migrations/202612280001_capacity.sql once after all earlier migrations in the target Supabase SQL editor. Copy with `Get-Content -Raw supabase/migrations/202612280001_capacity.sql | Set-Clipboard`. Verify all four results are true before deploying.
+
+```sql
+select to_regclass('public.mb_bed_inventory') is not null as beds,
+       to_regclass('public.mb_theatre_slots') is not null as slots,
+       has_function_privilege('service_role','public.mb_capacity(uuid,jsonb)','EXECUTE') as worker,
+       not has_function_privilege('authenticated','public.mb_capacity(uuid,jsonb)','EXECUTE') as isolated;
+```
+
+Using disposable staging accounts, register a bed in Care services as a provider owner, block and restore it, then allocate it. Reserve a theatre for an eligible case. Repeat the time with the same team and a different room and expect denial. Verify the patient's notification and Journey schedule, and absence for another patient. Cancel and refresh. Verify shifts and transfer dates in the assigned accounts.
+
+If SQL fails before commit, inspect prerequisites and correct the cause before retrying. After commit keep records intact, revert the app deployment if necessary and repair with a forward migration. Do not rerun the creation script.

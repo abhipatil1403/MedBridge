@@ -98,3 +98,7 @@ Added shift scheduling and external payment reconciliation, local translation co
 
 ## `d0bdaa0` — Six partner workflows and resource scheduling
 - Added `202612210001_partner_schedule.sql` covering `Transport`, `Accommodation`, `Interpretation`, `Rehabilitation`, `Travel agent`, and `Hospital` partner workflows.
+
+## Capacity and calendar update
+
+Added hospital bed status, theatre reservations and maintenance, patient itinerary, recovery, transfer and driver calendars, hospital list and city views, spending bars and workspace search. Earlier consultations no longer complete recovery.

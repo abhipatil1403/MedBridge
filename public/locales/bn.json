@@ -1186,5 +1186,17 @@
   "Unscheduled requests": "অনির্ধারিত অনুরোধ",
   "All requests have a scheduled slot.": "সব অনুরোধের সময় ঠিক হয়েছে।",
   "Schedule": "সময় ঠিক করুন",
-  "Download .ics": ".ics ডাউনলোড"
+  "Download .ics": ".ics ডাউনলোড",
+  "Occupied": "দখলকৃত",
+  "Reserve theatre": "অপারেশন কক্ষ বুক করুন",
+  "Operating theatres": "অপারেশন কক্ষসমূহ",
+  "Operating theatre": "অপারেশন কক্ষ",
+  "Team code": "দলের কোড",
+  "Available": "খালি",
+  "Maintenance": "রক্ষণাবেক্ষণ",
+  "Ward and bed": "ওয়ার্ড ও শয্যা",
+  "Add bed": "শয্যা যোগ করুন",
+  "Restore bed": "শয্যা চালু করুন",
+  "Start maintenance": "রক্ষণাবেক্ষণ শুরু করুন",
+  "Cancel reservation": "বুকিং বাতিল করুন"
 }

@@ -31,3 +31,7 @@ Distinguished by what is free code work vs what requires curated data, disposabl
 - Government e-Visa submission or official medical council registry API verification.
 - Commercial OCR/LLM quotas beyond free tiers.
 - Dedicated managed malware scanning service for uploaded medical documents.
+
+## Capacity and calendar update
+
+Verify capacity on staging and production. Check concurrent bookings from two sessions, hospital reassignment, mobile and language layouts. Clinical schedules use manually entered team codes, with no external hospital system sync. Agent provider discovery and zero-output runs require a separate live audit.

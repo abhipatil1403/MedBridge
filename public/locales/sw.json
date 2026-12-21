@@ -1186,5 +1186,17 @@
   "Unscheduled requests": "Maombi bila ratiba",
   "All requests have a scheduled slot.": "Maombi yote yamepangiwa muda.",
   "Schedule": "Panga",
-  "Download .ics": "Pakua .ics"
+  "Download .ics": "Pakua .ics",
+  "Occupied": "Zimetumika",
+  "Reserve theatre": "Hifadhi chumba",
+  "Operating theatres": "Vyumba vya upasuaji",
+  "Operating theatre": "Chumba cha upasuaji",
+  "Team code": "Msimbo wa timu",
+  "Available": "Zinapatikana",
+  "Maintenance": "Matengenezo",
+  "Ward and bed": "Wodi na kitanda",
+  "Add bed": "Ongeza kitanda",
+  "Restore bed": "Rejesha kitanda",
+  "Start maintenance": "Anza matengenezo",
+  "Cancel reservation": "Ghairi nafasi"
 }

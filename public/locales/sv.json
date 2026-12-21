@@ -1186,5 +1186,17 @@
   "Unscheduled requests": "Obokade förfrågningar",
   "All requests have a scheduled slot.": "Alla förfrågningar har en tid.",
   "Schedule": "Boka tid",
-  "Download .ics": "Hämta .ics"
+  "Download .ics": "Hämta .ics",
+  "Occupied": "Upptagna",
+  "Reserve theatre": "Boka operationssal",
+  "Operating theatres": "Operationssalar",
+  "Operating theatre": "Operationssal",
+  "Team code": "Teamkod",
+  "Available": "Lediga",
+  "Maintenance": "Underhåll",
+  "Ward and bed": "Avdelning och säng",
+  "Add bed": "Lägg till säng",
+  "Restore bed": "Återställ säng",
+  "Start maintenance": "Starta underhåll",
+  "Cancel reservation": "Avboka"
 }

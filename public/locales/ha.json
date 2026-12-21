@@ -1186,5 +1186,17 @@
   "Unscheduled requests": "Buƙatu marasa lokaci",
   "All requests have a scheduled slot.": "An saita lokacin duk buƙatu.",
   "Schedule": "Tsara lokaci",
-  "Download .ics": "Sauke .ics"
+  "Download .ics": "Sauke .ics",
+  "Occupied": "An mamaye",
+  "Reserve theatre": "Tanadi ɗakin tiyata",
+  "Operating theatres": "Ɗakunan tiyata",
+  "Operating theatre": "Ɗakin tiyata",
+  "Team code": "Lambar ƙungiya",
+  "Available": "Akwai",
+  "Maintenance": "Gyara",
+  "Ward and bed": "Sashe da gado",
+  "Add bed": "Ƙara gado",
+  "Restore bed": "Maido da gado",
+  "Start maintenance": "Fara gyara",
+  "Cancel reservation": "Soke ajiyar"
 }

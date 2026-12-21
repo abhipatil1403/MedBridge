@@ -1186,5 +1186,17 @@
   "Unscheduled requests": "Заявки без времени",
   "All requests have a scheduled slot.": "Все заявки запланированы.",
   "Schedule": "Назначить время",
-  "Download .ics": "Скачать .ics"
+  "Download .ics": "Скачать .ics",
+  "Occupied": "Занято",
+  "Reserve theatre": "Забронировать операционную",
+  "Operating theatres": "Операционные",
+  "Operating theatre": "Операционная",
+  "Team code": "Код бригады",
+  "Available": "Свободно",
+  "Maintenance": "Обслуживание",
+  "Ward and bed": "Отделение и койка",
+  "Add bed": "Добавить койку",
+  "Restore bed": "Вернуть койку",
+  "Start maintenance": "Начать обслуживание",
+  "Cancel reservation": "Отменить бронь"
 }

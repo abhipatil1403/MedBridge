@@ -1,9 +1,16 @@
 -- Run these read-only blocks separately as administrator. Returns no contacts, codes or payment references.
-select to_regclass('public.mb_shifts') shifts,to_regclass('public.mb_driver_fees') fees,
+-- Run this first statement alone. NULL indicates a missing object, never a permission pass.
+with functions as (
+ select to_regprocedure('public.mb_dispatch(uuid,jsonb)') as dispatch_fn,
+        to_regprocedure('public.mb_dispatch_base(uuid,jsonb)') as base_fn
+)
+select to_regclass('public.mb_driver_dispatch') as dispatch_table, dispatch_fn, base_fn,
+ to_regclass('public.mb_shifts') shifts,to_regclass('public.mb_driver_fees') fees,
  to_regclass('public.mb_driver_history') history,
- has_function_privilege('authenticated','public.mb_dispatch(uuid,jsonb)','execute') as browser_must_be_false,
- has_function_privilege('service_role','public.mb_dispatch(uuid,jsonb)','execute') as server_must_be_true,
- has_function_privilege('service_role','public.mb_dispatch_base(uuid,jsonb)','execute') as bypass_must_be_false;
+ has_function_privilege('authenticated',dispatch_fn::oid,'execute') as browser_must_be_false,
+ has_function_privilege('service_role',dispatch_fn::oid,'execute') as server_must_be_true,
+ has_function_privilege('service_role',base_fn::oid,'execute') as bypass_must_be_false
+from functions;
 
 select state,count(*) shifts from public.mb_shifts group by state;
 select state,count(*) trips,sum(amount) amount_inr from public.mb_driver_fees group by state;

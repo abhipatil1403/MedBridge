@@ -55,3 +55,7 @@ Left untouched in working tree during takeover:
 - `output/`
 - `public-ratings-review.json`
 - `public/landing-preview/`
+
+## Capacity and calendar update
+
+Capacity and calendar additions are local. Database migration and hosted role checks remain operator tasks. See deployment guide.

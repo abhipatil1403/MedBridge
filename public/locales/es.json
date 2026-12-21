@@ -1186,5 +1186,17 @@
   "Unscheduled requests": "Solicitudes sin fecha",
   "All requests have a scheduled slot.": "Todas las solicitudes tienen fecha.",
   "Schedule": "Programar",
-  "Download .ics": "Descargar .ics"
+  "Download .ics": "Descargar .ics",
+  "Occupied": "Ocupadas",
+  "Reserve theatre": "Reservar quirófano",
+  "Operating theatres": "Quirófanos",
+  "Operating theatre": "Quirófano",
+  "Team code": "Código del equipo",
+  "Available": "Disponibles",
+  "Maintenance": "Mantenimiento",
+  "Ward and bed": "Sala y cama",
+  "Add bed": "Añadir cama",
+  "Restore bed": "Habilitar cama",
+  "Start maintenance": "Iniciar mantenimiento",
+  "Cancel reservation": "Cancelar reserva"
 }

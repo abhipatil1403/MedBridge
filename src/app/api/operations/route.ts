@@ -15,6 +15,15 @@ export async function POST(req:NextRequest){
    await limitRequest("operations:"+a.id,30,60);
    const p=await req.json();
    if(!p||typeof p.kind!=="string"||JSON.stringify(p).length>5000)return fail("Check details");
+   if(p.kind==="capacity"){
+     if(a.role!=="provider_owner"||!a.affiliated_hospital_id)return fail("Hospital access required",403);
+     const {op,unit,id,team,case_id,start,end}=p;
+     if(!["register","block","restore","book","maintenance","cancel"].includes(op))return fail("Unknown operation");
+     if(["book","maintenance"].includes(op)&&![start,end].every(v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)))return fail("Check the date and time");
+     const {error}=await db.rpc("mb_capacity",{actor:a.id,p:{op,unit,id,team,case_id,start:start&&start+":00+05:30",end:end&&end+":00+05:30"}});
+     if(error)return fail(error.code==="P0001"?error.message:"Check the dates and resource availability.",409);
+     return NextResponse.json({ok:true});
+   }
    if(p.kind==="push_status"){
      if(!validPushEndpoint(p.endpoint))return fail("Unsupported push provider.");
      const {data,error}=await db.from("mb_push").select("attempts,pending").eq("owner_id",a.id).eq("endpoint",p.endpoint).maybeSingle();

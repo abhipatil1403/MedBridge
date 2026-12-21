@@ -1186,5 +1186,17 @@
   "Unscheduled requests": "Offene Terminanfragen",
   "All requests have a scheduled slot.": "Alle Anfragen haben einen Termin.",
   "Schedule": "Planen",
-  "Download .ics": ".ics herunterladen"
+  "Download .ics": ".ics herunterladen",
+  "Occupied": "Belegt",
+  "Reserve theatre": "OP buchen",
+  "Operating theatres": "OP-Säle",
+  "Operating theatre": "OP-Saal",
+  "Team code": "Teamcode",
+  "Available": "Frei",
+  "Maintenance": "Wartung",
+  "Ward and bed": "Station und Bett",
+  "Add bed": "Bett hinzufügen",
+  "Restore bed": "Bett freigeben",
+  "Start maintenance": "Wartung beginnen",
+  "Cancel reservation": "Buchung stornieren"
 }

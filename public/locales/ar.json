@@ -1186,5 +1186,17 @@
   "Unscheduled requests": "طلبات بلا موعد",
   "All requests have a scheduled slot.": "تم تحديد مواعيد جميع الطلبات.",
   "Schedule": "جدولة",
-  "Download .ics": "تنزيل .ics"
+  "Download .ics": "تنزيل .ics",
+  "Occupied": "مشغول",
+  "Reserve theatre": "حجز غرفة عمليات",
+  "Operating theatres": "غرف العمليات",
+  "Operating theatre": "غرفة العمليات",
+  "Team code": "رمز الفريق",
+  "Available": "متاح",
+  "Maintenance": "الصيانة",
+  "Ward and bed": "الجناح والسرير",
+  "Add bed": "إضافة سرير",
+  "Restore bed": "إتاحة السرير",
+  "Start maintenance": "بدء الصيانة",
+  "Cancel reservation": "إلغاء الحجز"
 }

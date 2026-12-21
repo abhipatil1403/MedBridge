@@ -16,7 +16,7 @@ const labels:Record<string,string[]>={
  approve:["Approve"],reject:["Reject"],retire:["Withdraw"],
  en_route:["Start trip"],delayed:["Report delay"],completed:["Complete trip"]
 };
-export function OperationForm({kind,source,vehicles=[]}:{kind:string;source?:string;vehicles?:{id:string;label:string}[]}){
+export function OperationForm({kind,source,vehicles=[],bedLabel}:{bedLabel?:string;kind:string;source?:string;vehicles?:{id:string;label:string}[]}){
  const {t}=useLanguage();
  const router=useRouter(),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
  const [button,label,note]=labels[kind]||[];
@@ -62,7 +62,7 @@ export function OperationForm({kind,source,vehicles=[]}:{kind:string;source?:str
        {REHAB_TEMPLATES.map(tpl=><option key={tpl.id} value={tpl.id}>{tpl.category} · {tpl.label}</option>)}
      </select>
    </label>}
-   {label&&<label className="block">{t(label)}<input name="label" key={kind+":"+templateId} defaultValue={kind==="programme"?selectedTemplate?.label||"":""} className="editorial-field" maxLength={160} required/></label>}
+   {label&&<label className="block">{t(label)}<input name="label" key={kind+":"+templateId} readOnly={!!bedLabel} defaultValue={bedLabel||(kind==="programme"?selectedTemplate?.label||"":"")} className="editorial-field" maxLength={160} required/></label>}
    {kind==="assessment"&&["pain","mobility"].map(k=><label className="block" key={k}>{k==="pain"?"Pain (0 none to 10 worst)":"Mobility (0 lowest to 10 highest)"}<input name={k} required type="number" min="0" max="10" className="editorial-field"/></label>)}
    {note&&<label className="block">{t(note)}<textarea name="note" key={kind+":note:"+templateId} defaultValue={kind==="programme"?selectedTemplate?.note||"":""} maxLength={2000} className="editorial-field" required/></label>}
    {kind==="programme"&&<div className="grid gap-2 sm:grid-cols-2 text-xs">

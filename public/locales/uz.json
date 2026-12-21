@@ -1186,5 +1186,17 @@
   "Unscheduled requests": "Vaqti belgilanmagan soʻrovlar",
   "All requests have a scheduled slot.": "Barcha soʻrovlarga vaqt belgilangan.",
   "Schedule": "Rejalash",
-  "Download .ics": ".ics yuklash"
+  "Download .ics": ".ics yuklash",
+  "Occupied": "Band",
+  "Reserve theatre": "Operatsiya xonasini band qilish",
+  "Operating theatres": "Operatsiya xonalari",
+  "Operating theatre": "Operatsiya xonasi",
+  "Team code": "Jamoa kodi",
+  "Available": "Bo‘sh",
+  "Maintenance": "Ta’mirlash",
+  "Ward and bed": "Bo‘lim va karavot",
+  "Add bed": "Karavot qo‘shish",
+  "Restore bed": "Karavotni tiklash",
+  "Start maintenance": "Ta’mirlashni boshlash",
+  "Cancel reservation": "Bronni bekor qilish"
 }

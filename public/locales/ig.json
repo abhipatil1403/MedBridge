@@ -1186,5 +1186,17 @@
   "Unscheduled requests": "Arịrịọ na-enweghị oge",
   "All requests have a scheduled slot.": "Edebere oge arịrịọ niile.",
   "Schedule": "Hazie oge",
-  "Download .ics": "Budata .ics"
+  "Download .ics": "Budata .ics",
+  "Occupied": "Ejirila",
+  "Reserve theatre": "Debe ụlọ ịwa ahụ",
+  "Operating theatres": "Ụlọ ịwa ahụ niile",
+  "Operating theatre": "Ụlọ ịwa ahụ",
+  "Team code": "Koodu otu",
+  "Available": "Dị",
+  "Maintenance": "Ndozi",
+  "Ward and bed": "Ngalaba na akwa",
+  "Add bed": "Tinye akwa",
+  "Restore bed": "Weghachi akwa",
+  "Start maintenance": "Malite ndozi",
+  "Cancel reservation": "Kagbuo ndoputa"
 }

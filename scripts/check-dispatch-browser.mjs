@@ -21,7 +21,7 @@ const bundle=await build({stdin:{contents:`
  const appointments = ["02:00","23:30"].map((hour,i)=>({id:String(i),starts_at:day+"T"+hour+":00Z",status:"confirmed",patient:{full_name:"Fixture"+i}}));
  createRoot(document.getElementById("app")).render(<LanguageProvider initialLanguage={document.documentElement.lang} initialMessages={window.labels}>
  <DispatchControls task="trip" trip={{status:"assigned"}}/>
- <ConsultationCalendar appointments={appointments} viewerZone="UTC" canComplete={()=>false} canManage={()=>false} />
+ <div id="appointments"><ConsultationCalendar appointments={appointments} viewerZone="UTC" canComplete={()=>false} canManage={()=>false} /></div>
  <div id="driver"><DriverLedger ledger={{shifts:[{id:"s1",name:"Partner",start:day,end:day,state:"offered"}],fees:[{id:"t1",name:"Partner",amount:50,slot:day,state:"reported",reference:"TEST1"}]}}/></div>
  <div id="owner"><DriverLedger owner canOffer ledger={{shifts:[],fees:[{id:"t2",name:"Driver",amount:55,slot:day,state:"due"}]}}/></div>
  <FinancialPlanner/>
@@ -75,8 +75,17 @@ try{
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),language+" overflow "+width);
     assert.ok(await page.getByText("Fixture0").first().isVisible());
     assert.ok(await page.getByText("Fixture1").first().isVisible());
-    await page.getByRole("button",{name:labels.Month||"Month",exact:true}).click();
-    await page.getByRole("button",{name:labels.Week||"Week",exact:true}).click();
+    const calendar=page.locator("#driver .care-dates");
+    assert.equal(await calendar.locator(".day-cell").count(),7);
+    await calendar.getByRole("button",{name:labels.Month||"Month",exact:true}).click();
+    assert.ok(await calendar.locator(".day-cell").count()>=28);
+    await calendar.locator(".day-cell").nth(10).click();
+    assert.equal(await calendar.locator(".day-cell").nth(10).getAttribute("aria-pressed"),"true");
+    await calendar.getByRole("button",{name:labels.List||"List",exact:true}).click();
+    assert.ok(await calendar.locator("time").isVisible());
+    await calendar.getByRole("button",{name:labels.Week||"Week",exact:true}).click();
+    await page.locator("#appointments").getByRole("button",{name:labels.Month||"Month",exact:true}).click();
+    await page.locator("#appointments").getByRole("button",{name:labels.Week||"Week",exact:true}).click();
   }
   page.on("dialog",dialog=>dialog.accept());
   await page.getByRole("button",{name:labels["Start transfer"]||"Start transfer"}).click();

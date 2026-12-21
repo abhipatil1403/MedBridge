@@ -1186,5 +1186,17 @@
   "Unscheduled requests": "Убактысы жок өтүнмөлөр",
   "All requests have a scheduled slot.": "Бардык өтүнмөлөргө убакыт берилди.",
   "Schedule": "Пландоо",
-  "Download .ics": ".ics жүктөө"
+  "Download .ics": ".ics жүктөө",
+  "Occupied": "Бош эмес",
+  "Reserve theatre": "Операция залын ээлөө",
+  "Operating theatres": "Операция залдары",
+  "Operating theatre": "Операция залы",
+  "Team code": "Топтун коду",
+  "Available": "Бош",
+  "Maintenance": "Тейлөө",
+  "Ward and bed": "Бөлүм жана керебет",
+  "Add bed": "Керебет кошуу",
+  "Restore bed": "Керебетти кайтаруу",
+  "Start maintenance": "Тейлөөнү баштоо",
+  "Cancel reservation": "Бронду жокко чыгаруу"
 }

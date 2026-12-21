@@ -1186,5 +1186,17 @@
   "Unscheduled requests": "Àwọn ìbéèrè tí kò ní àkókò",
   "All requests have a scheduled slot.": "A ti ṣètò gbogbo ìbéèrè.",
   "Schedule": "Ṣètò",
-  "Download .ics": "Gba .ics"
+  "Download .ics": "Gba .ics",
+  "Occupied": "A ti lò ó",
+  "Reserve theatre": "Ṣètò yàrá iṣẹ́ abẹ",
+  "Operating theatres": "Àwọn yàrá iṣẹ́ abẹ",
+  "Operating theatre": "Yàrá iṣẹ́ abẹ",
+  "Team code": "Kóòdù ẹgbẹ́",
+  "Available": "Ó wà",
+  "Maintenance": "Ìtọ́jú ohun èlò",
+  "Ward and bed": "Ẹ̀ka àti ibùsùn",
+  "Add bed": "Fi ibùsùn kún un",
+  "Restore bed": "Mú ibùsùn padà",
+  "Start maintenance": "Bẹ̀rẹ̀ àtúnṣe",
+  "Cancel reservation": "Fagilé ìfipamọ́"
 }

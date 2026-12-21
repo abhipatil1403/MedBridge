@@ -40,6 +40,7 @@ test("journey progress prioritizes overdue items, then missing docs, then quote 
     latestHospitalEvent: "discharge", visaStatus: "issued", completedVisits: 1, openObligations: 0, overdueCount: 0,
   });
   assert.equal(discharged.nextAction.title, "Schedule post-discharge follow-up");
+  assert.equal(discharged.milestones.find(m=>m.id==="followup")?.done,false);
   assert.ok(discharged.percent >= 80);
 });
 

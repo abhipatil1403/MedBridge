@@ -1,6 +1,7 @@
 "use client";
 
 import {useState, type ReactNode} from "react";
+import {CareCalendar} from "./care-calendar";
 import {useRouter} from "next/navigation";
 import {useLanguage} from "@/context/language-context";
 
@@ -69,6 +70,7 @@ export function DriverLedger({ledger,owner=false,canOffer=false}:{ledger:Ledger|
           <input className="editorial-field mt-1" required type="datetime-local" name={field}/>
         </label>)}
       </Command>}
+      {!!ledger.shifts.length&&<CareCalendar title={t("Calendar")} entries={ledger.shifts.map(s=>({id:s.id,title:s.name,at:s.start,end:s.end,status:states[s.state]}))}/>}
       {!ledger.shifts.length&&<p>{t("No shifts")}</p>}
       {ledger.shifts.map(s=><article key={s.id} className={row}>
         <div><strong className="text-[#0B5C4C]">{s.name} · {t(states[s.state])}</strong>

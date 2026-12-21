@@ -6,6 +6,8 @@ import Link from "@/components/workspace-link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Menu, X, LogOut, UserCircle, ChevronLeft, PanelLeftClose, PanelLeftOpen } from "@/components/ui-icons";
 import { workspaceNavIcon } from "./workspace-nav-icons";
+import {useLanguage} from "@/context/language-context";
+import {Search as SearchIcon} from "@/components/ui-icons";
 import { LanguageSelector } from "@/components/language-selector";
 import { CurrencySelector } from "./currency-selector";
 import { NotificationBell } from "./notification-bell";
@@ -203,6 +205,7 @@ export function PortalShell({
           </h1>
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          <WorkspaceSearch items={[...config.items,...sharedDestinations(role,pathname)]}/>
           <LanguageSelector />
           <CurrencySelector />
           <NotificationBell />
@@ -395,4 +398,34 @@ export function PortalShell({
       </div>
     </div>
   );
+}
+
+function WorkspaceSearch({items}:{items:{label:string;href:string}[]}){
+  const dialog=useRef<HTMLDialogElement>(null);
+  const [query,setQuery]=useState("");
+  const {t}=useLanguage();
+  useEffect(()=>{
+    function shortcut(e:KeyboardEvent){
+      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"&&!document.querySelector("dialog[open]")){
+        e.preventDefault();
+        dialog.current?.showModal();
+      }
+    }
+    document.addEventListener("keydown",shortcut);
+    return ()=>document.removeEventListener("keydown",shortcut);
+  },[]);
+  const results=items.filter(i=>(t(i.label)+" "+i.label).toLowerCase().includes(query.trim().toLowerCase()));
+  return <>
+    <button type="button" className="rounded-full p-2 text-[#0B5C4C] hover:bg-[#F4F5F4]" aria-label={t("Search")} title={t("Search")+" (Ctrl+K)"} onClick={()=>dialog.current?.showModal()}><SearchIcon size={17}/></button>
+    <dialog ref={dialog} aria-label={t("Search")} onClose={()=>setQuery("")} className="m-auto max-h-[75dvh] w-[min(28rem,92vw)] rounded-3xl bg-white p-5 text-[#0B1F3A] shadow-xl backdrop:bg-slate-900/25">
+      <div className="flex items-center gap-3">
+        <input autoFocus type="search" className="editorial-field min-w-0 flex-1" placeholder={t("Search")} aria-label={t("Search")} value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.nativeEvent.isComposing)dialog.current?.querySelector("a")?.click()}}/>
+        <button type="button" onClick={()=>dialog.current?.close()}>{t("Close")}</button>
+      </div>
+      <div className="mt-3 grid gap-1">
+        {!results.length&&<span role="status">{t("Search")} · 0</span>}
+        {results.map(i=><Link key={i.href} href={i.href} onClick={()=>dialog.current?.close()} className="rounded-xl p-3 first:bg-[#eff7f3] hover:bg-[#F4F5F4]">{t(i.label)}</Link>)}
+      </div>
+    </dialog>
+  </>;
 }

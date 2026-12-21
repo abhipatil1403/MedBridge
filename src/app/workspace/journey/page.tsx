@@ -1,3 +1,4 @@
+import {CareCalendar} from "@/components/care-calendar";
 import {QuoteReader} from "@/components/quote-reader";
 import {JourneyTools} from "@/components/journey-tools";
 import {quoteLabel} from "@/lib/care-matching";
@@ -68,6 +69,7 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
   const docs=patient?await db.from("case_documents").select("doc_category,file_name").eq("case_id",c.id).eq("uploaded_by",a.id):null;
   const last=history.data.find(e=>e.hospital_id);
   const accepted=plans.data.filter(q=>q.status==="accepted");
+  const theatre=patient?await db.rpc("mb_capacity",{actor:a.id,p:{op:"mine",case_id:c.id}}):null;
   const todayIso=new Date().toISOString().slice(0,10);
   const obligationSummary=summarizeObligations((obligations?.data||[]) as any);
   const timeline=patient?buildUnifiedTimeline({
@@ -155,6 +157,13 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
       </ul>
     </section>}
     {patient&&<QuoteReader/>}
+    {patient&&<section className={panel}>
+      <CareCalendar key={c.id} title="Care itinerary" entries={[...timeline,
+        ...(theatre?.data??[]).map((slot:{id:string;starts:string;ends:string})=>({id:slot.id,at:slot.starts,end:slot.ends,title:"Hospital procedure",status:"Scheduled"})),
+        ...history.data.filter(e=>e.hospital_id&&e.occurs_at).map(e=>({id:e.id,title:e.kind.replaceAll("_"," "),at:e.occurs_at,status:"Journey history"}))
+      ]}/>
+      {theatre?.error&&<p role="alert">Procedure times could not be loaded. Confirm your schedule with the hospital.</p>}
+    </section>}
     {patient&&<JourneyTools offers={plans.data as any} totals={totals} routes={links} initialBudget={Number(c.budget_max_usd)||0} today={todayIso}/>}
     <div className="grid gap-4 md:grid-cols-2">{plans.data.map((q:any)=><article className={panel} key={q.id}>
       <h3 className="text-lg">{q.hospital?.name} · {q.status}</h3>
@@ -208,7 +217,7 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
     {patient && <section className={panel}>
       <h3 className="text-xl">Private trip journal</h3>
       <p>Self-reported entries only. Use your case for messages to your care team.</p>
-      {Object.entries(totals).map(([currency,[budget,spent]])=><p key={currency}>{currency} · Planned {(budget/100).toFixed(2)} · Spent {(spent/100).toFixed(2)} · Balance {((budget-spent)/100).toFixed(2)}</p>)}
+      {Object.entries(totals).map(([currency,[budget,spent]])=><p key={currency}>{budget>0&&<progress className="block w-full accent-[#0B5C4C]" aria-label={currency} value={Math.min(budget,Math.max(0,spent))} max={budget}/>}{currency} · Planned {(budget/100).toFixed(2)} · Spent {(spent/100).toFixed(2)} · Balance {((budget-spent)/100).toFixed(2)}</p>)}
       <JourneyForm caseId={c.id} patient/>
     </section>}
     <section className={panel}><h3 className="text-xl">Journey history</h3>

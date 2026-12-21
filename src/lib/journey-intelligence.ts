@@ -39,7 +39,7 @@ export function computeJourneyProgress(input: {
     { id: "scheduled", label: "Admission scheduled", done: scheduled },
     { id: "admitted", label: "Hospital care completed or active", done: admitted },
     { id: "discharge", label: "Discharged", done: discharged },
-    { id: "followup", label: "Follow-up & recovery review", done: followedUp || input.completedVisits > 0 },
+    { id: "followup", label: "Follow-up & recovery review", done: followedUp },
   ];
   const completed = milestones.filter((m) => m.done).length;
   const total = milestones.length;

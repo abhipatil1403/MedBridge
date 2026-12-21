@@ -60,3 +60,7 @@ Files below are under `supabase/migrations/`. Earlier migrations define required
 Database transactions end at the database boundary. External email, Auth, Web Push and financial providers can fail independently. Preserve pending states and retry paths. Account removal, for example, disables the profile first and may need an Auth retry.
 
 See [Care services](CARE-SERVICES.md), [Follow-through](FOLLOW-THROUGH.md), [Partner workflows](REGIONAL-CARE-AND-PARTNERS.md) and [Agent hosting](../agent-ops/FREE-HOSTING.md) for operational detail.
+
+## Capacity and calendar update
+
+The operations handler sends the session actor to mb_capacity. Bed inventory locks guard existing allocation writes. Hospital advisory locks serialize theatre conflict checks. Journey event triggers cancel future slots on discharge or withdrawal. CareCalendar projects dated records in IST without a separate calendar store.
