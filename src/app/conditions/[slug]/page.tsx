@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PageHeading } from "@/components/page-heading";
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
 import { getConditionBySlug } from "@/lib/condition-directory";
+import { hospitalProcedure } from "@/lib/catalogue-integrity";
 import { matchesTreatment } from "@/lib/care-matching";
 import { extractGuideSources, guideFreshnessLabel } from "@/lib/operations-metrics";
 
@@ -48,7 +49,10 @@ export default async function ConditionDetailPage({
       .limit(300),
     db
       .from("hospitals")
-      .select("id,slug,name,city,accreditations,summary")
+      .select("id,slug,name,city,accreditations,summary,cost_estimates(treatment_name,min_cost_usd,compliance,specialty_name)")
+      .eq("cost_estimates.is_active",true)
+      .is("cost_estimates.deleted_at",null)
+      .neq("cost_estimates.compliance","BLOCKED")
       .eq("is_active", true)
       .is("deleted_at", null)
       .neq("compliance", "BLOCKED")
@@ -77,7 +81,9 @@ export default async function ConditionDetailPage({
       .filter(Boolean),
   );
   const hospitals = (hospitalsResult.error ? [] : hospitalsResult.data || [])
-    .filter((h) => matchedHospitalIds.has(h.id) || matchRow([h.name, h.summary]))
+    .map(h=>({...h,procedures:[...new Set((h.cost_estimates||[]).filter(hospitalProcedure).filter(p=>matchRow([p.treatment_name,p.specialty_name])).map(p=>p.treatment_name))]}))
+    .filter((h) => h.procedures.length>0 || matchedHospitalIds.has(h.id) || matchRow([h.name, h.summary]))
+    .sort((a,b)=>b.procedures.length-a.procedures.length)
     .slice(0, 8);
 
   const guides = (guidesResult.error ? [] : guidesResult.data || []).filter(
@@ -222,13 +228,19 @@ export default async function ConditionDetailPage({
                 <article key={h.id} className="rounded-2xl border border-slate-200 bg-white p-4 space-y-1.5">
                   <p className="text-xs text-[#0B5C4C]">{h.city || "India"}</p>
                   <h3 className="font-medium text-[#0B1F3A]">
-                    <Link href={`/hospitals/${h.slug}`} className="hover:underline">
+                    <Link href={`/hospital/${h.slug}`} className="hover:underline">
                       {h.name}
                     </Link>
                   </h3>
                   <p className="text-xs text-[#475569]">
                     {(h.accreditations || []).join(" · ") || "Accreditation not listed"}
                   </p>
+                  {h.procedures.length>0&&<details className="pt-2 text-sm">
+                    <summary className="cursor-pointer text-[#0B5C4C]">Catalogue matches ({h.procedures.length})</summary>
+                    <ul className="list-disc ps-4">{h.procedures.map(name=><li key={name}>{name}</li>)}</ul>
+                    <Link className="underline" href={`/hospital/${h.slug}`}>Review estimates with hospital</Link>
+                    <p className="text-xs">Confirm current availability with the hospital.</p>
+                  </details>}
                 </article>
               ))}
             </div>

@@ -35,3 +35,7 @@ Distinguished by what is free code work vs what requires curated data, disposabl
 ## Capacity and calendar update
 
 Verify capacity on staging and production. Check concurrent bookings from two sessions, hospital reassignment, mobile and language layouts. Clinical schedules use manually entered team codes, with no external hospital system sync. Agent provider discovery and zero-output runs require a separate live audit.
+
+## Care records update
+
+The care records update covers parts of B1–B3 and B5–B7. The new ledger records external events only. Rescheduling, clinician corrections and delegated caregiver entry still need work. Cross-role staging, verified source onboarding, provider lifecycle tracking, specialist settlement, email delivery, native review, assistant disambiguation, consent propagation, retention and restore drills remain open.

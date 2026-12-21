@@ -6,7 +6,7 @@ import {useLanguage} from "@/context/language-context";
 import {REHAB_TEMPLATES,formatRehabThreshold} from "@/lib/rehab-library";
 const labels:Record<string,string[]>={
  guide:["Submit for peer review","Condition or specialty","Educational summary, related services and public clinical source URL"],
- bed:["Allocate bed","Unique ward / bed number","Department and treating team"],
+ bed:["Allocate bed","Unique ward / bed number","Department / treating team"],
  programme:["Assign programme","Programme name","Exercises, frequency, safety instructions and review goals"],
  vehicle:["Register vehicle","Registration number","Vehicle description and verification reference"],
  invoice:["Reconcile settlement","Bank statement reference","Net amount received"],

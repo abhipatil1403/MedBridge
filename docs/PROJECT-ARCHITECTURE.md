@@ -64,3 +64,7 @@ See [Care services](CARE-SERVICES.md), [Follow-through](FOLLOW-THROUGH.md), [Par
 ## Capacity and calendar update
 
 The operations handler sends the session actor to mb_capacity. Bed inventory locks guard existing allocation writes. Hospital advisory locks serialize theatre conflict checks. Journey event triggers cancel future slots on discharge or withdrawal. CareCalendar projects dated records in IST without a separate calendar store.
+
+## Care records update
+
+The operations route authenticates the actor and calls mb_record for financial and attendance reads and writes. PostgreSQL serializes writes on the source, stores cents, rejects duplicate references and queues patient updates. Push choices filter new events before device coalescing. Attempt history records outcome and timestamp only, with a rolling limit of 50 per account.

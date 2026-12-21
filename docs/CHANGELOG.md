@@ -102,3 +102,7 @@ Added shift scheduling and external payment reconciliation, local translation co
 ## Capacity and calendar update
 
 Added hospital bed status, theatre reservations and maintenance, patient itinerary, recovery, transfer and driver calendars, hospital list and city views, spending bars and workspace search. Earlier consultations no longer complete recovery.
+
+## Care records update
+
+Added accepted quote statements, external instalments and partial refunds, doctor attendance records, discharge printing, guide age alerts, editable quotation drafts, catalogue matches and device alert history. The research parser supports nested rosters. Review older candidates for duplicates when upstream @id values replace name-only identifiers.

@@ -21,18 +21,29 @@ export function discoverySources(area) {
 }
 export function parseOfficialProviders(body, source) {
  const $=load(body), result=[];
- function walk(x) {
-  if(Array.isArray(x)){x.forEach(walk);return;}
-  if(!x || typeof x!=='object')return;
-  if(x['@graph'])walk(x['@graph']);
-  const types=[x['@type']].flat();
+ const seen=new Set();
+ function walk(x,depth=0) {
+  if(depth>12||result.length>=25||!x||typeof x!=='object')return;
+  if(Array.isArray(x)){for(const entry of x)walk(entry,depth+1);return;}
+  for(const key of ['@graph','mainEntity','itemListElement','item','employee','member','department']){
+    if(x[key])walk(x[key],depth+1);
+  }
+  if(result.length>=25)return;
+  const types=[x['@type']].flat().map(t=>String(t).replace(/^https?:[/][/]schema[.]org[/]/,''));
+  const specialties=[x.medicalSpecialty].flat().map(v=>typeof v==='string'?v:v?.name)
+    .filter(v=>typeof v==='string'&&v.trim()).slice(0,12).map(v=>v.trim().slice(0,120));
   // schema.org Physician often describes a practice, not a person.
-  const hospital=types.includes('Hospital'), doctor=types.includes('Person') && !!x.medicalSpecialty;
+  const hospital=types.includes('Hospital'), doctor=types.includes('Person') && specialties.length>0;
   if(!hospital && !doctor)return;
-  if(typeof x.name!=='string')return;
-  result.push({external_id:'official:'+hash(source.url+'|'+x.name),name:x.name.slice(0,200),kind:hospital?'hospital':'doctor',
+  if(typeof x.name!=='string'||!x.name.trim())return;
+  const identity=JSON.stringify([hospital,x.name.trim(),typeof x['@id']==='string'?x['@id']:'']);
+  if(seen.has(identity))return;
+  seen.add(identity);
+  // Use a stable identifier for namesakes even when roster order changes.
+  const suffix=typeof x['@id']==='string'?'|'+x['@id']:'';
+  result.push({external_id:'official:'+hash(source.url+'|'+x.name+suffix),name:x.name.slice(0,200),kind:hospital?'hospital':'doctor',
    discovery_city:source.config.city,reported_city:x.address?.addressLocality || null,source_url:source.url,website:source.url,
-   reported_specialties:typeof x.medicalSpecialty==='string'?[x.medicalSpecialty]:[],review_status:'pending',
+   reported_specialties:specialties,review_status:'pending',
    attribution:'Official provider structured data',license:'Source-specific permission',fetched_at:iso(),doctor_registration:null,verified_diseases:[]});
  }
  $('script[type="application/ld+json"]').each((_,e)=>{try{walk(JSON.parse($(e).text()));}catch{}});

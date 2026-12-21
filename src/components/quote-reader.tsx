@@ -33,6 +33,9 @@ async function extract(file:File){
 }
 export function QuoteReader(){
  const [text,set]=useState(""),[busy,start]=useState(false),[notice,say]=useState("");
+ const [changes,change]=useState<Record<string,string>>({});
+ const [checked,check]=useState(false);
+ function resetDraft(){change({});check(false);say("");}
  const fields=quoteSummary(text);
  const rows:[string,string][]=[
   ["Total",fields.total],
@@ -48,20 +51,21 @@ export function QuoteReader(){
   <p>Runs on this device. Check extracted English text against the original. No upload or change to verified prices.</p>
   <input type="file" aria-label="Quotation" accept="application/pdf,image/png,image/jpeg,image/webp" disabled={busy} onChange={async e=>{
     const file=e.target.files?.[0];if(!file)return;
-    e.target.value="";start(true);set("");say("Reading quotation…");
+    e.target.value="";start(true);resetDraft();set("");say("Reading quotation…");
     try{const result=await extract(file);set(result);say(result.trim()?"Check the text before using it.":"No readable text.");}
     catch(err){say((err as Error).message);}finally{start(false);}
   }}/>
   <p role="status">{notice}</p>
-  <textarea className="editorial-field" rows={7} aria-label="Quotation text" placeholder="Or paste quotation text" value={text} onChange={e=>set(e.target.value)}/>
-  {text&&<>{rows.map(([key,v])=><p className="whitespace-pre-wrap break-words" key={key}><strong><TranslatedText text={key}/></strong> · {v||"Confirm with hospital"}</p>)}
+  <textarea className="editorial-field" rows={7} aria-label="Quotation text" placeholder="Or paste quotation text" value={text} onChange={e=>{resetDraft();set(e.target.value)}}/>
+  {text&&<>{rows.map(([key,v])=><label className="block" key={key}><TranslatedText text={key}/><input className="editorial-field" value={changes[key]??v??""} onChange={e=>{change({...changes,[key]:e.target.value});check(false);say("")}}/></label>)}
+    <label className="flex items-center gap-2"><input type="checkbox" checked={checked} onChange={e=>check(e.target.checked)}/>I checked the draft against the original. Hospital verification is still required.</label>
     <div className="flex flex-wrap gap-3">
-      <button type="button" className="editorial-button-outline" onClick={async()=>{
-        const draft=rows.map(([k,v])=>`${k}: ${v||"Confirm with hospital"}`).join("\n");
+      <button type="button" disabled={!checked||busy} className="editorial-button-outline disabled:opacity-50" onClick={async()=>{
+        const draft=rows.map(([k,v])=>`${k}: ${(changes[k]??v)||"Confirm with hospital"}`).join("\n");
         try{await navigator.clipboard.writeText(draft);say("Copied structured draft. Paste into a clarification request or hospital quote form after verifying.");}
         catch{say("Could not copy automatically. Select and copy the extracted text above.");}
       }}>Copy structured draft</button>
-      <button type="button" className="editorial-button-outline" onClick={()=>{set("");say("");}}>Clear quotation</button>
+      <button type="button" className="editorial-button-outline" onClick={()=>{set("");resetDraft();}}>Clear quotation</button>
     </div></>}
  </details>;
 }

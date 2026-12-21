@@ -15,6 +15,24 @@ export async function POST(req:NextRequest){
    await limitRequest("operations:"+a.id,30,60);
    const p=await req.json();
    if(!p||typeof p.kind!=="string"||JSON.stringify(p).length>5000)return fail("Check details");
+   if(p.kind==="push_choices"){
+     if(!Array.isArray(p.muted)||p.muted.length>4||!p.muted.every((v:unknown)=>typeof v==="string"&&["billing","attendance","schedule","other"].includes(v)))return fail("Invalid selection");
+     const {error}=await db.from("mb_push_choices").upsert({owner_id:a.id,muted:p.muted});
+     if(error)return fail("Preferences unavailable",503);
+     return NextResponse.json({ok:true});
+   }
+   if(p.kind==="record"){
+     if(!["patient","provider_owner","doctor"].includes(a.role))return fail("Access denied",403);
+     const {action,scope,source,detail,day,amount}=p;
+     if(!["rehab","billing"].includes(scope)||typeof source!=="string"||typeof action!=="string")return fail("Invalid record");
+     const {data,error}=await db.rpc("mb_record",{actor:a.id,p:{action,scope,source,detail,day,amount}});
+     if(error){
+       if(error.message==="Access denied")return fail("Access denied",403);
+       if(error.code==="23505")return fail("That date or reference has already been recorded.",409);
+       return fail(error.code==="P0001"?error.message:"Unable to load or save this record.",400);
+     }
+     return NextResponse.json({ok:true,data},{headers:{"Cache-Control":"private, no-store"}});
+   }
    if(p.kind==="capacity"){
      if(a.role!=="provider_owner"||!a.affiliated_hospital_id)return fail("Hospital access required",403);
      const {op,unit,id,team,case_id,start,end}=p;

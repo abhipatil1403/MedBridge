@@ -59,3 +59,7 @@ Left untouched in working tree during takeover:
 ## Capacity and calendar update
 
 Capacity and calendar additions are local. Database migration and hosted role checks remain operator tasks. See deployment guide.
+
+## Care records update
+
+Baseline 524335a. The care records update requires the migration in the deployment guide. Local disposable fixtures are separate from hosted verification.

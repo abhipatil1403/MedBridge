@@ -61,3 +61,7 @@ Review-renewal and residual-planning research scripts, baselines, and benchmark 
 ## Capacity and calendar update
 
 Hospitals directory switches between cards, compact list and filtered city counts. Ctrl+K or the search icon opens translated workspace destinations. Care services shows hospital capacity, transfer and recovery schedules where applicable. Journey shows dated arrangements, procedure times and spending by currency. Driver ledger shows shifts. Calendar dates use India time.
+
+## Care records update
+
+Journey → accepted offer → payment schedule and statement. Journey → discharge record → print. Care operations → programme → session attendance. Care operations → push preferences and recent attempts. Admin Care operations shows missing or old guide reviews. Condition pages list matching catalogue procedures.

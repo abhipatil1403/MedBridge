@@ -59,3 +59,33 @@ export function PushPreferences(){
   <p role="status" className="text-xs text-[#475569]">{note}</p>
  </section>;
 }
+
+export function PushChoices({initial,history}:{initial:string[];history:{outcome:string;happened_at:string}[]}){
+ const [muted,setMuted]=useState(initial);
+ const [busy,setBusy]=useState(false);
+ const [status,setStatus]=useState("");
+ return <details className="mt-2 rounded-2xl border border-slate-200 bg-white p-5">
+   <summary className="cursor-pointer font-medium text-[#0B5C4C]">Push preferences and recent attempts</summary>
+   <p className="my-3">Choose future alerts for all your registered devices. In-app notifications and previously queued alerts stay unchanged.</p>
+   <form onSubmit={async e=>{
+     e.preventDefault();
+     setBusy(true);setStatus("");
+     try{
+       const res=await fetch("/api/operations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"push_choices",muted})});
+       if(!res.ok||!(await res.json()).ok)throw Error();
+       setStatus("Preferences saved.");
+     }catch{setStatus("Changes were not saved. Retry.");}
+     finally{setBusy(false);}
+   }}>
+     <fieldset disabled={busy} className="mb-3 grid gap-3 sm:grid-cols-2">
+       {Object.entries({billing:"Hospital statements",attendance:"Rehabilitation attendance",schedule:"Theatre schedule",other:"All other alerts"}).map(([key,label])=>
+         <label key={key} className="flex items-center gap-2"><input type="checkbox" checked={!muted.includes(key)} onChange={e=>setMuted(e.target.checked?muted.filter(v=>v!==key):[...muted,key])}/>{label}</label>)}
+     </fieldset>
+     <button disabled={busy} className="editorial-button"><TranslatedText text="Save"/></button>
+     <p role="status">{status}</p>
+   </form>
+   <p className="my-3">Latest attempts across devices. Accepted means the push service received the request. Receipt on the device is unknown.</p>
+   {!history.length&&<p>No recorded attempts.</p>}
+   {history.map((row,i)=><p key={i} className="border-t py-2">{new Date(row.happened_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST · {row.outcome}</p>)}
+ </details>;
+}

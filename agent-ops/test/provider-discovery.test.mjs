@@ -28,3 +28,16 @@ test("a custom map area uses one bounded source and rejects invalid coordinates"
  assert.equal(s.url,discoverySources().find(x=>x.config.city==="Pune").url);
  for(const lat of [null,"18",NaN,91])assert.throws(()=>discoverySources({city:"Pune",lat,lon:73}));
 });
+
+test('nested official rosters preserve explicit specialties, suppress duplicate IDs and ignore ambiguous people',()=>{
+ const doctor={'@type':'https://schema.org/Person','@id':'#d1',name:'Example',medicalSpecialty:[{name:'Cardiology'},'Surgery']};
+ const value={mainEntity:{itemListElement:[{item:doctor},{item:doctor},{item:{...doctor,'@id':'#d2'}},{item:{...doctor,medicalSpecialty:[]}}]}};
+ const rows=parseOfficialProviders('<script type="application/ld+json">'+JSON.stringify(value)+'</script>',{url:'https://official.example/team',config:{city:'Pune'}});
+ assert.equal(rows.length,2);
+ assert.notEqual(rows[0].external_id,rows[1].external_id);
+ value.mainEntity.itemListElement.reverse();
+ const reordered=parseOfficialProviders('<script type="application/ld+json">'+JSON.stringify(value)+'</script>',{url:'https://official.example/team',config:{city:'Pune'}});
+ assert.equal(reordered[0].external_id,rows[1].external_id);
+ assert.deepEqual(rows[0].reported_specialties,['Cardiology','Surgery']);
+ assert.ok(rows.every(r=>r.review_status==='pending'&&r.doctor_registration===null));
+});

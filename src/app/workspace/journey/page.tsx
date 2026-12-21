@@ -1,3 +1,4 @@
+import {CareRecords,PrintRecord} from "@/components/care-records";
 import {CareCalendar} from "@/components/care-calendar";
 import {QuoteReader} from "@/components/quote-reader";
 import {JourneyTools} from "@/components/journey-tools";
@@ -164,12 +165,22 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
       ]}/>
       {theatre?.error&&<p role="alert">Procedure times could not be loaded. Confirm your schedule with the hospital.</p>}
     </section>}
+    {(patient||hospital)&&history.data.filter(e=>e.kind==="discharge"&&e.hospital_id).map(e=>{
+      const details=history.data.filter(r=>r.hospital_id===e.hospital_id&&r.created_at>=e.created_at&&["follow_up","reviewed"].includes(r.kind)).reverse();
+      const title="Discharge record · "+c.case_number+" · "+date(e.created_at);
+      return <section className={panel} key={e.id}>
+        <h3 className="text-lg font-medium">{title}</h3>
+        <p className="whitespace-pre-wrap">{e.note}</p>
+        <PrintRecord title={title} lines={["Coordination record. Refer to your hospital for signed clinical instructions.",c.target_specialty||"",...[e,...details].map(r=>[r.kind.replaceAll("_"," "),date(r.occurs_at||r.created_at),r.note].join(" · "))]}/>
+      </section>;
+    })}
     {patient&&<JourneyTools offers={plans.data as any} totals={totals} routes={links} initialBudget={Number(c.budget_max_usd)||0} today={todayIso}/>}
     <div className="grid gap-4 md:grid-cols-2">{plans.data.map((q:any)=><article className={panel} key={q.id}>
       <h3 className="text-lg">{q.hospital?.name} · {q.status}</h3>
       <p>USD {q.total_amount_usd} · {q.estimated_stay_days??"Unspecified"} days · Valid until {q.valid_until||"unconfirmed"}</p>
       <p>Included · {q.inclusions?.join(", ")||"Ask hospital"}</p>
       <p>Excluded · {q.exclusions?.join(", ")||"Ask hospital"}</p>
+      {q.status==="accepted"&&(patient||hospital)&&<CareRecords scope="billing" source={q.id} label={c.case_number+" · "+q.hospital?.name+" · USD "+q.total_amount_usd}/>}
       {q.status==="accepted" && (patient||hospital) && (!last||last.kind==="withdrawn"||last.hospital_id===q.hospital_id) &&
         <JourneyForm key={last?.id||"initial"} caseId={c.id} hospital={q.hospital_id} patient={patient} previous={last?.id} stage={last?.kind}/>}
     </article>)}</div>

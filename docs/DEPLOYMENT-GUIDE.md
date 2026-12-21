@@ -83,3 +83,17 @@ select to_regclass('public.mb_bed_inventory') is not null as beds,
 Using disposable staging accounts, register a bed in Care services as a provider owner, block and restore it, then allocate it. Reserve a theatre for an eligible case. Repeat the time with the same team and a different room and expect denial. Verify the patient's notification and Journey schedule, and absence for another patient. Cancel and refresh. Verify shifts and transfer dates in the assigned accounts.
 
 If SQL fails before commit, inspect prerequisites and correct the cause before retrying. After commit keep records intact, revert the app deployment if necessary and repair with a forward migration. Do not rerun the creation script.
+
+## Care records update
+
+After the capacity migration run `Get-Content -Raw supabase/migrations/202612290001_care_records.sql | Set-Clipboard` and apply once in Supabase SQL Editor. All three final results must be true.
+
+```sql
+select to_regclass('public.mb_care_records') is not null as records,
+has_function_privilege('service_role','public.mb_record(uuid,jsonb)','EXECUTE') as worker,
+not has_function_privilege('authenticated','public.mb_record(uuid,jsonb)','EXECUTE') as isolated;
+```
+
+Use disposable staging records. Enter an instalment, payment and smaller refund as the accepted hospital. Verify the balance and printed statement as the patient. Check another patient is denied. Record attendance as the programme doctor, then verify the read-only patient view. Mute statement alerts and verify in-app notifications remain. Confirm attempt history on an opted-in private device. Redeploy agent operations separately if hosted outside the web deployment.
+
+Before commit a migration error rolls back the transaction. After commit retain records and use a corrective migration. Revert application deployment if needed. Do not recreate or reset the tables.

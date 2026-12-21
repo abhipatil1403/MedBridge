@@ -26,7 +26,7 @@ try {
  create schema auth; create table auth.users(id uuid);
  create table cases(id uuid primary key,patient_id uuid,shortlisted_hospital_ids uuid[],assigned_coordinator_id uuid,assigned_case_manager_id uuid);
  create table logistics_tasks(id uuid primary key,case_id uuid,partner_id uuid,status text,task_type text,scheduled_at timestamptz);
- create table quotes(case_id uuid,hospital_id uuid,status text,is_verified boolean);
+ create table quotes(case_id uuid,hospital_id uuid,status text,is_verified boolean,id uuid primary key default gen_random_uuid(),total_amount_usd numeric default 100);
  create table teleconsultations(id uuid primary key, doctor_id uuid, patient_id uuid,hospital_id uuid,case_id uuid,status text,schedule_version int);
  create table partner_applications(id uuid primary key default gen_random_uuid(),applicant_user_id uuid,applicant_name text,organization_name text,email text,phone text,city text,country text,partner_type text,services text,consent_at timestamptz,status text default 'pending');
  create table notifications(user_id uuid,title text,body text,link_url text);`);
@@ -61,6 +61,7 @@ try {
  sql("-c",dispatchCheck);
  sql("-f","supabase/migrations/202612270001_driver_ledger.sql");
  sql("-f","supabase/migrations/202612280001_capacity.sql");
+ sql("-f","supabase/migrations/202612290001_care_records.sql");
  sql("-c",dispatchCheck);
  sql("-c",`do $$
  declare partner uuid:=gen_random_uuid(); patient uuid:=gen_random_uuid(); admin uuid:=gen_random_uuid();
@@ -72,7 +73,25 @@ try {
  insert into user_profiles(id,role,affiliated_doctor_id) values(doc,'doctor',doc),(staff,'local_partner',null);
  insert into auth.users select id from user_profiles;
  insert into cases(id,patient_id) values(cid,patient);
+ insert into mb_push(endpoint,owner_id,keys) values('fixture',patient,'{}');
+ insert into mb_push_choices values(patient,array['billing']);
+ insert into notifications(user_id,title) values(patient,'Statement updated');
+ if exists(select 1 from mb_push where pending is not null) then raise exception 'muted push';end if;
+ insert into notifications(user_id,title) values(patient,'Attendance updated');
+ if not exists(select 1 from mb_push where pending is not null) then raise exception 'allowed push';end if;
+ delete from mb_push where endpoint='fixture';
+ for i in 1..55 loop insert into mb_push_log(owner_id,outcome) values(patient,'accepted');end loop;
+ if (select count(*) from mb_push_log where owner_id=patient)<>50 then raise exception 'history bound';end if;
  insert into quotes values(cid,h,'accepted',true);
+ payload:=jsonb_build_object('scope','billing','source',(select id from quotes where case_id=cid),'day',(now() at time zone 'Asia/Kolkata')::date,'detail','P1','amount','80','action','payment');
+ begin perform mb_record(patient,payload);raise exception 'patient entered payment';exception when raise_exception then if sqlerrm<>'Access denied' then raise;end if;end;
+ begin perform mb_record(other,payload||'{"action":"list"}');raise exception 'wrong patient';exception when raise_exception then if sqlerrm<>'Access denied' then raise;end if;end;
+ perform mb_record(provider,payload);
+ begin perform mb_record(provider,payload||'{"detail":"P2"}');raise exception 'overpayment';exception when raise_exception then if sqlerrm<>'Entry exceeds available balance' then raise;end if;end;
+ perform mb_record(provider,payload||'{"action":"refund","amount":"10.25","detail":"R1"}');
+ begin perform mb_record(provider,payload||'{"action":"refund","detail":"R2"}');raise exception 'overrefund';exception when raise_exception then if sqlerrm<>'Entry exceeds available balance' then raise;end if;end;
+ perform mb_record(provider,payload||'{"action":"instalment","detail":"I1"}');
+ if jsonb_array_length(mb_record(patient,payload||'{"action":"list"}')->'rows')<>3 then raise exception 'wrong billing history';end if;
  cmd:=jsonb_build_object('caseId',cid,'hospital',h,'note','Example','when',now()+interval '1 day');
  begin perform mb_journey_event(other,cmd||'{"kind":"request"}'); raise exception 'wrong patient admitted';
  exception when others then if sqlerrm<>'Case unavailable' then raise; end if; end;
@@ -137,6 +156,11 @@ try {
  perform mb_request(patient,jsonb_build_object('id',prior,'action','answer','body','Completed'));
  if (select count(*) from mb_request_log where request_id=prior)<>2 then raise exception 'audit';end if;
  item:=mb_work_write(doc,jsonb_build_object('kind','programme','source',visit,'label','Test','note','Demo','due',current_date+7));
+ payload:=jsonb_build_object('scope','rehab','source',item,'day',(now() at time zone 'Asia/Kolkata')::date,'action','attended','detail','Session');
+ perform mb_record(doc,payload);
+ begin perform mb_record(doc,payload);raise exception 'duplicate attendance';exception when unique_violation then null;end;
+ if jsonb_array_length(mb_record(patient,payload||'{"action":"list"}')->'rows')<>1 then raise exception 'missing attendance';end if;
+ begin perform mb_record(patient,payload);raise exception 'self attendance';exception when raise_exception then if sqlerrm<>'Access denied' then raise;end if;end;
  payload:=jsonb_build_object('kind','assessment','source',item,'label','3/7','note','Demo');
  begin perform mb_work_write(other,payload); raise exception 'other assessment';exception when others then if sqlerrm<>'Check daily scores' then raise;end if;end;
  perform mb_work_write(patient,payload);

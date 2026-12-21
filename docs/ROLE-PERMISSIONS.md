@@ -55,3 +55,7 @@ All nine database roles recognized by `ROLE_HOMES`:
 ## Capacity and calendar update
 
 Active provider owners manage only their affiliated hospital capacity. Booking requires a verified accepted quote and eligible admission. Patients see only upcoming start/end and slot ID for their own case. All writes require the authenticated operations endpoint. Workspace search uses existing role navigation.
+
+## Care records update
+
+The verified accepted quote hospital owner records billing entries. The original programme doctor with a current matching consultation affiliation records attendance. The patient reads only their own entries. Push choices and attempts are scoped to the signed-in user. No additional AI authority.

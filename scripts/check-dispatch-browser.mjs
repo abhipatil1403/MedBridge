@@ -14,7 +14,8 @@ const bundle=await build({stdin:{contents:`
  import {ConsultationCalendar} from "./src/components/consultation-calendar";
  import {PartnerCsvImport} from "./src/components/partner-csv-import";
  import {FinancialPlanner} from "./src/components/financial-planner";
- import {PushPreferences} from "./src/components/push-preferences";
+ import {CareRecords} from "./src/components/care-records";
+ import {PushChoices,PushPreferences} from "./src/components/push-preferences";
  import {DriverLedger} from "./src/components/driver-ledger";
  import {DispatchControls} from "./src/components/dispatch-controls";
  const day = new Date().toISOString().slice(0,10);
@@ -27,6 +28,9 @@ const bundle=await build({stdin:{contents:`
  <FinancialPlanner/>
  <PartnerCsvImport businessId="fixture" category="Transport" existingTitles={[]}/>
  <PushPreferences/>
+ <div id="choices"><PushChoices initial={[]} history={[]}/></div>
+ <div id="statement"><CareRecords source="quote" scope="billing" label="Example"/></div>
+ <div id="attendance"><CareRecords source="programme" scope="rehab" label="Recovery"/></div>
  </LanguageProvider>);
 `,resolveDir:process.cwd(),loader:"tsx"},plugins:[{name:"fixture",setup(b){
  b.onResolve({filter:/workspace-link$|^next\/navigation$/},args=>({path:args.path,namespace:"fixture"}));
@@ -38,10 +42,16 @@ try{
   const page=await browser.newPage();
   page.setDefaultTimeout(4000);
   page.on("pageerror",err=>console.error(err.message));
+  const updates=[];
   const requests=[], listings=[], push=[];
   await page.route("**/*",route=>{
     if(route.request().url().endsWith("/api/operations")){
       const {kind}=route.request().postDataJSON();
+      if(["record","push_choices"].includes(kind)){
+        const body=route.request().postDataJSON();
+        updates.push(body);
+        return route.fulfill({json:{ok:true,data:{base:10000,writable:body.scope==="billing",rows:[]}}});
+      }
       push.push(kind);
       return route.fulfill({json:kind==="push_status"?{state:"failed"}:{ok:true}});
     }
@@ -116,6 +126,22 @@ try{
   await click(page,"Disable push");
   await page.getByText(labels["Off on this device"]||"Off on this device",{exact:true}).waitFor();
   assert.deepEqual(push,["push_status","subscribe","unsubscribe"]);
+  await page.locator("#choices summary").click();
+  await page.locator("#choices input").first().uncheck();
+  await click(page.locator("#choices"),"Save");
+  await page.getByText("Preferences saved.").waitFor();
+  assert.deepEqual(updates[0].muted,["billing"]);
+  await page.locator("#attendance summary").click();
+  await page.locator("#attendance").getByText("No entries yet.").waitFor();
+  assert.equal(await page.locator("#attendance form").count(),0);
+  await page.locator("#statement summary").click();
+  const statement=page.locator("#statement");
+  await statement.locator("select").selectOption("refund");
+  await statement.locator('[name="amount"]').fill("10.25");
+  await statement.locator('[name="detail"]').fill("R1");
+  await click(statement,"Save");
+  await page.waitForFunction(()=>!document.querySelector("#statement button").disabled);
+  assert.ok(updates.some(x=>x.scope==="billing"&&x.action==="refund"&&x.amount==="10.25"&&x.source==="quote"));
   await page.close();
   console.log(language+" calendar, planner and dispatch passed");
  }

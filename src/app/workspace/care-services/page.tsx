@@ -1,6 +1,8 @@
 import {DriverLedger,DriverTime} from "@/components/driver-ledger";
 import {DispatchControls,type Transfer} from "@/components/dispatch-controls";
 import {CapacityBoard} from "@/components/capacity-board";
+import {guideFreshnessLabel} from "@/lib/operations-metrics";
+import {CareRecords} from "@/components/care-records";
 import {CareCalendar} from "@/components/care-calendar";
 import {TranslatedText} from "@/components/translated-text";
 import {getActor} from "@/lib/workflow";
@@ -8,7 +10,7 @@ import {redirect} from "next/navigation";
 import {supabaseAdmin as db} from "@/lib/supabase/admin";
 import {PortalShell,type PortalRole} from "@/components/portal-shell";
 import {OperationForm as Form,PrintReport} from "@/components/operation-form";
-import {PushPreferences} from "@/components/push-preferences";
+import {PushChoices,PushPreferences} from "@/components/push-preferences";
 import {RehabChart} from "@/components/rehab-chart";
 import {summarizeRehabProgramme,vehicleExpiryStatus,parseSettlementNote} from "@/lib/operations-metrics";
 import {evaluateRehabAlert} from "@/lib/rehab-library";
@@ -31,6 +33,10 @@ export default async function Operations(){
  else if(doctor)work=work.or("author.eq."+a.id+",recipient.eq."+a.id+",and(kind.eq.guide,state.eq.pending)");
  else if(hospital&&a.affiliated_hospital_id)work=work.eq("hospital",a.affiliated_hospital_id).eq("kind","bed");
  else work=work.or("author.eq."+a.id+",recipient.eq."+a.id);
+ const [choices,delivery]=await Promise.all([
+   db.from("mb_push_choices").select("muted").eq("owner_id",a.id).maybeSingle(),
+   db.from("mb_push_log").select("outcome,happened_at").eq("owner_id",a.id).order("happened_at",{ascending:false}).limit(20)
+ ]);
  const [items,visits,events,trips,completedTrips,vehicles,codes,settlements,requests,retries]=await Promise.all([
    rows(work),
    doctor&&a.affiliated_doctor_id?rows(db.from("teleconsultations").select("id,starts_at,patient:user_profiles!patient_id(full_name)").eq("doctor_id",a.affiliated_doctor_id).eq("status","completed").order("starts_at",{ascending:false})):[],
@@ -55,6 +61,7 @@ export default async function Operations(){
  const dispatch=partner?await db.rpc("mb_dispatch",{actor:a.id,p:{action:"list"}}):null;
  const approved=items.filter(i=>i.kind==="vehicle"&&i.state==="approved"&&i.due>=today);
  const expiringVehicles=approved.filter(v=>vehicleExpiryStatus(v.due,today).status==="expiring_soon");
+ const staleGuides=items.filter(w=>w.kind==="guide"&&w.state==="approved"&&(!w.decided_at||guideFreshnessLabel(w.decided_at,today).stale));
  const pendingReviews=items.filter(i=>i.kind==="guide"&&i.state==="pending"&&i.author!==a.id);
  const pendingVehicles=items.filter(i=>i.kind==="vehicle"&&i.state==="pending");
  const pendingSettlements=settlements.filter(e=>!items.some(w=>w.kind==="invoice"&&w.source===e.id));
@@ -90,7 +97,8 @@ export default async function Operations(){
  ];
  return <PortalShell role={(a.role==="case_manager"?"coordinator":a.role) as PortalRole} title="Care operations">
   <div className="space-y-5 text-sm">
-   <div className="print:hidden"><PushPreferences/></div>
+   <div className="print:hidden"><PushPreferences/>
+     {choices.error||delivery.error?<p>Notification history unavailable.</p>:<PushChoices key={a.id} initial={choices.data?.muted||[]} history={delivery.data||[]}/>}</div>
    {!!summaryCards.length&&<section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 print:hidden" aria-label="Operational summary">
      {summaryCards.map(card=><div key={card.label} className={metric}>
        <p className="text-xs text-[#475569]"><TranslatedText text={card.label}/></p>
@@ -133,6 +141,13 @@ export default async function Operations(){
      <h2 className="text-xl font-medium text-[#0B1F3A]"><TranslatedText text="Ward allocations"/></h2>
      <p className="text-[#475569]">Use a unique ward and bed identifier. Discharge releases the allocation.</p>
      {capacity?.data?<CapacityBoard beds={capacity.data.beds} slots={capacity.data.slots} admissions={admissions}/>:<p role="alert">Capacity board unavailable. Check the capacity migration and hospital assignment.</p>}
+     {active.length>0&&<div className="grid gap-3 sm:grid-cols-2">
+       {[...new Set(active.map(b=>String(b.note||"Unspecified").split(" / ")[0].trim()))].map(name=>{
+         const beds=active.filter(b=>String(b.note||"Unspecified").split(" / ")[0].trim()===name);
+         return <details key={name} className="rounded-2xl border p-4 break-words"><summary className="cursor-pointer">{name} · {beds.length}</summary>
+           {beds.map(b=><p className="pt-2" key={b.id}>{b.label} · {b.note}</p>)}</details>;
+       })}
+     </div>}
      <details><summary className="cursor-pointer font-medium text-[#0B5C4C]">Allocation history</summary>
      <div className="grid gap-3 md:grid-cols-2 text-xs">
        <div className="rounded-xl border border-slate-200 bg-[#FAFAF9] p-3 space-y-1.5">
@@ -186,6 +201,7 @@ export default async function Operations(){
            {stats.overdue&&<span className={`${pill} border-amber-300 bg-amber-50 text-amber-900`}>Review overdue</span>}
          </div>
        </div>
+       {(doctor||patient)&&<CareRecords scope="rehab" source={p.id} label={p.label}/>}
        <CareCalendar title="Recovery calendar" entries={[...scores.map(s=>({id:s.id,at:s.due,title:"Check-in",status:s.label})),...(p.due?[{id:p.id,at:p.due,title:"Programme review",status:p.state}]:[])]}/>
        {alert?.triggered&&<p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-900">Review flagged · {alert.reasons.join(" · ")}</p>}
        <p className="text-[#475569]">{visits.find(v=>v.id===p.source)?.patient?.full_name} · Review {p.due} · {stats.count} {stats.count===1?"entry":"entries"}</p>
@@ -203,6 +219,11 @@ export default async function Operations(){
        </div>;})}
      </article>;
    })}
+   {admin&&staleGuides.length>0&&<section className={box}>
+     <h2 className="text-xl font-medium">Clinical guides due for review · {staleGuides.length}</h2>
+     <p>Review date missing or older than 180 days. Ask a clinician to review before replacing a guide.</p>
+     {staleGuides.map(g=><a key={g.id} href={"#work-"+g.id} className="block text-[#0B5C4C] underline">{g.label} · {g.decided_at?.slice(0,10)||"Undated"}</a>)}
+   </section>}
    {admin&&<section className={box}>
     <h2 className="text-xl font-medium text-[#0B1F3A]">Reconciliation and privacy</h2>
     {pendingSettlements.map(e=><details key={e.id} className="border-t pt-3">
@@ -214,7 +235,7 @@ export default async function Operations(){
    {items.filter(i=>!["programme","assessment"].includes(i.kind)).map(w=>{
      const expiry=w.kind==="vehicle"&&w.state==="approved"?vehicleExpiryStatus(w.due,today):null;
      const settlement=w.kind==="invoice"?parseSettlementNote(w.note):null;
-     return <article className={box} key={w.id}>
+     return <article className={box} id={"work-"+w.id} key={w.id}>
        <div className="flex flex-wrap items-center justify-between gap-2">
          <strong className="text-[#0B1F3A]">{w.kind} · {w.label} · {w.state}</strong>
          {expiry?.status==="expired"&&<span className={`${pill} border-red-300 bg-red-50 text-red-900`}>Expired — renew before verification</span>}
