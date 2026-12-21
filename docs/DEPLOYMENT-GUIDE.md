@@ -97,3 +97,21 @@ not has_function_privilege('authenticated','public.mb_record(uuid,jsonb)','EXECU
 Use disposable staging records. Enter an instalment, payment and smaller refund as the accepted hospital. Verify the balance and printed statement as the patient. Check another patient is denied. Record attendance as the programme doctor, then verify the read-only patient view. Mute statement alerts and verify in-app notifications remain. Confirm attempt history on an opted-in private device. Redeploy agent operations separately if hosted outside the web deployment.
 
 Before commit a migration error rolls back the transaction. After commit retain records and use a corrective migration. Revert application deployment if needed. Do not recreate or reset the tables.
+
+## Family access and operations extensions
+
+After 202612290001_care_records.sql, use `Get-Content -Raw supabase/migrations/202612300001_extensions.sql | Set-Clipboard` and run once in Supabase SQL Editor. Confirm all five values before deploying.
+
+```sql
+select to_regclass('public.mb_specialist_payments') is not null as payments,
+to_regclass('public.mb_provider_reviews') is not null as reviews,
+to_regclass('public.mb_consent_events') is not null as consent,
+has_function_privilege('service_role','public.mb_extension(uuid,jsonb)','execute') as worker,
+not has_function_privilege('authenticated','public.mb_extension(uuid,jsonb)','execute') as isolated;
+```
+
+In staging with disposable accounts, grant family progress on a case with an active programme linked to a completed consultation. Verify no write permission until the patient opts in. Enter scores as caregiver and check both inboxes. Revoke and retry a stale form. Check print and current access. Report a completed paid visit as administrator and confirm or dispute as its doctor. Verify another doctor cannot see or act on it. Test fee and accreditation evidence with a disposable provider. Check a closed listing disappears from active results. Try a patient assessment card and an unauthorised invoice request.
+
+Run `node scripts/test-partner-schedule.mjs` with PostgreSQL tools on PATH. The test starts a disposable authenticated localhost database, backs up its synthetic fixture with pg_dump, restores to a separate empty database, compares a payment checksum, row counts, RLS and RPC permissions, and cleans up the fixture. It does not use hosted credentials. A separate protected production recovery exercise must include Auth, storage objects and deployment secrets.
+
+If the migration fails before commit, correct the missing prerequisite and retry. If committed, retain the data, roll back the app if needed and repair with a forward migration. Never rerun the creation script or reset the hosted database.

@@ -68,3 +68,7 @@ The operations handler sends the session actor to mb_capacity. Bed inventory loc
 ## Care records update
 
 The operations route authenticates the actor and calls mb_record for financial and attendance reads and writes. PostgreSQL serializes writes on the source, stores cents, rejects duplicate references and queues patient updates. Push choices filter new events before device coalescing. Attempt history records outcome and timestamp only, with a rolling limit of 50 per account.
+
+## Family access and operations extensions
+
+The session-derived /api/operations actor calls mb_extension through the service role. The database rechecks the active account, case, programme and grant or paid consultation under locks. The patient owns the assessment and assisted_by stores the submitting caregiver. The grant trigger resets write access on scope, expiry and revocation changes. Statement status is separate from payment processing. Consent event history starts at installation.

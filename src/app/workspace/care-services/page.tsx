@@ -2,6 +2,7 @@ import {DriverLedger,DriverTime} from "@/components/driver-ledger";
 import {DispatchControls,type Transfer} from "@/components/dispatch-controls";
 import {CapacityBoard} from "@/components/capacity-board";
 import {guideFreshnessLabel} from "@/lib/operations-metrics";
+import {SpecialistStatement,ProviderReviews} from "@/components/extensions";
 import {CareRecords} from "@/components/care-records";
 import {CareCalendar} from "@/components/care-calendar";
 import {TranslatedText} from "@/components/translated-text";
@@ -99,6 +100,8 @@ export default async function Operations(){
   <div className="space-y-5 text-sm">
    <div className="print:hidden"><PushPreferences/>
      {choices.error||delivery.error?<p>Notification history unavailable.</p>:<PushChoices key={a.id} initial={choices.data?.muted||[]} history={delivery.data||[]}/>}</div>
+   {(admin||doctor)&&<SpecialistStatement admin={admin}/>}
+   {admin&&<ProviderReviews/>}
    {!!summaryCards.length&&<section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 print:hidden" aria-label="Operational summary">
      {summaryCards.map(card=><div key={card.label} className={metric}>
        <p className="text-xs text-[#475569]"><TranslatedText text={card.label}/></p>

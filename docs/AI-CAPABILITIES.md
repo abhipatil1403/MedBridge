@@ -48,3 +48,7 @@ Source-verified summary of the role-aware conversational assistant (`src/lib/ai-
 - Ambiguous selections (e.g., multiple eligible admissions, settlements, visits, or programmes) route to the workspace screen rather than guessing an entity ID in chat.
 - Free-form multilingual command parsing beyond English patterns relies on the Groq LLM tool-calling fallback.
 - Browser speech-to-text / read-aloud depend on browser support.
+
+## Family access and operations extensions
+
+Operation cards request current eligible records for assessments, programmes, beds and reconciliation. The browser loads options only when opened. Existing write handlers still require confirmation. Five localised action labels are matched exactly after normalisation. Separate up to four valid same-role actions with a semicolon or the English word then. Unknown or mixed-role chains do not execute. These are separate confirmations with no automatic dependent actions.

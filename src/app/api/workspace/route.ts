@@ -90,7 +90,7 @@ export async function GET(req: NextRequest) {
         await db
           .from("caregiver_grants")
           .select(
-            "id,patient_id,caregiver_id,case_id,scope,expires_at,revoked_at",
+            "id,patient_id,caregiver_id,case_id,scope,expires_at,revoked_at,recovery_entry",
           )
           .or(`patient_id.eq.${a.id},caregiver_id.eq.${a.id}`),
       );

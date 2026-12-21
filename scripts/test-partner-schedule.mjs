@@ -20,14 +20,15 @@ try {
  create role anon; create role authenticated; create role service_role;
  create table user_profiles(id uuid primary key,role text,is_active boolean default true,affiliated_hospital_id uuid);
  create table hospitals(id uuid primary key,city text,is_active boolean,deleted_at timestamptz,retrieved_at timestamptz);
- create table doctors(primary_hospital_id uuid);
+ create table doctors(primary_hospital_id uuid,id uuid primary key default gen_random_uuid(),full_name text default 'Example',is_active boolean default true,deleted_at timestamptz,teleconsult_fee_usd numeric default 100);
+ alter table hospitals add column name text default 'Hospital';
  create table agent_ops_jobs(agent_id text,status text,created_at timestamptz,error_code text,summary jsonb);
  alter table user_profiles add column full_name text default 'Test', add column phone text default '123',add column email text default 'test@example.com',add column country text default 'India',add column affiliated_doctor_id uuid;
  create schema auth; create table auth.users(id uuid);
- create table cases(id uuid primary key,patient_id uuid,shortlisted_hospital_ids uuid[],assigned_coordinator_id uuid,assigned_case_manager_id uuid);
+ create table cases(id uuid primary key,case_number text default 'Test',patient_id uuid,shortlisted_hospital_ids uuid[],assigned_coordinator_id uuid,assigned_case_manager_id uuid);
  create table logistics_tasks(id uuid primary key,case_id uuid,partner_id uuid,status text,task_type text,scheduled_at timestamptz);
  create table quotes(case_id uuid,hospital_id uuid,status text,is_verified boolean,id uuid primary key default gen_random_uuid(),total_amount_usd numeric default 100);
- create table teleconsultations(id uuid primary key, doctor_id uuid, patient_id uuid,hospital_id uuid,case_id uuid,status text,schedule_version int);
+ create table teleconsultations(id uuid primary key, doctor_id uuid, patient_id uuid,hospital_id uuid,case_id uuid,status text,schedule_version int,fee_usd numeric default 100,starts_at timestamptz default now(),payment_status text default 'paid');
  create table partner_applications(id uuid primary key default gen_random_uuid(),applicant_user_id uuid,applicant_name text,organization_name text,email text,phone text,city text,country text,partner_type text,services text,consent_at timestamptz,status text default 'pending');
  create table notifications(user_id uuid,title text,body text,link_url text);`);
  // Load the actual application, approval, booking and quote functions with minimal supporting tables.
@@ -41,6 +42,7 @@ try {
  for(const chunk of [
    part(partners,"create table if not exists public.partner_businesses","do $$ declare t text"),
    part(partners,"create or replace function public.mb_partner_apply","notify pgrst"),
+   part(workspace,"create table if not exists public.caregiver_grants","create table if not exists public.clinical_intakes"),
    part(workspace,"create table if not exists public.workspace_items","create table if not exists public.doctor_availability"),
    part(workspace,"create or replace function public.mb_workspace_readable","create or replace function public.mb_whatsapp_receive"),
    part("202612070008_service_and_retention_guards","do $$","-- Preserve execution errors")
@@ -62,6 +64,7 @@ try {
  sql("-f","supabase/migrations/202612270001_driver_ledger.sql");
  sql("-f","supabase/migrations/202612280001_capacity.sql");
  sql("-f","supabase/migrations/202612290001_care_records.sql");
+ sql("-f","supabase/migrations/202612300001_extensions.sql");
  sql("-c",dispatchCheck);
  sql("-c",`do $$
  declare partner uuid:=gen_random_uuid(); patient uuid:=gen_random_uuid(); admin uuid:=gen_random_uuid();
@@ -161,6 +164,33 @@ try {
  begin perform mb_record(doc,payload);raise exception 'duplicate attendance';exception when unique_violation then null;end;
  if jsonb_array_length(mb_record(patient,payload||'{"action":"list"}')->'rows')<>1 then raise exception 'missing attendance';end if;
  begin perform mb_record(patient,payload);raise exception 'self attendance';exception when raise_exception then if sqlerrm<>'Access denied' then raise;end if;end;
+ insert into doctors(id) values(doc);
+ update teleconsultations set case_id=cid where id=visit;
+ insert into caregiver_grants(patient_id,caregiver_id,case_id,scope,expires_at) values(patient,other,cid,'progress',now()+interval '1 day') returning id into resource;
+ payload:=jsonb_build_object('id',resource,'op','assess','programme',item,'note','Test entry','pain','5','mobility','4');
+ begin perform mb_extension(other,payload);raise exception 'not consented';exception when raise_exception then if sqlerrm<>'Access denied' then raise;end if;end;
+ if jsonb_array_length(mb_extension(patient,'{"op":"choices","task":"assessment"}'))<>1 then raise exception 'programme selector';end if;
+ begin perform mb_extension(patient,'{"op":"choices","task":"invoice"}');raise exception 'invoice leak';exception when raise_exception then if sqlerrm<>'Access denied' then raise;end if;end;
+ perform mb_extension(patient,payload||'{"op":"allow"}');
+ perform mb_extension(other,payload);
+ if not exists(select 1 from mb_work where assisted_by=other and source=item) then raise exception 'missing attribution';end if;
+ update caregiver_grants set revoked_at=now() where id=resource;
+ begin perform mb_extension(other,payload);raise exception 'revoked entry';exception when raise_exception then if sqlerrm<>'Access denied' then raise;end if;end;
+ if jsonb_array_length(mb_extension(patient,payload||'{"op":"consent"}')->'history')<>3 then raise exception 'history';end if;
+ update mb_work set due=current_date-1 where assisted_by=other;
+ payload:=jsonb_build_object('id',visit,'op','report','amount','75','reference','ABC123');
+ begin perform mb_extension(doc,payload);raise exception 'self payment';exception when raise_exception then if sqlerrm<>'Access denied' then raise;end if;end;
+ perform mb_extension(admin,payload);
+ perform mb_extension(doc,payload||'{"op":"confirmed"}');
+ if mb_extension(doc,'{"op":"statement"}')->0->>'state' is distinct from 'confirmed' then raise exception 'statement';end if;
+ begin perform mb_extension(other,'{"op":"providers"}');raise exception 'provider leak';exception when raise_exception then if sqlerrm<>'Access denied' then raise;end if;end;
+ update hospitals set is_active=true where id=h;
+ perform mb_extension(admin,jsonb_build_object('id',h,'op','accreditation','date',current_date+1,'reference','Test accreditation'));
+ perform mb_extension(admin,jsonb_build_object('id',h,'op','closure','reference','Closed for test'));
+ if exists(select 1 from hospitals where id=h and is_active) then raise exception 'closure not applied';end if;
+ update hospitals set is_active=true where id=h;
+ perform mb_extension(admin,jsonb_build_object('id',doc,'op','fee','date',current_date-1,'reference','Test fee'));
+ if jsonb_array_length(mb_extension(admin,'{"op":"providers"}'))<2 then raise exception 'provider reviews';end if;
  payload:=jsonb_build_object('kind','assessment','source',item,'label','3/7','note','Demo');
  begin perform mb_work_write(other,payload); raise exception 'other assessment';exception when others then if sqlerrm<>'Check daily scores' then raise;end if;end;
  perform mb_work_write(patient,payload);
@@ -317,6 +347,20 @@ try {
  perform mb_work_write(admin,jsonb_build_object('kind','closure','source',prior,'confirm','yes'));
  if exists(select 1 from user_profiles where id=other and is_active) then raise exception 'closure';end if;
  end $$;`);
+ const archive=join(dir,"fixture.dump");
+ run("pg_dump","-h","127.0.0.1","-p",port,"-U","postgres","-Fc","-f",archive,"postgres");
+ sql("-c","create database restored");
+ run("pg_restore","-h","127.0.0.1","-p",port,"-U","postgres","--exit-on-error","-d","restored",archive);
+ const inspect=name=>execFileSync("psql",["-X","-h","127.0.0.1","-p",port,"-U","postgres","-d",name,"-At","-c",`select count(*),md5(string_agg(row_to_json(t)::text,',' order by t.visit)) from mb_specialist_payments t;
+ select count(*) from mb_consent_events;
+ select count(*) from mb_work;
+ select count(*) from mb_provider_reviews;
+ select has_function_privilege('authenticated','public.mb_extension(uuid,jsonb)','execute'),relrowsecurity from pg_class where oid='public.mb_consent_events'::regclass;`],{env,encoding:"utf8"});
+ if(inspect("postgres")!==inspect("restored"))throw Error("Restore mismatch");
+ console.log("Disposable restore passed");
+} catch(error) {
+ if(!started){try{console.error(readFileSync(join(dir,"postgres.log"),"utf8").slice(-600));}catch{}}
+ throw error;
 } finally {
  if(started) run("pg_ctl","-D",db,"-m","fast","-w","stop");
  rmSync(dir,{recursive:true,force:true});

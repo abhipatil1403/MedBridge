@@ -15,6 +15,16 @@ export async function POST(req:NextRequest){
    await limitRequest("operations:"+a.id,30,60);
    const p=await req.json();
    if(!p||typeof p.kind!=="string"||JSON.stringify(p).length>5000)return fail("Check details");
+   if(p.kind==="extension"){
+     const {op,id,task,reference,amount,date,programme,pain,mobility,note}=p;
+     if(typeof op!=="string")return fail("Invalid operation");
+     const {data,error}=await db.rpc("mb_extension",{actor:a.id,p:{op,id,task,reference,amount,date,programme,pain,mobility,note}});
+     if(error){
+       if(error.code==="23505")return fail("Already recorded",409);
+       return fail(error.code==="P0001"?error.message:"Check details",error.message==="Access denied"?403:400);
+     }
+     return NextResponse.json({ok:true,data},{headers:{"Cache-Control":"private, no-store"}});
+   }
    if(p.kind==="push_choices"){
      if(!Array.isArray(p.muted)||p.muted.length>4||!p.muted.every((v:unknown)=>typeof v==="string"&&["billing","attendance","schedule","other"].includes(v)))return fail("Invalid selection");
      const {error}=await db.from("mb_push_choices").upsert({owner_id:a.id,muted:p.muted});

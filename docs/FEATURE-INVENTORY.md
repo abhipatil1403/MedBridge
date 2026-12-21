@@ -65,3 +65,7 @@ Hospitals directory switches between cards, compact list and filtered city count
 ## Care records update
 
 Journey → accepted offer → payment schedule and statement. Journey → discharge record → print. Care operations → programme → session attendance. Care operations → push preferences and recent attempts. Admin Care operations shows missing or old guide reviews. Condition pages list matching catalogue procedures.
+
+## Family access and operations extensions
+
+Family access → Recovery permission shows current scope, change history since migration and print. The authorised caregiver chooses an active case-linked programme and records one daily assessment shared with the patient and clinician. Care operations → Specialist statement supports month filtering, printed statements, external transfer reporting by administrators and receipt confirmation or dispute by the assigned specialist. Provider reviews flags fee checks after 90 days, missing reviews and accreditation expiry. Confirmed hospital closure sets is_active to false. Review these evidence dates manually.

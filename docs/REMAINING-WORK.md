@@ -39,3 +39,7 @@ Verify capacity on staging and production. Check concurrent bookings from two se
 ## Care records update
 
 The care records update covers parts of B1–B3 and B5–B7. The new ledger records external events only. Rescheduling, clinician corrections and delegated caregiver entry still need work. Cross-role staging, verified source onboarding, provider lifecycle tracking, specialist settlement, email delivery, native review, assistant disambiguation, consent propagation, retention and restore drills remain open.
+
+## Family access and operations extensions
+
+Run the staging walkthrough in the deployment guide. Translation coverage checks apply to catalogued keys, not every literal, notification or clinical text. Native review and further extraction remain. Restore testing covers synthetic database data, not production Auth or object storage. Existing signed report links can last up to 60 seconds after withdrawal. Provider evidence needs staff review. Disputes require external resolution. Existing consultations are not cancelled by closing a listing.

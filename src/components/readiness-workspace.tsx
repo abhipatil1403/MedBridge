@@ -1,4 +1,5 @@
 "use client";
+import {FamilyRecovery} from "./extensions";
 import { confirmAction } from "@/components/confirmation-provider";
 import { FeedbackMessage } from "@/components/feedback";
 import Link from "@/components/workspace-link";
@@ -765,6 +766,7 @@ export function ReadinessWorkspace({
                 · {t(g.scope)} · {date(g.expires_at)}{" "}
                 {g.revoked_at && t("Revoked")}
               </p>
+              {(g.patient_id===actor.id||(!g.revoked_at&&g.recovery_entry))&&<FamilyRecovery grant={g.id} owner={g.patient_id===actor.id}/>}
               {!g.revoked_at &&
                 (g.patient_id === actor.id ? (
                   <button

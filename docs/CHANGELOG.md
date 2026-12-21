@@ -106,3 +106,7 @@ Added hospital bed status, theatre reservations and maintenance, patient itinera
 ## Care records update
 
 Added accepted quote statements, external instalments and partial refunds, doctor attendance records, discharge printing, guide age alerts, editable quotation drafts, catalogue matches and device alert history. The research parser supports nested rosters. Review older candidates for duplicates when upstream @id values replace name-only identifiers.
+
+## Family access and operations extensions
+
+Added explicit family recovery permission and grant history, external specialist settlement statements, provider review tracking, on-demand assistant selectors, translated action aliases and a disposable restore drill.

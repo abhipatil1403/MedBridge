@@ -63,3 +63,7 @@ Capacity and calendar additions are local. Database migration and hosted role ch
 ## Care records update
 
 Baseline 524335a. The care records update requires the migration in the deployment guide. Local disposable fixtures are separate from hosted verification.
+
+## Family access and operations extensions
+
+Compared with f2d0132. Local tests cover a disposable database and synthetic browser accounts. The extension migration and hosted role walkthrough require operator verification.

@@ -1,3 +1,4 @@
+import operationCommands from "@/data/operation-commands.json";
 import {
   catalogueScore,
   requestedBudget,
@@ -796,7 +797,7 @@ export async function runAiTurn(
     };
   }
   const role = ctx.actor.role;
-  const operation=ctx.message.toLowerCase().trim().replace(/^(?:please |can you |help me )/,"").replace(/[.!?]+$/,"");
+  const rawOperation=ctx.message.toLowerCase().trim().replace(/^(?:please |can you |help me )/,"").replace(/[.!?]+$/,"");
   const kind:Record<string,[string,string]>={
     "register vehicle":["local_partner","vehicle"],"add vehicle":["local_partner","vehicle"],"register my vehicle":["local_partner","vehicle"],
     "write condition guide":["doctor","guide"],"submit condition guide":["doctor","guide"],"create condition guide":["doctor","guide"],
@@ -805,19 +806,20 @@ export async function runAiTurn(
     "allocate bed":["provider_owner","bed"],"assign bed":["provider_owner","bed"],"allocate hospital bed":["provider_owner","bed"],
     "reconcile settlement":["admin","invoice"],"match settlement":["admin","invoice"],"reconcile payment":["admin","invoice"],
   };
+  const operations=rawOperation.split(/\s+(?:and then|then)\s+|\s*;\s*/).map(s=>Object.hasOwn(operationCommands,s)?operationCommands[s as keyof typeof operationCommands]:s);
+  const operation=operations[0];
+  if(operations.length>1&&operations.some(k=>Object.hasOwn(kind,k))){
+    if(operations.length>4||operations.some(k=>!Object.hasOwn(kind,k)||kind[k][0]!==role))
+      return {content:"Choose up to four available actions for this role.",cards:[],activity};
+    const tasks=[...new Set(operations.map(k=>kind[k][1]))];
+    return {content:"Review each action in order. Confirm each separately.",cards:tasks.map(task=>({type:"operation_form",kind:task,choose:["assessment","programme","invoice","bed"].includes(task)})),activity};
+  }
   if(Object.hasOwn(kind,operation)){
     const [required,task]=kind[operation];
     if(required!==role)return {content:"This action is unavailable for your role.",cards:[],activity};
     const page=navCard("Care operations","/workspace/care-services");
-    if(task==="invoice"||task==="bed")return {content:"Choose the exact settlement or admission before confirming.",cards:[page],activity};
-    let source:string|undefined;
-    if(task==="assessment"||task==="programme"){
-      const matches=task==="assessment"?await db.from("mb_work").select("id").eq("recipient",ctx.actor.id).eq("state","active").eq("kind","programme").limit(2):
-       ctx.actor.affiliated_doctor_id?await db.from("teleconsultations").select("id").eq("doctor_id",ctx.actor.affiliated_doctor_id).eq("status","completed").limit(2):null;
-      if(matches?.data?.length!==1)return {content:"Choose an eligible programme or visit.",cards:[page],activity};
-      source=matches.data[0].id;
-    }
-    return {content:"Check the details before confirming.",cards:[{type:"operation_form",kind:task,source},page],activity};
+    const choose=["assessment","programme","invoice","bed"].includes(task);
+    return {content:choose?"Choose the record, review the details and confirm.":"Check the details before confirming.",cards:[{type:"operation_form",kind:task,choose},page],activity};
   }
   if(/^(?:show |check |summarize |summari[sz]e )?(?:my )?(?:care operations|operations summary|rehabilitation progress|rehab progress|bed allocations|my vehicles|pending guides|pickup code)[?.! ]*$/i.test(ctx.message.trim())
     && ["patient","doctor","provider_owner","local_partner","admin","coordinator","case_manager","compliance_reviewer"].includes(role)){

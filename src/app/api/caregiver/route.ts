@@ -5,6 +5,7 @@ export async function GET(req: NextRequest) {
   try {
     const a = await getAiActor(),
       id = req.nextUrl.searchParams.get("grant");
+    if(a.role!=="patient")return NextResponse.json({error:"Access denied"},{status:403});
     const g = await db
       .from("caregiver_grants")
       .select("*")
@@ -18,10 +19,13 @@ export async function GET(req: NextRequest) {
         { error: "This access has expired or was revoked." },
         { status: 404 },
       );
+    const owner=await db.from("user_profiles").select("id").eq("id",g.data.patient_id).eq("role","patient").eq("is_active",true).maybeSingle();
+    if(!owner.data)return NextResponse.json({error:"Access denied"},{status:403});
     const c = await db
       .from("cases")
       .select("id,case_number,stage,target_specialty")
       .eq("id", g.data.case_id)
+      .eq("patient_id",g.data.patient_id)
       .single();
     if (c.error) throw Error("Case unavailable.");
     const tasks = await db
@@ -45,6 +49,8 @@ export async function GET(req: NextRequest) {
         const r = await db
           .from("case_documents")
           .select("storage_path,storage_bucket")
+          .eq("case_id",c.data.id)
+          .is("revoked_at",null)
           .eq("id", doc)
           .single();
         if (r.error) throw Error("Report unavailable.");
@@ -53,6 +59,10 @@ export async function GET(req: NextRequest) {
           r.data.storage_bucket || "case-vault",
           r.data.storage_path,
         );
+        const valid=await db.from("caregiver_grants").select("id").eq("id",g.data.id).eq("caregiver_id",a.id)
+          .eq("case_id",c.data.id).eq("patient_id",g.data.patient_id).eq("scope","reports")
+          .is("revoked_at",null).gt("expires_at",new Date().toISOString()).maybeSingle();
+        if(!valid.data)throw Error("Access denied");
         const u = await db.storage
           .from(r.data.storage_bucket || "case-vault")
           .createSignedUrl(r.data.storage_path, 60);

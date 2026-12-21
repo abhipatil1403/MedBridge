@@ -14,6 +14,7 @@ const bundle=await build({stdin:{contents:`
  import {ConsultationCalendar} from "./src/components/consultation-calendar";
  import {PartnerCsvImport} from "./src/components/partner-csv-import";
  import {FinancialPlanner} from "./src/components/financial-planner";
+ import {FamilyRecovery,SpecialistStatement,ProviderReviews,OperationPicker} from "./src/components/extensions";
  import {CareRecords} from "./src/components/care-records";
  import {PushChoices,PushPreferences} from "./src/components/push-preferences";
  import {DriverLedger} from "./src/components/driver-ledger";
@@ -29,6 +30,10 @@ const bundle=await build({stdin:{contents:`
  <PartnerCsvImport businessId="fixture" category="Transport" existingTitles={[]}/>
  <PushPreferences/>
  <div id="choices"><PushChoices initial={[]} history={[]}/></div>
+ <div id="family"><FamilyRecovery grant="g" owner={false}/></div>
+ <div id="fees"><SpecialistStatement admin={false}/></div>
+ <div id="lifecycle"><ProviderReviews/></div>
+ <div id="picker"><OperationPicker kind="bed"/></div>
  <div id="statement"><CareRecords source="quote" scope="billing" label="Example"/></div>
  <div id="attendance"><CareRecords source="programme" scope="rehab" label="Recovery"/></div>
  </LanguageProvider>);
@@ -47,6 +52,13 @@ try{
   await page.route("**/*",route=>{
     if(route.request().url().endsWith("/api/operations")){
       const {kind}=route.request().postDataJSON();
+      if(kind==="extension"){
+        const body=route.request().postDataJSON();
+        updates.push(body);
+        const options=[{id:"1",label:"First"},{id:"2",label:"Second"}];
+        const data=({consent:{programmes:options},choices:options,statement:[{id:"v",date:"2026-12-01",fee:100,net:85,state:"reported",doctor:"Doctor A"}],providers:[{id:"h",name:"Clinic",type:"hospital",active:true}]})[body.op]??true;
+        return route.fulfill({json:{ok:true,data}});
+      }
       if(["record","push_choices"].includes(kind)){
         const body=route.request().postDataJSON();
         updates.push(body);
@@ -142,6 +154,20 @@ try{
   await click(statement,"Save");
   await page.waitForFunction(()=>!document.querySelector("#statement button").disabled);
   assert.ok(updates.some(x=>x.scope==="billing"&&x.action==="refund"&&x.amount==="10.25"&&x.source==="quote"));
+  for(const id of ["family","fees","lifecycle","picker"])await page.locator("#"+id+" summary").first().click();
+  await page.locator("#family select").selectOption("2");
+  await page.locator('#family [name="pain"]').fill("3");
+  await page.locator('#family [name="mobility"]').fill("6");
+  await page.locator("#family textarea").fill("Test");
+  await page.locator("#family form button").click();
+  await click(page.locator("#fees"),"Confirm receipt");
+  assert.equal(await page.locator("#fees form").count(),0);
+  await page.locator("#lifecycle summary").nth(1).click();
+  assert.equal(await page.locator("#lifecycle form").count(),2);
+  await page.locator("#picker select").selectOption("1");
+  await page.locator("#picker form").waitFor();
+  assert.ok(updates.some(x=>x.op==="assess"&&x.id==="g"&&x.programme==="2"&&x.pain==="3"));
+  assert.ok(updates.some(x=>x.op==="confirmed"&&x.id==="v"));
   await page.close();
   console.log(language+" calendar, planner and dispatch passed");
  }
