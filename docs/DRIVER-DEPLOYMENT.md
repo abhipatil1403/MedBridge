@@ -29,14 +29,36 @@ returning id,role;
 ```
 
 4. Sign out and back in. Confirm /driver opens and /partner, /admin, /workspace/care-services and /ai redirect away. An unassigned driver should see no transfers.
-5. Use separate synthetic accounts. Have staff assign an airport pickup or hospital transfer to an approved Transport owner. Register a vehicle in Care operations and approve it as admin. In the owner's Care operations choose the unexpired approved vehicle, enter the driver's email and assign. Refresh /driver. Verify a second driver sees nothing. Remove the assignment and confirm a stale driver action fails. Assign again.
-6. Start the trip as driver. Send the pickup code. The patient refreshes Care operations to view the code and vehicle. After confirming the vehicle at pickup, the patient gives the code to the driver. Test a wrong code first, then the correct one. Complete the transfer. Verify the trip leaves the active list and the patient receives an update.
+5. Apply the shift and fee extension below before assigning new transfers.
+
+## Shifts and payouts
+
+Use this query first. A null result means the corresponding schema is absent.
 
 ```sql
-select action,count(*) from public.mb_driver_events group by action;
-select count(*) as active_delegations from public.mb_driver_dispatch;
+select to_regclass('public.mb_driver_dispatch') as dispatch,
+       to_regclass('public.mb_shifts') as shifts,
+       to_regprocedure('public.mb_dispatch_base(uuid,jsonb)') as base;
 ```
 
-For recovery, remove the delegation in Care operations and disable the driver profile if needed. The transport owner can resume the existing workflow. Revert the application deployment if necessary, leaving existing records and the enum intact. Correct database issues with a forward migration. An unverified pickup code is invalidated when the delegation is removed. Do not share codes in support tickets.
+If dispatch is absent, apply the first migration above and wait for it to commit. If dispatch exists and both shifts and base are absent, apply the following migration once. If all three exist, skip installation and verify. If only one extension object exists, investigate migration history first.
 
-This release covers trip status and pickup verification. It does not provide driver payroll, shift scheduling or independent driver location sharing.
+```powershell
+Get-Content -Raw -LiteralPath .\supabase\migrations\202612270001_driver_ledger.sql | Set-Clipboard
+```
+
+Run in Supabase SQL Editor, then deploy the matching app immediately. Earlier clients cannot assign new trips without an accepted shift. Existing assignments stay usable and receive no invented fee. Resolve them individually before rollout if a fee is required. Do not replay migrations. For migration tooling, reconcile the remote migration history first.
+
+### Staging walkthrough
+
+1. Use an approved Transport partner, a fresh driver as described above, staff and a synthetic patient. The transport owner registers a vehicle and the administrator approves it. Staff assign a scheduled airport pickup or hospital transfer to the owner.
+2. As owner, open /workspace/care-services and offer the driver a shift by email. Start and end are Indian Standard Time. Start within the next 180 days and limit duration to 24 hours. Include the scheduled transfer time. The end time is excluded.
+3. Refresh /driver. Accept the offer. Overlapping accepted shifts are rejected. Either party can cancel a free shift. The owner must release open assignments first. A verified pickup cannot be released through this control.
+4. Refresh the owner page, select the accepted shift, choose the approved vehicle, enter the agreed fee in INR and assign. Only matching shifts appear. Try a second driver account and confirm no access. Before pickup try removing the driver and using a stale action. Reassign. Exact duplicate driver or vehicle start times are blocked. Check travel duration manually between different times.
+5. Driver starts the transfer and requests a code. Patient opens Care operations to check the vehicle and shares the code after meeting the driver. Try an incorrect code and then the correct one. Complete the trip and check for a due amount on both dashboards.
+6. The owner pays outside the application and records a unique reference (4–64 letters, digits, dots, slashes, underscores or hyphens, starting with a letter or digit). Never enter account details. The driver confirms receipt or disputes. For a dispute the owner investigates and records a corrected, distinct reference if warranted. Do not send money again just to clear a dispute. Received totals require driver confirmation. Print a statement from the dashboard. This is an operational ledger, separate from partner settlements and payroll.
+7. Run the blocks in supabase/verify-free-operations.sql separately. Expect false, true, false for the privilege checks and matching aggregated counts. Only run cron and agent blocks where configured.
+
+### Recovery
+
+If the extension transaction fails, roll back the failed transaction and investigate before retrying. After a successful migration, pause new offers and assignments during recovery. Keep financial history, shift data and both RPCs intact. Use a correcting forward migration. Do not restore grants to the base function. Prior application versions cannot create shift-backed assignments. Disable a compromised driver immediately and have operations staff resolve any in-flight transfer.

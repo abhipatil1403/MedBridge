@@ -1,5 +1,9 @@
 # MedBridge deployment guide
 
+## Driver shifts and receipts
+
+Apply 202612270001_driver_ledger.sql after 202612260001_driver.sql per [driver rollout](DRIVER-DEPLOYMENT.md). Include driver.json alongside the other ten private states for the staging test. Run supabase/verify-free-operations.sql for read-only checks.
+
 ## Driver rollout after 202612250001
 
 Follow [the driver migration, smoke tests and recovery guide](DRIVER-DEPLOYMENT.md). Run node scripts/check-dispatch-browser.mjs for local Arabic and English layout checks.

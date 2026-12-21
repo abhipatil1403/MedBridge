@@ -1,5 +1,9 @@
 # MedBridge role permissions
 
+## Driver shifts and receipts
+
+Only the active Transport owner can offer shifts and set transfer fees. The assigned driver alone accepts a shift and confirms or disputes a reported payment. Either party can cancel an unoccupied current shift. Records remain scoped to the parties. No assistant or public client has direct write access to the ledger.
+
 ## Driver
 
 An administrator provisions a dedicated active driver profile. A transport owner assigns an existing transfer and approved vehicle by driver email in Care operations. Drivers have /driver only among protected pages. They cannot access the partner dashboard, AI workspace, patient records or unrelated transfers through dispatch. The driver RPC rechecks the current owner, business, vehicle, assignment and active roles. The existing owner remains responsible for the logistics task. See [driver setup](DRIVER-DEPLOYMENT.md).

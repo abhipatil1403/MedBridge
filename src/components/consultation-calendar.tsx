@@ -34,11 +34,11 @@ function statusLabel(state: string) {
   return (
     ({
       requested: "Needs scheduling",
-      awaiting_payment: "Awaiting payment",
+      awaiting_payment: "awaiting payment",
       scheduled: "Confirmed",
       confirmed: "Confirmed",
       completed: "Completed",
-      cancelled: "Cancelled",
+      cancelled: "cancelled",
     } as Record<string, string>)[state] || state.replace(/_/g, " ")
   );
 }
@@ -127,7 +127,7 @@ export function ConsultationCalendar({
               </button>
               <button
                 type="button"
-                aria-label="Previous"
+                aria-label={t("Previous")}
                 className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#0B1F3A] hover:border-[#0B5C4C]"
                 onClick={() => step(-1)}
               >
@@ -135,7 +135,7 @@ export function ConsultationCalendar({
               </button>
               <button
                 type="button"
-                aria-label="Next"
+                aria-label={t("Next")}
                 className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#0B1F3A] hover:border-[#0B5C4C]"
                 onClick={() => step(1)}
               >
@@ -319,7 +319,7 @@ export function ConsultationCalendar({
               {!(byDay[anchorKey] || []).length ? (
                 <div className="py-10 text-center text-sm text-[#475569]">
                   <Calendar size={24} className="mx-auto mb-2 opacity-50" />
-                  No scheduled consultations on this day.
+                  {t("No scheduled consultations on this day.")}
                 </div>
               ) : (
                 (byDay[anchorKey] || []).map((appt) => {
@@ -332,13 +332,13 @@ export function ConsultationCalendar({
                     >
                       <div className="space-y-0.5">
                         <p className="text-xs font-medium">
-                          {formatTimeInZone(startIso, viewerZone)} · {appt.duration_minutes || 30} min · {statusLabel(state)}
+                          {formatTimeInZone(startIso, viewerZone)} · {appt.duration_minutes || 30} min · {t(statusLabel(state))}
                         </p>
                         <h3 className="text-sm font-medium text-[#0B1F3A]">
                           {appt.patient?.full_name || "Consultation"}
                         </h3>
                         <p className="text-xs text-[#475569]">
-                          {appt.consult_type === "video_consult" ? "Video consultation" : "Written opinion"}
+                          {appt.consult_type === "video_consult" ? t("Video consultation") : t("Written opinion")}
                           {appt.case?.case_number ? ` · ${appt.case.case_number}` : ""}
                         </p>
                       </div>
@@ -350,11 +350,11 @@ export function ConsultationCalendar({
                         )}
                         {eligibleToComplete(appt) && (
                           <button type="button" onClick={() => onComplete(appt)} className="editorial-button">
-                            Mark as completed
+                            {t("Mark as completed")}
                           </button>
                         )}
                         <button type="button" onClick={() => setSelected(appt)} className="editorial-button-outline">
-                          Details
+                          {t("Details")}
                         </button>
                       </div>
                     </article>
@@ -368,14 +368,14 @@ export function ConsultationCalendar({
         <aside className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 h-fit">
           <div>
             <h3 className="text-sm font-medium text-[#0B1F3A]">
-              Unscheduled requests ({unscheduled.length})
+              {t("Unscheduled requests")} ({unscheduled.length})
             </h3>
             <p className="text-xs text-[#475569]">
               Confirm a time or complete written opinions.
             </p>
           </div>
           {!unscheduled.length ? (
-            <p className="text-xs text-[#475569]">All requests have a scheduled slot.</p>
+            <p className="text-xs text-[#475569]">{t("All requests have a scheduled slot.")}</p>
           ) : (
             <ul className="space-y-2">
               {unscheduled.slice(0, 20).map((appt) => {
@@ -387,7 +387,7 @@ export function ConsultationCalendar({
                         {appt.patient?.full_name || "Patient request"}
                       </p>
                       <p className="text-[#475569]">
-                        {appt.consult_type === "video_consult" ? "Video consult" : "Written opinion"} · {statusLabel(state)}
+                        {appt.consult_type === "video_consult" ? t("Video consultation") : t("Written opinion")} · {t(statusLabel(state))}
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -397,7 +397,7 @@ export function ConsultationCalendar({
                           onClick={() => onSchedule(appt)}
                           className="editorial-button"
                         >
-                          Schedule
+                          {t("Confirm a time")}
                         </button>
                       )}
                       {eligibleToComplete(appt) && (
@@ -406,7 +406,7 @@ export function ConsultationCalendar({
                           onClick={() => onComplete(appt)}
                           className="editorial-button"
                         >
-                          Mark done
+                          {t("Mark as completed")}
                         </button>
                       )}
                       <button
@@ -414,7 +414,7 @@ export function ConsultationCalendar({
                         onClick={() => setSelected(appt)}
                         className="editorial-button-outline"
                       >
-                        Open
+                        {t("Open appointment")}
                       </button>
                     </div>
                   </li>
@@ -427,17 +427,17 @@ export function ConsultationCalendar({
 
       <EditorialDialog
         open={!!selected}
-        title={selected?.patient?.full_name || "Appointment details"}
+        title={selected?.patient?.full_name || t("Appointment overview")}
         onClose={() => setSelected(null)}
       >
         {selected && (
           <div className="space-y-4 text-sm">
             <div className="flex flex-wrap items-center gap-2">
               <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusClasses(selected.workflow_state || selected.status)}`}>
-                {statusLabel(selected.workflow_state || selected.status)}
+                {t(statusLabel(selected.workflow_state || selected.status))}
               </span>
               <span className="text-xs text-[#475569]">
-                {selected.consult_type === "video_consult" ? "Video consultation" : "Written opinion"}
+                {selected.consult_type === "video_consult" ? t("Video consultation") : t("Written opinion")}
               </span>
               <span className="text-xs text-[#475569]">
                 · {selected.payment_status === "paid" ? "Paid" : selected.payment_status === "refunded" ? "Refunded" : "Unpaid"}
@@ -463,7 +463,7 @@ export function ConsultationCalendar({
               {selected.status === "confirmed" && selected.payment_status === "paid" && selected.consult_type === "video_consult" && (
                 <>
                   <Link href={`/consultations/${selected.id}/room`} className="editorial-button">
-                    <Video size={16} /> Open video room
+                    <Video size={16} /> {t("Open video room")}
                   </Link>
                   {onAttendance && canComplete(selected) && (
                     <button type="button" className="editorial-button-outline" onClick={() => {
@@ -472,7 +472,7 @@ export function ConsultationCalendar({
                     }}>{t("Attendance")}</button>
                   )}
                   <a href={`/api/consultations/calendar?id=${selected.id}`} className="editorial-button-outline">
-                    Download .ics
+                    {t("Download .ics")}
                   </a>
                 </>
               )}
@@ -486,7 +486,7 @@ export function ConsultationCalendar({
                     onComplete(target);
                   }}
                 >
-                  Mark as completed
+                  {t("Mark as completed")}
                 </button>
               )}
               {canManage(selected) && selected.consult_type === "video_consult" && !["completed", "cancelled"].includes(selected.status) && (
@@ -503,7 +503,7 @@ export function ConsultationCalendar({
                 </button>
               )}
               <Link href={`/consultations/${selected.id}`} className="editorial-button-outline">
-                Full details
+                {t("Details")}
               </Link>
               {canManage(selected) && !["completed", "cancelled"].includes(selected.status) && (
                 <button
@@ -515,7 +515,7 @@ export function ConsultationCalendar({
                     onCancel(target);
                   }}
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
               )}
             </div>

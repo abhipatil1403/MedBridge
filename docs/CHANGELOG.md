@@ -1,5 +1,9 @@
 # MedBridge changelog
 
+## Driver shifts and receipts
+
+Added shift scheduling and external payment reconciliation, local translation coverage checks, browser subscription recovery and a read-only rollout report.
+
 ## Local follow-up to 0ac94c1
 
 - Added dedicated driver assignments with revocation, pickup verification and a restricted dashboard. Database deployment required.

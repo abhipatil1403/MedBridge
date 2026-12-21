@@ -1,5 +1,9 @@
 # MedBridge architecture
 
+## Driver shifts and receipts
+
+mb_dispatch wraps the restricted mb_dispatch_base function. The shift and fee ledger shares the logistics transaction. Verified completion moves a fee to due before the existing pickup cleanup. The history records external references and receipt or dispute actions. The server never initiates bank transfers.
+
 ## Transfer delegation
 
 The partner page and /driver read the service-only mb_dispatch list. DispatchControls submits same-origin commands to /api/driver. The server derives identity from the session and generates pickup codes. PostgreSQL serializes writes on logistics_tasks, validates delegation and reuses mb_work_write for pickup and verification. mb_driver_events stores actor, task, action and time. No GPS or medical notes are collected by this flow.

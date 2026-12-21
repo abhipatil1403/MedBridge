@@ -5,7 +5,7 @@ import {randomUUID} from "node:crypto";
 import assert from "node:assert/strict";
 const origin=process.env.MB_TEST_ORIGIN;
 if(process.env.MB_TEST_PROJECT!=="disposable"||!origin||new URL(origin).origin!==origin||!origin.startsWith("https://"))throw Error("Use an isolated HTTPS staging origin and MB_TEST_PROJECT=disposable");
-const roles=["patient","other","coordinator","doctor","provider_owner","admin","local_partner","case_manager","family_co_decider","compliance_reviewer"];
+const roles=["patient","other","coordinator","doctor","provider_owner","admin","local_partner","case_manager","family_co_decider","compliance_reviewer","driver"];
 const files=roles.map(role=>{
  const file=resolve(process.env.MB_TEST_STATES||".",role+".json");
  const from=relative(process.cwd(),file);
@@ -21,6 +21,15 @@ try{
    page.on("dialog",d=>d.accept());
    pages[role]=page;
    await page.goto(origin+"/workspace/care-services");
+   if(role==="driver"){
+     await expect(page).toHaveURL(origin+"/driver");
+     await expect(page.getByRole("heading",{name:"Driver payouts"})).toBeVisible();
+     for(const path of ["/admin","/partner","/ai","/patient/cases"]){
+       await page.goto(origin+path);
+       await expect(page).toHaveURL(origin+"/driver");
+     }
+     continue;
+   }
    if(role==="family_co_decider"){
      await expect(page).not.toHaveURL(origin+"/workspace/care-services");
      continue;

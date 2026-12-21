@@ -18,15 +18,15 @@ const statusMeta: Record<IntegrationStatus, { label: string; tone: string }> = {
     tone: "border-[#0B5C4C]/30 bg-[#eff7f3] text-[#0B5C4C]",
   },
   not_configured: {
-    label: "Optional / not configured",
+    label: "Not configured",
     tone: "border-slate-300 bg-[#FAFAF9] text-[#475569]",
   },
   requires_paid_contract: {
-    label: "Requires paid service",
+    label: "Paid services",
     tone: "border-amber-300 bg-amber-50 text-amber-900",
   },
   requires_external_access: {
-    label: "Requires institutional access",
+    label: "External access",
     tone: "border-[#0B1F3A]/30 bg-slate-50 text-[#0B1F3A]",
   },
 };
@@ -70,13 +70,13 @@ export default async function IntegrationsPage({
 
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            ["Configured adapters", counts.configured],
-            ["Optional / pending setup", counts.notConfigured],
-            ["Require paid contract", counts.paidRequired],
-            ["Require external access", counts.externalRequired],
+            ["Configured", counts.configured],
+            ["Not configured", counts.notConfigured],
+            ["Paid services", counts.paidRequired],
+            ["External access", counts.externalRequired],
           ].map(([label, value]) => (
             <div key={String(label)} className="rounded-2xl border border-slate-200 bg-[#FAFAF9] p-4">
-              <p className="text-xs text-[#475569]">{label}</p>
+              <p className="text-xs text-[#475569]"><TranslatedText text={String(label)}/></p>
               <p className="mt-1 text-2xl font-medium text-[#0B1F3A]">{value}</p>
             </div>
           ))}

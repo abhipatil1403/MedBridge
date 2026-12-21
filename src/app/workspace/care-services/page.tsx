@@ -1,3 +1,4 @@
+import {DriverLedger,DriverTime} from "@/components/driver-ledger";
 import {DispatchControls,type Transfer} from "@/components/dispatch-controls";
 import {TranslatedText} from "@/components/translated-text";
 import {getActor} from "@/lib/workflow";
@@ -46,6 +47,7 @@ export default async function Operations(){
  const active=items.filter(i=>i.state==="active"&&i.kind==="bed");
  const releasedBeds=items.filter(i=>i.state==="released"&&i.kind==="bed");
  const eligibleAdmissions=events.filter((e,i)=>events.findIndex(v=>v.case_id===e.case_id)===i&&["scheduled","admitted","treatment"].includes(e.kind)&&!active.some(w=>w.source===e.case_id));
+ const ledger=partner?await db.rpc("mb_dispatch",{actor:a.id,p:{action:"ledger"}}):null;
  const dispatch=partner?await db.rpc("mb_dispatch",{actor:a.id,p:{action:"list"}}):null;
  const approved=items.filter(i=>i.kind==="vehicle"&&i.state==="approved"&&i.due>=today);
  const expiringVehicles=approved.filter(v=>vehicleExpiryStatus(v.due,today).status==="expiring_soon");
@@ -96,6 +98,7 @@ export default async function Operations(){
      <p className="text-[#475569]">Only share this code after checking the vehicle and meeting the assigned driver.</p>
      <strong className="text-[#0B5C4C]">{p.verified_at?"Verified":p.code&&Date.parse(p.expires)>Date.now()?p.code+" · expires "+new Date(p.expires).toUTCString():"Ask the driver for a new code"}</strong>
    </article>)}
+   {partner&&(vehicles.length>0||ledger?.data?.fees?.length>0||ledger?.data?.shifts?.length>0)&&<DriverLedger owner canOffer={vehicles.length>0} ledger={ledger?.data??null}/>}
    {partner&&<section className={box}>
      <h2 className="text-xl font-medium text-[#0B1F3A]"><TranslatedText text="Driver assignments"/></h2>
      {vehicles.length>0&&<Form kind="vehicle"/>}
@@ -104,9 +107,9 @@ export default async function Operations(){
        const check=codes.find(c=>c.task===v.id);
        const assignment=(dispatch?.data as Transfer[]|null)?.find(trip=>trip.id===v.id);
        return <article key={v.id} className="border-t pt-4">
-         <strong>{v.city} · {v.task_type} · {v.scheduled_at} · {v.status}</strong>
+         <strong>{v.city} · <TranslatedText text={v.task_type==="airport_pickup"?"Airport pickup":"Hospital transfer"}/> · {v.scheduled_at?<DriverTime iso={v.scheduled_at}/>:<TranslatedText text="Time pending"/>} · <TranslatedText text={v.status==="assigned"?"Assigned":v.status==="delayed"?"Delayed":"En route"}/></strong>
          {dispatch?.error?<p role="alert">Driver assignment unavailable. Check the dispatch migration.</p>:
-           (assignment||(!check&&approved.length>0))&&<DispatchControls task={v.id} trip={assignment} vehicles={approved}/>}
+           (assignment||(!check&&approved.length>0&&v.status!=="en_route"))&&<DispatchControls slot={v.scheduled_at} shifts={ledger?.data?.shifts} task={v.id} trip={assignment} vehicles={approved}/>}
          {assignment?null:v.status!=="en_route"?<Form kind="en_route" source={v.id}/>:<>
            {check?.verified_at||(!check&&!approved.length)?<Form kind="completed" source={v.id}/>:check&&Date.parse(check.expires)>Date.now()?
             <Form kind="verify" source={v.id}/>:<Form kind="pickup" source={v.id} vehicles={approved}/>}

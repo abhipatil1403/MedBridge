@@ -1,6 +1,10 @@
 # MedBridge implementation status
 
-Baseline commit `0ac94c1` plus the local driver and interface changes described below.
+Baseline commit `54af723` plus the local driver and interface changes described below.
+
+## Pending rollout after 54af723
+
+Driver shift offers, acceptance, transfer-linked INR fees, disputes and receipts require 202612270001_driver_ledger.sql. Browser push checks the signed-in subscription and supports retry. All local dictionaries contain the 1,188 catalogued keys. Raw interface copy and dynamic messages outside that catalogue still require review. Production has not been checked.
 
 ## Changes since ccece1a
 

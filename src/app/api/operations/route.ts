@@ -15,6 +15,13 @@ export async function POST(req:NextRequest){
    await limitRequest("operations:"+a.id,30,60);
    const p=await req.json();
    if(!p||typeof p.kind!=="string"||JSON.stringify(p).length>5000)return fail("Check details");
+   if(p.kind==="push_status"){
+     if(!validPushEndpoint(p.endpoint))return fail("Unsupported push provider.");
+     const {data,error}=await db.from("mb_push").select("attempts,pending").eq("owner_id",a.id).eq("endpoint",p.endpoint).maybeSingle();
+     if(error)return fail("Status unavailable",503);
+     const configured=!!(process.env.VAPID_PRIVATE_KEY&&process.env.VAPID_SUBJECT&&process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY);
+     return NextResponse.json({state:!configured?"unconfigured":!data?"disabled":!data.pending?"enabled":data.attempts>=3?"failed":"pending"});
+   }
    if(p.kind==="subscribe"||p.kind==="unsubscribe"){
      if(!validPushEndpoint(p.endpoint))return fail("Unsupported push provider.");
      if(p.kind==="unsubscribe"){
@@ -23,8 +30,13 @@ export async function POST(req:NextRequest){
      }else{
        if(!process.env.VAPID_PRIVATE_KEY||!process.env.VAPID_SUBJECT||!process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY)return fail("Push is not configured.");
        if(!/^[A-Za-z0-9_-]{87}$/.test(p.keys?.p256dh||"")||!/^[A-Za-z0-9_-]{22}$/.test(p.keys?.auth||""))return fail("Invalid browser keys");
-       const {error}=await db.from("mb_push").upsert({owner_id:a.id,endpoint:p.endpoint,keys:p.keys,pending:new Date().toISOString(),attempts:0});
-       if(error)return fail("Could not enable push.");
+       const values={keys:p.keys,pending:new Date().toISOString(),attempts:0};
+       const saved=await db.from("mb_push").update(values).eq("owner_id",a.id).eq("endpoint",p.endpoint).select("owner_id");
+       if(saved.error)return fail("Could not enable push.");
+       if(!saved.data?.length){
+         const created=await db.from("mb_push").insert({...values,owner_id:a.id,endpoint:p.endpoint});
+         if(created.error)return fail("Could not enable push.",409);
+       }
      }
      return NextResponse.json({ok:true});
    }

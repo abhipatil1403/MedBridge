@@ -1,5 +1,9 @@
 # MedBridge feature inventory
 
+## Driver shifts and receipts
+
+Transport owners offer shifts, assign accepted drivers and record external payments in Care operations. Drivers use /driver for shifts, transfers, receipt confirmation and disputes. Browser notification status and retry appear in Care operations.
+
 ## Changes after ccece1a
 
 | Screen | What to verify |

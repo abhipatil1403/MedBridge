@@ -14,27 +14,37 @@ const bundle=await build({stdin:{contents:`
  import {ConsultationCalendar} from "./src/components/consultation-calendar";
  import {PartnerCsvImport} from "./src/components/partner-csv-import";
  import {FinancialPlanner} from "./src/components/financial-planner";
+ import {PushPreferences} from "./src/components/push-preferences";
+ import {DriverLedger} from "./src/components/driver-ledger";
  import {DispatchControls} from "./src/components/dispatch-controls";
  const day = new Date().toISOString().slice(0,10);
  const appointments = ["02:00","23:30"].map((hour,i)=>({id:String(i),starts_at:day+"T"+hour+":00Z",status:"confirmed",patient:{full_name:"Fixture"+i}}));
  createRoot(document.getElementById("app")).render(<LanguageProvider initialLanguage={document.documentElement.lang} initialMessages={window.labels}>
  <DispatchControls task="trip" trip={{status:"assigned"}}/>
  <ConsultationCalendar appointments={appointments} viewerZone="UTC" canComplete={()=>false} canManage={()=>false} />
+ <div id="driver"><DriverLedger ledger={{shifts:[{id:"s1",name:"Partner",start:day,end:day,state:"offered"}],fees:[{id:"t1",name:"Partner",amount:50,slot:day,state:"reported",reference:"TEST1"}]}}/></div>
+ <div id="owner"><DriverLedger owner canOffer ledger={{shifts:[],fees:[{id:"t2",name:"Driver",amount:55,slot:day,state:"due"}]}}/></div>
  <FinancialPlanner/>
  <PartnerCsvImport businessId="fixture" category="Transport" existingTitles={[]}/>
+ <PushPreferences/>
  </LanguageProvider>);
 `,resolveDir:process.cwd(),loader:"tsx"},plugins:[{name:"fixture",setup(b){
  b.onResolve({filter:/workspace-link$|^next\/navigation$/},args=>({path:args.path,namespace:"fixture"}));
  b.onLoad({filter:/.*/,namespace:"fixture"},()=>({contents:'export const useRouter=()=>({refresh(){}});export default "a";'}));
-}}],jsx:"automatic",bundle:true,write:false,define:{"process.env.NODE_ENV":'"production"'}});
+}}],jsx:"automatic",bundle:true,write:false,define:{"process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY":'"fixture"',"process.env.NODE_ENV":'"production"'}});
 const browser=await chromium.launch({channel:process.env.MB_BROWSER||"chrome",headless:true});
 try{
  for(const language of ["en","ar"]){
   const page=await browser.newPage();
   page.setDefaultTimeout(4000);
   page.on("pageerror",err=>console.error(err.message));
-  const requests=[], listings=[];
+  const requests=[], listings=[], push=[];
   await page.route("**/*",route=>{
+    if(route.request().url().endsWith("/api/operations")){
+      const {kind}=route.request().postDataJSON();
+      push.push(kind);
+      return route.fulfill({json:kind==="push_status"?{state:"failed"}:{ok:true}});
+    }
     if(route.request().url().endsWith("/api/driver")){
       requests.push(route.request().postDataJSON());
       return route.fulfill({json:{saved:true}});
@@ -47,7 +57,15 @@ try{
   });
   const labels=language==="ar"?JSON.parse(await readFile("public/locales/ar.json","utf8")):{};
   await page.setContent('<html lang="'+language+'"><head><base href="http://localhost/"></head><body><div id="app"></div></body></html>');
-  await page.evaluate(dict=>window.labels=dict,labels);
+  await page.evaluate(dict=>{
+    window.labels=dict;
+    const endpoint="https://example.invalid/fixture";
+    const sub={endpoint,toJSON:()=>({endpoint}),unsubscribe:async()=>true};
+    const reg={pushManager:{getSubscription:async()=>sub}};
+    Object.defineProperty(navigator,"serviceWorker",{value:{getRegistration:async()=>reg,register:async()=>reg,ready:Promise.resolve(reg)}});
+    Object.defineProperty(window,"PushManager",{value:{}});
+    Object.defineProperty(window,"Notification",{value:{permission:"granted",requestPermission:async()=>"granted"}});
+  },labels);
   await page.addStyleTag({content:css});
   await page.addScriptTag({content:bundle.outputFiles[0].text});
   await page.getByText("Fixture1").first().waitFor();
@@ -74,6 +92,21 @@ try{
   await page.getByRole("button",{name:/Submit 1 valid/}).click();
   await page.getByText("Submitted 1 listing(s) for review.",{exact:true}).waitFor();
   assert.deepEqual(listings,["Trip 1","Trip 2","Trip 2"]);
+  const driver=page.locator("#driver"),owner=page.locator("#owner");
+  const click=(scope,label)=>scope.getByRole("button",{name:labels[label]||label,exact:true}).click();
+  assert.equal(await driver.locator('[name="reference"]').count(),0);
+  assert.equal(await owner.getByRole("button",{name:labels["Confirm receipt"]||"Confirm receipt",exact:true}).count(),0);
+  await click(driver,"Confirm acceptance");
+  await click(driver,"Confirm receipt");
+  await owner.locator('[name="reference"]').fill("TEST2");
+  await click(owner,"Record external payment");
+  await owner.getByRole("status").waitFor();
+  assert.deepEqual(requests.slice(1),[{action:"accept",shift:"s1"},{action:"receipt",task:"t1",reference:"TEST1"},{action:"report",task:"t2",reference:"TEST2"}]);
+  await click(page,"Retry push");
+  await page.getByText(labels["Delivery pending"]||"Delivery pending",{exact:true}).waitFor();
+  await click(page,"Disable push");
+  await page.getByText(labels["Off on this device"]||"Off on this device",{exact:true}).waitFor();
+  assert.deepEqual(push,["push_status","subscribe","unsubscribe"]);
   await page.close();
   console.log(language+" calendar, planner and dispatch passed");
  }
