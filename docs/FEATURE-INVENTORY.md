@@ -73,3 +73,7 @@ Family access → Recovery permission shows current scope, change history since 
 ## Interface languages and feedback
 
 The site and operations console use local static translations. Missing phrases retain their English text. Transient messages use tinted toasts. Retry controls and progress remain visible.
+
+## Care planning and operations update
+
+Journey → priorities, timeline links, document count, date review, quote coverage, recovery and printable care passport. Inbox → Board. Hospitals → Map. Capacity → ward occupancy grouped by slash-prefixed labels. Admin → queue workload. AI → enter multiple lines and review one request at a time.

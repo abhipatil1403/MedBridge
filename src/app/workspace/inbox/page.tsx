@@ -1,3 +1,4 @@
+import {LiveReview} from "@/components/care-preview";
 import {UiCopy} from "@/components/ui-copy";
 import {redirect} from "next/navigation";
 import {getActor} from "@/lib/workflow";
@@ -6,10 +7,11 @@ import {PortalShell,type PortalRole} from "@/components/portal-shell";
 import {TaskForm} from "@/components/task-form";
 import {TranslatedText as T} from "@/components/translated-text";
 
-export default async function Inbox({searchParams}:{searchParams:Promise<{page?:string;state?:string}>}){
+export default async function Inbox({searchParams}:{searchParams:Promise<{page?:string;state?:string;board?:string}>}){
  const a=await getActor();
  if(!a?.is_active||!["patient","provider_owner","local_partner","coordinator","case_manager","admin","doctor"].includes(a.role))redirect("/profile");
  const params=await searchParams;
+ const board=params.board==="1";
  const page=Math.max(0,Math.trunc(Number(params.page)||0));
  const state=["open","answered","closed","withdrawn","published","declined"].includes(params.state||"")?params.state:"";
  let query=db.from("mb_inbox").select("*").eq("viewer",a.id);
@@ -34,10 +36,16 @@ export default async function Inbox({searchParams}:{searchParams:Promise<{page?:
      <TaskForm action="create" route={route}/>
     </details>)}
    </details>
+   <LiveReview/>
+   <a className="editorial-button-outline ms-3" href={"?page="+page+"&state="+state+"&board="+(board?"0":"1")}><T text={board?"List":"Board"}/></a>
    <nav className="flex gap-3 flex-wrap">{["","open","answered","closed","withdrawn","published","declined"].map(s=>
-     <a key={s} className={state===s?"editorial-button":"editorial-button-outline"} href={"?state="+s}><T text={s||"All"}/></a>)}</nav>
+     <a key={s} className={state===s?"editorial-button":"editorial-button-outline"} href={"?state="+s+"&board="+Number(board)}><T text={s||"All"}/></a>)}</nav>
    {!tasks.data.length&&<T text="No updates yet."/>}
-   {tasks.data.slice(0,30).map(r=>{
+   <div className={board?"grid gap-4 lg:grid-cols-3":"space-y-4"}>
+   {(board?["open","answered","closed"]:["all"]).map(lane=>{
+   const rows=tasks.data.slice(0,30).filter(r=>lane==="all"||lane===(["open","answered"].includes(r.state)?r.state:"closed"));
+   return <section key={lane} className="min-w-0 space-y-3">{board&&<h2 className="rounded-xl bg-[#eff7f3] p-3"><T text={lane==="closed"?"Other outcomes":lane}/> · {rows.length}</h2>}
+   {rows.map(r=>{
      const own=r.sender===a.id,moderate=!own&&r.kind==="public review"&&a.role==="admin";
      return <article key={r.id} className={card}>
        <p className="text-[#0B5C4C]">{own?"Sent":"Received"} · <T text={r.state}/> · {new Date(r.changed_at).toUTCString()}</p>
@@ -56,8 +64,9 @@ export default async function Inbox({searchParams}:{searchParams:Promise<{page?:
        </div>
      </article>;
    })}
-   {page>0&&<a href={"?state="+state+"&page="+(page-1)}><UiCopy value="Previous"/> </a>}
-   {tasks.data.length>30&&<a href={"?state="+state+"&page="+(page+1)}><UiCopy value="Next"/></a>}
+   </section>})}</div>
+   {page>0&&<a href={"?state="+state+"&page="+(page-1)+"&board="+Number(board)}><UiCopy value="Previous"/> </a>}
+   {tasks.data.length>30&&<a href={"?state="+state+"&page="+(page+1)+"&board="+Number(board)}><UiCopy value="Next"/></a>}
    </div>
  </PortalShell>;
 }

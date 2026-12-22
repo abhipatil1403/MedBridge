@@ -1,4 +1,5 @@
 "use client";
+import {wardSummary} from "@/lib/care-preview";
 import {FeedbackMessage} from "@/components/feedback";
 import {useState,type ReactNode} from "react";
 import {useRouter} from "next/navigation";
@@ -40,6 +41,10 @@ export function CapacityBoard({beds,slots,admissions}:{beds:Bed[];slots:Slot[];a
  const occupied=beds.filter(b=>b.allocation).length,blocked=beds.filter(b=>b.unavailable).length;
  const name=(id:string|null)=>admissions.find(a=>a.id===id)?.label||t("Maintenance");
  return <div className="space-y-5">
+  <div className="grid gap-3 sm:grid-cols-3">{wardSummary(beds).map(([name,w])=><div key={name} className="rounded-2xl border p-4">
+  <strong>{t(name)}</strong><p>{t("Available")} · {w.total-w.occupied-w.blocked} / {w.total}</p>
+  <progress className="w-full accent-[#0B5C4C]" aria-label={t("Occupied")} max={w.total} value={w.occupied}/>
+  <p>{t("Occupied")} · {w.occupied} · {t("Maintenance")} · {w.blocked}</p></div>)}</div>
   <div className="flex flex-wrap items-center justify-between gap-3">
    <div><p className="font-medium text-[#0B1F3A]">{t("Occupied")} · {occupied} / {beds.length}</p>
     <p>{t("Available")} · {beds.length-occupied-blocked} &nbsp; {t("Maintenance")} · {blocked}</p></div>

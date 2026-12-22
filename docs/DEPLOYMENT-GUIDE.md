@@ -119,3 +119,7 @@ If the migration fails before commit, correct the missing prerequisite and retry
 ## Interface languages and feedback
 
 Run `node scripts/ui-copy.mjs` then `node scripts/sync-ops-locales.mjs --strict` to measure missing static keys. Review output/ui-static.json for static text only before using `node scripts/localize-ui.mjs 400` with an approved free Groq account. Rerun sync after generation. No key is needed at runtime for these packs. Run `node scripts/check-notices.mjs` and rebuild both apps. No database change.
+
+## Care planning and operations update
+
+No additional SQL for this increment. Keep the existing schema through 202612300001_extensions.sql. Redeploy the web app and any standalone agent worker. Run node scripts/care-demo.mjs for an offline fixture, then open output/care-demo.html. Run node_modules/.bin/tsx scripts/care-benchmark.ts for synthetic scheduling results. Run scripts/check-roles-browser.mjs only on disposable staging with separate authenticated storage states.

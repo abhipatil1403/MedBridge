@@ -52,3 +52,7 @@ Source-verified summary of the role-aware conversational assistant (`src/lib/ai-
 ## Family access and operations extensions
 
 Operation cards request current eligible records for assessments, programmes, beds and reconciliation. The browser loads options only when opened. Existing write handlers still require confirmation. Five localised action labels are matched exactly after normalisation. Separate up to four valid same-role actions with a semicolon or the English word then. Unknown or mixed-role chains do not execute. These are separate confirmations with no automatic dependent actions.
+
+## Care planning and operations update
+
+Multiline requests can become a temporary deduplicated queue. Each step requires a separate user click and uses the existing authenticated orchestrator. An answer removes the question from the queue. It does not prove a booking or payment succeeded.

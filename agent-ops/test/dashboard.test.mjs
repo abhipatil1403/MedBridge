@@ -358,3 +358,12 @@ test("modal feedback remains in the top layer until close",async()=>{
     assert.ok(w.document.querySelector("body > #toast"));
   } finally { dom.window.close(); }
 });
+
+test("run outcomes distinguish empty campaigns and scheduled yields",async()=>{
+ const {dom,w}=await dashboard();
+ try{
+  assert.match(w.runResult({agent_id:"outreach",status:"succeeded",summary:{campaigns:0}}),/No active campaigns/);
+  assert.match(w.runResult({status:"queued",error_code:"SERVERLESS_YIELD"}),/Waiting/);
+  assert.equal(w.runResult({status:"succeeded",summary:{drafted:2,body:"private",elapsed_ms:50}}),"drafted · 2");
+ }finally{dom.window.close()}
+});

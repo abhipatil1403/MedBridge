@@ -47,3 +47,7 @@ Run the staging walkthrough in the deployment guide. Translation coverage checks
 ## Interface languages and feedback
 
 Review machine translations with native speakers, particularly clinical and permission wording. The static scan cannot establish coverage of dynamically composed messages. Check every role in staging.
+
+## Care planning and operations update
+
+Verify signed-in handoffs on disposable staging, push receipt, agent output and provider discovery on real sources. Complete translation gaps and native review. Scheduling previews need authoritative dependencies and availability before any automatic rebooking. The printed summary has no shared QR. City maps do not establish provider coordinates.

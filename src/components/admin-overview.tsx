@@ -1,3 +1,4 @@
+import {LiveReview} from "./care-preview";
 import {UiCopy} from "@/components/ui-copy";
 import Link from "@/components/workspace-link";
 import { formatZonedTime } from "@/lib/geography";
@@ -14,6 +15,9 @@ export function AdminOverview({ data }: { data: any }) {
   ] as const;
   return (
     <div className="space-y-8">
+      <LiveReview/>
+      <details className="rounded-2xl border p-5"><summary className="cursor-pointer"><UiCopy value="Workload by queue"/></summary>
+      {cards.slice(0,4).sort((a,b)=>Number(b[1])-Number(a[1])).map(([title,count,href])=><Link key={href} href={href} className="block mt-4 hover:underline"><UiCopy value={title}/> · {count}<span className="block rounded-full bg-[#eff7f3]"><span className="block rounded-full bg-[#0B5C4C] h-2" style={{width:100*Number(count)/Math.max(1,...cards.slice(0,4).map(x=>Number(x[1])))+"%"}}/></span></Link>)}</details>
       <section>
         <h2 className="text-xl font-medium mb-5"><UiCopy value="Across your care network"/></h2>
         <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">

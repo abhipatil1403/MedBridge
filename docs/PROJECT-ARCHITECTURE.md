@@ -76,3 +76,7 @@ The session-derived /api/operations actor calls mb_extension through the service
 ## Interface languages and feedback
 
 The language provider combines the main locale with a supplementary static dictionary. Agent operations serves a standalone subset from its assets directory. Push notifications use generic copy in the language cookie or browser language.
+
+## Care planning and operations update
+
+CarePreview consumes the patient-only data assembled by the existing journey handler. No new database permissions. The inbox groups only the current viewer page. Optional refresh calls the current route every two minutes when visible. Map view embeds an OpenStreetMap city map. The external map receives the browser request only when the view is selected.

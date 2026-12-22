@@ -1,3 +1,4 @@
+import {CarePreview} from "@/components/care-preview";
 import {UiCopy} from "@/components/ui-copy";
 import {CareRecords,PrintRecord} from "@/components/care-records";
 import {CareCalendar} from "@/components/care-calendar";
@@ -125,6 +126,7 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
         <Link className="partner-text-link" href="/workspace/services"><UiCopy value="Service bookings"/></Link>
       </div>}
     </header>
+    {patient&&progress&&<CarePreview key={c.id} items={timeline} steps={progress.milestones} docs={docChecklist} offers={plans.data as any} reference={c.case_number} procedure={(theatre?.data||[]).map((s:{starts:string})=>s.starts).filter((v:string)=>v>=todayIso).sort()[0]||""} today={todayIso} caseId={c.id}/>}
     {patient&&progress&&<section className={panel}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-xl font-medium text-[#0B1F3A]"><UiCopy value="Journey progress ·"/> {progress.completed}/{progress.total} ({progress.percent}%)</h3>
@@ -137,11 +139,7 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
         <p className="text-xs text-[#475569]">{progress.nextAction.detail}</p>
         <Link className="partner-text-link mt-2 inline-block" href={progress.nextAction.href}><UiCopy value="Open next step"/></Link>
       </div>
-      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 text-xs">
-        {progress.milestones.map(m=><li key={m.id} className={`rounded-xl border px-3 py-2 ${m.done?"border-[#0B5C4C]/30 bg-[#eff7f3] text-[#0B1F3A]":"border-slate-200 bg-[#FAFAF9] text-[#475569]"}`}>
-          <span className="font-medium">{m.done?"Completed":"Pending"}</span> · {m.label}{m.detail?` (${m.detail})`:""}
-        </li>)}
-      </ul>
+
       {obligationSummary.openCount>0&&<p className="text-xs text-[#0B1F3A]">
         <strong><UiCopy value="Open payment obligations:"/></strong> {obligationSummary.openCount}
         {Object.entries(obligationSummary.totalsByCurrency).map(([cur,amt])=>` · ${cur} ${amt.toFixed(2)}`).join("")}
@@ -175,6 +173,7 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
         <PrintRecord title={title} lines={["Coordination record. Refer to your hospital for signed clinical instructions.",c.target_specialty||"",...[e,...details].map(r=>[r.kind.replaceAll("_"," "),date(r.occurs_at||r.created_at),r.note].join(" · "))]}/>
       </section>;
     })}
+    <div id="hospital-events" className="scroll-mt-24"/>
     {patient&&<JourneyTools offers={plans.data as any} totals={totals} routes={links} initialBudget={Number(c.budget_max_usd)||0} today={todayIso}/>}
     <div className="grid gap-4 md:grid-cols-2">{plans.data.map((q:any)=><article className={panel} key={q.id}>
       <h3 className="text-lg">{q.hospital?.name} · {q.status}</h3>

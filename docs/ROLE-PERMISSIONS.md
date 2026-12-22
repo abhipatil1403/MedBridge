@@ -63,3 +63,7 @@ The verified accepted quote hospital owner records billing entries. The original
 ## Family access and operations extensions
 
 Patient grant owners alone can enable or disable family recovery writes. View-only progress and report permissions never independently authorise submission. A caregiver must have an active patient account and an unexpired, unrevoked opt-in for the exact case. The original programme clinician and patient receive a generic alert. Doctors read their completed paid consultations and acknowledge or dispute reported transfers. Administrators alone report transfers, enter provider evidence and close hospital listings. No direct client grants on the new tables or RPC.
+
+## Care planning and operations update
+
+Only the patient view of their own case receives the new care preview. Inbox columns reuse the viewer query. Admin and capacity summaries inherit the existing route permissions. Local demonstration controls never impersonate a live account.

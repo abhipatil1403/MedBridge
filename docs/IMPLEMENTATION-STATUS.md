@@ -71,3 +71,7 @@ Compared with f2d0132. Local tests cover a disposable database and synthetic bro
 ## Interface languages and feedback
 
 The additional translation packs are incremental and machine-generated. Run the coverage check in the deployment guide before claiming full language coverage.
+
+## Care planning and operations update
+
+Increment from 1e83525. The patient journey preview, inbox board, city map, agent summaries and guided assistant queue are local changes. The demonstration uses synthetic state. Production verification remains outstanding.

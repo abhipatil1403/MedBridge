@@ -1,4 +1,5 @@
 "use client";
+import {CatalogueMap} from "@/components/catalogue-map";
 import Link from "next/link";
 import { TranslatedText, LocalizedInput } from "@/components/translated-text";
 import { useMemo, useState } from "react";
@@ -157,9 +158,9 @@ export function HospitalsDirectoryClient({
           {filtered.length} <TranslatedText text={"hospitals"} />
         </p>
         <div className="mb-5 flex flex-wrap gap-2">
-          {["Hospitals","List","City"].map(label=><button type="button" key={label} aria-pressed={view===label} onClick={()=>setView(label)} className="mb-filter rounded-full aria-pressed:bg-[#0B5C4C] aria-pressed:text-white"><TranslatedText text={label}/></button>)}
+          {["Hospitals","List","City","Map"].map(label=><button type="button" key={label} aria-pressed={view===label} onClick={()=>setView(label)} className="mb-filter rounded-full aria-pressed:bg-[#0B5C4C] aria-pressed:text-white"><TranslatedText text={label}/></button>)}
         </div>
-        {view==="City"?<div className="grid gap-3 sm:grid-cols-2">
+        {view==="Map"?<CatalogueMap rows={filtered}/>:view==="City"?<div className="grid gap-3 sm:grid-cols-2">
           {cities.map(name=>({name,count:filtered.filter(h=>h.city===name).length})).filter(x=>x.count).sort((a,b)=>b.count-a.count).map(({name,count})=>
             <button key={name} className="rounded-2xl border border-slate-200 p-4 text-start hover:border-[#0B5C4C]" onClick={()=>{setCity(name);setView("List")}}>
               <span className="flex justify-between gap-2">{name}<strong>{count}</strong></span>

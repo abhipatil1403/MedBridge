@@ -1,10 +1,12 @@
 "use client";
+import {useLanguage} from "@/context/language-context";
 import {FeedbackMessage} from "@/components/feedback";
 import {UiCopy} from "@/components/ui-copy";
 import {TranslatedText} from "@/components/translated-text";
 import {useEffect,useState} from "react";
 import {responseJson} from "@/lib/http-response";
 export function PushPreferences(){
+ const {t}=useLanguage();
  const [busy,setBusy]=useState(false);
  const [note,set]=useState("");
  const [state,setState]=useState<"failed"|"pending"|"checking"|"unsupported"|"unconfigured"|"denied"|"enabled"|"disabled">("checking");
@@ -58,6 +60,15 @@ export function PushPreferences(){
     <button type="button" className="editorial-button-outline" disabled={busy||state==="checking"||state==="pending"||state==="enabled"||state==="unsupported"||state==="unconfigured"} onClick={()=>change(true)}><TranslatedText text={state==="failed"?"Retry push":"Enable push"}/></button>
     <button type="button" className="editorial-button-outline" disabled={busy||state==="checking"||state==="unsupported"||state==="disabled"} onClick={()=>change(false)}><TranslatedText text="Disable push"/></button>
   </div>
+  {state==="enabled"&&<button className="partner-text-link" type="button" disabled={busy} onClick={async()=>{
+    setBusy(true);set("");
+    try{
+      const reg=await navigator.serviceWorker.getRegistration("/medbridge-push.js");
+      if(!reg?.active||Notification.permission!=="granted")throw Error();
+      await reg.showNotification("MedBridge India",{body:t("Local notification test"),tag:"medbridge-local-test"});
+      set("Test submitted to this browser. Remote delivery is unverified.");
+    }catch{set("Unable to show a local notification.")}finally{setBusy(false)}
+  }}>{t("Test this device")}</button>}
   <FeedbackMessage role="status">{note}</FeedbackMessage>
  </section>;
 }

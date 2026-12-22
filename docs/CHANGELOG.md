@@ -114,3 +114,7 @@ Added explicit family recovery permission and grant history, external specialist
 ## Interface languages and feedback
 
 Added supplementary UI dictionaries, agent operations language assets, localized push text and tinted success and error toasts.
+
+## Care planning and operations update
+
+Added a patient planning preview, ward totals, inbox columns, hospital city map, queue summaries, device check, stepwise assistant requests, bounded provider fallback and synthetic demo and evaluation scripts.

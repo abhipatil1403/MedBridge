@@ -13,7 +13,7 @@ for(const dict of Object.values(cache))for(const key of source)if(unchanged(key,
 const weight=k=>Object.values(cache).filter(dict=>!dict[k]).length;
 const missing=k=>Object.keys(cache).filter(c=>!cache[c][k]).join(",");
 const labels=source.filter(k=>weight(k)).sort((a,b)=>weight(b)-weight(a)||missing(a).localeCompare(missing(b)));
-const models=["openai/gpt-oss-120b","openai/gpt-oss-20b"];
+const models=["openai/gpt-oss-20b","openai/gpt-oss-120b"];
 const wait=ms=>new Promise(done=>setTimeout(done,ms));
 let index=0,requests=0;
 const limit=Number(process.argv[2]||30);
@@ -36,7 +36,7 @@ for(let offset=0;offset<labels.length&&requests<limit;){
    if(res.status===429){
      const delay=Number(res.headers.get("retry-after")||15);
      console.log("Free quota reached",model,delay);
-     if(attempt===0&&delay<=100)continue;
+     if(attempt===0)continue;
      if(delay>100){console.log("Free quota paused. Resume later.");process.exitCode=2;requests=limit;break;}
      await wait(1000*(delay+2));continue;
    }

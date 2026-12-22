@@ -93,6 +93,7 @@ export function AiWorkspace({
     [sessionId, setSessionId] = useState(initialSession || ""),
     [selectedCase, setSelectedCase] = useState(caseId || ""),
     [prompt, setPrompt] = useState(""),
+    [plan,setPlan]=useState<string[]>([]),
     [busy, setBusy] = useState(false),
     [loading, setLoading] = useState(false),
     [error, setError] = useState(""),
@@ -125,7 +126,7 @@ export function AiWorkspace({
       await fetch("/api/ai/sessions", { cache: "no-store" }),
     );
     if (data.actor.id !== actor.id || data.actor.role !== actor.role) {
-      setMessages([]);
+      setPlan([]);setMessages([]);
       setSessions([]);
       window.location.replace("/ai");
       throw new Error("Your account changed. Reopening the assistant.");
@@ -148,7 +149,7 @@ export function AiWorkspace({
         );
         if (version !== loadVersion.current) return;
         sid.current = id;
-        setSessionId(id);
+        setPlan([]);setSessionId(id);
         setSelectedCase(data.session.case_id || "");
         setMessages(data.messages);
         setIsImported(!!data.session.import_key);
@@ -254,7 +255,7 @@ export function AiWorkspace({
     );
     router.push(href);
   };
-  const send = async (value: string) => {
+  const send = async (value: string,planned=false) => {
     const text = value.trim();
     if (!text || locked.current || loading || !ready) return;
     locked.current = true;
@@ -309,12 +310,13 @@ export function AiWorkspace({
             ]);
           if (data.type === "error") setError(data.error);
           if (data.type === "answer") {
+            if(planned)setPlan(previous=>previous[0]===text?previous.slice(1):previous);
             setMessages((m) => [...m, data.message]);
             setActivity([]);
             const card = data.message.cards?.find(
               (c: any) => c.type === "navigation" && c.auto,
             );
-            if (card) destination = card.href;
+            if (card&&!planned) destination = card.href;
           }
         }
       }
@@ -426,7 +428,7 @@ export function AiWorkspace({
     loadVersion.current++;
     setLoading(false);
     sid.current = "";
-    setSessionId("");
+    setPlan([]);setSessionId("");
     setIsImported(false);
     setMessages([]);
     setSelectedCase(caseId);
@@ -849,6 +851,13 @@ export function AiWorkspace({
           {error && (
             <FeedbackMessage role="alert">{error}</FeedbackMessage>
           )}
+          {plan.length>0?<details open className="max-h-40 overflow-auto rounded-2xl border bg-white p-3 text-sm">
+            <summary>{t("Review requests")} · {plan.length}</summary>
+            <ol>{plan.map((step,index)=><li key={index} className="break-words py-1">{index+1}. {step}</li>)}</ol>
+            <button className="partner-text-link" disabled={busy||loading||!ready||!!prompt} type="button" onClick={()=>void send(plan[0],true)}>{t("Ask about next step")}</button>
+            <button className="ms-4" disabled={busy} type="button" onClick={()=>{setPrompt(plan.join("\n"));setPlan([])}} hidden={!!prompt}>{t("Edit")}</button>
+            <button className="ms-4" disabled={busy} type="button" onClick={()=>setPlan([])}>{t("Clear")}</button>
+          </details>:prompt.includes("\n")&&<button className="partner-text-link" type="button" disabled={busy} onClick={()=>{const lines=prompt.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);setPlan([...new Set(lines)]);setPrompt("")}}>{t("Plan one request per line")}</button>}
           <form
             className="ai-composer"
             onSubmit={(e) => {

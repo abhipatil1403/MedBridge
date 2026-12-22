@@ -41,3 +41,11 @@ test('nested official rosters preserve explicit specialties, suppress duplicate 
  assert.deepEqual(rows[0].reported_specialties,['Cardiology','Surgery']);
  assert.ok(rows.every(r=>r.review_status==='pending'&&r.doctor_registration===null));
 });
+
+test("failure fallback narrows only approved standard map requests", async()=>{
+ const {providerRequestUrl}=await import("../src/provider-discovery.mjs");
+ const s=discoverySources()[0];
+ assert.equal(providerRequestUrl(s,0),s.url);
+ assert.match(new URL(providerRequestUrl(s,2)).searchParams.get("data"),/around:3500,/);
+ assert.equal(providerRequestUrl({...s,kind:"official_providers"},3),s.url);
+});

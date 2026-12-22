@@ -389,6 +389,14 @@ function pageHeader(actions = "") {
   const h = headings[state.tab] || headings.overview;
   return `<div class="page-heading"><div><h1>${esc(NAV.find((n) => n[0] === state.tab)?.[1] || "Operations")}</h1><p class="intro">${h[1]}</p></div>${actions ? `<div class="heading-actions">${actions}</div>` : ""}</div>`;
 }
+function runResult(run){
+ if(run.status!=="succeeded")return run.error_code==="SERVERLESS_YIELD"?"Waiting for the next scheduled run":run.status==="failed"?"Review the failure in run details":"";
+ const s=run.summary||{};
+ if(run.agent_id==="outreach"&&s.campaigns===0)return "No active campaigns. Review outreach setup.";
+ if(run.agent_id==="outreach"&&s.eligible_contacts===0)return "No eligible contacts. Check campaign consent and filters.";
+ const counts=Object.entries(s).filter(([key,v])=>typeof v==="number"&&/^[a-z_]+$/.test(key)&&!/(duration|elapsed|tokens|_ms)/.test(key));
+ return counts.length?counts.map(([k,v])=>k.replaceAll("_"," ")+" · "+v).join(" / "):"Open run details to inspect recorded outputs";
+}
 function overview() {
   const d = state.overview,
     c = d.counts;
@@ -417,7 +425,7 @@ function overview() {
             .slice(0, 8)
             .map(
               (r) =>
-                `<li><div class="agent-icon">${icon("agent")}</div><div><strong>${esc(d.agents.find((a) => a.id === r.agent_id)?.name || r.agent_id)}</strong><small>${age(r.created_at)} · attempt ${r.attempts || 0}</small></div><div class="right">${button(badge(r.status), "job", r.id, "text-button")}</div></li>`,
+                `<li><div class="agent-icon">${icon("agent")}</div><div><strong>${esc(d.agents.find((a) => a.id === r.agent_id)?.name || r.agent_id)}</strong><small>${age(r.created_at)} · attempt ${r.attempts || 0}</small><small>${esc(runResult(r))}</small></div><div class="right">${button(badge(r.status), "job", r.id, "text-button")}</div></li>`,
             )
             .join("")}</ul>`
         : empty(

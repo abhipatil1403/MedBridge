@@ -66,7 +66,9 @@ export async function collectProviders(ctx, source, {request=sourceRequest}={}) 
     const delay=robotsParser(new URL('/robots.txt',source.url).href,robots.body).getCrawlDelay(ctx.config.userAgent)||0;
     if(delay>0)throw plainError('ROBOTS_DELAY','Use an official feed or a separately scheduled collector for sources requiring a crawl delay');
    }
-   const r=await request(source.url,{...ctx.config,signal:AbortSignal.any([AbortSignal.timeout(15000),...(ctx.config.signal?[ctx.config.signal]:[])])},{maxBytes:1000000});
+   // Narrow only our standard city query after failure, preserving the approved endpoint and daily budget.
+   const target=providerRequestUrl(source,claim.failures);
+   const r=await request(target,{...ctx.config,signal:AbortSignal.any([AbortSignal.timeout(15000),...(ctx.config.signal?[ctx.config.signal]:[])])},{maxBytes:1000000});
    if(r.status!==200)throw plainError('PROVIDER_HTTP_'+r.status,'Provider source unavailable');
    let records;
    if(source.kind==='osm_providers'){
@@ -90,4 +92,17 @@ export async function collectProviders(ctx, source, {request=sourceRequest}={}) 
  }
  delete ctx.checkpoint[key];
  return {provider_candidates:batch.staged,sample_limit:25,city:source.config.city};
+}
+
+export function providerRequestUrl(source,failures){
+   let target=source.url;
+   if(source.kind==="osm_providers"&&failures>0){
+    const u=new URL(target);
+    const query=u.searchParams.get("data");
+    if(u.origin==="https://overpass-api.de"&&u.pathname==="/api/interpreter"&&query?.includes("around:18000,")){
+      u.searchParams.set("data",query.replace("around:18000,",failures>1?"around:3500,":"around:8000,"));
+      target=u.href;
+    }
+   }
+   return target;
 }

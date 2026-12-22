@@ -40,9 +40,19 @@ try{
    if(role==="doctor")await expect(page.getByText("Write a public condition guide",{exact:true})).toBeVisible();
    if(role==="provider_owner")await expect(page.getByText("Ward allocations",{exact:true})).toBeVisible();
    if(role==="local_partner")await expect(page.getByText("Driver assignments",{exact:true})).toBeVisible();
+   if(["doctor","local_partner","compliance_reviewer"].includes(role)){
+     await page.goto(origin+"/workspace/journey");
+     await expect(page).not.toHaveURL(origin+"/workspace/journey");
+     await expect(page.locator(".care-preview")).toHaveCount(0);
+   }
    await page.goto(origin+"/workspace/inbox");
    if(role==="compliance_reviewer")await expect(page).not.toHaveURL(origin+"/workspace/inbox");
-   else await expect(page.locator("summary").filter({hasText:"New request"}).first()).toBeVisible();
+   else {
+     await expect(page.locator("summary").filter({hasText:"New request"}).first()).toBeVisible();
+     await page.locator('a[href*="board=1"]').first().click();
+     await expect(page.locator('a[href*="board=0"]').first()).toBeVisible();
+     await page.goto(origin+"/workspace/inbox");
+   }
  }
  const {patient,coordinator,other}=pages;
  const marker="QA-"+randomUUID();
