@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { notify } from "@/components/feedback";
 import { EditorialDialog } from "@/components/editorial-dialog";
 
@@ -16,6 +19,7 @@ import {
 import { CompareItem } from "@/components/compare-tray";
 
 export function HospitalProfileClient({ hospital }: { hospital: Hospital }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [isCompared, setIsCompared] = useState(false);
   const [showCorrectionModal, setShowCorrectionModal] = useState(false);
   const [correctionText, setCorrectionText] = useState("");
@@ -141,7 +145,7 @@ export function HospitalProfileClient({ hospital }: { hospital: Hospital }) {
           }}
           className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shadow cursor-pointer"
         >
-          <span>Request Official Hospital Quote</span>
+          <span><UiCopy value="Request Official Hospital Quote"/></span>
           <ArrowRight strokeWidth={1.35} className="w-3.5 h-3.5" />
         </button>
 
@@ -155,7 +159,7 @@ export function HospitalProfileClient({ hospital }: { hospital: Hospital }) {
           }`}
         >
           <Scale strokeWidth={1.35} className="w-3.5 h-3.5" />
-          <span>{isCompared ? "Added to Compare" : "Add to Compare"}</span>
+          <span>{isCompared ? uiLabel("Added to Compare") : uiLabel("Add to Compare")}</span>
         </button>
       </div>
 
@@ -168,7 +172,7 @@ export function HospitalProfileClient({ hospital }: { hospital: Hospital }) {
         className="text-xs text-slate-500 hover:text-slate-800 underline flex items-center gap-1"
       >
         <AlertCircle strokeWidth={1.35} className="w-3 h-3 text-amber-500" />
-        <span>Request Profile Correction (COMPLY-1)</span>
+        <span><UiCopy value="Request Profile Correction (COMPLY-1)"/></span>
       </button>
 
       {/* Correction Modal */}
@@ -183,7 +187,7 @@ export function HospitalProfileClient({ hospital }: { hospital: Hospital }) {
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-sm space-y-4 animate-in fade-in duration-200">
             <div className="flex items-center justify-between border-b pb-2">
               <h3 className="font-medium text-sm text-slate-900">
-                Request Profile Correction
+                <UiCopy value="Request Profile Correction"/>
               </h3>
               <button
                 onClick={() => setShowCorrectionModal(false)}
@@ -200,18 +204,16 @@ export function HospitalProfileClient({ hospital }: { hospital: Hospital }) {
                   className="w-10 h-10 text-[#0B5C4C] mx-auto"
                 />
                 <h4 className="font-medium text-sm text-slate-900">
-                  Correction Queued for Review
+                  <UiCopy value="Correction Queued for Review"/>
                 </h4>
                 <p className="text-xs text-slate-600">
-                  Your correction ticket has been filed into our Regulatory
-                  Compliance Queue. An administrator will verify the
-                  accreditation documents within 24 hours.
+                  <UiCopy value="Your correction ticket has been filed into our Regulatory Compliance Queue. An administrator will verify the accreditation documents within 24 hours."/>
                 </p>
                 <button
                   onClick={() => setShowCorrectionModal(false)}
                   className="mt-2 bg-[#0B5C4C] text-white px-4 py-1.5 rounded-lg text-xs font-semibold"
                 >
-                  Close
+                  <UiCopy value="Close"/>
                 </button>
               </div>
             ) : (
@@ -220,16 +222,14 @@ export function HospitalProfileClient({ hospital }: { hospital: Hospital }) {
                 className="space-y-3 text-xs"
               >
                 <p className="text-slate-600">
-                  Notice an incorrect bed count, accreditation status, or
-                  clinical metric for <strong>{hospital.name}</strong>? Submit
-                  your correction request below.
+                  <UiCopy value="Notice an incorrect bed count, accreditation status, or clinical metric for"/> <strong>{hospital.name}</strong><UiCopy value="? Submit your correction request below."/>
                 </p>
                 <textarea
                   rows={4}
                   required
                   value={correctionText}
                   onChange={(e) => setCorrectionText(e.target.value)}
-                  placeholder="Detail the metric to update along with verifiable hospital proof or official link..."
+                  placeholder={uiLabel("Detail the metric to update along with verifiable hospital proof or official link...")}
                   className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-3 focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
                 <div className="flex justify-end gap-2">
@@ -238,14 +238,14 @@ export function HospitalProfileClient({ hospital }: { hospital: Hospital }) {
                     onClick={() => setShowCorrectionModal(false)}
                     className="px-3 py-1.5 border rounded-lg text-slate-600"
                   >
-                    Cancel
+                    <UiCopy value="Cancel"/>
                   </button>
                   <button
                     type="submit"
                     disabled={submittingCorrection}
                     className="bg-[#0B5C4C] text-white px-4 py-1.5 rounded-lg font-semibold flex items-center gap-1 shadow"
                   >
-                    {submittingCorrection ? "Submitting..." : "Queue Review"}
+                    {submittingCorrection ? uiLabel("Submitting...") : uiLabel("Queue Review")}
                     <Send strokeWidth={1.35} className="w-3 h-3" />
                   </button>
                 </div>
@@ -267,7 +267,7 @@ export function HospitalProfileClient({ hospital }: { hospital: Hospital }) {
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-sm space-y-4 animate-in fade-in duration-200">
             <div className="flex items-center justify-between border-b pb-2">
               <h3 className="font-medium text-sm text-slate-900">
-                Direct Hospital Inquiry: {hospital.name}
+                <UiCopy value="Direct Hospital Inquiry:"/> {hospital.name}
               </h3>
               <button
                 onClick={() => setShowQuoteModal(false)}
@@ -284,19 +284,17 @@ export function HospitalProfileClient({ hospital }: { hospital: Hospital }) {
                   className="w-10 h-10 text-[#0B5C4C] mx-auto"
                 />
                 <h4 className="font-medium text-sm text-slate-900">
-                  Case Created: {createdCaseNumber}
+                  <UiCopy value="Case Created:"/> {createdCaseNumber}
                 </h4>
                 <p className="text-xs text-slate-600">
-                  Your case has been logged into our Clinical Pipeline.
-                  Coordinator Priya Sharma has been notified to request clinical
-                  quotes and medical visa documentation from {hospital.name}.
+                  <UiCopy value="Your case has been logged into our Clinical Pipeline. Coordinator Priya Sharma has been notified to request clinical quotes and medical visa documentation from"/> {hospital.name}.
                 </p>
                 <div className="pt-2">
                   <Link
                     href="/patient/cases"
                     className="bg-[#0B5C4C] text-white px-4 py-2 rounded-xl text-xs font-semibold inline-block"
                   >
-                    Go to Patient Portal
+                    <UiCopy value="Go to Patient Portal"/>
                   </Link>
                 </div>
               </div>
@@ -304,20 +302,20 @@ export function HospitalProfileClient({ hospital }: { hospital: Hospital }) {
               <form onSubmit={handleQuoteSubmit} className="space-y-3 text-xs">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Patient Full Name
+                    <UiCopy value="Patient Full Name"/>
                   </label>
                   <input
                     type="text"
                     required
                     value={patientName}
                     onChange={(e) => setPatientName(e.target.value)}
-                    placeholder="e.g. Amara Al-Mansoor"
+                    placeholder={uiLabel("e.g. Amara Al-Mansoor")}
                     className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Country of Origin
+                    <UiCopy value="Country of Origin"/>
                   </label>
                   <select
                     value={patientCountry}
@@ -336,13 +334,13 @@ export function HospitalProfileClient({ hospital }: { hospital: Hospital }) {
                 </div>
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Condition / Surgery Needed
+                    <UiCopy value="Condition / Surgery Needed"/>
                   </label>
                   <textarea
                     rows={3}
                     value={medicalNotes}
                     onChange={(e) => setMedicalNotes(e.target.value)}
-                    placeholder="Provide condition details or surgery requirement..."
+                    placeholder={uiLabel("Provide condition details or surgery requirement...")}
                     className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                   />
                 </div>
@@ -352,14 +350,14 @@ export function HospitalProfileClient({ hospital }: { hospital: Hospital }) {
                     onClick={() => setShowQuoteModal(false)}
                     className="px-3 py-1.5 border rounded-lg text-slate-600"
                   >
-                    Cancel
+                    <UiCopy value="Cancel"/>
                   </button>
                   <button
                     type="submit"
                     disabled={submittingQuote}
                     className="bg-[#0B5C4C] text-white px-4 py-1.5 rounded-lg font-semibold shadow"
                   >
-                    {submittingQuote ? "Routing..." : "Submit Inquiry"}
+                    {submittingQuote ? uiLabel("Routing...") : uiLabel("Submit Inquiry")}
                   </button>
                 </div>
               </form>

@@ -1,4 +1,5 @@
 "use client";
+import {UiCopy} from "@/components/ui-copy";
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronDown, Search } from "@/components/ui-icons";
 export function SearchableSelect({
@@ -144,7 +145,7 @@ export function SearchableSelect({
             ))}
             {!shown.length && (
               <p className="p-3 text-sm text-slate-500">
-                No matches. Try a country name or code.
+                <UiCopy value="No matches. Try a country name or code."/>
               </p>
             )}
           </div>

@@ -129,7 +129,7 @@ export default function LoginForm({
           />
         </label>
         {error && (
-          <FeedbackMessage role="alert" className="text-sm text-red-700" inline>
+          <FeedbackMessage role="alert" className="text-sm text-red-700">
             {error}
           </FeedbackMessage>
         )}

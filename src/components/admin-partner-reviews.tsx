@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { confirmAction } from "@/components/confirmation-provider";
 import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
@@ -6,6 +9,7 @@ import { EditorialDialog } from "./editorial-dialog";
 import { responseJson } from "@/lib/http-response";
 import { HospitalLink } from "./service-schedule";
 export function AdminPartnerReviews({ initial, hospitals }: { initial: any; hospitals: {id:string;name:string;city:string}[] }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [data, setData] = useState(initial),
     [selected, setSelected] = useState<any>(null),
     [note, setNote] = useState(""),
@@ -57,9 +61,7 @@ export function AdminPartnerReviews({ initial, hospitals }: { initial: any; hosp
   return (
     <section className="space-y-6">
       <p className="max-w-3xl text-sm leading-7 text-slate-500">
-        Review business applications, service descriptions, rates and coupon
-        terms before publication. A service is visible only when its business
-        and listing are approved and the partner has made it available.
+        <UiCopy value="Review business applications, service descriptions, rates and coupon terms before publication. A service is visible only when its business and listing are approved and the partner has made it available."/>
       </p>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex gap-4">
@@ -73,14 +75,14 @@ export function AdminPartnerReviews({ initial, hospitals }: { initial: any; hosp
               onClick={() => setTab(t)}
             >
               {t === "businesses"
-                ? "Business applications"
+                ? uiLabel("Business applications")
                 : "Service listings & offers"}
             </button>
           ))}
         </div>
         <select
           className="editorial-field !w-auto"
-          aria-label="Review status"
+          aria-label={uiLabel("Review status")}
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         >
@@ -91,7 +93,7 @@ export function AdminPartnerReviews({ initial, hospitals }: { initial: any; hosp
         </select>
       </div>
       {error && !selected && (
-        <FeedbackMessage role="alert" className="text-sm text-rose-700" inline>
+        <FeedbackMessage role="alert" className="text-sm text-rose-700">
           {error}
         </FeedbackMessage>
       )}
@@ -110,12 +112,12 @@ export function AdminPartnerReviews({ initial, hospitals }: { initial: any; hosp
             </p>
             {r.business && (
               <p className="text-sm">
-                Business: {r.business.name} · {r.business.status}
+                <UiCopy value="Business:"/> {r.business.name} · {r.business.status}
               </p>
             )}
             <p className="text-sm leading-7 text-slate-600">{r.description}</p>
             {r.service_type === "Hospital" && r.status === "approved" &&
-              (r.verified_hospital_id ? <p>Linked to {hospitals.find(h=>h.id===r.verified_hospital_id)?.name || "hospital"}</p>
+              (r.verified_hospital_id ? <p><UiCopy value="Linked to"/> {hospitals.find(h=>h.id===r.verified_hospital_id)?.name || "hospital"}</p>
                 : <HospitalLink business={r.id} hospitals={hospitals}/>)}
             <button
               className="editorial-button-outline"
@@ -132,7 +134,7 @@ export function AdminPartnerReviews({ initial, hospitals }: { initial: any; hosp
       </div>
       {!shown.length && (
         <p className="rounded-2xl border border-dashed border-slate-300 p-7 text-sm text-slate-500">
-          No matching partner reviews.
+          <UiCopy value="No matching partner reviews."/>
         </p>
       )}
       <EditorialDialog
@@ -174,7 +176,7 @@ export function AdminPartnerReviews({ initial, hospitals }: { initial: any; hosp
             </dl>
             {selected.kind === "listings" && (
               <label className="block text-sm">
-                Review note
+                <UiCopy value="Review note"/>
                 <textarea
                   rows={3}
                   maxLength={1000}
@@ -188,7 +190,6 @@ export function AdminPartnerReviews({ initial, hospitals }: { initial: any; hosp
               <FeedbackMessage
                 role="alert"
                 className="text-sm text-rose-700"
-                inline
               >
                 {error}
               </FeedbackMessage>
@@ -220,7 +221,7 @@ export function AdminPartnerReviews({ initial, hospitals }: { initial: any; hosp
                   )
                 }
               >
-                Approve
+                <UiCopy value="Approve"/>
                 {selected.kind === "listings" ? " & publish" : " business"}
               </button>
               <button
@@ -249,7 +250,7 @@ export function AdminPartnerReviews({ initial, hospitals }: { initial: any; hosp
                   )
                 }
               >
-                Reject
+                <UiCopy value="Reject"/>
               </button>
             </div>
           </div>

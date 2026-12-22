@@ -1,4 +1,6 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
 import { confirmAction } from "@/components/confirmation-provider";
 import { Toggle } from "./toggle";
 import { FeedbackMessage } from "@/components/feedback";
@@ -24,6 +26,7 @@ const labels: Record<CatalogueKind, string> = {
 };
 
 export function AdminCatalogue({ kind }: { kind: CatalogueKind }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const router = useRouter();
   const [rows, setRows] = useState<any[]>([]),
     [hospitals, setHospitals] = useState<any[]>([]),
@@ -203,7 +206,7 @@ export function AdminCatalogue({ kind }: { kind: CatalogueKind }) {
         >
           <TranslatedText text={"Add"} />{" "}
           {kind === "doctors"
-            ? "specialist"
+            ? uiLabel("specialist")
             : kind === "hospitals"
               ? "hospital"
               : kind === "treatments"
@@ -218,14 +221,14 @@ export function AdminCatalogue({ kind }: { kind: CatalogueKind }) {
       )}
       {error && !editing && !deleting && (
         <p role="alert" className="text-sm text-rose-700">
-          {error}{" "}
+          <FeedbackMessage role="alert">{error}</FeedbackMessage>{" "}
           <button className="underline" onClick={load}>
             <TranslatedText text={"Reload"} />
           </button>
         </p>
       )}
       {!loaded ? (
-        <div className="grid gap-3" aria-label="Loading catalogue">
+        <div className="grid gap-3" aria-label={uiLabel("Loading catalogue")}>
           {[1, 2, 3].map((x) => (
             <div
               key={x}
@@ -283,7 +286,7 @@ export function AdminCatalogue({ kind }: { kind: CatalogueKind }) {
                       className={`rounded-full px-3 py-1 text-xs ${row.deleted_at ? "bg-slate-100 text-slate-500" : row.is_active ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}
                     >
                       {row.deleted_at
-                        ? "Removed"
+                        ? uiLabel("Removed")
                         : !row.is_active
                           ? "Hidden"
                           : row.compliance === "BLOCKED" ||
@@ -418,14 +421,13 @@ export function AdminCatalogue({ kind }: { kind: CatalogueKind }) {
               <FeedbackMessage
                 role="alert"
                 className="text-sm text-rose-700 sm:col-span-2"
-                inline
               >
                 {error}
               </FeedbackMessage>
             )}
             <div className="flex flex-wrap gap-3 sm:col-span-2">
               <button disabled={busy} className="editorial-button">
-                {busy ? "Saving…" : "Save changes"}
+                {busy ? uiLabel("Saving…") : uiLabel("Save changes")}
               </button>
               <button
                 type="button"
@@ -467,7 +469,6 @@ export function AdminCatalogue({ kind }: { kind: CatalogueKind }) {
           <FeedbackMessage
             role="alert"
             className="mt-3 text-sm text-rose-700"
-            inline
           >
             {error}
           </FeedbackMessage>
@@ -480,7 +481,7 @@ export function AdminCatalogue({ kind }: { kind: CatalogueKind }) {
             }
             onClick={() => save("delete", deleting)}
           >
-            {busy ? "Removing…" : "Delete record"}
+            {busy ? uiLabel("Removing…") : uiLabel("Delete record")}
           </button>
           <button disabled={busy} onClick={() => setDeleting(null)}>
             <TranslatedText text={"Cancel"} />

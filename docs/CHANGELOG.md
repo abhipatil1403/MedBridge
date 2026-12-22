@@ -110,3 +110,7 @@ Added accepted quote statements, external instalments and partial refunds, docto
 ## Family access and operations extensions
 
 Added explicit family recovery permission and grant history, external specialist settlement statements, provider review tracking, on-demand assistant selectors, translated action aliases and a disposable restore drill.
+
+## Interface languages and feedback
+
+Added supplementary UI dictionaries, agent operations language assets, localized push text and tinted success and error toasts.

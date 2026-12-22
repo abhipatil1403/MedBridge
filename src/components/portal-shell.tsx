@@ -1,4 +1,6 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
 import { FeedbackMessage } from "@/components/feedback";
 import { TranslatedText } from "@/components/translated-text";
 import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
@@ -51,6 +53,7 @@ export function PortalShell({
     target_specialty?: string | null;
   }[];
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const pathname = usePathname();
   const { title: contentTitle } = usePageHeading();
   const search = useSearchParams();
@@ -152,7 +155,7 @@ export function PortalShell({
     }
   }
   const nav = (compact = false) => (
-    <nav aria-label="Workspace navigation" className="workspace-nav">
+    <nav aria-label={uiLabel("Workspace navigation")} className="workspace-nav">
       {[...config.items, ...sharedDestinations(role, pathname)].map((item) => {
         const Icon = workspaceNavIcon(item.label);
         const active =
@@ -192,7 +195,7 @@ export function PortalShell({
         <div className="flex min-w-0 items-center gap-3">
           <button
             className="workspace-icon workspace-mobile-toggle"
-            aria-label="Open workspace navigation"
+            aria-label={uiLabel("Open workspace navigation")}
             aria-expanded={mobile}
             onClick={() => setMobile(!mobile)}
           >
@@ -212,7 +215,7 @@ export function PortalShell({
           <div className="relative">
             <button
               className="workspace-avatar"
-              aria-label="Account menu"
+              aria-label={uiLabel("Account menu")}
               aria-expanded={account}
               onClick={() => setAccount(!account)}
             >
@@ -226,7 +229,7 @@ export function PortalShell({
               <>
                 <button
                   className="fixed inset-0 z-40 cursor-default"
-                  aria-label="Close account menu"
+                  aria-label={uiLabel("Close account menu")}
                   onClick={() => setAccount(false)}
                 />
                 <div className="workspace-account">
@@ -242,7 +245,7 @@ export function PortalShell({
                   </Link>
                   <button onClick={logout} disabled={signingOut}>
                     <LogOut size={18} />
-                    {signingOut ? "Signing out…" : "Sign out"}
+                    {signingOut ? uiLabel("Signing out…") : uiLabel("Sign out")}
                   </button>
                 </div>
               </>
@@ -254,7 +257,6 @@ export function PortalShell({
         <FeedbackMessage
           role="alert"
           className="p-4 text-rose-700 bg-rose-50"
-          inline
         >
           {error}
         </FeedbackMessage>
@@ -349,7 +351,7 @@ export function PortalShell({
             </div>
             <button
               className="flex-1 bg-slate-950/20"
-              aria-label="Close navigation"
+              aria-label={uiLabel("Close navigation")}
               onClick={() => setMobile(false)}
             />
           </div>

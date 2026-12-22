@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import { TranslatedText } from "@/components/translated-text";
 import Link from "@/components/workspace-link";
 import {
@@ -429,9 +430,7 @@ export function CarePromises() {
           <TranslatedText text={"Your choices, always yours."} />
         </h2>
         <p className="text-base leading-7 text-slate-500">
-          From your first question to life back home, keep the decisions,
-          documents and people involved in your care together. Here is what you
-          can actually use in MedBridge today.
+          <UiCopy value="From your first question to life back home, keep the decisions, documents and people involved in your care together. Here is what you can actually use in MedBridge today."/>
         </p>
         </div>
         <SmartMedicalImage
@@ -497,13 +496,10 @@ export function CarePromises() {
         <div className="mt-7 flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-[#0b5c4c] p-6 text-white">
           <div className="max-w-2xl">
             <h3 className="text-lg font-medium">
-              Clear boundaries. A lasting connection.
+              <UiCopy value="Clear boundaries. A lasting connection."/>
             </h3>
             <p className="mt-2 text-sm leading-6 text-white/80">
-              Lifetime support means access to your workspace, records and
-              recovery communication. Clinical consultations, rehabilitation and
-              travel services are quoted separately by the relevant provider.
-              You stay in control of the next step.
+              <UiCopy value="Lifetime support means access to your workspace, records and recovery communication. Clinical consultations, rehabilitation and travel services are quoted separately by the relevant provider. You stay in control of the next step."/>
             </p>
           </div>
           <span className="[&_button]:border-white [&_button]:bg-white [&_button]:text-[#0b5c4c]">

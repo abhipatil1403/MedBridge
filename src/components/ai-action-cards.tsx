@@ -320,7 +320,7 @@ export function AiActionCards({
         {quote && (
           <div className="space-y-4">
             {notice && (
-              <FeedbackMessage role="alert" className="ai-inline-error" inline>
+              <FeedbackMessage role="alert" className="ai-inline-error">
                 {notice}
               </FeedbackMessage>
             )}

@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
 import Link from "next/link";
@@ -13,6 +16,7 @@ export function PublicPartnerServices({
   listings: any[];
   profile?: any;
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [query, setQuery] = useState(""),
     [type, setType] = useState(""),
     [selected, setSelected] = useState<any>(null),
@@ -33,26 +37,26 @@ export function PublicPartnerServices({
     <section id="partner-services" className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="editorial-eyebrow">Published partner services</p>
-          <h2 className="landing-title">Find a service</h2>
+          <p className="editorial-eyebrow"><UiCopy value="Published partner services"/></p>
+          <h2 className="landing-title"><UiCopy value="Find a service"/></h2>
           <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-500">
-            Partners confirm availability, final rates and bookings.
+            <UiCopy value="Partners confirm availability, final rates and bookings."/>
           </p>
         </div>
         <span className="text-sm text-slate-500">
-          {shown.length} published services
+          {shown.length} <UiCopy value="published services"/>
         </span>
       </div>
       {listings.length > 0 && <div className="grid gap-4 sm:grid-cols-[1fr_240px]">
         <input
-          aria-label="Search partner services"
+          aria-label={uiLabel("Search partner services")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search service, business or city"
+          placeholder={uiLabel("Search service, business or city")}
           className="editorial-field"
         />
         <select
-          aria-label="Service type"
+          aria-label={uiLabel("Service type")}
           value={type}
           onChange={(e) => setType(e.target.value)}
           className="editorial-field"
@@ -84,7 +88,7 @@ export function PublicPartnerServices({
                 {l.business?.name} · {l.category}
               </p>
               <h3 className="mt-2 text-xl font-medium">{l.title}</h3>
-              {l.feedback && <p className="text-sm text-[#0b5c4c]">{l.feedback.rating}/5 · {l.feedback.reviews} verified booking ratings</p>}
+              {l.feedback && <p className="text-sm text-[#0b5c4c]">{l.feedback.rating}/5 · {l.feedback.reviews} <UiCopy value="verified booking ratings"/></p>}
               <p className="mt-2 text-sm text-slate-500">
                 {l.city} · {l.country}
               </p>
@@ -93,7 +97,7 @@ export function PublicPartnerServices({
               </p>
               <p className="font-medium">
                 {l.price == null
-                  ? "Request a quote"
+                  ? uiLabel("Request a quote")
                   : new Intl.NumberFormat("en", {
                       style: "currency",
                       currency: l.currency,
@@ -111,7 +115,7 @@ export function PublicPartnerServices({
                     {l.offer_terms}
                   </p>
                   <p className="text-xs text-slate-500">
-                    Valid until{" "}
+                    <UiCopy value="Valid until"/>{" "}
                     {new Date(l.offer_expires_at).toLocaleDateString()}
                   </p>
                   <button
@@ -129,7 +133,7 @@ export function PublicPartnerServices({
                         );
                     }}
                   >
-                    Copy offer code
+                    <UiCopy value="Copy offer code"/>
                   </button>
                 </div>
               )}
@@ -143,7 +147,7 @@ export function PublicPartnerServices({
                     setError("");
                   }}
                 >
-                  Request service
+                  <UiCopy value="Request service"/>
                 </button>
                 {l.booking_url && (
                   <a
@@ -152,7 +156,7 @@ export function PublicPartnerServices({
                     rel="noopener noreferrer"
                     className="flex items-center gap-1 text-sm text-[#0b5c4c]"
                   >
-                    Partner website <ExternalLink size={14} />
+                    <UiCopy value="Partner website"/> <ExternalLink size={14} />
                   </a>
                 )}
               </div>
@@ -164,13 +168,13 @@ export function PublicPartnerServices({
         <div className="rounded-2xl border border-dashed border-slate-300 bg-[#f5f8f6] p-8">
           <h3 className="text-lg font-medium">
             {listings.length
-              ? "No matching services"
-              : "The partner directory is growing."}
+              ? uiLabel("No matching services")
+              : uiLabel("The partner directory is growing.")}
           </h3>
           <p className="mt-2 text-sm leading-7 text-slate-500">
             {listings.length
-              ? "Try another category, business name or city."
-              : "Services will appear here after review."}
+              ? uiLabel("Try another category, business name or city.")
+              : uiLabel("Services will appear here after review.")}
           </p>
         </div>
       )}
@@ -219,11 +223,11 @@ export function PublicPartnerServices({
               {selected?.title} · {selected?.business?.name}
             </p>
             <label className="block text-sm">
-              {profile?.cases?.length>0 && <select aria-label="Link to care journey" className="editorial-field mb-4" name="journey">
+              {profile?.cases?.length>0 && <select aria-label={uiLabel("Link to care journey")} className="editorial-field mb-4" name="journey">
                 <option value="">No linked case</option>
                 {profile.cases.map((c:any)=><option key={c.id} value={c.id}>{c.case_number}</option>)}
               </select>}
-              What service do you need?
+              <UiCopy value="What service do you need?"/>
               <textarea
                 rows={4}
                 required
@@ -232,7 +236,7 @@ export function PublicPartnerServices({
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 className="editorial-field mt-2"
-                placeholder="Share your dates, pickup area, language or other service details. Avoid including medical reports here."
+                placeholder={uiLabel("Share your dates, pickup area, language or other service details. Avoid including medical reports here.")}
               />
             </label>
             <label className="flex items-start gap-3 text-sm leading-6 text-slate-600">
@@ -243,34 +247,30 @@ export function PublicPartnerServices({
                 onChange={(e) => setConsent(e.target.checked)}
                 className="mt-1"
               />
-              I agree to share my name, account email, phone number and this
-              enquiry with {selected?.business?.name} so they can respond. No
-              medical reports are shared.
+              <UiCopy value="I agree to share my name, account email, phone number and this enquiry with"/> {selected?.business?.name} <UiCopy value="so they can respond. No medical reports are shared."/>
             </label>
             {error && (
               <FeedbackMessage
                 role="alert"
                 className="text-sm text-rose-700"
-                inline
               >
                 {error}
               </FeedbackMessage>
             )}
             <button className="editorial-button w-full" disabled={busy}>
-              {busy ? "Sending enquiry…" : "Send service enquiry"}
+              {busy ? uiLabel("Sending enquiry…") : uiLabel("Send service enquiry")}
             </button>
           </form>
         ) : (
           <div className="space-y-4">
             <p className="text-sm leading-7 text-slate-600">
-              Use your patient account to send a private service enquiry and
-              choose which contact details are shared with the partner.
+              <UiCopy value="Use your patient account to send a private service enquiry and choose which contact details are shared with the partner."/>
             </p>
             <Link
               href="/login?next=/partner-with-us%23partner-services"
               className="editorial-button"
             >
-              Sign in to request a service
+              <UiCopy value="Sign in to request a service"/>
             </Link>
           </div>
         )}

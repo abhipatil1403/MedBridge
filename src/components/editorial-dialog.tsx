@@ -1,4 +1,6 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "@/components/ui-icons";
@@ -30,6 +32,7 @@ export function EditorialDialog({
   keepMounted?: boolean;
   fullScreen?: boolean;
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const id = useId();
   const ref = useRef<HTMLDivElement>(null);
   const opened = useRef(false);
@@ -148,7 +151,7 @@ export function EditorialDialog({
               type="button"
               onClick={onClose}
               disabled={busy}
-              aria-label="Close dialog"
+              aria-label={uiLabel("Close dialog")}
               className="rounded-full p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-40"
             >
               <X size={20} strokeWidth={1.35} />

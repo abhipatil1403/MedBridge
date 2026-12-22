@@ -1,4 +1,6 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
 import { TranslatedText } from "@/components/translated-text";
 
 import { useState, useRef, useEffect, useLayoutEffect, useId } from "react";
@@ -13,6 +15,7 @@ export function CurrencySelector({
   className?: string;
   placement?: "auto" | "up" | "down";
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const { selectedCurrency, setCurrency, currentMeta, rates } = useCurrency();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -107,8 +110,8 @@ export function CurrencySelector({
         }}
         onClick={() => setOpen(!open)}
         className="header-control"
-        title="Select Display Currency"
-        aria-label="Currency Selector"
+        title={uiLabel("Select Display Currency")}
+        aria-label={uiLabel("Currency Selector")}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={optionsId}
@@ -166,11 +169,11 @@ export function CurrencySelector({
             className="currency-menu-options control-menu-scroll"
             style={{ maxHeight: availableHeight }}
             role="menu"
-            aria-label="Display currency"
+            aria-label={uiLabel("Display currency")}
           >
             <input
-              aria-label="Search currencies"
-              placeholder="Search currency or country"
+              aria-label={uiLabel("Search currencies")}
+              placeholder={uiLabel("Search currency or country")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="editorial-field mb-2"

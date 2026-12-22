@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import { redirect } from "next/navigation";
 import { getActor } from "@/lib/workflow";
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
@@ -55,7 +56,7 @@ export default async function Page() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-lg font-medium text-[#0B1F3A]">Performance &amp; inventory summary</h2>
-              <p className="text-xs text-[#475569]">Derived from your recorded orders, listings and enquiries only.</p>
+              <p className="text-xs text-[#475569]"><UiCopy value="Derived from your recorded orders, listings and enquiries only."/></p>
             </div>
             <PartnerExportButton listings={listings.data || []} />
           </div>

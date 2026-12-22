@@ -1,5 +1,6 @@
 "use client";
 
+import {UiCopy} from "@/components/ui-copy";
 import { useState } from "react";
 import Link from "@/components/workspace-link";
 import {
@@ -99,16 +100,16 @@ export function CostCalculatorWidget() {
           </div>
           <div>
             <h3 className="font-medium text-slate-900 text-sm">
-              International Treatment Cost Calculator
+              <UiCopy value="International Treatment Cost Calculator"/>
             </h3>
             <p className="text-xs text-slate-500">
-              Live non-binding surgical package estimates in India
+              <UiCopy value="Live non-binding surgical package estimates in India"/>
             </p>
           </div>
         </div>
 
         <span className="bg-emerald-50 text-[#0B5C4C] text-xs font-medium px-2.5 py-1 rounded-full border border-emerald-200">
-          Save Up to 85%
+          <UiCopy value="Save Up to 85%"/>
         </span>
       </div>
 
@@ -116,7 +117,7 @@ export function CostCalculatorWidget() {
         {/* Procedure Selector */}
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-            Select Medical Procedure
+            <UiCopy value="Select Medical Procedure"/>
           </label>
           <select
             value={selectedKey}
@@ -135,7 +136,7 @@ export function CostCalculatorWidget() {
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Destination City
+              <UiCopy value="Destination City"/>
             </label>
             <select
               value={selectedCity}
@@ -152,7 +153,7 @@ export function CostCalculatorWidget() {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Compare Against
+              <UiCopy value="Compare Against"/>
             </label>
             <div className="flex bg-gray-100 p-0.5 rounded-xl border border-slate-200/80 text-xs">
               <button
@@ -184,10 +185,10 @@ export function CostCalculatorWidget() {
         {/* Results Comparison Card */}
         <div className="p-4 mt-2 border-t border-slate-200/80">
           <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
-            <span>Estimated Package Range in {selectedCity}:</span>
+            <span><UiCopy value="Estimated Package Range in"/> {selectedCity}:</span>
             <span className="text-[#0B5C4C] font-semibold flex items-center gap-1">
               <Sparkles strokeWidth={1.35} className="w-3.5 h-3.5" />
-              {savingsPct}% Savings
+              {savingsPct}<UiCopy value="% Savings"/>
             </span>
           </div>
 
@@ -200,7 +201,7 @@ export function CostCalculatorWidget() {
           </div>
 
           <div className="flex items-center justify-between py-2 border-t border-[#0B5C4C]/10 text-xs text-slate-600">
-            <span>Western Benchmark ({benchmarkCountry.toUpperCase()}):</span>
+            <span><UiCopy value="Western Benchmark ("/>{benchmarkCountry.toUpperCase()}):</span>
             <span className="font-semibold text-slate-900 line-through">
               ${benchmarkCost.toLocaleString()} USD
             </span>
@@ -212,10 +213,10 @@ export function CostCalculatorWidget() {
                 strokeWidth={1.35}
                 className="w-3.5 h-3.5 text-[#0B5C4C]"
               />
-              Hospital Stay Included:
+              <UiCopy value="Hospital Stay Included:"/>
             </span>
             <span className="font-semibold text-slate-900">
-              {proc.stayDays} Days Inpatient Care
+              {proc.stayDays} <UiCopy value="Days Inpatient Care"/>
             </span>
           </div>
 
@@ -225,10 +226,10 @@ export function CostCalculatorWidget() {
                 strokeWidth={1.35}
                 className="w-3.5 h-3.5 text-[#0B5C4C]"
               />
-              Accreditation Standard:
+              <UiCopy value="Accreditation Standard:"/>
             </span>
             <span className="font-semibold text-[#0B5C4C]">
-              JCI / NABH Quality
+              <UiCopy value="JCI / NABH Quality"/>
             </span>
           </div>
         </div>
@@ -246,8 +247,7 @@ export function CostCalculatorWidget() {
         </Link>
 
         <p className="text-xs text-slate-400 text-center">
-          *Indicative non-binding estimates based on verified Tier 2 datasets.
-          Clinical quote depends on patient scan review.
+          <UiCopy value="*Indicative non-binding estimates based on verified Tier 2 datasets. Clinical quote depends on patient scan review."/>
         </p>
       </div>
     </div>

@@ -1,4 +1,5 @@
 "use client";
+import {FeedbackMessage} from "@/components/feedback";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/context/language-context";
@@ -31,7 +32,7 @@ export function StaffPasswordForm() {
         }
       }}
     >
-      {error && <p className="ai-inline-error">{error}</p>}
+      {error && <FeedbackMessage role="alert">{error}</FeedbackMessage>}
       <label className="block">
         {t("New password")}
         <input

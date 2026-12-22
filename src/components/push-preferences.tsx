@@ -1,4 +1,6 @@
 "use client";
+import {FeedbackMessage} from "@/components/feedback";
+import {UiCopy} from "@/components/ui-copy";
 import {TranslatedText} from "@/components/translated-text";
 import {useEffect,useState} from "react";
 import {responseJson} from "@/lib/http-response";
@@ -56,7 +58,7 @@ export function PushPreferences(){
     <button type="button" className="editorial-button-outline" disabled={busy||state==="checking"||state==="pending"||state==="enabled"||state==="unsupported"||state==="unconfigured"} onClick={()=>change(true)}><TranslatedText text={state==="failed"?"Retry push":"Enable push"}/></button>
     <button type="button" className="editorial-button-outline" disabled={busy||state==="checking"||state==="unsupported"||state==="disabled"} onClick={()=>change(false)}><TranslatedText text="Disable push"/></button>
   </div>
-  <p role="status" className="text-xs text-[#475569]">{note}</p>
+  <FeedbackMessage role="status">{note}</FeedbackMessage>
  </section>;
 }
 
@@ -65,8 +67,8 @@ export function PushChoices({initial,history}:{initial:string[];history:{outcome
  const [busy,setBusy]=useState(false);
  const [status,setStatus]=useState("");
  return <details className="mt-2 rounded-2xl border border-slate-200 bg-white p-5">
-   <summary className="cursor-pointer font-medium text-[#0B5C4C]">Push preferences and recent attempts</summary>
-   <p className="my-3">Choose future alerts for all your registered devices. In-app notifications and previously queued alerts stay unchanged.</p>
+   <summary className="cursor-pointer font-medium text-[#0B5C4C]"><UiCopy value="Push preferences and recent attempts"/></summary>
+   <p className="my-3"><UiCopy value="Choose future alerts for all your registered devices. In-app notifications and previously queued alerts stay unchanged."/></p>
    <form onSubmit={async e=>{
      e.preventDefault();
      setBusy(true);setStatus("");
@@ -82,10 +84,10 @@ export function PushChoices({initial,history}:{initial:string[];history:{outcome
          <label key={key} className="flex items-center gap-2"><input type="checkbox" checked={!muted.includes(key)} onChange={e=>setMuted(e.target.checked?muted.filter(v=>v!==key):[...muted,key])}/>{label}</label>)}
      </fieldset>
      <button disabled={busy} className="editorial-button"><TranslatedText text="Save"/></button>
-     <p role="status">{status}</p>
+     <FeedbackMessage role="status">{status}</FeedbackMessage>
    </form>
-   <p className="my-3">Latest attempts across devices. Accepted means the push service received the request. Receipt on the device is unknown.</p>
-   {!history.length&&<p>No recorded attempts.</p>}
-   {history.map((row,i)=><p key={i} className="border-t py-2">{new Date(row.happened_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST · {row.outcome}</p>)}
+   <p className="my-3"><UiCopy value="Latest attempts across devices. Accepted means the push service received the request. Receipt on the device is unknown."/></p>
+   {!history.length&&<p><UiCopy value="No recorded attempts."/></p>}
+   {history.map((row,i)=><p key={i} className="border-t py-2">{new Date(row.happened_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} <UiCopy value="IST ·"/> {row.outcome}</p>)}
  </details>;
 }

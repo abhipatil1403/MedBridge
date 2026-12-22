@@ -72,3 +72,7 @@ The operations route authenticates the actor and calls mb_record for financial a
 ## Family access and operations extensions
 
 The session-derived /api/operations actor calls mb_extension through the service role. The database rechecks the active account, case, programme and grant or paid consultation under locks. The patient owns the assessment and assisted_by stores the submitting caregiver. The grant trigger resets write access on scope, expiry and revocation changes. Statement status is separate from payment processing. Consent event history starts at installation.
+
+## Interface languages and feedback
+
+The language provider combines the main locale with a supplementary static dictionary. Agent operations serves a standalone subset from its assets directory. Push notifications use generic copy in the language cookie or browser language.

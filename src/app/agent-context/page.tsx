@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getActor } from "@/lib/workflow";
@@ -43,12 +44,12 @@ export default async function AgentContextPage({
   return (
     <section className="editorial-container py-16">
       <div className="max-w-2xl rounded-2xl border border-[#dce6df] bg-[#f6f9f7] p-7 sm:p-10">
-        <p className="editorial-eyebrow">Agent operations</p>
+        <p className="editorial-eyebrow"><UiCopy value="Agent operations"/></p>
         <h1 className="mt-4 text-2xl font-medium tracking-tight">{title}</h1>
         <p className="mt-5 text-sm leading-7 text-slate-600">{message}</p>
         {actor.role !== "admin" && (
           <p className="mt-4 text-sm text-slate-500">
-            Signed in on this portal as {actor.full_name} (
+            <UiCopy value="Signed in on this portal as"/> {actor.full_name} (
             {actor.role.replaceAll("_", " ")}).
           </p>
         )}
@@ -57,14 +58,14 @@ export default async function AgentContextPage({
             className="editorial-button"
             href={ROLE_HOMES[actor.role] || "/profile"}
           >
-            Open my dashboard
+            <UiCopy value="Open my dashboard"/>
           </Link>
           {actor.role !== "admin" && (
             <Link
               className="editorial-button-secondary"
               href={"/login?next=" + encodeURIComponent(next)}
             >
-              Sign in as administrator
+              <UiCopy value="Sign in as administrator"/>
             </Link>
           )}
         </div>

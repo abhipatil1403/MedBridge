@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -7,6 +10,7 @@ import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 import { EditorialDialog } from "./editorial-dialog";
 import { AssistantMessage } from "./assistant-message";
 export function EscalationDesk({ caseId }: { caseId?: string }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [items, setItems] = useState<any[]>([]),
     [selected, setSelected] = useState<any>(null),
     [reply, setReply] = useState(""),
@@ -78,15 +82,15 @@ export function EscalationDesk({ caseId }: { caseId?: string }) {
     <section className="handoff-desk">
       <header>
         <div>
-          <h2>Care team requests</h2>
-          <p>Conversations that need a coordinator’s help.</p>
+          <h2><UiCopy value="Care team requests"/></h2>
+          <p><UiCopy value="Conversations that need a coordinator’s help."/></p>
         </div>
         <span>
-          {known.current ? `${items.length} pending` : "Loading requests…"}
+          {known.current ? `${items.length} pending` : uiLabel("Loading requests…")}
         </span>
       </header>
       {error && (
-        <FeedbackMessage className="ai-inline-error" role="alert" inline>
+        <FeedbackMessage className="ai-inline-error" role="alert">
           {error}
         </FeedbackMessage>
       )}
@@ -96,16 +100,16 @@ export function EscalationDesk({ caseId }: { caseId?: string }) {
             className="editorial-button-secondary"
             onClick={() => void load().catch((e) => setError(e.message))}
           >
-            Try again
+            <UiCopy value="Try again"/>
           </button>
         ) : (
           <p role="status" className="ai-small">
-            Loading care team requests…
+            <UiCopy value="Loading care team requests…"/>
           </p>
         )
       ) : !items.length ? (
         <p className="ai-small">
-          No pending requests. New patient handoffs will appear here.
+          <UiCopy value="No pending requests. New patient handoffs will appear here."/>
         </p>
       ) : (
         <div className="handoff-queue">
@@ -116,7 +120,7 @@ export function EscalationDesk({ caseId }: { caseId?: string }) {
                 <small>{e.escalation_reason}</small>
               </span>
               <span>
-                {e.status === "claimed" ? "In progress" : "Needs review"}
+                {e.status === "claimed" ? uiLabel("In progress") : uiLabel("Needs review")}
                 <small>{new Date(e.created_at).toLocaleString()}</small>
               </span>
             </button>
@@ -137,7 +141,6 @@ export function EscalationDesk({ caseId }: { caseId?: string }) {
                 <FeedbackMessage
                   role="alert"
                   className="ai-inline-error"
-                  inline
                 >
                   {error}
                 </FeedbackMessage>
@@ -158,13 +161,13 @@ export function EscalationDesk({ caseId }: { caseId?: string }) {
                   disabled={busy || selected.status === "resolved"}
                   onClick={() => void action()}
                 >
-                  {busy ? "Saving…" : "Claim request"}
+                  {busy ? uiLabel("Saving…") : uiLabel("Claim request")}
                 </button>
                 <Link
                   className="editorial-button-secondary"
                   href={`/ops/cases/${selected.case_id}`}
                 >
-                  Open case <ActionArrow />
+                  <UiCopy value="Open case"/> <ActionArrow />
                 </Link>
                 <button
                   disabled={busy || selected.status === "resolved"}
@@ -191,7 +194,7 @@ export function EscalationDesk({ caseId }: { caseId?: string }) {
                     }
                   }}
                 >
-                  Prepare hospital requests
+                  <UiCopy value="Prepare hospital requests"/>
                 </button>
               </div>
               {summary && (
@@ -202,8 +205,7 @@ export function EscalationDesk({ caseId }: { caseId?: string }) {
                       {d.hospitalName} · {d.city}
                       {!d.portalAvailable && (
                         <span className="ml-2 text-amber-700">
-                          No active hospital portal account; contact this
-                          hospital directly.
+                          <UiCopy value="No active hospital portal account; contact this hospital directly."/>
                         </span>
                       )}
                     </p>
@@ -238,19 +240,19 @@ export function EscalationDesk({ caseId }: { caseId?: string }) {
                       }
                     }}
                   >
-                    Send requests to connected hospitals
+                    <UiCopy value="Send requests to connected hospitals"/>
                   </button>
                 </div>
               )}
               <label className="block text-sm">
-                Reply to patient
+                <UiCopy value="Reply to patient"/>
                 <textarea
                   className="editorial-field mt-2"
                   rows={4}
                   maxLength={10000}
                   value={reply}
                   onChange={(e) => setReply(e.target.value)}
-                  placeholder="Write your next step or questions…"
+                  placeholder={uiLabel("Write your next step or questions…")}
                 />
               </label>
               <div className="mt-4 flex gap-3">
@@ -268,19 +270,19 @@ export function EscalationDesk({ caseId }: { caseId?: string }) {
                   disabled={busy || selected.status === "resolved"}
                   onClick={() => void action(true)}
                 >
-                  Resolve request
+                  <UiCopy value="Resolve request"/>
                 </button>
               </div>
             </div>
             <div>
               <h4 className="mb-4 text-sm font-medium">
-                Conversation shared by the patient
+                <UiCopy value="Conversation shared by the patient"/>
               </h4>
               <div className="handoff-transcript">
                 {(selected.chat_transcript || []).map((m: any, i: number) => (
                   <article key={i}>
                     <p className="ai-small">
-                      {m.role === "user" ? "Patient" : "Assistant"}
+                      {m.role === "user" ? uiLabel("Patient") : uiLabel("Assistant")}
                       {m.source === "browser_import"
                         ? " · saved browser message (original date unknown)"
                         : ""}

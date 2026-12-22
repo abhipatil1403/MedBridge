@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { EditorialDialog } from "@/components/editorial-dialog";
@@ -94,6 +97,7 @@ export function OpsCasesClient({
   initialQuoteRequests?: QuoteRequest[];
   initialLogisticsTasks?: any[];
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [pendingVisaLetters, setPendingVisaLetters] = useState<any[]>([]);
   const [feedback, setFeedback] = useState("");
   const [cases, setCases] = useState<Case[]>(initialCases);
@@ -353,18 +357,17 @@ export function OpsCasesClient({
         <FeedbackMessage
           role="alert"
           className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"
-          inline
         >
           {actionError}
         </FeedbackMessage>
       )}
       <div className="workspace-stats">
         <div>
-          <p>Active cases</p>
+          <p><UiCopy value="Active cases"/></p>
           <strong>{cases.filter((c) => c.stage !== "10_closed").length}</strong>
         </div>
         <div>
-          <p>Awaiting hospital reply</p>
+          <p><UiCopy value="Awaiting hospital reply"/></p>
           <strong>
             {
               quoteRequests.filter((r) => r.status === "pending_hospital")
@@ -373,21 +376,21 @@ export function OpsCasesClient({
           </strong>
         </div>
         <div>
-          <p>Needs follow-up</p>
+          <p><UiCopy value="Needs follow-up"/></p>
           <strong>{cases.filter(isStalledSLA).length}</strong>
         </div>
         <div>
-          <p>Travel to arrange</p>
+          <p><UiCopy value="Travel to arrange"/></p>
           <strong>{missingLogisticsCases.length}</strong>
         </div>
       </div>
       <section className="portal-panel rounded-xl border border-slate-200 bg-white group">
         <header className=" flex flex-wrap items-center justify-between gap-3 p-5">
           <div>
-            <h2 className="text-lg font-medium">Needs attention</h2>
+            <h2 className="text-lg font-medium"><UiCopy value="Needs attention"/></h2>
             <p className="text-sm text-slate-500 mt-1">
-              {stalledRfqs.length} overdue hospital replies ·{" "}
-              {missingLogisticsCases.length} bookings need transport
+              {stalledRfqs.length} <UiCopy value="overdue hospital replies ·"/>{" "}
+              {missingLogisticsCases.length} <UiCopy value="bookings need transport"/>
             </p>
           </div>
         </header>
@@ -397,11 +400,11 @@ export function OpsCasesClient({
             disabled={rescanningWatchdog}
             onClick={handleRefreshWatchdog}
           >
-            {rescanningWatchdog ? "Refreshing…" : "Refresh tasks"}
+            {rescanningWatchdog ? uiLabel("Refreshing…") : uiLabel("Refresh tasks")}
           </button>
           {stalledRfqs.length === 0 && missingLogisticsCases.length === 0 && (
             <p className="text-slate-500">
-              No overdue replies or missing transport arrangements.
+              <UiCopy value="No overdue replies or missing transport arrangements."/>
             </p>
           )}
           {stalledRfqs.map((r) => (
@@ -414,11 +417,11 @@ export function OpsCasesClient({
                   {(r.hospital as any)?.name || "Hospital response"}
                 </p>
                 <p className="text-sm text-slate-500 mt-1">
-                  {(r.case as any)?.case_number} · Awaiting reply for{" "}
+                  {(r.case as any)?.case_number} <UiCopy value="· Awaiting reply for"/>{" "}
                   {Math.round(
                     (Date.now() - new Date(r.created_at).getTime()) / 3600000,
                   )}{" "}
-                  hours
+                  <UiCopy value="hours"/>
                 </p>
               </div>
               <button
@@ -427,7 +430,7 @@ export function OpsCasesClient({
                 onClick={() => handleSendIpdReminder(r)}
               >
                 {remindedRfqIds.includes(r.id)
-                  ? "Reminder sent"
+                  ? uiLabel("Reminder sent")
                   : remindingRfqId === r.id
                     ? "Sending…"
                     : "Send reminder"}
@@ -440,15 +443,15 @@ export function OpsCasesClient({
               className="flex justify-between gap-4 border-b border-slate-100 pb-4"
             >
               <p className="text-sm text-slate-600">
-                Hospital visa letter awaiting a reply for{" "}
+                <UiCopy value="Hospital visa letter awaiting a reply for"/>{" "}
                 {Math.round((Date.now() - Date.parse(v.created_at)) / 3600000)}{" "}
-                hours
+                <UiCopy value="hours"/>
               </p>
               <Link
                 href={`/ops/cases/${v.case_id}`}
                 className="text-sm text-[#0B5C4C]"
               >
-                Open case <ActionArrow />
+                <UiCopy value="Open case"/> <ActionArrow />
               </Link>
             </div>
           ))}
@@ -474,16 +477,16 @@ export function OpsCasesClient({
                 disabled={!!stagingCaseId}
                 onClick={() => handleAutoStageLogistics(c)}
               >
-                {stagingCaseId === c.id ? "Arranging…" : "Arrange transport"}
+                {stagingCaseId === c.id ? uiLabel("Arranging…") : uiLabel("Arrange transport")}
               </button>
             </div>
           ))}
         </div>
       </section>
-      <section aria-label="Case queue">
+      <section aria-label={uiLabel("Case queue")}>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 className="text-xl font-medium">
-            Case queue{" "}
+            <UiCopy value="Case queue"/>{" "}
             <span className="text-slate-400 ml-2 text-base">
               {filteredCases.length}
             </span>
@@ -494,27 +497,27 @@ export function OpsCasesClient({
               onClick={() => setViewMode("table")}
               className={`px-4 py-1.5 rounded-full text-sm ${viewMode === "table" ? "bg-[#e8f1ec] text-[#0B5C4C]" : "text-slate-500"}`}
             >
-              List
+              <UiCopy value="List"/>
             </button>
             <button
               aria-pressed={viewMode === "kanban"}
               onClick={() => setViewMode("kanban")}
               className={`px-4 py-1.5 rounded-full text-sm ${viewMode === "kanban" ? "bg-[#e8f1ec] text-[#0B5C4C]" : "text-slate-500"}`}
             >
-              By stage
+              <UiCopy value="By stage"/>
             </button>
           </div>
         </div>
         <div className="workspace-toolbar">
           <input
-            aria-label="Search cases"
+            aria-label={uiLabel("Search cases")}
             className="editorial-field flex-1 min-w-[200px]"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search patient, case number or specialty"
+            placeholder={uiLabel("Search patient, case number or specialty")}
           />
           <select
-            aria-label="Filter by stage"
+            aria-label={uiLabel("Filter by stage")}
             className="editorial-field !w-auto"
             value={selectedStage}
             onChange={(e) => setSelectedStage(e.target.value)}
@@ -527,7 +530,7 @@ export function OpsCasesClient({
             ))}
           </select>
           <select
-            aria-label="Filter by priority"
+            aria-label={uiLabel("Filter by priority")}
             className="editorial-field !w-auto"
             value={selectedUrgency}
             onChange={(e) => setSelectedUrgency(e.target.value)}
@@ -539,14 +542,14 @@ export function OpsCasesClient({
           </select>
         </div>
         {filteredCases.length === 0 ? (
-          <div className="workspace-empty">No cases match these filters.</div>
+          <div className="workspace-empty"><UiCopy value="No cases match these filters."/></div>
         ) : viewMode === "table" ? (
           <div className="rounded-xl border border-slate-200 overflow-hidden">
             <div className="hidden md:grid grid-cols-[1.1fr_1.5fr_1.2fr_.8fr] gap-5 px-5 py-3 bg-[#f7f9f8] text-sm text-slate-500">
               <span>Patient & case</span>
-              <span>Care request</span>
-              <span>Stage</span>
-              <span>Next step</span>
+              <span><UiCopy value="Care request"/></span>
+              <span><UiCopy value="Stage"/></span>
+              <span><UiCopy value="Next step"/></span>
             </div>
             <div className="divide-y divide-slate-100">
               {filteredCases.map((c) => (
@@ -579,7 +582,7 @@ export function OpsCasesClient({
                     </span>
                     {isStalledSLA(c) && (
                       <p className="text-xs text-amber-800 mt-1">
-                        Follow-up due · over 18h
+                        <UiCopy value="Follow-up due · over 18h"/>
                       </p>
                     )}
                   </div>
@@ -588,7 +591,7 @@ export function OpsCasesClient({
                       href={`/ops/cases/${c.id}`}
                       className="text-sm font-medium text-[#0B5C4C] underline underline-offset-4"
                     >
-                      Review case
+                      <UiCopy value="Review case"/>
                     </Link>
                     <button
                       className="text-xs text-slate-500"
@@ -596,8 +599,8 @@ export function OpsCasesClient({
                       disabled={checkingDedupe}
                     >
                       {checkingCaseId === c.id
-                        ? "Checking…"
-                        : "Check duplicate"}
+                        ? uiLabel("Checking…")
+                        : uiLabel("Check duplicate")}
                     </button>
                   </div>
                 </article>
@@ -660,7 +663,7 @@ export function OpsCasesClient({
                   className="w-5 h-5 text-[#0B5C4C]"
                 />
                 <h3 className="font-medium text-base text-slate-900">
-                  Review possible duplicate
+                  <UiCopy value="Review possible duplicate"/>
                 </h3>
               </div>
               <button
@@ -690,7 +693,7 @@ export function OpsCasesClient({
                       dedupeResult.recommendation}
                   </p>
                   <div className="text-sm pt-1 font-mono">
-                    Match Confidence: {dedupeResult.confidence_score}% · Action:{" "}
+                    <UiCopy value="Match Confidence:"/> {dedupeResult.confidence_score}<UiCopy value="% · Action:"/>{" "}
                     {dedupeResult.recommended_action}
                   </div>
                 </div>
@@ -700,7 +703,7 @@ export function OpsCasesClient({
                     onClick={() => setShowDedupeModal(false)}
                     className="bg-[#0B5C4C] text-white px-4 py-2 rounded-xl font-medium"
                   >
-                    Done
+                    <UiCopy value="Done"/>
                   </button>
                 </div>
               </div>

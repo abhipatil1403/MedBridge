@@ -53,6 +53,7 @@ export default async function RootLayout({
   const language = languageCode(
     (await cookies()).get("medbridge_language")?.value,
   );
+  const supplemental=language==="en"?{}:await readFile(path.join(process.cwd(),"public/locales/supplement",language+".json"),"utf8").then(s=>JSON.parse(s)).catch(()=>({}));
   const messages =
     language === "en"
       ? {}
@@ -77,7 +78,7 @@ export default async function RootLayout({
           Skip to main content
         </a>
 
-        <LanguageProvider initialLanguage={language} initialMessages={messages}>
+        <LanguageProvider initialLanguage={language} initialMessages={{...supplemental,...messages}}>
           <CurrencyProvider>
             <FeedbackProvider>
               <ConfirmationProvider>

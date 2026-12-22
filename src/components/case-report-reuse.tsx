@@ -1,4 +1,6 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
 import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -11,6 +13,7 @@ export function CaseReportReuse({
   caseId: string;
   condition: string;
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const router = useRouter(),
     [ids, setIds] = useState<string[]>([]),
     [busy, setBusy] = useState(false),
@@ -36,7 +39,7 @@ export function CaseReportReuse({
             }
           }}
         >
-          {busy ? "Attaching…" : "Attach selected vault reports to this case"}
+          {busy ? uiLabel("Attaching…") : uiLabel("Attach selected vault reports to this case")}
         </button>
       )}
       {message && (

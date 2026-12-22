@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import {TranslatedText} from "./translated-text";
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
 import { requireRole } from "@/lib/workflow";
@@ -55,9 +56,9 @@ export async function SecurityAuditPanel() {
         <table className="w-full text-start">
           <thead>
             <tr className="border-b border-slate-200 text-[#475569]">
-              <th className="py-1.5 pr-3">Data class</th>
-              <th className="py-1.5 pr-3">Retention boundary</th>
-              <th className="py-1.5">Enforcement</th>
+              <th className="py-1.5 pr-3"><UiCopy value="Data class"/></th>
+              <th className="py-1.5 pr-3"><UiCopy value="Retention boundary"/></th>
+              <th className="py-1.5"><UiCopy value="Enforcement"/></th>
             </tr>
           </thead>
           <tbody>

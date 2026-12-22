@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import {redirect} from "next/navigation";
 import {getActor} from "@/lib/workflow";
 import {supabaseAdmin as db} from "@/lib/supabase/admin";
@@ -27,7 +28,7 @@ export default async function Inbox({searchParams}:{searchParams:Promise<{page?:
    <div className="space-y-5 text-sm">
    <details className={card}>
     <summary className="cursor-pointer text-lg"><T text="New request"/></summary>
-    <p>Recipients come from current assignments. Keep sensitive documents in your private vault. An account closure request starts a manual review.</p>
+    <p><UiCopy value="Recipients come from current assignments. Keep sensitive documents in your private vault. An account closure request starts a manual review."/></p>
     {routes.data.map((route,i)=><details className="border-t py-3" key={i}>
      <summary className="cursor-pointer capitalize">{route.kind} · {route.label} {route.source.slice(0,8)} · {route.receiver?String(names.get(route.receiver)||"Assigned team"):"Admin review"}</summary>
      <TaskForm action="create" route={route}/>
@@ -41,11 +42,11 @@ export default async function Inbox({searchParams}:{searchParams:Promise<{page?:
      return <article key={r.id} className={card}>
        <p className="text-[#0B5C4C]">{own?"Sent":"Received"} · <T text={r.state}/> · {new Date(r.changed_at).toUTCString()}</p>
        <h2 className="text-lg capitalize">{r.kind} · {r.source.slice(0,8)}</h2>
-       {r.due&&<p className={r.state==="open"&&r.due<new Date().toISOString().slice(0,10)?"text-red-800":""}>Due {r.due}</p>}
+       {r.due&&<p className={r.state==="open"&&r.due<new Date().toISOString().slice(0,10)?"text-red-800":""}><UiCopy value="Due"/> {r.due}</p>}
        <p className="whitespace-pre-wrap">{r.body}</p>
-       {!own&&r.kind==="account closure"&&r.body.startsWith("[Delete sign-in confirmed] ")&&<a className="partner-text-link" href="/workspace/care-services">Review sign-in removal</a>}
+       {!own&&r.kind==="account closure"&&r.body.startsWith("[Delete sign-in confirmed] ")&&<a className="partner-text-link" href="/workspace/care-services"><UiCopy value="Review sign-in removal"/></a>}
        {r.reply&&<p className="bg-emerald-50 p-4 rounded-xl whitespace-pre-wrap">{r.reply}</p>}
-       {moderate&&r.state==="open"&&<p>Publish only after checking consent, anonymity and accuracy. Decline identifying information.</p>}
+       {moderate&&r.state==="open"&&<p><UiCopy value="Publish only after checking consent, anonymity and accuracy. Decline identifying information."/></p>}
        <div className="flex gap-3 flex-wrap">
        {own&&r.state==="answered"&&<TaskForm action="close" id={r.id}/>}
        {own&&["open","answered","published"].includes(r.state)&&<TaskForm action="withdraw" id={r.id}/>}
@@ -55,8 +56,8 @@ export default async function Inbox({searchParams}:{searchParams:Promise<{page?:
        </div>
      </article>;
    })}
-   {page>0&&<a href={"?state="+state+"&page="+(page-1)}>Previous </a>}
-   {tasks.data.length>30&&<a href={"?state="+state+"&page="+(page+1)}>Next</a>}
+   {page>0&&<a href={"?state="+state+"&page="+(page-1)}><UiCopy value="Previous"/> </a>}
+   {tasks.data.length>30&&<a href={"?state="+state+"&page="+(page+1)}><UiCopy value="Next"/></a>}
    </div>
  </PortalShell>;
 }

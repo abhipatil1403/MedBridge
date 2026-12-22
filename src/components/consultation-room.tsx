@@ -1,4 +1,5 @@
 "use client";
+import {UiCopy} from "@/components/ui-copy";
 import { FeedbackMessage } from "@/components/feedback";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -182,7 +183,7 @@ export function ConsultationRoom({
               : t("The appointment time has not been confirmed.")}
           </p>
           <p className="text-sm">
-            Patient time:{" "}
+            <UiCopy value="Patient time:"/>{" "}
             {formatZonedTime(
               appointment.starts_at,
               appointment.patient_timezone ||
@@ -190,7 +191,7 @@ export function ConsultationRoom({
                 "UTC",
             )}
             <br />
-            Specialist / scheduling time:{" "}
+            <UiCopy value="Specialist / scheduling time:"/>{" "}
             {formatZonedTime(
               appointment.starts_at,
               appointment.timezone || "Asia/Kolkata",
@@ -231,7 +232,6 @@ export function ConsultationRoom({
             <FeedbackMessage
               role="alert"
               className="ai-inline-error mt-4"
-              inline
             >
               {error}
             </FeedbackMessage>
@@ -401,10 +401,7 @@ function Meeting({
         </span>
       </header>
       {error && (
-        <p role="alert" className="ai-inline-error">
-          {error}
-          <button onClick={() => setError("")}>×</button>
-        </p>
+        <FeedbackMessage role="alert">{error}</FeedbackMessage>
       )}
       <div className="consult-room-body">
         {!admitted ? (

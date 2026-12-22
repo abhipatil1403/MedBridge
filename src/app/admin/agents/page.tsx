@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow } from "@/components/action-arrow";
 import { redirect } from "next/navigation";
 import { getActor } from "@/lib/workflow";
@@ -14,14 +15,12 @@ export default async function Page() {
   return (
     <PortalShell role="admin" title="Agent operations">
       <div className="max-w-3xl space-y-6 rounded-2xl border border-[#dce6df] bg-white p-7">
-        <p className="editorial-eyebrow">Independent operations workspace</p>
+        <p className="editorial-eyebrow"><UiCopy value="Independent operations workspace"/></p>
         <h2 className="text-2xl font-medium tracking-tight">
-          The work behind a connected care journey.
+          <UiCopy value="The work behind a connected care journey."/>
         </h2>
         <p className="text-sm leading-7 text-slate-500">
-          Research, payment monitoring, enquiry follow-up, partner operations,
-          outreach and content run in a separate dashboard and background
-          worker. Each proposed message or publication requires review.
+          <UiCopy value="Research, payment monitoring, enquiry follow-up, partner operations, outreach and content run in a separate dashboard and background worker. Each proposed message or publication requires review."/>
         </p>
         {url ? (
           <a
@@ -30,17 +29,15 @@ export default async function Page() {
             rel="noopener noreferrer"
             className="editorial-button"
           >
-            Open agent operations <ActionArrow external />
+            <UiCopy value="Open agent operations"/> <ActionArrow external />
           </a>
         ) : (
           <p className="rounded-xl bg-[#f5f8f6] p-4 text-sm leading-7 text-slate-600">
-            The independent dashboard is not connected yet. Its Docker
-            deployment can be configured separately from this portal.
+            <UiCopy value="The independent dashboard is not connected yet. Its Docker deployment can be configured separately from this portal."/>
           </p>
         )}
         <p className="text-xs leading-6 text-slate-500">
-          Administrator access is checked again in the operations workspace.
-          Payment agents do not collect, capture, refund or transfer money.
+          <UiCopy value="Administrator access is checked again in the operations workspace. Payment agents do not collect, capture, refund or transfer money."/>
         </p>
       </div>
     </PortalShell>

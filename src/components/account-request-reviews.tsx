@@ -1,8 +1,12 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 export function AccountRequestReviews({ entries }: { entries: any[] }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const router = useRouter();
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -34,12 +38,11 @@ export function AccountRequestReviews({ entries }: { entries: any[] }) {
       <div>
         <h2 className="text-xl font-medium">Account & privacy requests</h2>
         <p className="text-sm text-slate-500 mt-2">
-          Review requests, record follow-up and notify the patient. Closing a
-          request records your decision; it does not erase records.
+          <UiCopy value="Review requests, record follow-up and notify the patient. Closing a request records your decision; it does not erase records."/>
         </p>
       </div>
       {error && (
-        <FeedbackMessage role="alert" className="text-sm text-rose-700" inline>
+        <FeedbackMessage role="alert" className="text-sm text-rose-700">
           {error}
         </FeedbackMessage>
       )}
@@ -62,7 +65,7 @@ export function AccountRequestReviews({ entries }: { entries: any[] }) {
                     {r.patient_name || "Patient account request"}
                   </h3>
                   <p className="text-sm text-slate-500 mt-1">
-                    Reference {r.id.slice(0, 8)} ·{" "}
+                    <UiCopy value="Reference"/> {r.id.slice(0, 8)} ·{" "}
                     {new Date(r.created_at).toLocaleString()}
                   </p>
                 </div>
@@ -76,11 +79,11 @@ export function AccountRequestReviews({ entries }: { entries: any[] }) {
               )}
               {latest && (
                 <p className="text-sm text-slate-600">
-                  Latest note: {latest.metadata.notes}
+                  <UiCopy value="Latest note:"/> {latest.metadata.notes}
                 </p>
               )}
               <label className="block text-sm">
-                Review note
+                <UiCopy value="Review note"/>
                 <textarea
                   className="editorial-field mt-2"
                   value={notes[r.id] || ""}
@@ -89,7 +92,7 @@ export function AccountRequestReviews({ entries }: { entries: any[] }) {
                   }
                   minLength={5}
                   maxLength={2000}
-                  placeholder="Explain the next step or outcome for the patient."
+                  placeholder={uiLabel("Explain the next step or outcome for the patient.")}
                 />
               </label>
               <div className="flex flex-wrap gap-3">
@@ -104,12 +107,12 @@ export function AccountRequestReviews({ entries }: { entries: any[] }) {
                     onClick={() => review(r.id, status)}
                     className="rounded-full border border-slate-200 px-4 py-2 text-sm disabled:opacity-50"
                   >
-                    {busy === r.id ? "Saving…" : label}
+                    {busy === r.id ? uiLabel("Saving…") : label}
                   </button>
                 ))}
               </div>
               <section className="text-sm text-slate-500">
-                <header>Review history ({updates.length})</header>
+                <header><UiCopy value="Review history ("/>{updates.length})</header>
                 {updates.map((u) => (
                   <p key={u.id} className="mt-3">
                     {new Date(u.created_at).toLocaleString()} ·{" "}
@@ -123,7 +126,7 @@ export function AccountRequestReviews({ entries }: { entries: any[] }) {
         })
       ) : (
         <div className="workspace-empty">
-          No account requests have been submitted.
+          <UiCopy value="No account requests have been submitted."/>
         </div>
       )}
     </section>

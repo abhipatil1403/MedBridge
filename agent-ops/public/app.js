@@ -215,6 +215,7 @@ function toast(message, isError = false) {
       message,
     );
   el.className = "toast-message";
+  el.dataset.tone=error?"error":/saved|success|registered|created|queued|approved|updated|posted|copied|sent|completed|removed|enabled|disabled/i.test(message)?"success":"info";
   el.setAttribute("role", error ? "alert" : "status");
   const text = document.createElement("span");
   text.textContent = message;
@@ -301,7 +302,7 @@ function showLogin() {
       }
       await refresh();
     } catch (err) {
-      $("#login-error").textContent = err.message;
+      toast(err.message,true);
     } finally {
       b.disabled = false;
     }
@@ -319,7 +320,7 @@ function showMfa() {
       await api("/api/mfa", Object.fromEntries(new FormData(e.currentTarget)));
       await refresh();
     } catch (err) {
-      $("#mfa-error").textContent = err.message;
+      toast(err.message,true);
     } finally {
       button.disabled = false;
     }
@@ -339,9 +340,12 @@ function confirmDecision(title, message, label = "Confirm", danger = true) {
     const d = document.createElement("dialog");
     d.className = "confirmation-dialog";
     d.setAttribute("aria-labelledby", "confirmation-title");
+    const stack=$("#toast");
     d.innerHTML = `<div class="dialog-head"><h2 id="confirmation-title">${esc(title)}</h2></div><div class="dialog-body"><p class="prose">${esc(message)}</p></div><div class="dialog-foot"><button type="button" data-confirm-cancel>Keep unchanged</button><button type="button" data-confirm-accept class="${danger ? "danger" : "primary"}">${esc(label)}</button></div>`;
     document.body.append(d);
+    d.append(stack);
     const finish = (accepted) => {
+      ($("#dialog").open?$("#dialog"):document.body).append(stack);
       d.close();
       d.remove();
       resolve(accepted);
@@ -374,7 +378,7 @@ function shell() {
     .slice(0, 2)
     .join("");
   $("#app").innerHTML =
-    `<header class="topbar"><div class="header-identity"><button class="mobile-toggle" data-action="menu" aria-label="Open navigation">☰</button><a href="#overview" aria-label="MedBridge operations overview">${brand}</a><span class="title">${esc(title)}</span></div><div class="top-actions"><span class="live"><i class="dot ${live && !d.settings.paused ? "" : "off"}"></i>${workerLabel(d, live)}</span><button class="header-reviews" data-action="nav-reviews" aria-label="Open review inbox">${icon("check")}<span>${d.counts.review || 0}</span></button><details class="account-menu"><summary class="avatar" aria-label="Account menu">${esc(initials)}</summary><div><strong>${esc(d.actor.name)}</strong><span>Administrator · Agent operations</span><a href="${esc(d.readiness.portal + "/admin")}" target="_blank" rel="noopener">Open main portal ${icon("arrow")}</a>${button("Sign out", "logout")}</div></details></div></header><div class="menu-backdrop" data-action="menu"></div><aside class="sidebar"><div class="sidebar-heading"><span>Your workspace</span><button data-action="collapse-sidebar" aria-label="Collapse sidebar" aria-expanded="true">${icon("collapse")}</button></div><nav aria-label="Agent operations">${NAV.map(([id, label, i]) => `<button class="nav-item ${state.tab === id ? "active" : ""}" data-nav="${id}" title="${esc(label)}" ${state.tab === id ? 'aria-current="page"' : ""}>${icon(i)}<span>${label}</span>${id === "actions" && d.counts.review ? `<span class="count">${d.counts.review}</span>` : ""}</button>`).join("")}</nav><footer class="sidebar-foot"><a href="${esc(d.readiness.portal + "/admin")}" target="_blank" rel="noopener" title="Back to portal">${icon("arrow")}<span>Back to portal</span></a></footer></aside><div class="workspace"><main id="main" class="content" tabindex="-1"></main></div>`;
+    `<header class="topbar"><div class="header-identity"><button class="mobile-toggle" data-action="menu" aria-label="Open navigation">☰</button><a href="#overview" aria-label="MedBridge operations overview">${brand}</a><span class="title">${esc(title)}</span></div><div class="top-actions"><span class="live"><i class="dot ${live && !d.settings.paused ? "" : "off"}"></i>${workerLabel(d, live)}</span><button class="header-reviews" data-action="nav-reviews" aria-label="Open review inbox">${icon("check")}<span>${d.counts.review || 0}</span></button><details class="account-menu"><summary class="avatar" aria-label="Account menu">${esc(initials)}</summary><div><strong>${esc(d.actor.name)}</strong><span>Administrator · Agent operations</span>${languageMenu()}<a href="${esc(d.readiness.portal + "/admin")}" target="_blank" rel="noopener">Open main portal ${icon("arrow")}</a>${button("Sign out", "logout")}</div></details></div></header><div class="menu-backdrop" data-action="menu"></div><aside class="sidebar"><div class="sidebar-heading"><span>Your workspace</span><button data-action="collapse-sidebar" aria-label="Collapse sidebar" aria-expanded="true">${icon("collapse")}</button></div><nav aria-label="Agent operations">${NAV.map(([id, label, i]) => `<button class="nav-item ${state.tab === id ? "active" : ""}" data-nav="${id}" title="${esc(label)}" ${state.tab === id ? 'aria-current="page"' : ""}>${icon(i)}<span>${label}</span>${id === "actions" && d.counts.review ? `<span class="count">${d.counts.review}</span>` : ""}</button>`).join("")}</nav><footer class="sidebar-foot"><a href="${esc(d.readiness.portal + "/admin")}" target="_blank" rel="noopener" title="Back to portal">${icon("arrow")}<span>Back to portal</span></a></footer></aside><div class="workspace"><main id="main" class="content" tabindex="-1"></main></div>`;
   $(".sidebar nav").scrollTop = sidebarScroll;
   setSidebarCollapsed(
     localStorage.getItem("medbridge-agent-sidebar") === "collapsed",
@@ -697,7 +701,7 @@ function render() {
       toast("System controls saved");
       await refresh();
     } catch (err) {
-      toast(err.message);
+      toast(err.message,true);
     }
   });
 }
@@ -747,7 +751,7 @@ async function refresh() {
     shell();
   } catch (e) {
     if (!state.overview) showLogin();
-    else toast(e.message);
+    else toast(e.message,true);
   }
 }
 async function nav(tab) {
@@ -774,8 +778,11 @@ async function nav(tab) {
 let runOutputs = [];
 const current = (id) => [...(state.data?.records || []), ...runOutputs].find((r) => r.id === id);
 function dialog(title, html, footer = "") {
-  const d = $("#dialog");
+  const d = $("#dialog"), stack=$("#toast");
+  document.body.append(stack);
   d.innerHTML = `<div class="dialog-head"><h2 id="dialog-title">${esc(title)}</h2><button data-action="close" aria-label="Close dialog">×</button></div><div class="dialog-body">${html}</div>${footer ? `<div class="dialog-foot">${footer}</div>` : ""}`;
+  d.append(stack);
+  d.onclose=()=>{if(!d.open)document.body.append(stack);};
   if (!d.open) d.showModal();
 }
 function field(name, label, type = "text", value = "", extra = "") {
@@ -806,7 +813,7 @@ function form(title, html, save, label = "Save") {
       toast("Saved");
       await refresh();
     } catch (err) {
-      $("#modal-error").textContent = err.message;
+      toast(err.message,true);
       b.disabled = false;
     }
   });
@@ -1638,7 +1645,7 @@ async function handle(action, id) {
             )
             .join("");
         } catch (err) {
-          toast(err.message);
+          toast(err.message,true);
         }
       }, 400);
     });
@@ -1697,6 +1704,42 @@ window.addEventListener("hashchange", () => {
   const tab = location.hash.slice(1);
   if (state.overview && state.tab !== tab) void nav(tab);
 });
+const uiLanguages="en ar bn de es fr ha hi ig ky pt ru sv sw uz yo".split(" ");
+const chosen=document.cookie.match(/(?:^|; *)medbridge_language=([a-z]{2})/)?.[1];
+const uiLanguage=uiLanguages.includes(chosen)?chosen:"en";
+function languageMenu(){
+ return '<select id="ops-language" aria-label="Language">'+uiLanguages.map(c=>'<option value="'+c+'" '+(c===uiLanguage?'selected':'')+'>'+new Intl.DisplayNames([c],{type:"language"}).of(c)+'</option>').join("")+'</select>';
+}
+document.addEventListener("change",e=>{
+ if(e.target.id!=="ops-language"||!uiLanguages.includes(e.target.value))return;
+ document.cookie="medbridge_language="+e.target.value+";path=/;max-age=31536000;SameSite=Lax";
+ location.reload();
+});
+async function startLocalisation(){
+ if(uiLanguage==="en")return;
+ const response=await fetch("/assets/ui-"+uiLanguage+".json");
+ if(!response.ok)return;
+ const dict=await response.json();
+ document.documentElement.lang=uiLanguage;
+ document.documentElement.dir=uiLanguage==="ar"?"rtl":"ltr";
+ const translate=node=>{
+   if(node.nodeType===3){
+     const key=node.data.trim();
+     if(Object.hasOwn(dict,key)&&node.parentElement?.closest("button,label,nav,summary,th,h1,h2,h3,.toast-message,.eyebrow,.title,.sidebar-heading,.account-menu a,.dialog-head,.dialog-foot,.empty,.subheading")){
+       node.data=node.data.replace(key,()=>dict[key]);
+     }
+   }else if(node.nodeType===1){
+     if(node.matches("input,textarea,button,a,select"))for(const attr of ["placeholder","aria-label"]){
+       const key=node.getAttribute(attr);
+       if(key&&Object.hasOwn(dict,key))node.setAttribute(attr,dict[key]);
+     }
+     if(!node.matches("textarea,pre,code,script,style,option"))node.childNodes.forEach(translate);
+   }
+ };
+ translate(document.body);
+ new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(translate))).observe(document.body,{childList:true,subtree:true});
+}
+void startLocalisation().catch(()=>{});
 void refresh();
 setInterval(async () => {
   if (!state.overview || document.hidden || $("#dialog").open || polling)

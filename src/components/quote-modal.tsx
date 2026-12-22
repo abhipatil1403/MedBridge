@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { FeedbackMessage } from "@/components/feedback";
 import {
   TranslatedText,
@@ -28,6 +31,7 @@ export interface QuoteModalProps {
   defaultTier?: "Free" | "Assisted" | "Concierge";
 }
 export function QuoteModal(props: QuoteModalProps) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [target, setTarget] = useState<any>({});
@@ -170,9 +174,7 @@ export function QuoteModal(props: QuoteModalProps) {
             {created.caseNumber}
           </p>
           {created.documentWarning && (
-            <p role="alert" className="text-sm text-amber-700">
-              {created.documentWarning}
-            </p>
+            <FeedbackMessage role="alert">{created.documentWarning}</FeedbackMessage>
           )}
           <p className="text-base text-slate-500">
             <TranslatedText
@@ -229,13 +231,12 @@ export function QuoteModal(props: QuoteModalProps) {
             <FeedbackMessage
               role="alert"
               className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
-              inline
             >
               {error}
             </FeedbackMessage>
           )}
           {!identityReady && !error && (
-            <p role="status" className="inquiry-saved-note">Checking your saved account details…</p>
+            <p role="status" className="inquiry-saved-note"><UiCopy value="Checking your saved account details…"/></p>
           )}
           {[
             {
@@ -316,7 +317,7 @@ export function QuoteModal(props: QuoteModalProps) {
             className="w-full rounded-full bg-[#0B5C4C] px-6 py-3 text-base font-medium text-white disabled:opacity-50"
           >
             {busy
-              ? "Creating case…"
+              ? uiLabel("Creating case…")
               : target.intent === "inquiry"
                 ? "Create medical inquiry"
                 : "Create case & request quote"}

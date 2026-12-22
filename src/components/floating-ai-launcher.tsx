@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow } from "@/components/action-arrow";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -15,6 +18,7 @@ import {
   type PortalActionDetails,
 } from "@/lib/portal-actions";
 export function FloatingAILauncher() {
+  const {t:uiLabel}=useInterfaceLanguage();
   const { t } = useLanguage();
   const pathname = usePathname();
   const [invitation, setInvitation] = useState(false);
@@ -139,17 +143,17 @@ export function FloatingAILauncher() {
     <>
       {returnChat && (
         <div className="ai-return-toast">
-          <span>Opened with your care assistant</span>
+          <span><UiCopy value="Opened with your care assistant"/></span>
           <button
             onClick={() => {
               sessionStorage.removeItem("medbridge_ai_return_chat");
               router.push(returnChat);
             }}
           >
-            Return to AI chat <ActionArrow />
+            <UiCopy value="Return to AI chat"/> <ActionArrow />
           </button>
           <button
-            aria-label="Dismiss"
+            aria-label={uiLabel("Dismiss")}
             onClick={() => {
               setReturnChat("");
               sessionStorage.removeItem("medbridge_ai_return_chat");
@@ -188,7 +192,7 @@ export function FloatingAILauncher() {
         aria-busy={checking}
         onClick={() => void showAuthenticated()}
         className="assistant-launcher fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-[#0B5C4C] p-1.5 text-white shadow-sm"
-        aria-label="Open care assistant"
+        aria-label={uiLabel("Open care assistant")}
       >
         <AssistantMark size={36} />
       </button>
@@ -202,7 +206,7 @@ export function FloatingAILauncher() {
       >
         <button
           className="ai-popup-close"
-          aria-label="Close care assistant"
+          aria-label={uiLabel("Close care assistant")}
           onClick={() => setOpen(false)}
         >
           ×

@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { ActionLabel } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { PageHeading } from "@/components/page-heading";
@@ -14,6 +17,7 @@ import {
 import { SearchableSelect } from "@/components/searchable-select";
 import { COUNTRIES, browserTimezone, countryFor } from "@/lib/geography";
 export default function Page() {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [next, setNext] = useState("");
   const [country, setCountry] = useState(""),
     [phoneCountry, setPhoneCountry] = useState(""),
@@ -144,7 +148,7 @@ export default function Page() {
             </label>
           ))}
           <div className="space-y-2 text-sm">
-            <span>Country of residence</span>
+            <span><UiCopy value="Country of residence"/></span>
             <CountrySelect
               value={country}
               onChange={(code) => {
@@ -156,7 +160,7 @@ export default function Page() {
             />
           </div>
           <label className="auth-phone block text-sm">
-            Phone number
+            <UiCopy value="Phone number"/>
             <div className="phone-field-row">
               <SearchableSelect
                 label="Calling code"
@@ -183,7 +187,7 @@ export default function Page() {
                 inputMode="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="Phone number"
+                placeholder={uiLabel("Phone number")}
                 readOnly={busy}
               />
             </div>
@@ -198,12 +202,10 @@ export default function Page() {
             />
           </label>
           <div className="space-y-2 text-sm">
-            <span>Your appointment timezone</span>
+            <span><UiCopy value="Your appointment timezone"/></span>
             <TimezoneSelect value={timezone} onChange={setTimezone} />
             <p className="text-xs leading-6 text-slate-500">
-              Choose your actual timezone. Countries such as the US have
-              several. Appointments will show your time and the specialist's
-              time.
+              <UiCopy value="Choose your actual timezone. Countries such as the US have several. Appointments will show your time and the specialist's time."/>
             </p>
           </div>
           <button
@@ -232,7 +234,7 @@ export default function Page() {
             }}
           >
             {locating
-              ? "Checking location…"
+              ? uiLabel("Checking location…")
               : "Use my location to fill country & calling code"}
           </button>
           {locationNote && (
@@ -258,13 +260,12 @@ export default function Page() {
             <FeedbackMessage
               role="alert"
               className="text-sm text-red-700"
-              inline
             >
               {error}
             </FeedbackMessage>
           )}
           <button disabled={busy} className="editorial-button w-full">
-            <ActionLabel>{busy ? "Creating account…" : "Create account →"}</ActionLabel>
+            <ActionLabel>{busy ? uiLabel("Creating account…") : uiLabel("Create account →")}</ActionLabel>
           </button>
           <p className="text-sm text-slate-500">
             <TranslatedText text={"Already registered?"} />{" "}

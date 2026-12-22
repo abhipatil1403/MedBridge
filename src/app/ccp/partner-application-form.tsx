@@ -1,4 +1,6 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
 import { ActionLabel } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import {
@@ -8,6 +10,7 @@ import {
 } from "@/components/translated-text";
 import { useState } from "react";
 export function PartnerApplicationForm() {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [reference, setReference] = useState("");
@@ -114,12 +117,12 @@ export function PartnerApplicationForm() {
         />
       </label>
       {error && (
-        <FeedbackMessage role="alert" className="text-sm text-red-700" inline>
+        <FeedbackMessage role="alert" className="text-sm text-red-700">
           {error}
         </FeedbackMessage>
       )}
       <button disabled={busy} className="editorial-button">
-        <ActionLabel>{busy ? "Submitting…" : "Submit application →"}</ActionLabel>
+        <ActionLabel>{busy ? uiLabel("Submitting…") : uiLabel("Submit application →")}</ActionLabel>
       </button>
     </form>
   );

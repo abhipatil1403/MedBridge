@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { notify } from "@/components/feedback";
 import { useState, useEffect } from "react";
 import Link from "@/components/workspace-link";
@@ -29,6 +32,7 @@ export function HomeCardActions({
   compact?: boolean;
   appearance?: "text" | "buttons";
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [compared, setCompared] = useState(false);
   useEffect(() => {
     const sync = () => {
@@ -105,7 +109,7 @@ export function HomeCardActions({
           ) : (
             <Plus size={16} aria-hidden="true" />
           ))}
-        {compared ? "Compared" : "Compare"}
+        {compared ? uiLabel("Compared") : uiLabel("Compare")}
       </button>
       {slug && (
         <Link
@@ -116,7 +120,7 @@ export function HomeCardActions({
               : "text-slate-500 hover:text-[#0B5C4C]"
           }
         >
-          {appearance === "buttons" ? "View profile" : "View"}
+          {appearance === "buttons" ? uiLabel("View profile") : uiLabel("View")}
           {appearance === "buttons" && (
             <ArrowUpRight size={16} aria-hidden="true" />
           )}
@@ -139,7 +143,7 @@ export function HomeCardActions({
           }
           className="ml-auto text-[#0B5C4C]"
         >
-          Request quote
+          <UiCopy value="Request quote"/>
         </button>
       )}
     </div>

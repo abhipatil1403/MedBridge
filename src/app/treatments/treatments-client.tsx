@@ -1,4 +1,5 @@
 "use client";
+import {UiCopy} from "@/components/ui-copy";
 import {matchesTreatment} from "@/lib/care-matching";
 import { TranslatedText, LocalizedInput } from "@/components/translated-text";
 import { useState } from "react";
@@ -54,7 +55,7 @@ export function TreatmentsClient({
       <div className="space-y-6">
         <details className="rounded-2xl bg-[#eff7f3] p-5">
           <summary className="cursor-pointer font-medium">{t("Explore by condition")}</summary>
-          <p className="my-3">Browse catalogue topics. Your care team can confirm which options apply to you.</p>
+          <p className="my-3"><UiCopy value="Browse catalogue topics. Your care team can confirm which options apply to you."/></p>
           <label>{t("Search")}<input className="editorial-field" value={topic} onChange={e=>setTopic(e.target.value)} /></label>
           <div className="my-4 flex flex-wrap gap-2">
            {[...new Set(["Stroke recovery","Cancer","Heart disease","IVF","Kidney transplant","Neurorehabilitation",...specialties,...directory.map(p=>p.name)])]

@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow } from "@/components/action-arrow";
 import { PageHeading } from "@/components/page-heading";
 
@@ -17,6 +20,7 @@ export function ConsultDirectory({
   initialDoctorId?: string;
   written?: boolean;
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [query, setQuery] = useState("");
   const [specialty, setSpecialty] = useState("");
   const [selected, setSelected] = useState<Doctor | null>(
@@ -37,17 +41,17 @@ export function ConsultDirectory({
       <header className="mb-10 grid items-end gap-8 lg:grid-cols-2">
         <div>
           <p className="editorial-eyebrow">
-            {written ? "A second perspective" : "Meet your specialist"}
+            {written ? uiLabel("A second perspective") : uiLabel("Meet your specialist")}
           </p>
           <PageHeading className="editorial-title">
             {written
-              ? "Clarity before your next step."
-              : "Start with a conversation."}
+              ? uiLabel("Clarity before your next step.")
+              : uiLabel("Start with a conversation.")}
           </PageHeading>
           <p className="mt-5 text-slate-500">
             {written
-              ? "Share your reports for a written specialist opinion."
-              : "Request a video consultation before you travel."}
+              ? uiLabel("Share your reports for a written specialist opinion.")
+              : uiLabel("Request a video consultation before you travel.")}
           </p>
         </div>
         <p className="text-sm text-slate-500">
@@ -63,16 +67,16 @@ export function ConsultDirectory({
       </header>
       <div className="mb-6 grid gap-4 border-y border-slate-200/80 py-5 sm:grid-cols-2">
         <label className="text-sm">
-          Find a specialist
+          <UiCopy value="Find a specialist"/>
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Name, hospital or specialty"
+            placeholder={uiLabel("Name, hospital or specialty")}
             className="editorial-field mt-2"
           />
         </label>
         <label className="text-sm">
-          Specialty
+          <UiCopy value="Specialty"/>
           <select
             value={specialty}
             onChange={(e) => setSpecialty(e.target.value)}
@@ -86,7 +90,7 @@ export function ConsultDirectory({
         </label>
       </div>
       <p className="text-sm text-slate-500" aria-live="polite">
-        {filtered.length} specialists
+        {filtered.length} <UiCopy value="specialists"/>
       </p>
       {filtered.map((d) => (
         <div key={d.id}>
@@ -113,7 +117,7 @@ export function ConsultDirectory({
                   setOpen(true);
                 }}
               >
-                Request opinion <ActionArrow />
+                <UiCopy value="Request opinion"/> <ActionArrow />
               </button>
             </div>
           ) : (
@@ -122,7 +126,7 @@ export function ConsultDirectory({
         </div>
       ))}
       {!filtered.length && (
-        <p className="py-16 text-slate-500">No matching specialists.</p>
+        <p className="py-16 text-slate-500"><UiCopy value="No matching specialists."/></p>
       )}
       <ConsultBookingModal
         isOpen={open}

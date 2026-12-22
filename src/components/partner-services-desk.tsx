@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { confirmAction } from "@/components/confirmation-provider";
 import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
@@ -22,6 +25,7 @@ export function PartnerServicesDesk({
   initial: any;
   actor: any;
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [data, setData] = useState(initial),
     [editing, setEditing] = useState<any>(null),
     [busy, setBusy] = useState(false),
@@ -81,7 +85,7 @@ export function PartnerServicesDesk({
     <section className="space-y-6">
       <div className="provider-summary flex flex-wrap items-start justify-between gap-5 rounded-2xl border border-[#dce6df] bg-[#f5f8f6] p-6">
         <div>
-          <p className="editorial-eyebrow">Your business</p>
+          <p className="editorial-eyebrow"><UiCopy value="Your business"/></p>
           <h2 className="text-2xl font-medium">{business.name}</h2>
           <p className="mt-2 text-sm text-slate-500">
             {business.service_type} · {business.city}, {business.country}
@@ -96,25 +100,25 @@ export function PartnerServicesDesk({
               rel="noopener noreferrer"
               className="mt-3 inline-flex items-center gap-1 text-sm text-[#0b5c4c]"
             >
-              Business website <ExternalLink size={14} />
+              <UiCopy value="Business website"/> <ExternalLink size={14} />
             </a>
           )}
         </div>
         <span className="rounded-full border border-[#cbded0] bg-white px-4 py-2 text-sm text-[#0b5c4c]">
-          Application: {business.status}
+          <UiCopy value="Application:"/> {business.status}
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <a className="editorial-button" href="/workspace/services">Service bookings · {initial.requests} open</a>
+        <a className="editorial-button" href="/workspace/services"><UiCopy value="Service bookings ·"/> {initial.requests} <UiCopy value="open"/></a>
         {business.status === "approved" && business.service_type !== "Other services" &&
           <ServiceSchedule mode="inventory" role="local_partner"/>}
-        {business.service_type === "Transport" && <a className="partner-text-link" href="/partner?view=assignments">Assigned trips</a>}
+        {business.service_type === "Transport" && <a className="partner-text-link" href="/partner?view=assignments"><UiCopy value="Assigned trips"/></a>}
       </div>
       {business.status !== "approved" && (
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-7 text-amber-800">
           {business.status === "pending"
-            ? "Your business is under review. You can prepare service listings now. They remain private until both your business and the individual listing are approved."
-            : "Your application was not approved. Contact the care team to discuss the review. Your listings are not shown publicly."}
+            ? uiLabel("Your business is under review. You can prepare service listings now. They remain private until both your business and the individual listing are approved.")
+            : uiLabel("Your application was not approved. Contact the care team to discuss the review. Your listings are not shown publicly.")}
         </p>
       )}
       <div className="grid gap-4 sm:grid-cols-3">
@@ -155,17 +159,17 @@ export function PartnerServicesDesk({
               }
               onClick={() => setTab(t)}
             >
-              {t === "services" ? "My services & offers" : "Direct enquiries"}
+              {t === "services" ? "My services & offers" : uiLabel("Direct enquiries")}
             </button>
           ))}
         </div>
         <button className="editorial-button" onClick={() => edit(null)}>
           <Plus size={16} />
-          Add a service
+          <UiCopy value="Add a service"/>
         </button>
       </div>
       {error && !editing && (
-        <FeedbackMessage role="alert" className="text-sm text-rose-700" inline>
+        <FeedbackMessage role="alert" className="text-sm text-rose-700">
           {error}
         </FeedbackMessage>
       )}
@@ -184,7 +188,7 @@ export function PartnerServicesDesk({
               <div className="flex justify-between gap-3">
                 <h3 className="text-lg font-medium">{l.title}</h3>
                 <span className="text-xs text-[#0b5c4c]">
-                  {l.status} · {l.is_active ? "available" : "paused"}
+                  {l.status} · {l.is_active ? uiLabel("available") : uiLabel("paused")}
                 </span>
               </div>
               <p className="text-sm text-slate-500">
@@ -195,7 +199,7 @@ export function PartnerServicesDesk({
               </p>
               <p className="text-base font-medium">
                 {l.price == null
-                  ? "Request a quote"
+                  ? uiLabel("Request a quote")
                   : new Intl.NumberFormat("en", {
                       style: "currency",
                       currency: l.currency,
@@ -205,12 +209,12 @@ export function PartnerServicesDesk({
               </p>
               {l.coupon_code && (
                 <p className="text-sm text-[#0b5c4c]">
-                  Offer code: {l.coupon_code} · {l.offer_terms}
+                  <UiCopy value="Offer code:"/> {l.coupon_code} · {l.offer_terms}
                 </p>
               )}
               {l.review_note && (
                 <p className="rounded-xl bg-[#f5f8f6] p-3 text-sm text-slate-600">
-                  Review note: {l.review_note}
+                  <UiCopy value="Review note:"/> {l.review_note}
                 </p>
               )}
               <div className="flex gap-4 border-t border-slate-100 pt-4">
@@ -231,15 +235,14 @@ export function PartnerServicesDesk({
                     })
                   }
                 >
-                  {l.is_active ? "Pause listing" : "Make available"}
+                  {l.is_active ? uiLabel("Pause listing") : uiLabel("Make available")}
                 </button>
               </div>
             </article>
           ))}
           {!listings.length && (
             <p className="text-sm text-slate-500">
-              Add your first service, rate and any offer terms. Nothing is
-              published before review.
+              <UiCopy value="Add your first service, rate and any offer terms. Nothing is published before review."/>
             </p>
           )}
         </div>
@@ -287,7 +290,7 @@ export function PartnerServicesDesk({
           ))}
           {!enquiries.length && (
             <p className="text-sm text-slate-500">
-              No direct enquiries. Open Service bookings for requests from the public directory.
+              <UiCopy value="No direct enquiries. Open Service bookings for requests from the public directory."/>
             </p>
           )}
         </div>
@@ -341,7 +344,7 @@ export function PartnerServicesDesk({
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="text-sm">
-                Service title
+                <UiCopy value="Service title"/>
                 <input
                   required
                   name="title"
@@ -352,7 +355,7 @@ export function PartnerServicesDesk({
                 />
               </label>
               <label className="text-sm">
-                Category
+                <UiCopy value="Category"/>
                 <select
                   name="category"
                   defaultValue={business.service_type}
@@ -364,7 +367,7 @@ export function PartnerServicesDesk({
                 </select>
               </label>
               <label className="text-sm">
-                City / service area
+                <UiCopy value="City / service area"/>
                 <input
                   required
                   name="city"
@@ -374,7 +377,7 @@ export function PartnerServicesDesk({
                 />
               </label>
               <div className="space-y-2 text-sm">
-                Service country
+                <UiCopy value="Service country"/>
                 <CountrySelect value={country} onChange={setCountry} />
               </div>
             </div>
@@ -392,8 +395,8 @@ export function PartnerServicesDesk({
             </label>
             <div className="grid gap-4 sm:grid-cols-3">
               <label className="text-sm">
-                Rate{" "}
-                <span className="text-slate-500">(leave blank for quote)</span>
+                <UiCopy value="Rate"/>{" "}
+                <span className="text-slate-500"><UiCopy value="(leave blank for quote)"/></span>
                 <input
                   name="price"
                   type="number"
@@ -404,7 +407,7 @@ export function PartnerServicesDesk({
                 />
               </label>
               <label className="text-sm">
-                Rate currency
+                <UiCopy value="Rate currency"/>
                 <select
                   name="currency"
                   defaultValue={editing.currency || "INR"}
@@ -416,19 +419,19 @@ export function PartnerServicesDesk({
                 </select>
               </label>
               <label className="text-sm">
-                Rate unit
+                <UiCopy value="Rate unit"/>
                 <input
                   name="price_unit"
                   maxLength={60}
                   defaultValue={editing.price_unit || "per service"}
-                  placeholder="per trip / per night"
+                  placeholder={uiLabel("per trip / per night")}
                   className="editorial-field mt-2"
                 />
               </label>
             </div>
             <label className="block text-sm">
-              External booking page{" "}
-              <span className="text-slate-500">(optional, HTTPS)</span>
+              <UiCopy value="External booking page"/>{" "}
+              <span className="text-slate-500"><UiCopy value="(optional, HTTPS)"/></span>
               <input
                 name="booking_url"
                 type="url"
@@ -438,16 +441,14 @@ export function PartnerServicesDesk({
             </label>
             <fieldset className="space-y-4 rounded-2xl border border-slate-200 p-4">
               <legend className="px-2 text-sm font-medium">
-                Optional partner offer
+                <UiCopy value="Optional partner offer"/>
               </legend>
               <p className="text-xs leading-6 text-slate-500">
-                Only submit an offer you are authorized to provide. Include
-                eligibility, exclusions, booking channel and expiry. Offer
-                publication requires admin approval.
+                <UiCopy value="Only submit an offer you are authorized to provide. Include eligibility, exclusions, booking channel and expiry. Offer publication requires admin approval."/>
               </p>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="text-sm">
-                  Coupon code
+                  <UiCopy value="Coupon code"/>
                   <input
                     name="coupon_code"
                     maxLength={50}
@@ -456,7 +457,7 @@ export function PartnerServicesDesk({
                   />
                 </label>
                 <label className="text-sm">
-                  Valid through (UTC date)
+                  <UiCopy value="Valid through (UTC date)"/>
                   <input
                     name="offer_expires_at"
                     type="date"
@@ -466,7 +467,7 @@ export function PartnerServicesDesk({
                 </label>
               </div>
               <label className="block text-sm">
-                Offer terms
+                <UiCopy value="Offer terms"/>
                 <textarea
                   name="offer_terms"
                   maxLength={1000}
@@ -480,13 +481,12 @@ export function PartnerServicesDesk({
               <FeedbackMessage
                 role="alert"
                 className="text-sm text-rose-700"
-                inline
               >
                 {error}
               </FeedbackMessage>
             )}
             <button className="editorial-button w-full" disabled={busy}>
-              {busy ? "Saving…" : "Save & submit for review"}
+              {busy ? uiLabel("Saving…") : "Save & submit for review"}
             </button>
           </form>
         )}

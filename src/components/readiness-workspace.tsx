@@ -1,4 +1,5 @@
 "use client";
+import {UiCopy} from "@/components/ui-copy";
 import {FamilyRecovery} from "./extensions";
 import { confirmAction } from "@/components/confirmation-provider";
 import { FeedbackMessage } from "@/components/feedback";
@@ -1093,8 +1094,8 @@ export function ReadinessWorkspace({
                   <h2 className="mt-4">{w.title}</h2>
                   <p className="whitespace-pre-wrap">{w.description}</p>
                   {w.kind==="partner_order" && actor.role==="patient" && w.status==="completed" &&
-                    (data.rated?.includes(w.id)?<p>Rating submitted</p>:<JourneyForm order={w.id} patient/>)}
-                  {w.kind === "partner_order" && w.data?.quoteTerms && <p>Quote terms · {w.data.quoteTerms}</p>}
+                    (data.rated?.includes(w.id)?<p><UiCopy value="Rating submitted"/></p>:<JourneyForm order={w.id} patient/>)}
+                  {w.kind === "partner_order" && w.data?.quoteTerms && <p><UiCopy value="Quote terms ·"/> {w.data.quoteTerms}</p>}
                   {w.kind === "partner_order" && ["patient","local_partner"].includes(actor.role) &&
                     ["accepted","in_progress","completed","disputed","resolved","cancelled"].includes(w.status) &&
                     <ServiceSchedule mode="read" role={actor.role} order={w.id} active={["accepted","in_progress"].includes(w.status)}/>}

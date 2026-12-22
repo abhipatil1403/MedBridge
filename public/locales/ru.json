@@ -1218,5 +1218,20 @@
   "Evidence reference": "Ссылка на документ",
   "Close hospital listing": "Закрыть карточку больницы",
   "Granted": "Предоставлено",
-  "Renewed": "Продлено"
+  "Renewed": "Продлено",
+  "Notifications": "Уведомления",
+  "Mark all read": "Отметить все прочитанными",
+  "Agent team": "Команда агентов",
+  "Run history": "История запусков",
+  "Review inbox": "Входящие на проверку",
+  "Finance watch": "Финансовый контроль",
+  "Care enquiries": "Обращения пациентов",
+  "Partner success": "Работа с партнёрами",
+  "Quality findings": "Результаты контроля качества",
+  "Source registry": "Реестр источников",
+  "Provider review": "Проверка поставщиков",
+  "Evidence library": "Библиотека доказательств",
+  "Outreach desk": "Связи",
+  "Content studio": "Студия контента",
+  "Settings & audit": "Настройки и аудит"
 }

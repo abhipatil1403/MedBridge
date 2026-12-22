@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { AssistantFeedback } from "./assistant-feedback";
@@ -75,6 +78,7 @@ export function AiWorkspace({
   compact = false,
   onSessionChange,
 }: Props) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const internal = (href: unknown) => allowedDestination(actor.role, href);
   const router = useRouter(),
     { t, language } = useLanguage(),
@@ -625,7 +629,6 @@ export function AiWorkspace({
               <FeedbackMessage
                 role="alert"
                 className="text-sm text-rose-700"
-                inline
               >
                 {error}
               </FeedbackMessage>
@@ -670,8 +673,8 @@ export function AiWorkspace({
               }}
             >
               {busy
-                ? "Attaching selected reports…"
-                : "Attach selected reports to this care conversation"}
+                ? uiLabel("Attaching selected reports…")
+                : uiLabel("Attach selected reports to this care conversation")}
             </button>
           </div>
         </EditorialDialog>
@@ -844,12 +847,7 @@ export function AiWorkspace({
         </div>
         <div className="ai-composer-wrap">
           {error && (
-            <p role="alert" className="ai-inline-error">
-              {error}
-              <button aria-label={t("Dismiss")} onClick={() => setError("")}>
-                <X size={14} />
-              </button>
-            </p>
+            <FeedbackMessage role="alert">{error}</FeedbackMessage>
           )}
           <form
             className="ai-composer"
@@ -895,7 +893,7 @@ export function AiWorkspace({
                   }}
                 >
                   <Paperclip size={18} />
-                  Use my vault
+                  <UiCopy value="Use my vault"/>
                 </button>
               )}
               <label
@@ -967,7 +965,7 @@ export function AiWorkspace({
         title={t("Delete this conversation?")}
       >
         {error && (
-          <FeedbackMessage role="alert" className="ai-inline-error" inline>
+          <FeedbackMessage role="alert" className="ai-inline-error">
             {error}
           </FeedbackMessage>
         )}

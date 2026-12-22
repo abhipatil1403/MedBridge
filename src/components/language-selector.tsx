@@ -153,7 +153,6 @@ export function LanguageSelector() {
         <FeedbackMessage
           role="alert"
           className="absolute end-0 top-full z-50 mt-2 w-64 rounded-xl border border-rose-200 bg-white p-3 text-xs text-rose-700"
-          inline
         >
           {error}
         </FeedbackMessage>

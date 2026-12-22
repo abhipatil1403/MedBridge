@@ -1,4 +1,8 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {FeedbackMessage} from "@/components/feedback";
+import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow } from "@/components/action-arrow";
 import { PageHeading } from "@/components/page-heading";
 
@@ -23,6 +27,7 @@ export function CompareClient({
   compact?: boolean;
   onQuote?: () => void;
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const items = useCompareItems();
   const [records, setRecords] = useState<RecordItem[]>([]);
   const [procedure, setProcedure] = useState("");
@@ -116,16 +121,16 @@ export function CompareClient({
     <div className="space-y-7">
       {!compact && (
         <header>
-          <p className="editorial-eyebrow">Your shortlist</p>
+          <p className="editorial-eyebrow"><UiCopy value="Your shortlist"/></p>
           <PageHeading className="editorial-title">Make the choice clearer.</PageHeading>
           <p className="mt-3 text-slate-500">
-            Compare up to four hospitals or specialists.
+            <UiCopy value="Compare up to four hospitals or specialists."/>
           </p>
         </header>
       )}
       {error && (
         <p role="alert" className="text-sm text-red-700">
-          {error}{" "}
+          <FeedbackMessage role="alert">{error}</FeedbackMessage>{" "}
           <button onClick={() => void load()} className="underline">
             Retry
           </button>
@@ -134,20 +139,20 @@ export function CompareClient({
       {!items.length ? (
         <div className="border-y border-slate-200/80 py-14 text-center">
           <p className="mb-5 text-slate-500">
-            Add providers to your shortlist.
+            <UiCopy value="Add providers to your shortlist."/>
           </p>
           <Link href="/hospitals" className="mr-6 text-[#0B5C4C] underline">
-            Browse hospitals
+            <UiCopy value="Browse hospitals"/>
           </Link>
           <Link href="/doctors" className="text-[#0B5C4C] underline">
-            Browse specialists
+            <UiCopy value="Browse specialists"/>
           </Link>
         </div>
       ) : (
         <>
           {procedures.length > 0 && (
             <label className="flex flex-wrap items-center gap-3 text-sm text-slate-600">
-              Compare the same procedure
+              <UiCopy value="Compare the same procedure"/>
               <select
                 value={selected}
                 onChange={(e) => setProcedure(e.target.value)}
@@ -167,7 +172,7 @@ export function CompareClient({
               <thead className="sticky top-0 z-10 bg-white">
                 <tr className="border-b border-slate-200/80">
                   <th className="sticky left-0 z-20 min-w-40 bg-white p-5 font-medium text-slate-500">
-                    Clinical details
+                    <UiCopy value="Clinical details"/>
                   </th>
                   {items.map((item) => {
                     const r = records.find((r) => r.id === item.id);
@@ -178,7 +183,7 @@ export function CompareClient({
                       >
                         <div className="mb-3 flex justify-between">
                           <span className="text-xs uppercase tracking-wider text-slate-500">
-                            {item.type === "doctor" ? "Specialist" : "Hospital"}
+                            {item.type === "doctor" ? uiLabel("Specialist") : uiLabel("Hospital")}
                           </span>
                           <button
                             onClick={() =>
@@ -217,7 +222,7 @@ export function CompareClient({
                         </Link>
                         {!r && !loading && (
                           <p className="mt-2 text-slate-500">
-                            Currently unavailable
+                            <UiCopy value="Currently unavailable"/>
                           </p>
                         )}
                       </th>
@@ -254,8 +259,8 @@ export function CompareClient({
                             />
                             <span className="mt-1 block text-xs text-slate-500">
                               {c.is_estimate
-                                ? "Catalog estimate · quote to confirm"
-                                : "Published package · quote to confirm"}
+                                ? uiLabel("Catalog estimate · quote to confirm")
+                                : uiLabel("Published package · quote to confirm")}
                             </span>
                           </>
                         ) : (
@@ -293,7 +298,7 @@ export function CompareClient({
                           className="text-[#0B5C4C] underline"
                           onClick={() => r && quote(r)}
                         >
-                          Request availability
+                          <UiCopy value="Request availability"/>
                         </button>
                       );
                       return (
@@ -316,7 +321,7 @@ export function CompareClient({
                 ))}
                 <tr>
                   <th className="sticky left-0 bg-white p-5 font-normal text-slate-500">
-                    Next step
+                    <UiCopy value="Next step"/>
                   </th>
                   {items.map((item) => (
                     <td key={item.id} className="p-5">
@@ -327,7 +332,7 @@ export function CompareClient({
                         }
                         className="editorial-button disabled:opacity-40"
                       >
-                        Request Quote <ActionArrow />
+                        <UiCopy value="Request Quote"/> <ActionArrow />
                       </button>
                     </td>
                   ))}
@@ -336,9 +341,7 @@ export function CompareClient({
             </table>
           </div>
           <p className="text-xs leading-relaxed text-slate-500">
-            Only the same procedure is compared for price. Published estimates
-            are confirmed in a hospital quote. Availability is confirmed by the
-            provider.
+            <UiCopy value="Only the same procedure is compared for price. Published estimates are confirmed in a hospital quote. Availability is confirmed by the provider."/>
           </p>
         </>
       )}

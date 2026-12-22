@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import {Blackouts} from "@/components/blackouts";
 import {getActor} from "@/lib/workflow";
 import {supabaseAdmin as db} from "@/lib/supabase/admin";
@@ -70,14 +71,14 @@ export default async function Desk(){
       const done=responses.filter(r=>r.details.Status==="Done").length;
       return <article className={card} key={e.id}>
         <h3 className="font-medium">{contextFor(e)} · {e.details.Exercise}</h3>
-        <p>{e.details.Frequency} · Review {e.details["Review date"]}</p>
+        <p>{e.details.Frequency} <UiCopy value="· Review"/> {e.details["Review date"]}</p>
         <progress className="w-full accent-emerald-800" max={responses.length||1} value={done}/>
-        <p>{done} completed out of {responses.length} self-reports. Latest · {responses[0]?.details.Status||"No report yet"}</p>
-        {responses[0]?.details.Status==="Need help"&&<strong>Help requested · contact the care team directly for time-sensitive concerns.</strong>}
+        <p>{done} <UiCopy value="completed out of"/> {responses.length} <UiCopy value="self-reports. Latest ·"/> {responses[0]?.details.Status||"No report yet"}</p>
+        {responses[0]?.details.Status==="Need help"&&<strong><UiCopy value="Help requested · contact the care team directly for time-sensitive concerns."/></strong>}
       </article>;
     })}
     <h2 className="text-xl"><TranslatedText text="History"/></h2>
-    {!history.length&&<p>No updates yet.</p>}
+    {!history.length&&<p><UiCopy value="No updates yet."/></p>}
     {history.map(e=><article key={e.id} className={card}>
       <strong>{e.category} · {new Date(e.created_at).toUTCString()} · {contextFor(e)}</strong>
       {Object.entries(e.details).map(([key,v])=><p key={key}><TranslatedText text={key}/> · {String(v)}</p>)}

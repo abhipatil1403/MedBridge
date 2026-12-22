@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import {CareRecords,PrintRecord} from "@/components/care-records";
 import {CareCalendar} from "@/components/care-calendar";
 import {QuoteReader} from "@/components/quote-reader";
@@ -37,13 +38,13 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
   const role=(a.role==="case_manager"?"coordinator":a.role) as PortalRole;
   const shell=(children:React.ReactNode)=><PortalShell role={role} title="Care journey">{children}</PortalShell>;
   if(!params.case) return shell(<div className="space-y-4">
-    <h2 className="text-2xl">Choose a case</h2>
-    {!c && <p>No eligible cases yet.</p>}
+    <h2 className="text-2xl"><UiCopy value="Choose a case"/></h2>
+    {!c && <p><UiCopy value="No eligible cases yet."/></p>}
     {rows.data.slice(0,30).map(row=><Link key={row.id} className="block rounded-2xl border p-5 hover:bg-emerald-50" href={"/workspace/journey?case="+row.id}>
       {row.case_number} · {row.target_specialty} · {row.stage.replaceAll("_"," ")}
     </Link>)}
-    {page>0 && <Link href={"?page="+(page-1)}>Previous </Link>}
-    {rows.data.length>30 && <Link href={"?page="+(page+1)}>Next</Link>}
+    {page>0 && <Link href={"?page="+(page-1)}><UiCopy value="Previous"/> </Link>}
+    {rows.data.length>30 && <Link href={"?page="+(page+1)}><UiCopy value="Next"/></Link>}
   </div>);
   let events=db.from("journey_events").select("id,hospital_id,kind,note,occurs_at,estimated,actual,currency,created_at").eq("case_id",c.id);
   if(!patient) events=events.not("hospital_id","is",null);
@@ -108,33 +109,33 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
     .map(s=>quoteLabel(String(s))).filter(Boolean))];
   const panel="rounded-2xl border border-slate-200 bg-white p-5 space-y-3";
   return shell(<div className="space-y-5 text-sm">
-    <Link className="partner-text-link" href="/workspace/journey">All journeys</Link>
+    <Link className="partner-text-link" href="/workspace/journey"><UiCopy value="All journeys"/></Link>
     <header className="rounded-2xl bg-[#eff7f3] p-6 space-y-3">
       <h2 className="text-2xl">{c.case_number} · {c.target_specialty}</h2>
-      <p>Case stage · {c.stage.replaceAll("_"," ")} {patient && " · Visa invitation · "+(c.visa_invitation_status||"not requested").replaceAll("_"," ")}</p>
+      <p><UiCopy value="Case stage ·"/> {c.stage.replaceAll("_"," ")} {patient && " · Visa invitation · "+(c.visa_invitation_status||"not requested").replaceAll("_"," ")}</p>
       <strong>{last?"Hospital update · "+last.kind.replaceAll("_"," "):accepted.length?"Awaiting admission request":plans.data.length?"Review your quotes":"Waiting for verified quotes"}</strong>
       {patient && <div className="flex flex-wrap gap-4">
-        <p className="w-full">Coordinator · {coordinator?.data?.full_name||"Assignment pending"} · {docs?.error?"Documents unavailable":(docs?.data?.length||0)+" uploads"}</p>
-        <Link className="partner-text-link" href="/workspace/inbox">Requests and replies</Link>
-        <Link className="partner-text-link" href="/workspace/desk">Recovery, visa and claims</Link>
-        <Link className="partner-text-link" href="/workspace/finance">Payment obligations</Link>
+        <p className="w-full"><UiCopy value="Coordinator ·"/> {coordinator?.data?.full_name||"Assignment pending"} · {docs?.error?"Documents unavailable":(docs?.data?.length||0)+" uploads"}</p>
+        <Link className="partner-text-link" href="/workspace/inbox"><UiCopy value="Requests and replies"/></Link>
+        <Link className="partner-text-link" href="/workspace/desk"><UiCopy value="Recovery, visa and claims"/></Link>
+        <Link className="partner-text-link" href="/workspace/finance"><UiCopy value="Payment obligations"/></Link>
         <Link className="partner-text-link" href={"/patient/cases/"+c.id}>Open case &amp; reports</Link>
-        <Link className="partner-text-link" href="/medical-visa">Visa checklist</Link>
-        <Link className="partner-text-link" href="/partner-with-us#partner-services">Find services</Link>
-        <Link className="partner-text-link" href="/workspace/services">Service bookings</Link>
+        <Link className="partner-text-link" href="/medical-visa"><UiCopy value="Visa checklist"/></Link>
+        <Link className="partner-text-link" href="/partner-with-us#partner-services"><UiCopy value="Find services"/></Link>
+        <Link className="partner-text-link" href="/workspace/services"><UiCopy value="Service bookings"/></Link>
       </div>}
     </header>
     {patient&&progress&&<section className={panel}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-xl font-medium text-[#0B1F3A]">Journey progress · {progress.completed}/{progress.total} ({progress.percent}%)</h3>
-        {overdueCount>0&&<span className="inline-flex rounded-full border border-amber-300 bg-amber-50 px-3 py-0.5 text-xs font-medium text-amber-900">{overdueCount} overdue</span>}
+        <h3 className="text-xl font-medium text-[#0B1F3A]"><UiCopy value="Journey progress ·"/> {progress.completed}/{progress.total} ({progress.percent}%)</h3>
+        {overdueCount>0&&<span className="inline-flex rounded-full border border-amber-300 bg-amber-50 px-3 py-0.5 text-xs font-medium text-amber-900">{overdueCount} <UiCopy value="overdue"/></span>}
       </div>
       <progress className="w-full accent-[#0B5C4C]" max={progress.total} value={progress.completed}/>
       <div className="rounded-xl border border-[#0B5C4C]/20 bg-[#eff7f3] p-4">
-        <p className="text-xs font-medium uppercase tracking-wide text-[#0B5C4C]">Next recommended action</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-[#0B5C4C]"><UiCopy value="Next recommended action"/></p>
         <p className="mt-1 font-medium text-[#0B1F3A]">{progress.nextAction.title}</p>
         <p className="text-xs text-[#475569]">{progress.nextAction.detail}</p>
-        <Link className="partner-text-link mt-2 inline-block" href={progress.nextAction.href}>Open next step</Link>
+        <Link className="partner-text-link mt-2 inline-block" href={progress.nextAction.href}><UiCopy value="Open next step"/></Link>
       </div>
       <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 text-xs">
         {progress.milestones.map(m=><li key={m.id} className={`rounded-xl border px-3 py-2 ${m.done?"border-[#0B5C4C]/30 bg-[#eff7f3] text-[#0B1F3A]":"border-slate-200 bg-[#FAFAF9] text-[#475569]"}`}>
@@ -142,14 +143,14 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
         </li>)}
       </ul>
       {obligationSummary.openCount>0&&<p className="text-xs text-[#0B1F3A]">
-        <strong>Open payment obligations:</strong> {obligationSummary.openCount}
+        <strong><UiCopy value="Open payment obligations:"/></strong> {obligationSummary.openCount}
         {Object.entries(obligationSummary.totalsByCurrency).map(([cur,amt])=>` · ${cur} ${amt.toFixed(2)}`).join("")}
-        {" "}— <Link className="partner-text-link" href="/workspace/finance">Review obligations</Link>
+        {" "}— <Link className="partner-text-link" href="/workspace/finance"><UiCopy value="Review obligations"/></Link>
       </p>}
     </section>}
     {patient&&!!docChecklist.length&&<section className={panel}>
-      <h3 className="text-xl font-medium text-[#0B1F3A]">Document readiness checklist</h3>
-      <p className="text-xs text-[#475569]">Filename and category hints only. Confirm exact clinical and embassy requirements with your coordinator.</p>
+      <h3 className="text-xl font-medium text-[#0B1F3A]"><UiCopy value="Document readiness checklist"/></h3>
+      <p className="text-xs text-[#475569]"><UiCopy value="Filename and category hints only. Confirm exact clinical and embassy requirements with your coordinator."/></p>
       <ul className="grid gap-2 sm:grid-cols-2 text-xs">
         {docChecklist.map(item=><li key={item.id} className="rounded-xl border border-slate-200 bg-[#FAFAF9] p-3">
           <strong className={item.found?"text-[#0B5C4C]":"text-[#0B1F3A]"}>{item.found?"Likely uploaded":"Check / upload"} · {item.label}</strong>
@@ -163,7 +164,7 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
         ...(theatre?.data??[]).map((slot:{id:string;starts:string;ends:string})=>({id:slot.id,at:slot.starts,end:slot.ends,title:"Hospital procedure",status:"Scheduled"})),
         ...history.data.filter(e=>e.hospital_id&&e.occurs_at).map(e=>({id:e.id,title:e.kind.replaceAll("_"," "),at:e.occurs_at,status:"Journey history"}))
       ]}/>
-      {theatre?.error&&<p role="alert">Procedure times could not be loaded. Confirm your schedule with the hospital.</p>}
+      {theatre?.error&&<p role="alert"><UiCopy value="Procedure times could not be loaded. Confirm your schedule with the hospital."/></p>}
     </section>}
     {(patient||hospital)&&history.data.filter(e=>e.kind==="discharge"&&e.hospital_id).map(e=>{
       const details=history.data.filter(r=>r.hospital_id===e.hospital_id&&r.created_at>=e.created_at&&["follow_up","reviewed"].includes(r.kind)).reverse();
@@ -177,18 +178,18 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
     {patient&&<JourneyTools offers={plans.data as any} totals={totals} routes={links} initialBudget={Number(c.budget_max_usd)||0} today={todayIso}/>}
     <div className="grid gap-4 md:grid-cols-2">{plans.data.map((q:any)=><article className={panel} key={q.id}>
       <h3 className="text-lg">{q.hospital?.name} · {q.status}</h3>
-      <p>USD {q.total_amount_usd} · {q.estimated_stay_days??"Unspecified"} days · Valid until {q.valid_until||"unconfirmed"}</p>
-      <p>Included · {q.inclusions?.join(", ")||"Ask hospital"}</p>
-      <p>Excluded · {q.exclusions?.join(", ")||"Ask hospital"}</p>
+      <p>USD {q.total_amount_usd} · {q.estimated_stay_days??"Unspecified"} <UiCopy value="days · Valid until"/> {q.valid_until||"unconfirmed"}</p>
+      <p><UiCopy value="Included ·"/> {q.inclusions?.join(", ")||"Ask hospital"}</p>
+      <p><UiCopy value="Excluded ·"/> {q.exclusions?.join(", ")||"Ask hospital"}</p>
       {q.status==="accepted"&&(patient||hospital)&&<CareRecords scope="billing" source={q.id} label={c.case_number+" · "+q.hospital?.name+" · USD "+q.total_amount_usd}/>}
       {q.status==="accepted" && (patient||hospital) && (!last||last.kind==="withdrawn"||last.hospital_id===q.hospital_id) &&
         <JourneyForm key={last?.id||"initial"} caseId={c.id} hospital={q.hospital_id} patient={patient} previous={last?.id} stage={last?.kind}/>}
     </article>)}</div>
     {patient && plans.data.length>1 && allTerms.length>0 && <section className={panel}>
-      <h3 className="text-xl">Compare quote terms</h3>
-      <p>Common equivalent labels are grouped. Quantities and limits stay separate. Ask each hospital to clarify missing or differently named items.</p>
+      <h3 className="text-xl"><UiCopy value="Compare quote terms"/></h3>
+      <p><UiCopy value="Common equivalent labels are grouped. Quantities and limits stay separate. Ask each hospital to clarify missing or differently named items."/></p>
       <div className="overflow-x-auto"><table className="w-full text-left"><thead><tr>
-        <th>Item</th>{plans.data.map((q:any)=><th key={q.id} className="p-2">{q.hospital?.name} · USD {q.total_amount_usd}</th>)}
+        <th><UiCopy value="Item"/></th>{plans.data.map((q:any)=><th key={q.id} className="p-2">{q.hospital?.name} · USD {q.total_amount_usd}</th>)}
       </tr></thead><tbody>{allTerms.map(term=><tr key={term} className="border-t"><th className="font-medium">{term}</th>
         {plans.data.map(q=>{
           const matches=(s:string)=>quoteLabel(s)===term;
@@ -197,23 +198,23 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
         })}</tr>)}</tbody></table></div>
     </section>}
     {patient && <section className={panel}>
-      <h3 className="text-xl font-medium text-[#0B1F3A]">Unified upcoming calendar</h3>
-      <p className="text-xs text-[#475569]">Appointments, transfers, partner bookings, recovery check-ins and open task deadlines.</p>
-      {!timeline.length&&<p className="text-[#475569]">No linked arrangements yet.</p>}
+      <h3 className="text-xl font-medium text-[#0B1F3A]"><UiCopy value="Unified upcoming calendar"/></h3>
+      <p className="text-xs text-[#475569]"><UiCopy value="Appointments, transfers, partner bookings, recovery check-ins and open task deadlines."/></p>
+      {!timeline.length&&<p className="text-[#475569]"><UiCopy value="No linked arrangements yet."/></p>}
       <ul className="divide-y divide-slate-200">
         {timeline.map(item=><li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
           <div>
             <Link className="font-medium text-[#0B1F3A] hover:underline" href={item.href}>{item.title}</Link>
             <p className="text-xs text-[#475569]">{item.kind} · {item.status.replaceAll("_"," ")} · {item.at?date(item.at):"Date pending"}</p>
           </div>
-          {item.overdue&&<span className="inline-flex rounded-full border border-red-300 bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-900">Overdue</span>}
+          {item.overdue&&<span className="inline-flex rounded-full border border-red-300 bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-900"><UiCopy value="Overdue"/></span>}
         </li>)}
       </ul>
     </section>}
     {patient && <section className={panel}>
-      <h3 className="text-xl font-medium text-[#0B1F3A]">Communication history</h3>
-      <p className="text-xs text-[#475569]">Combined recent case messages, care-team requests and task inbox threads.</p>
-      {!communications.length&&<p className="text-[#475569]">No messages recorded on this case yet.</p>}
+      <h3 className="text-xl font-medium text-[#0B1F3A]"><UiCopy value="Communication history"/></h3>
+      <p className="text-xs text-[#475569]"><UiCopy value="Combined recent case messages, care-team requests and task inbox threads."/></p>
+      {!communications.length&&<p className="text-[#475569]"><UiCopy value="No messages recorded on this case yet."/></p>}
       <ul className="divide-y divide-slate-200">
         {communications.map(entry=><li key={entry.id} className="py-2.5 space-y-1">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -221,22 +222,22 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
             <span className="text-[#475569]">{entry.at?date(entry.at):""}</span>
           </div>
           <p className="text-[#0B1F3A] whitespace-pre-wrap break-words">{entry.body}</p>
-          <Link className="partner-text-link text-xs" href={entry.href}>Open thread</Link>
+          <Link className="partner-text-link text-xs" href={entry.href}><UiCopy value="Open thread"/></Link>
         </li>)}
       </ul>
     </section>}
     {patient && <section className={panel}>
-      <h3 className="text-xl">Private trip journal</h3>
-      <p>Self-reported entries only. Use your case for messages to your care team.</p>
-      {Object.entries(totals).map(([currency,[budget,spent]])=><p key={currency}>{budget>0&&<progress className="block w-full accent-[#0B5C4C]" aria-label={currency} value={Math.min(budget,Math.max(0,spent))} max={budget}/>}{currency} · Planned {(budget/100).toFixed(2)} · Spent {(spent/100).toFixed(2)} · Balance {((budget-spent)/100).toFixed(2)}</p>)}
+      <h3 className="text-xl"><UiCopy value="Private trip journal"/></h3>
+      <p><UiCopy value="Self-reported entries only. Use your case for messages to your care team."/></p>
+      {Object.entries(totals).map(([currency,[budget,spent]])=><p key={currency}>{budget>0&&<progress className="block w-full accent-[#0B5C4C]" aria-label={currency} value={Math.min(budget,Math.max(0,spent))} max={budget}/>}{currency} <UiCopy value="· Planned"/> {(budget/100).toFixed(2)} <UiCopy value="· Spent"/> {(spent/100).toFixed(2)} <UiCopy value="· Balance"/> {((budget-spent)/100).toFixed(2)}</p>)}
       <JourneyForm caseId={c.id} patient/>
     </section>}
-    <section className={panel}><h3 className="text-xl">Journey history</h3>
-      {!history.data.length&&<p>No updates yet.</p>}
+    <section className={panel}><h3 className="text-xl"><UiCopy value="Journey history"/></h3>
+      {!history.data.length&&<p><UiCopy value="No updates yet."/></p>}
       {history.data.map(e=><div className="border-t pt-3 break-words" key={e.id}>
         <strong>{e.kind.replaceAll("_"," ")}</strong> · {date(e.created_at)}
         <p>{e.note} {e.occurs_at&&" · "+date(e.occurs_at)}</p>
-        {e.currency&&<p>{e.currency} · Planned {e.estimated} · Spent {e.actual}</p>}
+        {e.currency&&<p>{e.currency} <UiCopy value="· Planned"/> {e.estimated} <UiCopy value="· Spent"/> {e.actual}</p>}
       </div>)}
     </section>
   </div>);

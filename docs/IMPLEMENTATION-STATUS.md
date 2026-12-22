@@ -67,3 +67,7 @@ Baseline 524335a. The care records update requires the migration in the deployme
 ## Family access and operations extensions
 
 Compared with f2d0132. Local tests cover a disposable database and synthetic browser accounts. The extension migration and hosted role walkthrough require operator verification.
+
+## Interface languages and feedback
+
+The additional translation packs are incremental and machine-generated. Run the coverage check in the deployment guide before claiming full language coverage.

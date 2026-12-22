@@ -1,4 +1,8 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {FeedbackMessage} from "@/components/feedback";
+import {UiCopy} from "@/components/ui-copy";
 import {TranslatedText} from "@/components/translated-text";
 import {useState} from "react";
 import {readReportImage} from "@/lib/report-ocr";
@@ -32,6 +36,7 @@ async function extract(file:File){
  }finally{await loading.destroy();}
 }
 export function QuoteReader(){
+  const {t:uiLabel}=useInterfaceLanguage();
  const [text,set]=useState(""),[busy,start]=useState(false),[notice,say]=useState("");
  const [changes,change]=useState<Record<string,string>>({});
  const [checked,check]=useState(false);
@@ -48,24 +53,24 @@ export function QuoteReader(){
  ];
  return <details className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3 print:hidden">
   <summary className="cursor-pointer font-medium"><TranslatedText text="Read a hospital quotation"/></summary>
-  <p>Runs on this device. Check extracted English text against the original. No upload or change to verified prices.</p>
-  <input type="file" aria-label="Quotation" accept="application/pdf,image/png,image/jpeg,image/webp" disabled={busy} onChange={async e=>{
+  <p><UiCopy value="Runs on this device. Check extracted English text against the original. No upload or change to verified prices."/></p>
+  <input type="file" aria-label={uiLabel("Quotation")} accept="application/pdf,image/png,image/jpeg,image/webp" disabled={busy} onChange={async e=>{
     const file=e.target.files?.[0];if(!file)return;
     e.target.value="";start(true);resetDraft();set("");say("Reading quotation…");
     try{const result=await extract(file);set(result);say(result.trim()?"Check the text before using it.":"No readable text.");}
     catch(err){say((err as Error).message);}finally{start(false);}
   }}/>
-  <p role="status">{notice}</p>
-  <textarea className="editorial-field" rows={7} aria-label="Quotation text" placeholder="Or paste quotation text" value={text} onChange={e=>{resetDraft();set(e.target.value)}}/>
+  <FeedbackMessage role="status">{notice}</FeedbackMessage>
+  <textarea className="editorial-field" rows={7} aria-label={uiLabel("Quotation text")} placeholder={uiLabel("Or paste quotation text")} value={text} onChange={e=>{resetDraft();set(e.target.value)}}/>
   {text&&<>{rows.map(([key,v])=><label className="block" key={key}><TranslatedText text={key}/><input className="editorial-field" value={changes[key]??v??""} onChange={e=>{change({...changes,[key]:e.target.value});check(false);say("")}}/></label>)}
-    <label className="flex items-center gap-2"><input type="checkbox" checked={checked} onChange={e=>check(e.target.checked)}/>I checked the draft against the original. Hospital verification is still required.</label>
+    <label className="flex items-center gap-2"><input type="checkbox" checked={checked} onChange={e=>check(e.target.checked)}/><UiCopy value="I checked the draft against the original. Hospital verification is still required."/></label>
     <div className="flex flex-wrap gap-3">
       <button type="button" disabled={!checked||busy} className="editorial-button-outline disabled:opacity-50" onClick={async()=>{
         const draft=rows.map(([k,v])=>`${k}: ${(changes[k]??v)||"Confirm with hospital"}`).join("\n");
         try{await navigator.clipboard.writeText(draft);say("Copied structured draft. Paste into a clarification request or hospital quote form after verifying.");}
         catch{say("Could not copy automatically. Select and copy the extracted text above.");}
-      }}>Copy structured draft</button>
-      <button type="button" className="editorial-button-outline" onClick={()=>{set("");resetDraft();}}>Clear quotation</button>
+      }}><UiCopy value="Copy structured draft"/></button>
+      <button type="button" className="editorial-button-outline" onClick={()=>{set("");resetDraft();}}><UiCopy value="Clear quotation"/></button>
     </div></>}
  </details>;
 }

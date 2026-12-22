@@ -1218,5 +1218,20 @@
   "Evidence reference": "Référence du justificatif",
   "Close hospital listing": "Fermer la fiche de l’hôpital",
   "Granted": "Accordé",
-  "Renewed": "Renouvelé"
+  "Renewed": "Renouvelé",
+  "Notifications": "Notifications",
+  "Mark all read": "Tout marquer comme lu",
+  "Agent team": "Équipe d’agents",
+  "Run history": "Historique des exécutions",
+  "Review inbox": "Boîte de révision",
+  "Finance watch": "Suivi financier",
+  "Care enquiries": "Demandes de soins",
+  "Partner success": "Suivi des partenaires",
+  "Quality findings": "Résultats qualité",
+  "Source registry": "Registre des sources",
+  "Provider review": "Contrôle des prestataires",
+  "Evidence library": "Bibliothèque de preuves",
+  "Outreach desk": "Prise de contact",
+  "Content studio": "Studio de contenu",
+  "Settings & audit": "Paramètres et audit"
 }

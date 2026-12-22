@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow } from "@/components/action-arrow";
 import { PageHeading } from "@/components/page-heading";
 import Link from "@/components/workspace-link";
@@ -9,14 +10,13 @@ export default function Page() {
     <div className="editorial-page">
       <header className="grid items-center gap-12 lg:grid-cols-2">
         <div>
-          <p className="editorial-eyebrow">Care beyond the hospital</p>
+          <p className="editorial-eyebrow"><UiCopy value="Care beyond the hospital"/></p>
           <PageHeading className="editorial-title">
             A simpler arrival.
             <br />A supported stay.
           </PageHeading>
           <p className="my-6 max-w-lg text-slate-500">
-            Plan airport transfers, interpretation and accommodation around your
-            treatment.
+            <UiCopy value="Plan airport transfers, interpretation and accommodation around your treatment."/>
           </p>
           <QuoteButton>Request concierge support <ActionArrow /></QuoteButton>
         </div>
@@ -64,8 +64,7 @@ export default function Page() {
         ))}
       </section>
       <p className="mt-8 text-xs text-slate-500">
-        Services and charges are confirmed in your care plan. Third-party
-        bookings follow the provider’s terms.
+        <UiCopy value="Services and charges are confirmed in your care plan. Third-party bookings follow the provider’s terms."/>
       </p>
     </div>
   );

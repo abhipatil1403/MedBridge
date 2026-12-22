@@ -1,4 +1,8 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {FeedbackMessage} from "@/components/feedback";
+import {UiCopy} from "@/components/ui-copy";
 import {useEffect,useState} from "react";
 import {useRouter} from "next/navigation";
 import {responseJson} from "@/lib/http-response";
@@ -44,11 +48,12 @@ export function DeskForm({category,source,branch}:{category:string;source:string
         readOnly={name==="Branch"&&!!branch} type={/date/i.test(name)?"date":name==="Staff email"?"email":"text"}/>}
      </label>)}
      <button className="editorial-button" disabled={busy}>{t("Save")}</button>
-     <p role="status">{notice}</p>
+     <FeedbackMessage role="status">{notice}</FeedbackMessage>
    </form>
  </details>;
 }
 export function TripLocation({source,driver,point}:{source:string;driver:boolean;point?:{Latitude:string;Longitude:string}}){
+  const {t:uiLabel}=useInterfaceLanguage();
  const router=useRouter();
  const [sharing,setSharing]=useState(false),[status,setStatus]=useState("");
  useEffect(()=>{
@@ -70,14 +75,14 @@ export function TripLocation({source,driver,point}:{source:string;driver:boolean
    const timer=setInterval(update,60000);
    return ()=>{active=false;clearInterval(timer);};
  },[driver,sharing,router,source]);
- if(!driver)return point?<a className="partner-text-link" target="_blank" rel="noreferrer" href={"https://www.openstreetmap.org/?mlat="+encodeURIComponent(point.Latitude)+"&mlon="+encodeURIComponent(point.Longitude)}>View recent pickup location on OpenStreetMap</a>:<p>Waiting for a recent location.</p>;
+ if(!driver)return point?<a className="partner-text-link" target="_blank" rel="noreferrer" href={"https://www.openstreetmap.org/?mlat="+encodeURIComponent(point.Latitude)+"&mlon="+encodeURIComponent(point.Longitude)}><UiCopy value="View recent pickup location on OpenStreetMap"/></a>:<p><UiCopy value="Waiting for a recent location."/></p>;
  return <div className="space-y-2">
-   <p>Share your location with this patient every minute while this page stays open. The last position is visible for up to two minutes.</p>
+   <p><UiCopy value="Share your location with this patient every minute while this page stays open. The last position is visible for up to two minutes."/></p>
    <button className="editorial-button-outline" onClick={async()=>{
      if(!sharing&&navigator.geolocation){setSharing(true);return;}
      setSharing(false);
      try{await save("stop",source,{});setStatus("Sharing stopped.");}catch{setStatus("Could not clear the last position. Retry.");}
-   }}>{sharing?"Stop sharing":"Share my location"}</button>
-   <p role="status">{status}</p>
+   }}>{sharing?uiLabel("Stop sharing"):uiLabel("Share my location")}</button>
+   <FeedbackMessage role="status">{status}</FeedbackMessage>
  </div>;
 }

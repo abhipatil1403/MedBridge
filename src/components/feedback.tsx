@@ -16,18 +16,17 @@ import { useLanguage } from "@/context/language-context";
 type Tone = "success" | "error" | "info";
 type Notice = { id: number; message: ReactNode; tone: Tone };
 const FeedbackContext = createContext<
-  (message: ReactNode, tone?: Tone) => number
->(() => 0);
+  ((message: ReactNode, tone?: Tone) => number) | null>(null);
 let sequence = 0;
 function messageTone(message: ReactNode): Tone {
   if (typeof message !== "string") return "info";
   if (
-    /error|failed|could not|couldn't|unable|unavailable|not saved|try again|not permitted/i.test(
+    /error|fail(?:ed|ure)|could not|couldn.t|unable|unavailable|not saved|not found|not sent|not allowed|try again|not permitted|invalid|incorrect|denied|expired|mismatch|rejected|required|must |please enter|please select|already recorded|cannot|can.t |not authorised|not authorized|exceeds|check (?:the |your |details)|missing|blocked|unauthorized/i.test(
       message,
     )
   )
     return "error";
-  return /saved|created|updated|sent|completed|approved|removed|activated|paused|copied|downloaded/i.test(
+  return /saved|created|updated|sent|completed|approved|removed|activated|paused|copied|downloaded|successful|confirmed|registered|booked|linked|submitted|restored|received|marked as read/i.test(
     message,
   )
     ? "success"
@@ -41,6 +40,7 @@ export function notify(message: string, tone?: Tone) {
   );
 }
 export function FeedbackProvider({ children }: { children: ReactNode }) {
+  const {t}=useLanguage();
   const [items, setItems] = useState<Notice[]>([]);
   const [heights, setHeights] = useState<Record<number, number>>({});
   const stackRef = useRef<HTMLDivElement>(null);
@@ -56,7 +56,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
   );
   const push = useRef((message: ReactNode, tone: Tone = "info") => {
     const id = ++sequence;
-    setItems((old) => [...old, { id, message, tone }]);
+    setItems(old=>[...old.filter(n=>typeof message!=="string"||n.message!==message||n.tone!==tone).slice(-3),{id,message,tone}]);
     return id;
   }).current;
   useEffect(() => {
@@ -92,7 +92,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       <div
         ref={stackRef}
         className="feedback-stack"
-        aria-label="Messages"
+        aria-label={t("Notifications")}
         data-expanded={expanded}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
@@ -212,7 +212,7 @@ function Toast({
     </div>
   );
 }
-/** Action feedback survives navigation; inline field errors remain next to their form. */
+/** Keep a visible fallback when mounted outside the app shell. */
 export function FeedbackMessage({
   children,
   role,
@@ -227,6 +227,7 @@ export function FeedbackMessage({
   inline?: boolean;
 }) {
   const push = useContext(FeedbackContext);
+  const {messages,t}=useLanguage();
   const last = useRef<ReactNode>(undefined);
   useEffect(() => {
     if (!children) {
@@ -235,19 +236,21 @@ export function FeedbackMessage({
     }
     if (children === last.current) return;
     last.current = children;
-    if (!inline)
+    const original=typeof children==="string"&&messageTone(children)==="info"
+      ?Object.keys(messages).find(key=>messages[key]===children)||children:children;
+    if (push&&!inline)
       push(
         children,
-        tone || (role === "alert" ? "error" : messageTone(children)),
+        tone || (role === "alert" ? "error" : messageTone(original)),
       );
-  }, [children, role, tone, inline, push]);
-  if (!children || !inline) return null;
+  }, [children, role, tone, inline, push,messages]);
+  if (!children || (!inline&&push)) return null;
   return (
     <p
       role={role === "alert" ? "alert" : "status"}
       className={`feedback-inline ${role === "alert" ? "feedback-error" : "feedback-info"} ${className || ""}`}
     >
-      {children}
+      {typeof children==="string"?t(children):children}
     </p>
   );
 }

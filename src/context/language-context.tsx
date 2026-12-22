@@ -44,7 +44,8 @@ export function LanguageProvider({
         const r = await fetch(`/locales/${code}.json`);
         if (!r.ok)
           throw Error("This language could not be loaded. Please try again.");
-        next = await r.json();
+        const extra=await fetch(`/locales/supplement/${code}.json`).then(response=>response.ok?response.json():{}).catch(()=>({}));
+        next = {...extra,...await r.json()};
       }
       setMessages(next);
       setCode(languageCode(code));

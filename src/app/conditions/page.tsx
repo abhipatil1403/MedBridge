@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import Link from "@/components/workspace-link";
 import { PageHeading } from "@/components/page-heading";
 import { TranslatedText } from "@/components/translated-text";
@@ -35,7 +36,7 @@ export default async function ConditionsPage({
           <TranslatedText text="Start from a condition to find relevant specialties, preparation checklists, published hospitals and specialists." />
         </p>
         <p className="mt-3 text-xs text-[#475569]">
-          Navigation taxonomy only — not medical advice or diagnosis. Qualified specialists confirm clinical suitability.
+          <UiCopy value="Navigation taxonomy only — not medical advice or diagnosis. Qualified specialists confirm clinical suitability."/>
         </p>
       </header>
 
@@ -51,11 +52,11 @@ export default async function ConditionsPage({
           />
           {category && <input type="hidden" name="category" value={category} />}
           <button type="submit" className="editorial-button">
-            Search
+            <UiCopy value="Search"/>
           </button>
           {(query || category) && (
             <Link href="/conditions" className="editorial-button-outline">
-              Clear
+              <UiCopy value="Clear"/>
             </Link>
           )}
         </form>
@@ -65,7 +66,7 @@ export default async function ConditionsPage({
             href={query ? `/conditions?q=${encodeURIComponent(query)}` : "/conditions"}
             className={`mb-filter rounded-full border px-4 py-1.5 text-sm ${!category ? "border-[#0B5C4C] bg-[#eff7f3] text-[#0B5C4C] font-medium" : "border-slate-200 bg-white text-[#475569]"}`}
           >
-            All
+            <UiCopy value="All"/>
           </Link>
           {categories.map((cat) => (
             <Link
@@ -82,11 +83,11 @@ export default async function ConditionsPage({
           <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-[#475569]">
             No condition matched &ldquo;{query}&rdquo;. Try browsing{" "}
             <Link className="partner-text-link" href="/treatments">
-              treatments
+              <UiCopy value="treatments"/>
             </Link>{" "}
-            or{" "}
+            <UiCopy value="or"/>{" "}
             <Link className="partner-text-link" href="/doctors">
-              specialists
+              <UiCopy value="specialists"/>
             </Link>
             .
           </div>

@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import { PageHeading } from "@/components/page-heading";
 import Link from "@/components/workspace-link";
 import {
@@ -27,11 +28,11 @@ export default function MedicalDisclaimerPage() {
             className="hover:text-slate-900 flex items-center gap-1"
           >
             <ArrowLeft strokeWidth={1.35} className="w-3.5 h-3.5" />
-            <span>Home</span>
+            <span><UiCopy value="Home"/></span>
           </Link>
           <span>/</span>
           <span className="text-slate-900 font-semibold">
-            Medical Disclaimer
+            <UiCopy value="Medical Disclaimer"/>
           </span>
         </div>
 
@@ -42,14 +43,13 @@ export default function MedicalDisclaimerPage() {
               strokeWidth={1.35}
               className="w-3.5 h-3.5 text-amber-600"
             />
-            <span>Mandatory Healthcare Notice</span>
+            <span><UiCopy value="Mandatory Healthcare Notice"/></span>
           </div>
           <PageHeading className="text-3xl sm:text-4xl font-medium text-[#0B1F3A] tracking-tight">
             Medical Disclaimer & Clinical Ethics Notice
           </PageHeading>
           <p className="text-sm text-slate-600 leading-relaxed max-w-2xl">
-            In compliance with the Indian Medical Council Regulations 2002
-            (Clause 6.1) and International Medical Tourism Guidelines.
+            <UiCopy value="In compliance with the Indian Medical Council Regulations 2002 (Clause 6.1) and International Medical Tourism Guidelines."/>
           </p>
         </div>
 
@@ -60,16 +60,12 @@ export default function MedicalDisclaimerPage() {
           </div>
           <div className="space-y-1.5 text-rose-900">
             <h3 className="font-medium text-base">
-              Not for Acute Medical Emergencies
+              <UiCopy value="Not for Acute Medical Emergencies"/>
             </h3>
             <p className="text-xs sm:text-sm text-rose-800 leading-relaxed">
-              If you or the patient is experiencing a medical emergency (such as
-              severe chest pain, stroke symptoms, acute respiratory distress,
-              severe hemorrhage, or loss of consciousness),{" "}
-              <strong>do NOT use this website</strong>. Immediately dial{" "}
-              <strong>112</strong> in India (or <strong>911</strong> in the USA
-              / your local emergency telephone number) or visit the nearest
-              hospital emergency room.
+              <UiCopy value="If you or the patient is experiencing a medical emergency (such as severe chest pain, stroke symptoms, acute respiratory distress, severe hemorrhage, or loss of consciousness),"/>{" "}
+              <strong><UiCopy value="do NOT use this website"/></strong>. Immediately dial{" "}
+              <strong>112</strong> <UiCopy value="in India (or"/> <strong>911</strong> <UiCopy value="in the USA / your local emergency telephone number) or visit the nearest hospital emergency room."/>
             </p>
           </div>
         </div>
@@ -82,19 +78,14 @@ export default function MedicalDisclaimerPage() {
               <span className="w-6 h-6 rounded-lg bg-[#f0fdfa] text-[#0B5C4C] text-xs font-medium flex items-center justify-center">
                 1
               </span>
-              <span>No Medical Advice or Diagnosis Provided</span>
+              <span><UiCopy value="No Medical Advice or Diagnosis Provided"/></span>
             </h2>
             <p>
-              The information, content, and materials provided on{" "}
-              <strong>MedBridge India</strong> (including hospital comparisons,
-              procedure descriptions, specialist biographies, and surgical cost
-              package ranges) are made available strictly for educational,
-              informational, and logistical coordination purposes.
+              <UiCopy value="The information, content, and materials provided on"/>{" "}
+              <strong><UiCopy value="MedBridge India"/></strong> <UiCopy value="(including hospital comparisons, procedure descriptions, specialist biographies, and surgical cost package ranges) are made available strictly for educational, informational, and logistical coordination purposes."/>
             </p>
             <p className="font-semibold text-slate-900">
-              Nothing contained on this website is intended to be, nor should it
-              be interpreted as, medical advice, a clinical diagnosis, an
-              individualized treatment plan, a prescription, or a prognosis.
+              <UiCopy value="Nothing contained on this website is intended to be, nor should it be interpreted as, medical advice, a clinical diagnosis, an individualized treatment plan, a prescription, or a prognosis."/>
             </p>
           </section>
 
@@ -107,16 +98,11 @@ export default function MedicalDisclaimerPage() {
               <span>AI Care Assistant & Automated Triage Limitations</span>
             </h2>
             <p>
-              Our care assistant and cost estimation calculators are designed to
-              assist international patients in exploring procedure packages,
-              understanding typical hospital stay durations, and formulating
-              questions for clinical specialists.
+              <UiCopy value="Our care assistant and cost estimation calculators are designed to assist international patients in exploring procedure packages, understanding typical hospital stay durations, and formulating questions for clinical specialists."/>
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-xs text-slate-600">
               <li>
-                The AI assistant does not possess medical licensing, cannot
-                interpret complex pathology, and cannot recommend specific
-                medication regimens.
+                <UiCopy value="The AI assistant does not possess medical licensing, cannot interpret complex pathology, and cannot recommend specific medication regimens."/>
               </li>
               <li>
                 Automated cost breakdowns are algorithmic benchmarks. Final
@@ -124,8 +110,7 @@ export default function MedicalDisclaimerPage() {
                 hospital&apos;s formal quote.
               </li>
               <li>
-                Patients must have their clinical condition evaluated directly
-                by licensed doctors.
+                <UiCopy value="Patients must have their clinical condition evaluated directly by licensed doctors."/>
               </li>
             </ul>
           </section>
@@ -137,21 +122,19 @@ export default function MedicalDisclaimerPage() {
                 3
               </span>
               <span>
-                Indian Medical Council Ethics Regulations (Clause 6.1)
+                <UiCopy value="Indian Medical Council Ethics Regulations (Clause 6.1)"/>
               </span>
             </h2>
             <p>
-              In strict adherence to the{" "}
+              <UiCopy value="In strict adherence to the"/>{" "}
               <strong>
-                Indian Medical Council (Professional Conduct, Etiquette and
-                Ethics) Regulations, 2002 (Clause 6.1)
+                <UiCopy value="Indian Medical Council (Professional Conduct, Etiquette and Ethics) Regulations, 2002 (Clause 6.1)"/>
               </strong>{" "}
-              and National Medical Commission guidelines:
+              <UiCopy value="and National Medical Commission guidelines:"/>
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-xs text-slate-600">
               <li>
-                Doctor profiles display objective credentials, qualifications,
-                verified specialty designations, and institutional affiliations.
+                <UiCopy value="Doctor profiles display objective credentials, qualifications, verified specialty designations, and institutional affiliations."/>
               </li>
               <li>
                 We strictly prohibit the publication of unverified comparative
@@ -159,8 +142,7 @@ export default function MedicalDisclaimerPage() {
                 Doctor in India&quot;, or &quot;Guaranteed 100% Cure&quot;.
               </li>
               <li>
-                All hospital accreditations (JCI, NABH, NABL) reflect public
-                accreditation registry records.
+                <UiCopy value="All hospital accreditations (JCI, NABH, NABL) reflect public accreditation registry records."/>
               </li>
             </ul>
           </section>
@@ -171,16 +153,10 @@ export default function MedicalDisclaimerPage() {
               <span className="w-6 h-6 rounded-lg bg-[#f0fdfa] text-[#0B5C4C] text-xs font-medium flex items-center justify-center">
                 4
               </span>
-              <span>Limitation of Clinical Liability</span>
+              <span><UiCopy value="Limitation of Clinical Liability"/></span>
             </h2>
             <p>
-              MedBridge India does not endorse or recommend any specific
-              surgeon, hospital, medical product, device, or clinical procedure.
-              Selection of a hospital or specialist is the voluntary, autonomous
-              decision of the patient and their family. MedBridge India
-              disclaims any and all liability for clinical outcomes, medical
-              complications, surgical procedures, or doctor-patient
-              interactions.
+              <UiCopy value="MedBridge India does not endorse or recommend any specific surgeon, hospital, medical product, device, or clinical procedure. Selection of a hospital or specialist is the voluntary, autonomous decision of the patient and their family. MedBridge India disclaims any and all liability for clinical outcomes, medical complications, surgical procedures, or doctor-patient interactions."/>
             </p>
           </section>
         </div>

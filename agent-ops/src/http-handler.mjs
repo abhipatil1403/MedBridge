@@ -71,6 +71,7 @@ function checkOrigin(req) {
     throw Object.assign(Error("JSON requests required"), { status: 415 });
 }
 const mime = {
+  ".json":"application/json; charset=utf-8",
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",

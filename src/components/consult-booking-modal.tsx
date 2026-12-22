@@ -1,4 +1,5 @@
 "use client";
+import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { useEffect, useState, useRef } from "react";
@@ -192,7 +193,7 @@ export function ConsultBookingModal({
       )}
     >
       {error && (
-        <FeedbackMessage className="ai-inline-error" role="alert" inline>
+        <FeedbackMessage className="ai-inline-error" role="alert">
           {error}
         </FeedbackMessage>
       )}
@@ -315,7 +316,7 @@ export function ConsultBookingModal({
           {video && (
             <div className="space-y-3">
               <div className="space-y-2 text-sm">
-                Your timezone
+                <UiCopy value="Your timezone"/>
                 <TimezoneSelect value={zone} onChange={setZone} />
               </div>
               <label className="block text-sm">

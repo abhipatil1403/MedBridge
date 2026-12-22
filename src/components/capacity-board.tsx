@@ -1,4 +1,5 @@
 "use client";
+import {FeedbackMessage} from "@/components/feedback";
 import {useState,type ReactNode} from "react";
 import {useRouter} from "next/navigation";
 import {CareCalendar} from "./care-calendar";
@@ -27,7 +28,7 @@ function Command({op,label,unit,id,children}:{op:string;label:string;unit?:strin
  }}>
   {children}
   <button disabled={busy} className={children?"editorial-button":"editorial-button-outline"}>{t(label)}</button>
-  {note&&<span role="status" className="basis-full text-sm">{note}</span>}
+  {note&&<FeedbackMessage role="status">{note}</FeedbackMessage>}
  </form>;
 }
 

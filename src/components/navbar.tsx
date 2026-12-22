@@ -1,4 +1,6 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
 import { FeedbackMessage } from "@/components/feedback";
 import { TranslatedText } from "@/components/translated-text";
 import { useEffect, useRef, useState } from "react";
@@ -39,6 +41,7 @@ export function Navbar() {
   return <PublicNavbar />;
 }
 function PublicNavbar() {
+  const {t:uiLabel}=useInterfaceLanguage();
   const pathname = usePathname();
   const [mobile, setMobile] = useState(false);
   const [account, setAccount] = useState(false);
@@ -118,7 +121,7 @@ function PublicNavbar() {
       <div className="public-navbar-inner container-custom flex h-14 items-center justify-between gap-2 sm:gap-3">
         <BrandLink />
         <nav
-          aria-label="Main navigation"
+          aria-label={uiLabel("Main navigation")}
           className="public-navbar-links hidden min-w-0 items-center gap-3 lg:flex"
         >
           {LINKS.map(([label, href]) => (
@@ -195,7 +198,7 @@ function PublicNavbar() {
               aria-expanded={account}
               aria-controls="workspace-menu"
               className="header-control"
-              aria-label="Account menu"
+              aria-label={uiLabel("Account menu")}
             >
               <span className="max-w-[52px] truncate sm:max-w-none">
                 <TranslatedText text={profile ? workspace.label : "Account"} />
@@ -274,14 +277,13 @@ function PublicNavbar() {
                     className="mt-2 flex w-full items-center gap-2 border-t border-slate-200/70 px-3 pt-3 text-sm text-slate-500 transition hover:text-[#0B5C4C]"
                   >
                     <LogOut strokeWidth={1.35} className="h-4 w-4" />
-                    {signingOut ? "Signing out…" : "Sign out"}
+                    {signingOut ? uiLabel("Signing out…") : uiLabel("Sign out")}
                   </button>
                 )}
                 {error && (
                   <FeedbackMessage
                     role="alert"
                     className="p-3 text-sm text-red-700"
-                    inline
                   >
                     {error}
                   </FeedbackMessage>
@@ -305,7 +307,7 @@ function PublicNavbar() {
       </div>
       {mobile && (
         <nav
-          aria-label="Mobile navigation"
+          aria-label={uiLabel("Mobile navigation")}
           className="container-custom grid gap-1 border-t border-slate-200/70 py-4 lg:hidden"
         >
           {LINKS.map(([label, href]) => (

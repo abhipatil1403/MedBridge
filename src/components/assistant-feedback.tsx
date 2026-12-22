@@ -1,4 +1,5 @@
 "use client";
+import {FeedbackMessage} from "@/components/feedback";
 import { useState } from "react";
 import { useLanguage } from "@/context/language-context";
 import { EditorialDialog } from "./editorial-dialog";
@@ -15,9 +16,7 @@ export function AssistantFeedback({ messageId }: { messageId: string }) {
       >
         {t("Give feedback on this answer")}
       </button>
-      <span role="status" className="ms-3">
-        {t(message)}
-      </span>
+      <FeedbackMessage>{message}</FeedbackMessage>
       <EditorialDialog
         open={open}
         title={t("Answer feedback")}

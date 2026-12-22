@@ -1,4 +1,6 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
 import { TranslatedText } from "@/components/translated-text";
 
 import { useState } from "react";
@@ -78,6 +80,7 @@ const BENCHMARKS: BenchmarkSpec[] = [
 ];
 
 export function ProcedureCostComparisonBand() {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [activeKey, setActiveKey] = useState("cardiac");
   const spec = BENCHMARKS.find((b) => b.key === activeKey) || BENCHMARKS[0];
   const rows = [
@@ -119,7 +122,7 @@ export function ProcedureCostComparisonBand() {
           <div
             className="mb-6 flex flex-wrap gap-4"
             role="tablist"
-            aria-label="Specialty"
+            aria-label={uiLabel("Specialty")}
           >
             {BENCHMARKS.map((b) => (
               <button

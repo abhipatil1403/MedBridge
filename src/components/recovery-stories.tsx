@@ -1,4 +1,6 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
 import { ActionArrow } from "@/components/action-arrow";
 import { TranslatedText } from "@/components/translated-text";
 import { useState } from "react";
@@ -6,6 +8,7 @@ import { ArrowUpRight } from "@/components/ui-icons";
 import { recoveryStories } from "@/data/landing-page";
 import Link from "@/components/workspace-link";
 export function RecoveryStories() {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [active, setActive] = useState("");
   const excerpts: Record<string, string> = {
     "a-new-routine":
@@ -38,7 +41,7 @@ export function RecoveryStories() {
         </div>
         <div
           className="journey-deck"
-          aria-label="Illustrative patient journeys"
+          aria-label={uiLabel("Illustrative patient journeys")}
           onMouseLeave={(e) => {
             if (!e.currentTarget.contains(document.activeElement))
               setActive("");

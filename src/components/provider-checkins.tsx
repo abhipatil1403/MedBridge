@@ -1,7 +1,11 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
 export function ProviderCheckins({ messages }: { messages: any[] }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState("");
   const [feedback, setFeedback] = useState("");
@@ -27,9 +31,9 @@ export function ProviderCheckins({ messages }: { messages: any[] }) {
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
       <div>
-        <h3 className="text-lg font-medium">Patient recovery updates</h3>
+        <h3 className="text-lg font-medium"><UiCopy value="Patient recovery updates"/></h3>
         <p className="text-sm text-slate-500 mt-1">
-          Updates from patients with an accepted plan at your hospital.
+          <UiCopy value="Updates from patients with an accepted plan at your hospital."/>
         </p>
       </div>
       {feedback && (
@@ -51,7 +55,7 @@ export function ProviderCheckins({ messages }: { messages: any[] }) {
             </div>
             <p className="text-sm whitespace-pre-wrap">{m.message_text}</p>
             <label className="block text-sm">
-              Reply to patient
+              <UiCopy value="Reply to patient"/>
               <textarea
                 className="editorial-field mt-2"
                 maxLength={10000}
@@ -66,13 +70,13 @@ export function ProviderCheckins({ messages }: { messages: any[] }) {
               disabled={!!busy || !notes[m.case_id]?.trim()}
               className="editorial-button disabled:opacity-50"
             >
-              {busy === m.case_id ? "Sending…" : "Send reply"}
+              {busy === m.case_id ? uiLabel("Sending…") : uiLabel("Send reply")}
             </button>
           </article>
         ))
       ) : (
         <p className="text-sm text-slate-500">
-          No recovery check-ins received yet.
+          <UiCopy value="No recovery check-ins received yet."/>
         </p>
       )}
     </section>

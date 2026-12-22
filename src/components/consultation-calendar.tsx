@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { useMemo, useState } from "react";
 import Link from "@/components/workspace-link";
 import { ChevronLeft, ChevronRight, Video, Calendar } from "@/components/ui-icons";
@@ -62,6 +65,7 @@ export function ConsultationCalendar({
   onComplete: (c: CalendarAppointment) => void;
   onCancel: (c: CalendarAppointment) => void;
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const todayKey = useMemo(() => dateKeyInZone(new Date(), viewerZone), [viewerZone]);
   const [view, setView] = useState<"month" | "week" | "day">("week");
   const [anchorKey, setAnchorKey] = useState(todayKey);
@@ -225,7 +229,7 @@ export function ConsultationCalendar({
                               }}
                               className="text-[11px] font-medium text-[#0B5C4C] hover:underline"
                             >
-                              +{dayItems.length - 3} more
+                              +{dayItems.length - 3} <UiCopy value="more"/>
                             </button>
                           )}
                         </div>
@@ -332,7 +336,7 @@ export function ConsultationCalendar({
                     >
                       <div className="space-y-0.5">
                         <p className="text-xs font-medium">
-                          {formatTimeInZone(startIso, viewerZone)} · {appt.duration_minutes || 30} min · {t(statusLabel(state))}
+                          {formatTimeInZone(startIso, viewerZone)} · {appt.duration_minutes || 30} <UiCopy value="min ·"/> {t(statusLabel(state))}
                         </p>
                         <h3 className="text-sm font-medium text-[#0B1F3A]">
                           {appt.patient?.full_name || "Consultation"}
@@ -345,7 +349,7 @@ export function ConsultationCalendar({
                       <div className="flex flex-wrap gap-2">
                         {appt.status === "confirmed" && appt.payment_status === "paid" && appt.consult_type === "video_consult" && (
                           <Link href={`/consultations/${appt.id}/room`} className="editorial-button">
-                            <Video size={14} /> Join room
+                            <Video size={14} /> <UiCopy value="Join room"/>
                           </Link>
                         )}
                         {eligibleToComplete(appt) && (
@@ -371,7 +375,7 @@ export function ConsultationCalendar({
               {t("Unscheduled requests")} ({unscheduled.length})
             </h3>
             <p className="text-xs text-[#475569]">
-              Confirm a time or complete written opinions.
+              <UiCopy value="Confirm a time or complete written opinions."/>
             </p>
           </div>
           {!unscheduled.length ? (
@@ -440,13 +444,13 @@ export function ConsultationCalendar({
                 {selected.consult_type === "video_consult" ? t("Video consultation") : t("Written opinion")}
               </span>
               <span className="text-xs text-[#475569]">
-                · {selected.payment_status === "paid" ? "Paid" : selected.payment_status === "refunded" ? "Refunded" : "Unpaid"}
+                · {selected.payment_status === "paid" ? uiLabel("Paid") : selected.payment_status === "refunded" ? "Refunded" : "Unpaid"}
               </span>
             </div>
             {(selected.starts_at || selected.confirmed_slot) && (
               <div className="rounded-xl border border-slate-200 bg-[#FAFAF9] p-3 text-xs space-y-1">
-                <p><strong>Your time ({viewerZone}):</strong> {formatZonedTime(selected.starts_at || selected.confirmed_slot || "", viewerZone)}</p>
-                <p><strong>Patient time ({selected.patient?.timezone || "UTC"}):</strong> {formatZonedTime(selected.starts_at || selected.confirmed_slot || "", selected.patient?.timezone || "UTC")}</p>
+                <p><strong><UiCopy value="Your time ("/>{viewerZone}):</strong> {formatZonedTime(selected.starts_at || selected.confirmed_slot || "", viewerZone)}</p>
+                <p><strong><UiCopy value="Patient time ("/>{selected.patient?.timezone || "UTC"}):</strong> {formatZonedTime(selected.starts_at || selected.confirmed_slot || "", selected.patient?.timezone || "UTC")}</p>
               </div>
             )}
             {selected.patient_questions && (
@@ -456,7 +460,7 @@ export function ConsultationCalendar({
             )}
             {selected.status === "confirmed" && selected.payment_status !== "paid" && selected.consult_type === "video_consult" && (
               <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-                Patient payment has not been verified yet. Marking completed requires a paid, confirmed video consultation.
+                <UiCopy value="Patient payment has not been verified yet. Marking completed requires a paid, confirmed video consultation."/>
               </p>
             )}
             <div className="flex flex-wrap gap-2 pt-2">
@@ -499,7 +503,7 @@ export function ConsultationCalendar({
                     onSchedule(target);
                   }}
                 >
-                  {selected.starts_at ? "Reschedule" : "Confirm a time"}
+                  {selected.starts_at ? uiLabel("Reschedule") : uiLabel("Confirm a time")}
                 </button>
               )}
               <Link href={`/consultations/${selected.id}`} className="editorial-button-outline">

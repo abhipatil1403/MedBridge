@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import {useLanguage} from "@/context/language-context";
 import { useState } from "react";
 import {
@@ -13,6 +16,7 @@ import { csvCell } from "@/lib/journey-planning";
 const currencies = ["USD", "INR", "EUR", "GBP", "AED", "SAR", "KES", "NGN"];
 
 export function FinancialPlanner() {
+  const {t:uiLabel}=useInterfaceLanguage();
   const { t } = useLanguage();
   const [currency, setCurrency] = useState("USD");
   const [items, setItems] = useState<BudgetCategoryItem[]>(DEFAULT_BUDGET_CATEGORIES);
@@ -60,10 +64,10 @@ export function FinancialPlanner() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-medium text-[#0B1F3A]">{t("Budget planner")}</h2>
-          <p className="text-xs text-[#475569]">Local planning calculator only — does not collect payments, reserve funds, or issue tax invoices.</p>
+          <p className="text-xs text-[#475569]"><UiCopy value="Local planning calculator only — does not collect payments, reserve funds, or issue tax invoices."/></p>
         </div>
         <div className="flex flex-wrap items-center gap-2 print:hidden">
-          <select aria-label="Currency" className="editorial-field w-28" value={currency} onChange={(e) => setCurrency(e.target.value)}>
+          <select aria-label={uiLabel("Currency")} className="editorial-field w-28" value={currency} onChange={(e) => setCurrency(e.target.value)}>
             {currencies.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
           <button type="button" onClick={exportCsv} className="editorial-button-outline">{t("Export CSV")}</button>
@@ -75,10 +79,10 @@ export function FinancialPlanner() {
         <table className="w-full text-start text-xs">
           <thead>
             <tr className="border-b border-slate-200 text-[#475569]">
-              <th className="py-2 pr-3">Category</th>
-              <th className="py-2 pr-3">Minimum</th>
-              <th className="py-2 pr-3">Expected</th>
-              <th className="py-2">Maximum</th>
+              <th className="py-2 pr-3"><UiCopy value="Category"/></th>
+              <th className="py-2 pr-3"><UiCopy value="Minimum"/></th>
+              <th className="py-2 pr-3"><UiCopy value="Expected"/></th>
+              <th className="py-2"><UiCopy value="Maximum"/></th>
             </tr>
           </thead>
           <tbody>
@@ -107,19 +111,19 @@ export function FinancialPlanner() {
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
         <div className="rounded-xl border border-slate-200 bg-[#FAFAF9] p-3">
-          <p className="text-[#475569]">Minimum scenario</p>
+          <p className="text-[#475569]"><UiCopy value="Minimum scenario"/></p>
           <p className="mt-1 text-lg font-medium text-[#0B1F3A]">{fmt(summary.min)}</p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-[#FAFAF9] p-3">
-          <p className="text-[#475569]">Expected scenario</p>
+          <p className="text-[#475569]"><UiCopy value="Expected scenario"/></p>
           <p className="mt-1 text-lg font-medium text-[#0B1F3A]">{fmt(summary.expected)}</p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-[#FAFAF9] p-3">
-          <p className="text-[#475569]">Maximum scenario</p>
+          <p className="text-[#475569]"><UiCopy value="Maximum scenario"/></p>
           <p className="mt-1 text-lg font-medium text-[#0B1F3A]">{fmt(summary.max)}</p>
         </div>
         <div className="rounded-xl border border-[#0B5C4C]/30 bg-[#eff7f3] p-3">
-          <p className="text-[#0B5C4C]">Expected + {summary.contingencyPct}% contingency</p>
+          <p className="text-[#0B5C4C]"><UiCopy value="Expected +"/> {summary.contingencyPct}<UiCopy value="% contingency"/></p>
           <p className="mt-1 text-lg font-medium text-[#0B1F3A]">{fmt(summary.expectedWithContingency)}</p>
         </div>
       </div>
@@ -128,10 +132,10 @@ export function FinancialPlanner() {
         <div className="space-y-3">
           <h3 className="font-medium text-[#0B1F3A]">Deposit &amp; instalment estimate</h3>
           <div className="grid gap-2 sm:grid-cols-2 text-xs">
-            <label>Contingency (%)<input type="number" min="0" max="100" value={contingencyPct} onChange={(e) => setContingencyPct(Number(e.target.value) || 0)} className="editorial-field mt-1" /></label>
-            <label>Deposit (%)<input type="number" min="0" max="100" value={depositPct} onChange={(e) => setDepositPct(Number(e.target.value) || 0)} className="editorial-field mt-1" /></label>
-            <label>Remaining instalments<input type="number" min="0" max="12" value={instalments} onChange={(e) => setInstalments(Number(e.target.value) || 0)} className="editorial-field mt-1" /></label>
-            <label>Deposit date (optional)<input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="editorial-field mt-1" /></label>
+            <label><UiCopy value="Contingency (%)"/><input type="number" min="0" max="100" value={contingencyPct} onChange={(e) => setContingencyPct(Number(e.target.value) || 0)} className="editorial-field mt-1" /></label>
+            <label><UiCopy value="Deposit (%)"/><input type="number" min="0" max="100" value={depositPct} onChange={(e) => setDepositPct(Number(e.target.value) || 0)} className="editorial-field mt-1" /></label>
+            <label><UiCopy value="Remaining instalments"/><input type="number" min="0" max="12" value={instalments} onChange={(e) => setInstalments(Number(e.target.value) || 0)} className="editorial-field mt-1" /></label>
+            <label><UiCopy value="Deposit date (optional)"/><input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="editorial-field mt-1" /></label>
           </div>
           {!!schedule.length && (
             <ul className="divide-y divide-slate-100 text-xs">
@@ -146,16 +150,16 @@ export function FinancialPlanner() {
         </div>
 
         <div className="space-y-3">
-          <h3 className="font-medium text-[#0B1F3A]">Partial refund estimator</h3>
+          <h3 className="font-medium text-[#0B1F3A]"><UiCopy value="Partial refund estimator"/></h3>
           <div className="grid gap-2 sm:grid-cols-3 text-xs">
-            <label>Paid amount<input type="number" min="0" value={paidInput || ""} placeholder={String(summary.expected)} onChange={(e) => setPaidInput(Number(e.target.value) || 0)} className="editorial-field mt-1" /></label>
-            <label>Cancellation fee (%)<input type="number" min="0" max="100" value={cancelPct} onChange={(e) => setCancelPct(Number(e.target.value) || 0)} className="editorial-field mt-1" /></label>
-            <label>Fixed deduction<input type="number" min="0" value={fixedFee || ""} placeholder="0" onChange={(e) => setFixedFee(Number(e.target.value) || 0)} className="editorial-field mt-1" /></label>
+            <label><UiCopy value="Paid amount"/><input type="number" min="0" value={paidInput || ""} placeholder={String(summary.expected)} onChange={(e) => setPaidInput(Number(e.target.value) || 0)} className="editorial-field mt-1" /></label>
+            <label><UiCopy value="Cancellation fee (%)"/><input type="number" min="0" max="100" value={cancelPct} onChange={(e) => setCancelPct(Number(e.target.value) || 0)} className="editorial-field mt-1" /></label>
+            <label><UiCopy value="Fixed deduction"/><input type="number" min="0" value={fixedFee || ""} placeholder="0" onChange={(e) => setFixedFee(Number(e.target.value) || 0)} className="editorial-field mt-1" /></label>
           </div>
           <div className="rounded-xl border border-slate-200 bg-[#FAFAF9] p-3 text-xs space-y-1">
-            <p className="flex justify-between"><span>Total deductions</span><strong>{fmt(refund.totalDeduction)}</strong></p>
-            <p className="flex justify-between text-[#0B5C4C]"><span>Estimated refundable</span><strong>{fmt(refund.refundable)}</strong></p>
-            <p className="text-[#475569] pt-1">Confirm actual cancellation terms in your hospital or partner agreement before paying.</p>
+            <p className="flex justify-between"><span><UiCopy value="Total deductions"/></span><strong>{fmt(refund.totalDeduction)}</strong></p>
+            <p className="flex justify-between text-[#0B5C4C]"><span><UiCopy value="Estimated refundable"/></span><strong>{fmt(refund.refundable)}</strong></p>
+            <p className="text-[#475569] pt-1"><UiCopy value="Confirm actual cancellation terms in your hospital or partner agreement before paying."/></p>
           </div>
         </div>
       </div>

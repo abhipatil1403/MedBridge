@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { notify } from "@/components/feedback";
 
 import { useState } from "react";
@@ -31,6 +34,7 @@ const SAMPLE_NOTES = [
 ];
 
 export function OpsCopilotClient() {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [patientName, setPatientName] = useState("");
   const [patientEmail, setPatientEmail] = useState("");
   const [patientPhone, setPatientPhone] = useState("");
@@ -96,9 +100,9 @@ export function OpsCopilotClient() {
               <PhoneCall strokeWidth={1.35} className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-medium text-sm text-[#0B1F3A]">Call notes</h3>
+              <h3 className="font-medium text-sm text-[#0B1F3A]"><UiCopy value="Call notes"/></h3>
               <p className="text-sm text-slate-400">
-                Turn your call notes into a case summary.
+                <UiCopy value="Turn your call notes into a case summary."/>
               </p>
             </div>
           </div>
@@ -121,7 +125,7 @@ export function OpsCopilotClient() {
           rows={11}
           value={rawNotes}
           onChange={(e) => setRawNotes(e.target.value)}
-          placeholder="Paste raw phone or WhatsApp call transcript..."
+          placeholder={uiLabel("Paste raw phone or WhatsApp call transcript...")}
           className="w-full bg-[#FAFAF9] border border-slate-200/80 rounded-xl p-3.5 text-sm text-[#0B1F3A] leading-relaxed focus:border-[#0B5C4C] focus:outline-none"
         />
 
@@ -134,12 +138,12 @@ export function OpsCopilotClient() {
           {loading ? (
             <>
               <RefreshCw strokeWidth={1.35} className="w-4 h-4 animate-spin" />
-              <span>Synthesizing Overview...</span>
+              <span><UiCopy value="Synthesizing Overview..."/></span>
             </>
           ) : (
             <>
               <Sparkles strokeWidth={1.35} className="w-4 h-4" />
-              <span>Prepare case summary</span>
+              <span><UiCopy value="Prepare case summary"/></span>
             </>
           )}
         </button>
@@ -153,14 +157,14 @@ export function OpsCopilotClient() {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="rounded-md border border-[#0B5C4C]/25 bg-[#0B5C4C]/8 text-[#0B5C4C] px-2 py-0.5 text-sm font-medium uppercase">
-                    Structured Brief
+                    <UiCopy value="Structured Brief"/>
                   </span>
                   <span className="text-sm font-mono text-slate-400 inline-flex items-center gap-1">
                     <Clock
                       strokeWidth={1.35}
                       className="w-3 h-3 text-[#0B5C4C]"
                     />
-                    {brief.processing_time_ms}ms
+                    {brief.processing_time_ms}<UiCopy value="ms"/>
                   </span>
                 </div>
                 <h3 className="text-base font-medium text-[#0B1F3A] mt-1">
@@ -180,19 +184,19 @@ export function OpsCopilotClient() {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
               <div className="p-2.5 border-t border-slate-200/80">
-                <span className="text-sm text-slate-400 block">Specialty</span>
+                <span className="text-sm text-slate-400 block"><UiCopy value="Specialty"/></span>
                 <span className="font-medium text-[#0B1F3A]">
                   {brief.target_specialty}
                 </span>
               </div>
               <div className="p-2.5 border-t border-slate-200/80">
-                <span className="text-sm text-slate-400 block">Hub City</span>
+                <span className="text-sm text-slate-400 block"><UiCopy value="Hub City"/></span>
                 <span className="font-medium text-[#0B1F3A]">
                   {brief.preferred_city || "Delhi"}
                 </span>
               </div>
               <div className="p-2.5 border-t border-slate-200/80">
-                <span className="text-sm text-slate-400 block">Budget</span>
+                <span className="text-sm text-slate-400 block"><UiCopy value="Budget"/></span>
                 <PriceDisplay
                   amount={brief.budget_min_usd || 4000}
                   maxAmount={brief.budget_max_usd || 8000}
@@ -201,7 +205,7 @@ export function OpsCopilotClient() {
                 />
               </div>
               <div className="p-2.5 border-t border-slate-200/80">
-                <span className="text-sm text-slate-400 block">Language</span>
+                <span className="text-sm text-slate-400 block"><UiCopy value="Language"/></span>
                 <span className="font-medium text-[#0B1F3A]">
                   {brief.language || "English"}
                 </span>
@@ -215,7 +219,7 @@ export function OpsCopilotClient() {
                     strokeWidth={1.35}
                     className="w-3.5 h-3.5 text-[#0B5C4C]"
                   />
-                  <span>Matched Hospitals</span>
+                  <span><UiCopy value="Matched Hospitals"/></span>
                 </div>
                 <ul className="space-y-1 text-sm text-slate-600">
                   {brief.matched_hospitals?.map((h: any) => (
@@ -233,7 +237,7 @@ export function OpsCopilotClient() {
                     strokeWidth={1.35}
                     className="w-3.5 h-3.5 text-[#0B5C4C]"
                   />
-                  <span>Matched Specialists</span>
+                  <span><UiCopy value="Matched Specialists"/></span>
                 </div>
                 <ul className="space-y-1 text-sm text-slate-600">
                   {brief.matched_doctors?.map((d: any) => (
@@ -281,7 +285,7 @@ export function OpsCopilotClient() {
             </div>
             <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-sm">
               <span className="text-sm text-slate-500">
-                Action:{" "}
+                <UiCopy value="Action:"/>{" "}
                 <strong className="text-[#0B1F3A]">
                   {brief.suggested_action ||
                     "Stage quote requests & request scans"}
@@ -298,7 +302,7 @@ export function OpsCopilotClient() {
                     href="/ops/cases"
                     className="bg-[#0B5C4C] text-white px-3.5 py-1.5 rounded-lg text-sm font-semibold"
                   >
-                    Open Pipeline
+                    <UiCopy value="Open Pipeline"/>
                   </Link>
                 </div>
               ) : (
@@ -315,7 +319,7 @@ export function OpsCopilotClient() {
                 >
                   <span>
                     {creatingCase
-                      ? "Staging..."
+                      ? uiLabel("Staging...")
                       : "Create Case & Stage quote requests"}
                   </span>
                   <ArrowRight strokeWidth={1.35} className="w-3.5 h-3.5" />
@@ -330,11 +334,10 @@ export function OpsCopilotClient() {
               className="w-8 h-8 text-[#0B5C4C]/40"
             />
             <div className="font-medium text-sm text-[#0B1F3A]">
-              Structured Brief Preview
+              <UiCopy value="Structured Brief Preview"/>
             </div>
             <p className="text-sm max-w-xs text-slate-500">
-              Synthesize raw phone notes on the left to extract clinical tags,
-              matched hospitals, and stage a live case.
+              <UiCopy value="Synthesize raw phone notes on the left to extract clinical tags, matched hospitals, and stage a live case."/>
             </p>
           </div>
         )}

@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import {TranslatedText} from "@/components/translated-text";
 import Link from "@/components/workspace-link";
 import { redirect } from "next/navigation";
@@ -66,7 +67,7 @@ export default async function IntegrationsPage({
   return (
     <PortalShell role="admin" title="External integrations & readiness">
       <div className="space-y-5 text-sm">
-        <p className="text-[#475569]">Configuration checks show which settings are present. Confirm connectivity with each provider before use.</p>
+        <p className="text-[#475569]"><UiCopy value="Configuration checks show which settings are present. Confirm connectivity with each provider before use."/></p>
 
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
@@ -118,22 +119,22 @@ export default async function IntegrationsPage({
                 <details className="space-y-3 text-sm text-[#475569] print:contents">
                   <summary className="cursor-pointer font-medium text-[#0B5C4C]"><TranslatedText text="Setup details"/></summary>
                   <p>
-                    <strong className="text-[#0B1F3A]">Requirement to activate:</strong>{" "}
+                    <strong className="text-[#0B1F3A]"><UiCopy value="Requirement to activate:"/></strong>{" "}
                     {item.commercialRequirement}
                   </p>
                   <p>
-                    <strong className="text-[#0B1F3A]">Boundary:</strong>{" "}
+                    <strong className="text-[#0B1F3A]"><UiCopy value="Boundary:"/></strong>{" "}
                     {item.boundaryNote}
                   </p>
                   {item.repoEndpoint && (
                     <p>
-                      <strong className="text-[#0B1F3A]">Adapter endpoint:</strong>{" "}
+                      <strong className="text-[#0B1F3A]"><UiCopy value="Adapter endpoint:"/></strong>{" "}
                       <code className="rounded bg-slate-100 px-1.5 py-0.5">{item.repoEndpoint}</code>
                     </p>
                   )}
                   {!!item.envVars.length && (
                     <p>
-                      <strong className="text-[#0B1F3A]">Required env vars:</strong>{" "}
+                      <strong className="text-[#0B1F3A]"><UiCopy value="Required env vars:"/></strong>{" "}
                       {item.envVars.map((v) => {
                         const missing = item.missingEnvVars.includes(v);
                         return (

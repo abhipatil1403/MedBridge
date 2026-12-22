@@ -69,3 +69,7 @@ Journey → accepted offer → payment schedule and statement. Journey → disch
 ## Family access and operations extensions
 
 Family access → Recovery permission shows current scope, change history since migration and print. The authorised caregiver chooses an active case-linked programme and records one daily assessment shared with the patient and clinician. Care operations → Specialist statement supports month filtering, printed statements, external transfer reporting by administrators and receipt confirmation or dispute by the assigned specialist. Provider reviews flags fee checks after 90 days, missing reviews and accreditation expiry. Confirmed hospital closure sets is_active to false. Review these evidence dates manually.
+
+## Interface languages and feedback
+
+The site and operations console use local static translations. Missing phrases retain their English text. Transient messages use tinted toasts. Retry controls and progress remain visible.

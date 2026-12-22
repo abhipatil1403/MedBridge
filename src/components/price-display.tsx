@@ -1,5 +1,6 @@
 "use client";
 
+import {UiCopy} from "@/components/ui-copy";
 import React, { useState, useEffect } from "react";
 import { useCurrency } from "@/context/currency-context";
 
@@ -38,7 +39,7 @@ export function PriceDisplay({
 
   if (finalAmount == null || isNaN(finalAmount)) {
     return (
-      <span className={`text-slate-400 font-normal ${className}`}>Inquire</span>
+      <span className={`text-slate-400 font-normal ${className}`}><UiCopy value="Inquire"/></span>
     );
   }
 
@@ -87,7 +88,7 @@ export function PriceDisplay({
 
       {showEstimateNotice && (
         <span className="text-xs text-amber-700/80 font-medium block">
-          *Non-binding indicative estimate
+          <UiCopy value="*Non-binding indicative estimate"/>
         </span>
       )}
     </span>

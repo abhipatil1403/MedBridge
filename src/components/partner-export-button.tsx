@@ -1,4 +1,5 @@
 "use client";
+import {UiCopy} from "@/components/ui-copy";
 import { csvCell } from "@/lib/journey-planning";
 
 type ListingRow = {
@@ -40,7 +41,7 @@ export function PartnerExportButton({ listings }: { listings: ListingRow[] }) {
   }
   return (
     <button type="button" onClick={download} className="editorial-button-outline text-xs">
-      Export listings CSV
+      <UiCopy value="Export listings CSV"/>
     </button>
   );
 }

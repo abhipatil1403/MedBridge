@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { confirmAction } from "@/components/confirmation-provider";
 import { FeedbackMessage } from "@/components/feedback";
 
@@ -26,6 +29,7 @@ export function ComplianceClient({
   initialAuditLogs: any[];
   initialOutcomeStats?: any[];
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [feedback, setFeedback] = useState("");
   const [reviewSearch, setReviewSearch] = useState("");
   const [selectedReviewId, setSelectedReviewId] = useState(
@@ -226,26 +230,25 @@ export function ComplianceClient({
         <FeedbackMessage
           role="alert"
           className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"
-          inline
         >
           {actionError}
         </FeedbackMessage>
       )}
       <div className="workspace-stats">
         <div>
-          <p>Awaiting review</p>
+          <p><UiCopy value="Awaiting review"/></p>
           <strong>{pendingReviews.length}</strong>
         </div>
         <div>
-          <p>Resolved reviews</p>
+          <p><UiCopy value="Resolved reviews"/></p>
           <strong>{resolvedReviews.length}</strong>
         </div>
         <div>
-          <p>Outcome claims</p>
+          <p><UiCopy value="Outcome claims"/></p>
           <strong>{outcomeStats.length}</strong>
         </div>
         <div>
-          <p>Claims awaiting approval</p>
+          <p><UiCopy value="Claims awaiting approval"/></p>
           <strong>{outcomeStats.filter((s) => !s.is_approved).length}</strong>
         </div>
       </div>
@@ -293,17 +296,16 @@ export function ComplianceClient({
         <section>
           <div className="flex flex-wrap justify-between gap-4 mb-6">
             <div>
-              <h2 className="text-xl font-medium">Review queue</h2>
+              <h2 className="text-xl font-medium"><UiCopy value="Review queue"/></h2>
               <p className="text-sm text-slate-500 mt-1">
-                Choose a submission, review its contents, then record a
-                decision.
+                <UiCopy value="Choose a submission, review its contents, then record a decision."/>
               </p>
             </div>
             <input
-              aria-label="Search profile reviews"
+              aria-label={uiLabel("Search profile reviews")}
               value={reviewSearch}
               onChange={(e) => setReviewSearch(e.target.value)}
-              placeholder="Search reviews"
+              placeholder={uiLabel("Search reviews")}
               className="editorial-field !w-auto max-w-full"
             />
           </div>
@@ -311,7 +313,7 @@ export function ComplianceClient({
             <div className="workspace-review-grid">
               <div
                 className="workspace-review-list"
-                aria-label="Reviews awaiting a decision"
+                aria-label={uiLabel("Reviews awaiting a decision")}
               >
                 {visibleReviews.map((rev) => (
                   <button
@@ -339,8 +341,8 @@ export function ComplianceClient({
                       <p className="text-xs text-slate-500 uppercase tracking-wider mb-2">
                         {(selectedReview as any).submission_metadata?.kind ===
                         "patient_feedback"
-                          ? "Patient feedback"
-                          : "Profile submission"}
+                          ? uiLabel("Patient feedback")
+                          : uiLabel("Profile submission")}
                       </p>
                       <h3>
                         {(selectedReview as any).entity_name ||
@@ -351,34 +353,34 @@ export function ComplianceClient({
                       {new Date(selectedReview.created_at).toLocaleDateString()}
                     </time>
                   </div>
-                  <label>Submitted text</label>
+                  <label><UiCopy value="Submitted text"/></label>
                   <p className="p-4 bg-[#f7f9f8] rounded-lg text-base leading-relaxed whitespace-pre-wrap">
                     {selectedReview.flagged_text}
                   </p>
                   {selectedReview.reviewer_notes && (
                     <p className="text-sm text-slate-500 mt-3">
-                      Review note: {selectedReview.reviewer_notes}
+                      <UiCopy value="Review note:"/> {selectedReview.reviewer_notes}
                     </p>
                   )}
                   <label htmlFor="revised-profile-wording">
-                    Revised wording
+                    <UiCopy value="Revised wording"/>
                   </label>
                   <textarea
                     id="revised-profile-wording"
                     className="editorial-field min-h-36"
                     value={revisedText}
                     onChange={(e) => setRevisedText(e.target.value)}
-                    placeholder="Enter a factual revision, or request a suggestion to review."
+                    placeholder={uiLabel("Enter a factual revision, or request a suggestion to review.")}
                   />
                   <button
                     onClick={suggestWording}
                     disabled={suggesting || !!processingId}
                     className="text-sm text-[#0B5C4C] mt-3"
                   >
-                    {suggesting ? "Preparing suggestion…" : "Suggest wording"}
+                    {suggesting ? uiLabel("Preparing suggestion…") : uiLabel("Suggest wording")}
                   </button>
                   <p className="mt-2 text-xs text-slate-500">
-                    Suggestions need your review before publication.
+                    <UiCopy value="Suggestions need your review before publication."/>
                   </p>
                   <div className="border-t border-slate-200 mt-6 pt-5 flex flex-wrap gap-3">
                     <button
@@ -395,8 +397,8 @@ export function ComplianceClient({
                       }
                     >
                       {processingId === selectedReview.id
-                        ? "Saving…"
-                        : "Save revised wording"}
+                        ? uiLabel("Saving…")
+                        : uiLabel("Save revised wording")}
                     </button>
                     <button
                       className="rounded-full border border-slate-200 px-4 py-2 text-sm"
@@ -409,7 +411,7 @@ export function ComplianceClient({
                         )
                       }
                     >
-                      Approve original
+                      <UiCopy value="Approve original"/>
                     </button>
                     <button
                       className="rounded-full border border-rose-200 text-rose-700 px-4 py-2 text-sm"
@@ -424,8 +426,8 @@ export function ComplianceClient({
                     >
                       {(selectedReview as any).submission_metadata?.kind ===
                       "patient_feedback"
-                        ? "Reject feedback"
-                        : "Block profile"}
+                        ? uiLabel("Reject feedback")
+                        : uiLabel("Block profile")}
                     </button>
                   </div>
                 </article>
@@ -434,14 +436,14 @@ export function ComplianceClient({
           ) : (
             <div className="workspace-empty">
               {reviewSearch
-                ? "No reviews match your search."
-                : "No profile reviews are waiting for a decision."}
+                ? uiLabel("No reviews match your search.")
+                : uiLabel("No profile reviews are waiting for a decision.")}
             </div>
           )}
           {resolvedReviews.length > 0 && (
             <section className="mt-8 border-t border-slate-200 pt-5">
               <header className=" text-sm font-medium">
-                Resolved reviews ({resolvedReviews.length})
+                <UiCopy value="Resolved reviews ("/>{resolvedReviews.length})
               </header>
               <div className="divide-y divide-slate-100 mt-4">
                 {resolvedReviews.map((r) => (
@@ -469,12 +471,12 @@ export function ComplianceClient({
           <table className="w-full text-left">
             <thead className="bg-[#FAFAF9] border-b border-slate-200/80 text-sm font-medium uppercase text-slate-500">
               <tr>
-                <th className="p-3.5">Provider</th>
-                <th className="p-3.5">Metric</th>
-                <th className="p-3.5">Value</th>
-                <th className="p-3.5">Source</th>
-                <th className="p-3.5">Status</th>
-                <th className="p-3.5">Action</th>
+                <th className="p-3.5"><UiCopy value="Provider"/></th>
+                <th className="p-3.5"><UiCopy value="Metric"/></th>
+                <th className="p-3.5"><UiCopy value="Value"/></th>
+                <th className="p-3.5"><UiCopy value="Source"/></th>
+                <th className="p-3.5"><UiCopy value="Status"/></th>
+                <th className="p-3.5"><UiCopy value="Action"/></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -500,7 +502,7 @@ export function ComplianceClient({
                           : "bg-[#D99B26]/15 text-[#9A6B11]"
                       }`}
                     >
-                      {stat.is_approved ? "Approved" : "Pending"}
+                      {stat.is_approved ? uiLabel("Approved") : uiLabel("Pending")}
                     </span>
                   </td>
                   <td className="p-3.5">
@@ -511,7 +513,7 @@ export function ComplianceClient({
                       className="px-2.5 py-1 rounded-lg border border-slate-200/80 bg-white hover:border-[#0B5C4C] text-sm font-semibold cursor-pointer"
                     >
                       {processingId === stat.id
-                        ? "Saving…"
+                        ? uiLabel("Saving…")
                         : stat.is_approved
                           ? "Revoke"
                           : "Approve"}
@@ -530,10 +532,10 @@ export function ComplianceClient({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="font-medium text-sm text-[#0B1F3A]">
-                Find duplicate profiles
+                <UiCopy value="Find duplicate profiles"/>
               </h3>
               <p className="text-slate-500 text-sm">
-                Detect duplicate profiles or conflicting accreditation counts.
+                <UiCopy value="Detect duplicate profiles or conflicting accreditation counts."/>
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -543,7 +545,7 @@ export function ComplianceClient({
                 onClick={() => handleRunDedupeScan("hospital")}
                 className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-3.5 py-1.5 rounded-lg font-semibold cursor-pointer"
               >
-                {scanningDedupe ? "Scanning..." : "Scan Hospitals"}
+                {scanningDedupe ? uiLabel("Scanning...") : uiLabel("Scan Hospitals")}
               </button>
               <button
                 type="button"
@@ -551,7 +553,7 @@ export function ComplianceClient({
                 onClick={() => handleRunDedupeScan("doctor")}
                 className="border border-slate-200/80 bg-[#FAFAF9] px-3.5 py-1.5 rounded-lg font-semibold text-[#0B1F3A] cursor-pointer"
               >
-                Scan Doctors
+                <UiCopy value="Scan Doctors"/>
               </button>
             </div>
           </div>
@@ -559,8 +561,8 @@ export function ComplianceClient({
           {dedupeResults && (
             <div className="p-4 space-y-2 border-t border-slate-200/80">
               <div className="font-medium text-[#0B1F3A]">
-                Analyzed {dedupeResults.analysis?.scanned_count}{" "}
-                {dedupeResults.entity_type}s · Conflicts:{" "}
+                <UiCopy value="Analyzed"/> {dedupeResults.analysis?.scanned_count}{" "}
+                {dedupeResults.entity_type}<UiCopy value="s · Conflicts:"/>{" "}
                 {dedupeResults.analysis?.duplicate_pairs_found?.length || 0}
               </div>
               {dedupeResults.analysis?.duplicate_pairs_found?.map(

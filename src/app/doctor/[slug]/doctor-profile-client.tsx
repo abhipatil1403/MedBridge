@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { notify } from "@/components/feedback";
 import { EditorialDialog } from "@/components/editorial-dialog";
 
@@ -19,6 +22,7 @@ import { PriceDisplay } from "@/components/price-display";
 import { ConsultBookingModal } from "@/components/consult-booking-modal";
 
 export function DoctorProfileClient({ doctor }: { doctor: Doctor }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [isCompared, setIsCompared] = useState(false);
   const [showCorrectionModal, setShowCorrectionModal] = useState(false);
   const [correctionText, setCorrectionText] = useState("");
@@ -105,7 +109,7 @@ export function DoctorProfileClient({ doctor }: { doctor: Doctor }) {
           className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition shadow"
         >
           <Video strokeWidth={1.35} className="w-3.5 h-3.5" />
-          <span>Book Video Consult</span>
+          <span><UiCopy value="Book Video Consult"/></span>
           <span className="opacity-70">·</span>
           <PriceDisplay
             amount={doctor.teleconsult_fee_usd || 35}
@@ -121,7 +125,7 @@ export function DoctorProfileClient({ doctor }: { doctor: Doctor }) {
           className="bg-[#f0fdfa] hover:bg-emerald-100 text-[#0B5C4C] border border-[#0B5C4C]/30 px-4 py-2.5 rounded-xl text-xs font-medium flex items-center gap-1.5 transition"
         >
           <FileText strokeWidth={1.35} className="w-3.5 h-3.5" />
-          <span>Get Second Opinion (48h)</span>
+          <span><UiCopy value="Get Second Opinion (48h)"/></span>
         </button>
 
         <button
@@ -134,7 +138,7 @@ export function DoctorProfileClient({ doctor }: { doctor: Doctor }) {
           }`}
         >
           <Scale strokeWidth={1.35} className="w-3.5 h-3.5" />
-          <span>{isCompared ? "Added to Compare" : "Add to Compare"}</span>
+          <span>{isCompared ? uiLabel("Added to Compare") : uiLabel("Add to Compare")}</span>
         </button>
       </div>
 
@@ -147,7 +151,7 @@ export function DoctorProfileClient({ doctor }: { doctor: Doctor }) {
         className="text-xs text-slate-500 hover:text-slate-800 underline flex items-center gap-1"
       >
         <AlertCircle strokeWidth={1.35} className="w-3 h-3 text-amber-500" />
-        <span>Request Profile Correction (COMPLY-1)</span>
+        <span><UiCopy value="Request Profile Correction (COMPLY-1)"/></span>
       </button>
 
       {/* Correction Modal */}
@@ -162,7 +166,7 @@ export function DoctorProfileClient({ doctor }: { doctor: Doctor }) {
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-sm space-y-4 animate-in fade-in duration-200">
             <div className="flex items-center justify-between border-b pb-2">
               <h3 className="font-medium text-sm text-slate-900">
-                Request Doctor Profile Correction
+                <UiCopy value="Request Doctor Profile Correction"/>
               </h3>
               <button
                 onClick={() => setShowCorrectionModal(false)}
@@ -179,18 +183,16 @@ export function DoctorProfileClient({ doctor }: { doctor: Doctor }) {
                   className="w-10 h-10 text-[#0B5C4C] mx-auto"
                 />
                 <h4 className="font-medium text-sm text-slate-900">
-                  Correction Queued for Compliance Review
+                  <UiCopy value="Correction Queued for Compliance Review"/>
                 </h4>
                 <p className="text-xs text-slate-600">
-                  Your ticket has been logged into our Compliance Review Portal.
-                  Our legal reviewer will verify the medical registration and
-                  update the doctor card.
+                  <UiCopy value="Your ticket has been logged into our Compliance Review Portal. Our legal reviewer will verify the medical registration and update the doctor card."/>
                 </p>
                 <button
                   onClick={() => setShowCorrectionModal(false)}
                   className="mt-2 bg-[#0B5C4C] text-white px-4 py-1.5 rounded-lg text-xs font-semibold"
                 >
-                  Close
+                  <UiCopy value="Close"/>
                 </button>
               </div>
             ) : (
@@ -199,15 +201,14 @@ export function DoctorProfileClient({ doctor }: { doctor: Doctor }) {
                 className="space-y-3 text-xs"
               >
                 <p className="text-slate-600">
-                  Spot a factual error in qualifications, hospital affiliation,
-                  or areas of expertise for <strong>{doctor.full_name}</strong>?
+                  <UiCopy value="Spot a factual error in qualifications, hospital affiliation, or areas of expertise for"/> <strong>{doctor.full_name}</strong>?
                 </p>
                 <textarea
                   rows={4}
                   required
                   value={correctionText}
                   onChange={(e) => setCorrectionText(e.target.value)}
-                  placeholder="Detail the metric or credential that requires update..."
+                  placeholder={uiLabel("Detail the metric or credential that requires update...")}
                   className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-3 focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
                 />
                 <div className="flex justify-end gap-2">
@@ -216,14 +217,14 @@ export function DoctorProfileClient({ doctor }: { doctor: Doctor }) {
                     onClick={() => setShowCorrectionModal(false)}
                     className="px-3 py-1.5 border rounded-lg text-slate-600"
                   >
-                    Cancel
+                    <UiCopy value="Cancel"/>
                   </button>
                   <button
                     type="submit"
                     disabled={submittingCorrection}
                     className="bg-[#0B5C4C] text-white px-4 py-1.5 rounded-lg font-semibold flex items-center gap-1 shadow"
                   >
-                    {submittingCorrection ? "Submitting..." : "Queue Review"}
+                    {submittingCorrection ? uiLabel("Submitting...") : uiLabel("Queue Review")}
                     <Send strokeWidth={1.35} className="w-3 h-3" />
                   </button>
                 </div>

@@ -1,4 +1,8 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {FeedbackMessage} from "@/components/feedback";
+import {UiCopy} from "@/components/ui-copy";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { responseJson } from "@/lib/http-response";
@@ -17,6 +21,7 @@ const labels:Record<string,string>={
 export function JourneyForm({caseId,hospital,patient,previous,stage,order}:{
  caseId?:string;hospital?:string;patient:boolean;previous?:string;stage?:string;order?:string;
 }){
+  const {t:uiLabel}=useInterfaceLanguage();
  const options=order?["rating"]:!hospital?["expense","visa","insurance","recovery"]:
    patient?(!stage||stage==="withdrawn"?["request"]:["request","scheduled"].includes(stage)?["withdrawn"]:[]):transitions[stage||""]||[];
  const [kind,setKind]=useState(options[0]);
@@ -25,7 +30,7 @@ export function JourneyForm({caseId,hospital,patient,previous,stage,order}:{
  const router=useRouter();
  if(!options.length)return null;
  const scheduled=["scheduled","follow_up"].includes(kind);
- if(order&&message==="Saved.")return <p role="status">Rating submitted.</p>;
+ if(order&&message==="Saved.")return <FeedbackMessage tone="success">Rating submitted.</FeedbackMessage>;
  return <form className="space-y-3" onSubmit={async event=>{
    event.preventDefault();
    if(busy)return;
@@ -39,24 +44,24 @@ export function JourneyForm({caseId,hospital,patient,previous,stage,order}:{
      form.reset();setMessage("Saved.");router.refresh();
    } catch(e){setMessage((e as Error).message);} finally{setBusy(false);}
  }}>
-   {options.length>1&&<select aria-label="Update type" value={kind} onChange={e=>{setMessage("");setKind(e.target.value);}} className="editorial-field">
+   {options.length>1&&<select aria-label={uiLabel("Update type")} value={kind} onChange={e=>{setMessage("");setKind(e.target.value);}} className="editorial-field">
      {options.map(k=><option key={k} value={k}>{labels[k]}</option>)}
    </select>}
-   {order?<label>Anonymous service rating
+   {order?<label><UiCopy value="Anonymous service rating"/>
      <select className="editorial-field" required name="stars" defaultValue=""><option value="">Choose a rating</option>
        {[1,2,3,4,5].map(n=><option value={n} key={n}>{n} / 5</option>)}
      </select></label>:<>
-    <label className="block">{kind==="expense"?"Cost item":"Update details"}
+    <label className="block">{kind==="expense"?uiLabel("Cost item"):uiLabel("Update details")}
       <input className="editorial-field" list={kind==="expense"?"cost-categories":undefined} name="note" required maxLength={600} placeholder={hospital?"Scheduling details only. No medical records.":"Add a short description"}/>
     </label>
     {kind==="expense"&&<datalist id="cost-categories">{["Investigations","Consultations","Implants","Hospital stay","Attendant","Flights","Visa","Accommodation","Transfers","Interpreter","Rehabilitation","Medication","Follow-up","Contingency"].map(s=><option key={s} value={s}/>)}</datalist>}
-    {scheduled&&<label className="block">Date and time in your device time zone<input type="datetime-local" required name="when" className="editorial-field"/></label>}
+    {scheduled&&<label className="block"><UiCopy value="Date and time in your device time zone"/><input type="datetime-local" required name="when" className="editorial-field"/></label>}
     {kind==="expense"&&<div className="grid gap-3 sm:grid-cols-3">
-      <label>Currency<input className="editorial-field" name="currency" defaultValue="USD" required pattern="[A-Z]{3}"/></label>
-      {["estimated","actual"].map(key=><label key={key}>{key==="estimated"?"Planned":"Spent"}<input className="editorial-field" name={key} type="number" min="0" max="999999999.99" step="0.01" required/></label>)}
+      <label><UiCopy value="Currency"/><input className="editorial-field" name="currency" defaultValue="USD" required pattern="[A-Z]{3}"/></label>
+      {["estimated","actual"].map(key=><label key={key}>{key==="estimated"?uiLabel("Planned"):uiLabel("Spent")}<input className="editorial-field" name={key} type="number" min="0" max="999999999.99" step="0.01" required/></label>)}
     </div>}
    </>}
-   <button className="editorial-button" disabled={busy}>{busy?"Saving…":labels[kind]}</button>
-   <p role="status">{message}</p>
+   <button className="editorial-button" disabled={busy}>{busy?uiLabel("Saving…"):labels[kind]}</button>
+   <FeedbackMessage role="status">{message}</FeedbackMessage>
  </form>;
 }

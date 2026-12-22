@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import {supabaseAdmin as db} from "@/lib/supabase/admin";
 import {requireRole} from "@/lib/workflow";
 import {computeDataIntelligence} from "@/lib/data-intelligence";
@@ -26,7 +27,7 @@ export async function OperatingReports(){
  const bar=(val:number,total:number)=>total>0?Math.min(100,Math.round((val/total)*100)):0;
  return <section className="space-y-4 mb-6">
  {intel&&<details open className="rounded-xl border border-slate-200 p-4 bg-white space-y-4">
-   <summary className="cursor-pointer font-medium text-[#0B1F3A]">Provider Data Intelligence Centre</summary>
+   <summary className="cursor-pointer font-medium text-[#0B1F3A]"><UiCopy value="Provider Data Intelligence Centre"/></summary>
    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
      {[
        ["Active hospitals",intel.totalHospitals],
@@ -55,15 +56,15 @@ export async function OperatingReports(){
      </div>)}
    </div>
    {!!intel.duplicateGroups.length&&<div className="border-t pt-3 text-xs space-y-1">
-     <strong className="text-[#0B1F3A]">Possible duplicate hospitals (review manually)</strong>
+     <strong className="text-[#0B1F3A]"><UiCopy value="Possible duplicate hospitals (review manually)"/></strong>
      {intel.duplicateGroups.slice(0,10).map((group,idx)=><p key={idx} className="text-[#475569]">
        {group.map(h=>`${h.name} (${h.city||"?"})`).join(" · ")}
      </p>)}
    </div>}
    {!!failedSourcesRes.data?.length&&<div className="border-t pt-3 text-xs space-y-1">
-     <strong className="text-[#0B1F3A]">Sources reporting errors</strong>
+     <strong className="text-[#0B1F3A]"><UiCopy value="Sources reporting errors"/></strong>
      {failedSourcesRes.data.map((src:any)=><p key={src.id} className="text-[#475569]">
-       {src.name} ({src.kind}) · {src.last_error} · {src.failures||0} failures
+       {src.name} ({src.kind}) · {src.last_error} · {src.failures||0} <UiCopy value="failures"/>
      </p>)}
    </div>}
  </details>}

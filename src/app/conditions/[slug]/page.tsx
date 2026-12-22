@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import Link from "@/components/workspace-link";
 import { notFound } from "next/navigation";
 import { PageHeading } from "@/components/page-heading";
@@ -95,7 +96,7 @@ export default async function ConditionDetailPage({
     <div className="editorial-page">
       <div className="mx-auto max-w-[1120px] space-y-8">
         <Link href="/conditions" className="text-sm text-[#475569] hover:underline">
-          ← All conditions
+          <UiCopy value="← All conditions"/>
         </Link>
 
         <header className="space-y-3">
@@ -141,7 +142,7 @@ export default async function ConditionDetailPage({
 
           <section className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
             <h2 className="text-xl font-medium text-[#0B1F3A]">
-              Typical documents for hospital review
+              <UiCopy value="Typical documents for hospital review"/>
             </h2>
             <ul className="list-disc pl-5 space-y-1.5 text-sm text-[#475569]">
               {condition.typicalDocuments.map((doc) => (
@@ -149,7 +150,7 @@ export default async function ConditionDetailPage({
               ))}
             </ul>
             <p className="pt-1 text-xs text-[#475569]">
-              Upload reports only in your private account vault after signing in.
+              <UiCopy value="Upload reports only in your private account vault after signing in."/>
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               {condition.supportPaths.map((p) => (
@@ -164,7 +165,7 @@ export default async function ConditionDetailPage({
         {!!guides.length && (
           <section className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
             <h2 className="text-xl font-medium text-[#0B1F3A]">
-              Peer-reviewed condition guides
+              <UiCopy value="Peer-reviewed condition guides"/>
             </h2>
             {guides.map((g) => {
               const sources = extractGuideSources(g.note);
@@ -175,7 +176,7 @@ export default async function ConditionDetailPage({
                     {g.label}
                     {freshness.stale && (
                       <span className="ml-2 inline-flex rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs text-amber-900">
-                        Due for review
+                        <UiCopy value="Due for review"/>
                       </span>
                     )}
                   </summary>
@@ -183,7 +184,7 @@ export default async function ConditionDetailPage({
                     {g.note}
                   </p>
                   {freshness.date && (
-                    <p className="text-xs text-[#475569]">Reviewed {freshness.date}</p>
+                    <p className="text-xs text-[#475569]"><UiCopy value="Reviewed"/> {freshness.date}</p>
                   )}
                   {!!sources.length && (
                     <div className="flex flex-wrap gap-3 text-xs">
@@ -195,7 +196,7 @@ export default async function ConditionDetailPage({
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          Source reference {idx + 1}
+                          <UiCopy value="Source reference"/> {idx + 1}
                         </a>
                       ))}
                     </div>
@@ -209,18 +210,18 @@ export default async function ConditionDetailPage({
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xl font-medium text-[#0B1F3A]">
-              Matching published hospitals
+              <UiCopy value="Matching published hospitals"/>
             </h2>
             <Link
               href={`/hospitals?search=${encodeURIComponent(condition.specialties[0])}`}
               className="partner-text-link text-sm"
             >
-              Browse full hospital directory
+              <UiCopy value="Browse full hospital directory"/>
             </Link>
           </div>
           {!hospitals.length ? (
             <p className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-[#475569]">
-              No published hospital specialty tags matched directly yet. Use the full directory or request coordinator assistance.
+              <UiCopy value="No published hospital specialty tags matched directly yet. Use the full directory or request coordinator assistance."/>
             </p>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -236,10 +237,10 @@ export default async function ConditionDetailPage({
                     {(h.accreditations || []).join(" · ") || "Accreditation not listed"}
                   </p>
                   {h.procedures.length>0&&<details className="pt-2 text-sm">
-                    <summary className="cursor-pointer text-[#0B5C4C]">Catalogue matches ({h.procedures.length})</summary>
+                    <summary className="cursor-pointer text-[#0B5C4C]"><UiCopy value="Catalogue matches ("/>{h.procedures.length})</summary>
                     <ul className="list-disc ps-4">{h.procedures.map(name=><li key={name}>{name}</li>)}</ul>
-                    <Link className="underline" href={`/hospital/${h.slug}`}>Review estimates with hospital</Link>
-                    <p className="text-xs">Confirm current availability with the hospital.</p>
+                    <Link className="underline" href={`/hospital/${h.slug}`}><UiCopy value="Review estimates with hospital"/></Link>
+                    <p className="text-xs"><UiCopy value="Confirm current availability with the hospital."/></p>
                   </details>}
                 </article>
               ))}
@@ -250,18 +251,18 @@ export default async function ConditionDetailPage({
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xl font-medium text-[#0B1F3A]">
-              Matching published specialists
+              <UiCopy value="Matching published specialists"/>
             </h2>
             <Link
               href={`/doctors?search=${encodeURIComponent(condition.specialties[0])}`}
               className="partner-text-link text-sm"
             >
-              Browse full specialist directory
+              <UiCopy value="Browse full specialist directory"/>
             </Link>
           </div>
           {!specialists.length ? (
             <p className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-[#475569]">
-              No published specialist profiles matched directly yet. Check the full directory or request a second opinion.
+              <UiCopy value="No published specialist profiles matched directly yet. Check the full directory or request a second opinion."/>
             </p>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

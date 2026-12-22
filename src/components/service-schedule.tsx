@@ -1,5 +1,9 @@
 "use client";
 
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {FeedbackMessage} from "@/components/feedback";
+import {UiCopy} from "@/components/ui-copy";
 import { useEffect, useState } from "react";
 import { EditorialDialog } from "./editorial-dialog";
 import { responseJson } from "@/lib/http-response";
@@ -36,27 +40,28 @@ export function HospitalLink({ business, hospitals }: {
 }) {
   const [message,setMessage] = useState("");
   const [saved,setSaved] = useState(false);
-  return saved ? <p role="status">Hospital linked.</p> : <form className="space-y-3" onSubmit={async event=>{
+  return saved ? <FeedbackMessage tone="success">Hospital linked.</FeedbackMessage> : <form className="space-y-3" onSubmit={async event=>{
     event.preventDefault();
     const select=event.currentTarget.elements.namedItem("hospital") as HTMLSelectElement;
     if(!window.confirm("Link this business to "+select.selectedOptions[0].text+"? This grants its hospital portal access to visit scheduling.")) return;
     try { await call({action:"link",business,hospital:select.value}); setSaved(true); }
     catch(e) { setMessage((e as Error).message); }
   }}>
-    <label>Verified hospital affiliation
+    <label><UiCopy value="Verified hospital affiliation"/>
       <select className="editorial-field" name="hospital" required defaultValue="">
         <option value="">Select after checking ownership</option>
         {hospitals.map(h=><option key={h.id} value={h.id}>{h.name} · {h.city} · {h.id.slice(0,8)}</option>)}
       </select>
     </label>
-    <button className="editorial-button-outline">Link hospital</button>
-    <p role="status">{message}</p>
+    <button className="editorial-button-outline"><UiCopy value="Link hospital"/></button>
+    <FeedbackMessage role="status">{message}</FeedbackMessage>
   </form>;
 }
 
 export function ServiceSchedule({mode,order,role,active=true}:{
   mode: "hospital"|"inventory"|"read"; order?:string; role:string; active?:boolean;
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [open,setOpen]=useState(false);
   const [data,setData]=useState<Schedule>();
   const [busy,setBusy]=useState(false);
@@ -98,12 +103,12 @@ export function ServiceSchedule({mode,order,role,active=true}:{
     <button type="button" className="editorial-button-outline" onClick={()=>{setNotice("");setOpen(true);}}>{title}</button>
     <EditorialDialog open={open} busy={busy} title={title} onClose={()=>setOpen(false)} widthClass="max-w-2xl">
       <div className="space-y-5 text-sm">
-        {notice && <p role="status">{notice}</p>}
-        {!data && !error && <p>Loading schedule…</p>}
+        {notice && <FeedbackMessage role="status">{notice}</FeedbackMessage>}
+        {!data && !error && <p><UiCopy value="Loading schedule…"/></p>}
         {data && <>
-          <p className="text-slate-600">Times in {Intl.DateTimeFormat().resolvedOptions().timeZone}</p>
+          <p className="text-slate-600"><UiCopy value="Times in"/> {Intl.DateTimeFormat().resolvedOptions().timeZone}</p>
           {inventory && <>
-            <label className="block">Availability on
+            <label className="block"><UiCopy value="Availability on"/>
               <input type="date" className="editorial-field" value={day} onChange={e=>setDay(e.target.value || dayKey(new Date()))}/>
             </label>
             {unit && <>
@@ -111,20 +116,20 @@ export function ServiceSchedule({mode,order,role,active=true}:{
                 e.preventDefault();
                 void change({action:"add",label:new FormData(e.currentTarget).get("label")});
               }}>
-                <label className="grow">{unit} name or number
+                <label className="grow">{unit} <UiCopy value="name or number"/>
                   <input required name="label" minLength={2} maxLength={90} className="editorial-field"/>
                 </label>
-                <button disabled={busy} className="editorial-button">Add {unit.toLowerCase()}</button>
+                <button disabled={busy} className="editorial-button"><UiCopy value="Add"/> {unit.toLowerCase()}</button>
               </form>
               {resources.map(r=><div key={r.id} className="flex items-center justify-between border-b py-2">
-                <span>{r.label} · {!r.active?"Paused":visible.some(s=>s.resource===r.label)?"Reserved times below":"Available"}</span>
-                <button className="partner-text-link" disabled={busy} onClick={()=>change({action:"toggle",resource:r.id,active:!r.active})}>{r.active?"Pause":"Activate"}</button>
+                <span>{r.label} · {!r.active?uiLabel("Paused"):visible.some(s=>s.resource===r.label)?"Reserved times below":"Available"}</span>
+                <button className="partner-text-link" disabled={busy} onClick={()=>change({action:"toggle",resource:r.id,active:!r.active})}>{r.active?uiLabel("Pause"):uiLabel("Activate")}</button>
               </div>)}
             </>}
-            <a className="partner-text-link block" href="/workspace/services">Schedule an accepted booking →</a>
+            <a className="partner-text-link block" href="/workspace/services"><UiCopy value="Schedule an accepted booking →"/></a>
           </>}
-          {isRecovery && !inventory && current.length>0 && <p>{current.filter(s=>s.status==="completed").length} of {current.length} sessions completed</p>}
-          {!visible.length && <p>No scheduled items{inventory?" for this day":""}.</p>}
+          {isRecovery && !inventory && current.length>0 && <p>{current.filter(s=>s.status==="completed").length} <UiCopy value="of"/> {current.length} <UiCopy value="sessions completed"/></p>}
+          {!visible.length && <p><UiCopy value="No scheduled items"/>{inventory?" for this day":""}.</p>}
           {visible.map(s=>{
             const controls = mode==="hospital" ? (s.status==="hospital_review"?["approve","decline"]:[])
               : inventory || !active || ["cancelled","completed"].includes(s.status) ? []
@@ -142,8 +147,8 @@ export function ServiceSchedule({mode,order,role,active=true}:{
             </article>;
           })}
           {mode==="read" && active && role==="local_partner" && (
-            data.category==="Hospital" && !data.linked ? <p>Ask an administrator to link your verified hospital first.</p>
-            : unit && !resources.some(r=>r.active) ? <a className="partner-text-link" href="/partner/services">Add a {unit.toLowerCase()} in Resources & availability</a>
+            data.category==="Hospital" && !data.linked ? <p><UiCopy value="Ask an administrator to link your verified hospital first."/></p>
+            : unit && !resources.some(r=>r.active) ? <a className="partner-text-link" href="/partner/services"><UiCopy value="Add a"/> {unit.toLowerCase()} in Resources & availability</a>
             : <form className="space-y-4" onSubmit={e=>{
               e.preventDefault();
               const f=new FormData(e.currentTarget);
@@ -152,7 +157,7 @@ export function ServiceSchedule({mode,order,role,active=true}:{
                 ends:new Date(String(f.get("ends"))).toISOString(),
                 details:Object.fromEntries(fields.map(field=>[field,f.get(field)]))});
             }}>
-              <h3 className="text-xl font-medium">Add {label.toLowerCase()}</h3>
+              <h3 className="text-xl font-medium"><UiCopy value="Add"/> {label.toLowerCase()}</h3>
               {unit && <label className="block">{unit}
                 <select name="resource" className="editorial-field" required defaultValue="">
                   <option value="">Choose {unit.toLowerCase()}</option>
@@ -163,15 +168,15 @@ export function ServiceSchedule({mode,order,role,active=true}:{
                 {fields.map(field=><label key={field}>{field}
                   <input className="editorial-field" name={field} required maxLength={140}/>
                 </label>)}
-                {["starts","ends"].map((name,i)=><label key={name}>{i?"End":"Start"}
+                {["starts","ends"].map((name,i)=><label key={name}>{i?uiLabel("End"):uiLabel("Start")}
                   <input className="editorial-field" type="datetime-local" name={name} required/>
                 </label>)}
               </div>
-              <p>Use scheduling details only. The patient sees this proposal. Hospital visits also go to the linked hospital for approval.</p>
-              <button className="editorial-button" disabled={busy}>Propose {label.toLowerCase()}</button>
+              <p><UiCopy value="Use scheduling details only. The patient sees this proposal. Hospital visits also go to the linked hospital for approval."/></p>
+              <button className="editorial-button" disabled={busy}><UiCopy value="Propose"/> {label.toLowerCase()}</button>
             </form>)}
         </>}
-        {error && <p role="alert" className="text-rose-700">{error}</p>}
+        {error && <FeedbackMessage role="alert">{error}</FeedbackMessage>}
       </div>
     </EditorialDialog>
   </>;

@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { ActionLabel } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
@@ -30,6 +33,7 @@ export function CheckoutModal({
   customAmountUsd,
   onSuccess,
 }: CheckoutModalProps) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [tier, setTier] = useState(targetTier);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -49,8 +53,7 @@ export function CheckoutModal({
     >
       {saved ? (
         <p role="status" className="text-slate-500">
-          Your care team will confirm the scope and payment arrangements in your
-          case timeline.
+          <UiCopy value="Your care team will confirm the scope and payment arrangements in your case timeline."/>
         </p>
       ) : (
         <form
@@ -96,7 +99,7 @@ export function CheckoutModal({
           {mode === "tier_upgrade" && (
             <fieldset className="divide-y divide-slate-200/70 border-y border-slate-200/80">
               <legend className="mb-3 text-sm text-slate-500">
-                Coordination plan
+                <UiCopy value="Coordination plan"/>
               </legend>
               {(["Assisted", "Concierge"] as const).map((t) => (
                 <label
@@ -123,8 +126,8 @@ export function CheckoutModal({
           <div className="flex justify-between text-sm">
             <span className="text-slate-500">
               {mode === "tier_upgrade"
-                ? "Published coordination fee"
-                : "Consultation fee"}
+                ? uiLabel("Published coordination fee")
+                : uiLabel("Consultation fee")}
             </span>
             {amount != null ? (
               <PriceDisplay amountUsd={amount} size="sm" />
@@ -133,14 +136,12 @@ export function CheckoutModal({
             )}
           </div>
           <p className="text-sm text-slate-500">
-            The care team confirms charges and payment instructions. Submitting
-            this request does not charge a card.
+            <UiCopy value="The care team confirms charges and payment instructions. Submitting this request does not charge a card."/>
           </p>
           {error && (
             <FeedbackMessage
               role="alert"
               className="text-sm text-red-700"
-              inline
             >
               {error}
             </FeedbackMessage>
@@ -149,11 +150,11 @@ export function CheckoutModal({
             disabled={busy || !caseId}
             className="editorial-button w-full"
           >
-            <ActionLabel>{busy ? "Saving…" : "Request coordination →"}</ActionLabel>
+            <ActionLabel>{busy ? uiLabel("Saving…") : uiLabel("Request coordination →")}</ActionLabel>
           </button>
           {!caseId && (
             <p className="text-sm text-slate-500">
-              Open a case to request support.
+              <UiCopy value="Open a case to request support."/>
             </p>
           )}
         </form>

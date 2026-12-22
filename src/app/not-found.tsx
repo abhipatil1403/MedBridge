@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import Link from "@/components/workspace-link";
 import {
   Building2,
@@ -18,18 +19,16 @@ export default function NotFound() {
         {/* Badge */}
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 text-[#0B5C4C] text-xs font-medium uppercase tracking-wider border-t border-slate-200/80">
           <Compass strokeWidth={1.35} className="w-3.5 h-3.5 text-[#0B5C4C]" />
-          <span>404 · Page Not Found</span>
+          <span><UiCopy value="404 · Page Not Found"/></span>
         </div>
 
         {/* Hero Heading */}
         <div className="space-y-3">
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-medium text-[#0B1F3A] tracking-tight">
-            Looking for Healthcare Discovery or Care Coordination?
+            <UiCopy value="Looking for Healthcare Discovery or Care Coordination?"/>
           </h1>
           <p className="text-sm sm:text-base text-slate-600 max-w-xl mx-auto leading-relaxed">
-            The link you clicked may have moved or is temporarily unavailable.
-            Explore our accredited hospitals, top medical specialists, or
-            side-by-side surgical cost comparison.
+            <UiCopy value="The link you clicked may have moved or is temporarily unavailable. Explore our accredited hospitals, top medical specialists, or side-by-side surgical cost comparison."/>
           </p>
         </div>
 
@@ -44,7 +43,7 @@ export default function NotFound() {
             </div>
             <div className="flex items-center justify-between">
               <h3 className="font-medium text-sm text-[#0B1F3A] group-hover:text-[#0B5C4C] transition">
-                Accredited Hospitals
+                <UiCopy value="Accredited Hospitals"/>
               </h3>
               <ArrowRight
                 strokeWidth={1.35}
@@ -66,7 +65,7 @@ export default function NotFound() {
             </div>
             <div className="flex items-center justify-between">
               <h3 className="font-medium text-sm text-[#0B1F3A] group-hover:text-blue-700 transition">
-                Leading Specialists
+                <UiCopy value="Leading Specialists"/>
               </h3>
               <ArrowRight
                 strokeWidth={1.35}
@@ -74,8 +73,7 @@ export default function NotFound() {
               />
             </div>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Consult board-certified surgeons and oncologists. Book video
-              second opinions or schedule reviews.
+              <UiCopy value="Consult board-certified surgeons and oncologists. Book video second opinions or schedule reviews."/>
             </p>
           </Link>
 
@@ -88,7 +86,7 @@ export default function NotFound() {
             </div>
             <div className="flex items-center justify-between">
               <h3 className="font-medium text-sm text-[#0B1F3A] group-hover:text-emerald-700 transition">
-                Cost Comparison Engine
+                <UiCopy value="Cost Comparison Engine"/>
               </h3>
               <ArrowRight
                 strokeWidth={1.35}
@@ -96,8 +94,7 @@ export default function NotFound() {
               />
             </div>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Compare procedure packages side-by-side between India and the USA,
-              UK, UAE, Singapore, or Thailand.
+              <UiCopy value="Compare procedure packages side-by-side between India and the USA, UK, UAE, Singapore, or Thailand."/>
             </p>
           </Link>
 
@@ -118,8 +115,7 @@ export default function NotFound() {
               />
             </div>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Browse CABG, robotic knee replacement, living donor organ
-              transplants, spine fusion, and IVF packages.
+              <UiCopy value="Browse CABG, robotic knee replacement, living donor organ transplants, spine fusion, and IVF packages."/>
             </p>
           </Link>
         </div>
@@ -131,14 +127,14 @@ export default function NotFound() {
             className="inline-flex items-center gap-2 px-6 py-3 bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white text-xs font-medium rounded-xl shadow transition"
           >
             <Home strokeWidth={1.35} className="w-4 h-4" />
-            <span>Return to Homepage</span>
+            <span><UiCopy value="Return to Homepage"/></span>
           </Link>
 
           <Link
             href="/#calculator"
             className="inline-flex items-center gap-2 px-5 py-3 bg-white hover:bg-slate-50 text-[#0B1F3A] border border-slate-200/80 text-xs font-medium rounded-xl transition"
           >
-            <span>Request Free Treatment Plan</span>
+            <span><UiCopy value="Request Free Treatment Plan"/></span>
           </Link>
         </div>
 
@@ -154,7 +150,7 @@ export default function NotFound() {
             </Link>
           </span>
           <span>·</span>
-          <span className="text-slate-400">Emergency in India: Dial 112</span>
+          <span className="text-slate-400"><UiCopy value="Emergency in India: Dial 112"/></span>
         </div>
       </div>
     </div>

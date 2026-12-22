@@ -1,4 +1,6 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
 import { ActionArrow } from "@/components/action-arrow";
 import { PageHeading } from "@/components/page-heading";
 
@@ -52,6 +54,7 @@ export function PackageRows({
   costs: CostEstimate[];
   hospital?: Hospital;
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   return (
     <div className="divide-y divide-slate-200/70">
       {costs.map((c) => (
@@ -108,7 +111,7 @@ export function PackageRows({
               </ul>
             </div>
             <p className="text-xs text-slate-500">
-              {c.is_estimate ? "Catalog estimate" : "Published package"}
+              {c.is_estimate ? uiLabel("Catalog estimate") : uiLabel("Published package")}
               <TranslatedText
                 text={". Final treatment and price follow clinical review."}
               />
@@ -136,11 +139,12 @@ export function HospitalDetail({
   doctors: Doctor[];
   costs: CostEstimate[];
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [tab, setTab] = useState("packages");
   useRealtimeSync(["hospitals", "doctors", "cost_estimates"]);
   return (
     <div className="editorial-page">
-      <nav aria-label="Breadcrumb" className="mb-8 text-sm text-slate-500">
+      <nav aria-label={uiLabel("Breadcrumb")} className="mb-8 text-sm text-slate-500">
         <Link href="/hospitals">
           <TranslatedText text={"Hospitals"} />
         </Link>{" "}
@@ -182,7 +186,7 @@ export function HospitalDetail({
         <section>
           <div
             role="tablist"
-            aria-label="Hospital details"
+            aria-label={uiLabel("Hospital details")}
             className="flex gap-6 overflow-x-auto border-b border-slate-200/80"
           >
             {[
@@ -314,11 +318,12 @@ export function HospitalDetail({
   );
 }
 export function DoctorDetail({ doctor: d }: { doctor: Doctor }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [booking, setBooking] = useState(false);
   useRealtimeSync(["doctors", "hospitals"]);
   return (
     <div className="editorial-page">
-      <nav className="mb-10 text-sm text-slate-500" aria-label="Breadcrumb">
+      <nav className="mb-10 text-sm text-slate-500" aria-label={uiLabel("Breadcrumb")}>
         <Link href="/doctors">
           <TranslatedText text={"Specialists"} />
         </Link>{" "}

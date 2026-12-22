@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import { EscalationDesk } from "@/components/escalation-desk";
 import { requireRole } from "@/lib/workflow";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -46,7 +47,7 @@ export default async function OpsCasesPage() {
             className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition "
           >
             <PhoneCall strokeWidth={1.35} className="w-4 h-4" />
-            <span>Call intake</span>
+            <span><UiCopy value="Call intake"/></span>
           </Link>
         </div>
       }

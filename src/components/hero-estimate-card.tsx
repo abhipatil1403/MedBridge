@@ -1,5 +1,8 @@
 "use client";
 
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { useState } from "react";
 import Link from "@/components/workspace-link";
 import {
@@ -83,6 +86,7 @@ const PROCEDURES: Record<string, ProcedureData> = {
 };
 
 export function HeroEstimateCard() {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [selectedKey, setSelectedKey] = useState<string>("cabg");
   const [selectedCity, setSelectedCity] = useState<string>("Delhi NCR");
   const [patientCountry, setPatientCountry] = useState<string>(
@@ -136,14 +140,14 @@ export function HeroEstimateCard() {
       <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-200/80">
         <div>
           <span className="text-xs font-medium uppercase tracking-wider text-[#0B5C4C] bg-[#f0fdfa] px-2.5 py-0.5 rounded-full border border-[#0B5C4C]/20">
-            Instant Cost Preview
+            <UiCopy value="Instant Cost Preview"/>
           </span>
           <h3 className="font-medium text-base text-slate-900 mt-1">
             Get a Free Treatment Plan & Estimate
           </h3>
         </div>
         <span className="bg-emerald-50 text-[#0B5C4C] font-medium text-xs px-2.5 py-1 rounded-lg border border-emerald-200">
-          Save {savingsPct}%
+          <UiCopy value="Save"/> {savingsPct}%
         </span>
       </div>
 
@@ -153,10 +157,10 @@ export function HeroEstimateCard() {
             <CheckCircle2 strokeWidth={1.35} className="w-6 h-6" />
           </div>
           <h4 className="font-medium text-base text-slate-900">
-            Case Created: {createdCaseNumber}
+            <UiCopy value="Case Created:"/> {createdCaseNumber}
           </h4>
           <p className="text-xs text-slate-600 leading-relaxed max-w-xs mx-auto">
-            Your clinical coordinator Priya Sharma has received your inquiry for{" "}
+            <UiCopy value="Your clinical coordinator Priya Sharma has received your inquiry for"/>{" "}
             <strong>{proc.name}</strong>. An itemized hospital quote will be
             prepared within 2 hours.
           </p>
@@ -165,7 +169,7 @@ export function HeroEstimateCard() {
               href="/patient/cases"
               className="bg-[#0B5C4C] text-white px-4 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 shadow"
             >
-              <span>View Case Portal</span>
+              <span><UiCopy value="View Case Portal"/></span>
               <ArrowRight strokeWidth={1.35} className="w-3.5 h-3.5" />
             </Link>
             <button
@@ -173,7 +177,7 @@ export function HeroEstimateCard() {
               onClick={() => setCreatedCaseNumber(null)}
               className="bg-gray-100 text-slate-700 px-3 py-2 rounded-xl text-xs font-semibold"
             >
-              New Calculation
+              <UiCopy value="New Calculation"/>
             </button>
           </div>
         </div>
@@ -182,7 +186,7 @@ export function HeroEstimateCard() {
           {/* Procedure select */}
           <div>
             <label className="block font-semibold text-slate-700 mb-1">
-              Select Procedure / Treatment
+              <UiCopy value="Select Procedure / Treatment"/>
             </label>
             <select
               value={selectedKey}
@@ -201,7 +205,7 @@ export function HeroEstimateCard() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold text-slate-700 mb-1">
-                Destination City
+                <UiCopy value="Destination City"/>
               </label>
               <select
                 value={selectedCity}
@@ -219,7 +223,7 @@ export function HeroEstimateCard() {
 
             <div>
               <label className="block font-semibold text-slate-700 mb-1">
-                Your Country
+                <UiCopy value="Your Country"/>
               </label>
               <select
                 value={patientCountry}
@@ -240,9 +244,9 @@ export function HeroEstimateCard() {
           {/* Live Indicative Preview Box */}
           <div className="p-3.5 space-y-1.5 border-t border-slate-200/80">
             <div className="flex items-center justify-between text-slate-500 text-xs">
-              <span>Indicative JCI Hospital Package:</span>
+              <span><UiCopy value="Indicative JCI Hospital Package:"/></span>
               <span className="text-[#0B5C4C] font-medium">
-                Up to {savingsPct}% savings vs Western care
+                <UiCopy value="Up to"/> {savingsPct}<UiCopy value="% savings vs Western care"/>
               </span>
             </div>
             <div className="py-0.5">
@@ -260,7 +264,7 @@ export function HeroEstimateCard() {
                   strokeWidth={1.35}
                   className="w-3.5 h-3.5 text-[#0B5C4C]"
                 />
-                Inpatient Stay: {proc.stayDays} Days
+                <UiCopy value="Inpatient Stay:"/> {proc.stayDays} <UiCopy value="Days"/>
               </span>
               <span className="text-emerald-700 font-semibold">
                 Includes OT & Surgeon
@@ -272,20 +276,20 @@ export function HeroEstimateCard() {
           <div className="grid grid-cols-2 gap-3 pt-0.5">
             <div>
               <label className="block font-semibold text-slate-700 mb-1">
-                Full Name
+                <UiCopy value="Full Name"/>
               </label>
               <input
                 type="text"
                 required
                 value={patientName}
                 onChange={(e) => setPatientName(e.target.value)}
-                placeholder="e.g. Amara Al-Mansoor"
+                placeholder={uiLabel("e.g. Amara Al-Mansoor")}
                 className="w-full bg-[#FAFAF9] border border-slate-200/80 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
               />
             </div>
             <div>
               <label className="block font-semibold text-slate-700 mb-1">
-                WhatsApp / Phone
+                <UiCopy value="WhatsApp / Phone"/>
               </label>
               <input
                 type="text"
@@ -304,7 +308,7 @@ export function HeroEstimateCard() {
             className="w-full bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white py-3 rounded-xl font-medium text-xs flex items-center justify-center gap-2 transition shadow-sm hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 cursor-pointer"
           >
             {submitting ? (
-              <span>Preparing Case Brief...</span>
+              <span><UiCopy value="Preparing Case Brief..."/></span>
             ) : (
               <>
                 <Send strokeWidth={1.35} className="w-3.5 h-3.5" />
@@ -330,12 +334,11 @@ export function HeroEstimateCard() {
             className="w-full bg-[#f0fdfa] hover:bg-[#e0f7f2] text-[#0B5C4C] border border-[#0B5C4C]/30 py-2 rounded-xl font-medium text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
           >
             <Upload strokeWidth={1.35} className="w-3.5 h-3.5" />
-            <span>Attach Scans / Reports for Itemized Quote</span>
+            <span><UiCopy value="Attach Scans / Reports for Itemized Quote"/></span>
           </button>
 
           <p className="text-xs text-slate-400 text-center">
-            *Non-binding estimate. Official hospital quote issued upon clinical
-            scan review.
+            <UiCopy value="*Non-binding estimate. Official hospital quote issued upon clinical scan review."/>
           </p>
         </form>
       )}

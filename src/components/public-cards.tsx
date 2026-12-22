@@ -1,4 +1,6 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
 import { TranslatedText } from "@/components/translated-text";
 import { useState } from "react";
 import { Video } from "@/components/ui-icons";
@@ -97,6 +99,7 @@ export function SpecialistCard({ doctor: d }: { doctor: Doctor }) {
   );
 }
 export function HospitalCard({ hospital: h }: { hospital: ListedHospital }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const estimates = [...(h.cost_estimates || [])]
     .filter(hospitalProcedure)
     .sort((a, b) => a.min_cost_usd - b.min_cost_usd);
@@ -138,7 +141,7 @@ export function HospitalCard({ hospital: h }: { hospital: ListedHospital }) {
             <>
               <span>
                 {/cabg|bypass/i.test(estimate.treatment_name)
-                  ? "CABG"
+                  ? uiLabel("CABG")
                   : estimate.treatment_name}{" "}
                 <TranslatedText text={"from"} />{" "}
               </span>

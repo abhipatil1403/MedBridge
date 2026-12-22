@@ -1,4 +1,6 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
 import { TranslatedText } from "@/components/translated-text";
 import { PriceDisplay } from "./price-display";
 import { PROCEDURES_DATA } from "@/lib/cost-benchmarks";
@@ -10,10 +12,11 @@ export function CostBars({
   procedureKey?: string;
   indiaUsd?: number;
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const p = PROCEDURES_DATA[procedureKey];
   if (!p)
     return (
-      <section aria-label="International cost comparison">
+      <section aria-label={uiLabel("International cost comparison")}>
         <div className="divide-y divide-slate-200/70">
           {["India", "United States", "United Kingdom", "UAE", "Singapore"].map(
             (name, index) => (
@@ -55,7 +58,7 @@ export function CostBars({
   ];
   const max = Math.max(...rows.map((r) => r.value));
   return (
-    <section aria-label="Indicative international cost comparison">
+    <section aria-label={uiLabel("Indicative international cost comparison")}>
       <div className="space-y-5">
         {rows.map((r, i) => (
           <div
@@ -87,8 +90,8 @@ export function CostBars({
       </div>
       <p className="mt-5 text-xs leading-relaxed text-slate-500">
         {indiaUsd != null
-          ? "India uses the lowest matching catalog estimate. "
-          : "Illustrative planning benchmarks. "}
+          ? uiLabel("India uses the lowest matching catalog estimate. ")
+          : uiLabel("Illustrative planning benchmarks. ")}
         <TranslatedText
           text={
             "Overseas amounts are planning benchmarks, not live provider quotes. Travel and clinical complexity may change totals."

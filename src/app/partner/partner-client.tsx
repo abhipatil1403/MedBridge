@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { FeedbackMessage } from "@/components/feedback";
 import { useEffect, useState } from "react";
 import { EditorialDialog } from "@/components/editorial-dialog";
@@ -42,6 +45,7 @@ export function PartnerClient({
   bookedCases?: { id: string; case_number: string }[];
   timezone?: string | null;
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [zone, setZone] = useState(timezone || "Asia/Kolkata");
   const [tasks, setTasks] = useState(initialTasks),
     [filter, setFilter] = useState("all"),
@@ -173,7 +177,6 @@ export function PartnerClient({
         <FeedbackMessage
           role="alert"
           className="rounded-lg bg-rose-50 p-4 text-rose-700"
-          inline
         >
           {error}
         </FeedbackMessage>
@@ -185,7 +188,7 @@ export function PartnerClient({
       )}
       <div className="workspace-stats">
         <div>
-          <p>{canManage ? "Needs assignment" : "Assigned"}</p>
+          <p>{canManage ? uiLabel("Needs assignment") : uiLabel("Assigned")}</p>
           <strong>
             {
               tasks.filter((t) =>
@@ -195,29 +198,29 @@ export function PartnerClient({
           </strong>
         </div>
         <div>
-          <p>En route</p>
+          <p><UiCopy value="En route"/></p>
           <strong>{tasks.filter((t) => t.status === "en_route").length}</strong>
         </div>
         <div>
-          <p>Completed</p>
+          <p><UiCopy value="Completed"/></p>
           <strong>
             {tasks.filter((t) => t.status === "completed").length}
           </strong>
         </div>
         <div>
-          <p>Delayed</p>
+          <p><UiCopy value="Delayed"/></p>
           <strong>{tasks.filter((t) => t.status === "delayed").length}</strong>
         </div>
       </div>
       {canManage && (
         <section className="portal-panel rounded-xl border border-slate-200 p-5">
-          <h2 className="text-lg font-medium mb-2">Plan travel support</h2>
+          <h2 className="text-lg font-medium mb-2"><UiCopy value="Plan travel support"/></h2>
           <p className="text-sm text-slate-500 mb-4">
-            Prepare tasks for a confirmed booking, then assign a ground partner.
+            <UiCopy value="Prepare tasks for a confirmed booking, then assign a ground partner."/>
           </p>
           <div className="flex flex-wrap gap-3">
             <select
-              aria-label="Booking for travel support"
+              aria-label={uiLabel("Booking for travel support")}
               className="editorial-field flex-1 min-w-[220px]"
               value={caseId}
               onChange={(e) => setCaseId(e.target.value)}
@@ -234,14 +237,14 @@ export function PartnerClient({
               disabled={!caseId || !!busy}
               onClick={prepare}
             >
-              {busy === "prepare" ? "Preparing…" : "Prepare travel tasks"}
+              {busy === "prepare" ? uiLabel("Preparing…") : uiLabel("Prepare travel tasks")}
             </button>
           </div>
         </section>
       )}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 className="text-xl font-medium">
-          {canManage ? "All travel assignments" : "My assignments"}
+          {canManage ? uiLabel("All travel assignments") : uiLabel("My assignments")}
         </h2>
         <div className="flex flex-wrap gap-2">
           {[
@@ -267,13 +270,13 @@ export function PartnerClient({
         <div className="workspace-empty">
           <h3>
             {tasks.length
-              ? "No assignments match this filter."
-              : "No assignments yet"}
+              ? uiLabel("No assignments match this filter.")
+              : uiLabel("No assignments yet")}
           </h3>
           <p className="mt-2 text-sm">
             {canManage
-              ? "Use a confirmed booking to prepare a travel task and assign an active partner."
-              : "Your care team will add scheduled transfers and interpreter appointments here."}
+              ? uiLabel("Use a confirmed booking to prepare a travel task and assign an active partner.")
+              : uiLabel("Your care team will add scheduled transfers and interpreter appointments here.")}
           </p>
         </div>
       ) : (
@@ -292,17 +295,17 @@ export function PartnerClient({
                 </div>
                 <span className="text-sm text-[#0B5C4C]">
                   {!t.partner_id
-                    ? "Needs assignment"
+                    ? uiLabel("Needs assignment")
                     : t.status.replaceAll("_", " ")}
                 </span>
               </div>
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm">
                 <div>
-                  <dt className="text-slate-500">Schedule</dt>
+                  <dt className="text-slate-500"><UiCopy value="Schedule"/></dt>
                   <dd className="mt-1">
                     {t.scheduled_at
                       ? formatZonedTime(t.scheduled_at, zone)
-                      : "To be scheduled"}
+                      : uiLabel("To be scheduled")}
                   </dd>
                 </div>
                 <div>
@@ -313,12 +316,12 @@ export function PartnerClient({
                 </div>
                 {canManage && (
                   <div>
-                    <dt className="text-slate-500">Ground partner</dt>
+                    <dt className="text-slate-500"><UiCopy value="Ground partner"/></dt>
                     <dd className="mt-1">{partnerName(t.partner_id)}</dd>
                   </div>
                 )}
                 <div>
-                  <dt className="text-slate-500">Payout</dt>
+                  <dt className="text-slate-500"><UiCopy value="Payout"/></dt>
                   <dd className="mt-1">
                     {t.payout_amount_usd == null ? (
                       "To be confirmed"
@@ -330,11 +333,11 @@ export function PartnerClient({
               </dl>
               <div className="border-t border-slate-100 pt-4 text-sm">
                 <p>
-                  Flight: {t.flight_number || "Not provided"} · Terminal:{" "}
+                  <UiCopy value="Flight:"/> {t.flight_number || "Not provided"} <UiCopy value="· Terminal:"/>{" "}
                   {t.terminal || "Not provided"}
                 </p>
                 <p className="mt-2">
-                  Stay / drop-off: {t.hotel || "Not provided"}
+                  <UiCopy value="Stay / drop-off:"/> {t.hotel || "Not provided"}
                 </p>
                 {t.pickup_or_venue_details && (
                   <p className="mt-3 text-slate-600 whitespace-pre-wrap">
@@ -349,7 +352,7 @@ export function PartnerClient({
                       className="editorial-button"
                       onClick={() => edit(t)}
                     >
-                      Manage assignment
+                      <UiCopy value="Manage assignment"/>
                     </button>
                   )
                 ) : (
@@ -360,7 +363,7 @@ export function PartnerClient({
                         disabled={!!busy || !t.scheduled_at}
                         onClick={() => update(t, "en_route")}
                       >
-                        {busy === t.id ? "Saving…" : "Start journey"}
+                        {busy === t.id ? uiLabel("Saving…") : uiLabel("Start journey")}
                       </button>
                     )}
                     {["en_route", "delayed"].includes(t.status) && (
@@ -369,7 +372,7 @@ export function PartnerClient({
                         disabled={!!busy}
                         onClick={() => update(t, "completed")}
                       >
-                        {busy === t.id ? "Saving…" : "Mark completed"}
+                        {busy === t.id ? uiLabel("Saving…") : uiLabel("Mark completed")}
                       </button>
                     )}
                     {["assigned", "en_route"].includes(t.status) && (
@@ -378,7 +381,7 @@ export function PartnerClient({
                         disabled={!!busy}
                         onClick={() => update(t, "delayed")}
                       >
-                        Report delay
+                        <UiCopy value="Report delay"/>
                       </button>
                     )}
                   </>
@@ -399,13 +402,12 @@ export function PartnerClient({
             <FeedbackMessage
               role="alert"
               className="text-rose-700 text-sm"
-              inline
             >
               {error}
             </FeedbackMessage>
           )}
           <label className="block text-sm">
-            Ground partner
+            <UiCopy value="Ground partner"/>
             <select
               className="editorial-field mt-2"
               value={draft.partnerId}
@@ -423,7 +425,7 @@ export function PartnerClient({
             </select>
           </label>
           <label className="block text-sm">
-            Scheduled time
+            <UiCopy value="Scheduled time"/>
             <input
               className="editorial-field mt-2"
               type="datetime-local"
@@ -435,7 +437,7 @@ export function PartnerClient({
             />
           </label>
           <div className="space-y-2 text-sm">
-            Scheduling timezone
+            <UiCopy value="Scheduling timezone"/>
             <TimezoneSelect value={zone} onChange={setZone} />
           </div>
           {draft.scheduledAt && (
@@ -474,7 +476,7 @@ export function PartnerClient({
             </label>
           ))}
           <label className="block text-sm">
-            Pickup instructions
+            <UiCopy value="Pickup instructions"/>
             <textarea
               className="editorial-field mt-2"
               rows={3}
@@ -485,7 +487,7 @@ export function PartnerClient({
             />
           </label>
           <button className="editorial-button" disabled={!!busy}>
-            {busy ? "Saving…" : "Save assignment"}
+            {busy ? uiLabel("Saving…") : uiLabel("Save assignment")}
           </button>
         </form>
       </EditorialDialog>

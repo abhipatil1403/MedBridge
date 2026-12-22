@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { confirmAction } from "@/components/confirmation-provider";
 import { FeedbackMessage } from "@/components/feedback";
 import { Toggle } from "@/components/toggle";
@@ -44,6 +47,7 @@ export function AdminClient({
   auditLogs: any[];
   partnerApplications?: any[];
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [feedback, setFeedback] = useState("");
   const [reviewingApplication, setReviewingApplication] = useState<
     string | null
@@ -224,54 +228,54 @@ export function AdminClient({
       <div className="admin-summary-grid rounded-xl border border-slate-200/80 bg-white grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80">
         <div className="p-4 space-y-0.5">
           <span className="text-sm font-medium uppercase tracking-wider text-slate-400">
-            Hospitals
+            <UiCopy value="Hospitals"/>
           </span>
           <div className="text-2xl font-medium text-[#0B1F3A] tabular-nums">
             {hospitalCount}
           </div>
           <span className="text-sm font-semibold text-[#0B5C4C]">
-            Hospital directory
+            <UiCopy value="Hospital directory"/>
           </span>
         </div>
         <div className="p-4 space-y-0.5">
           <span className="text-sm font-medium uppercase tracking-wider text-slate-400">
-            Specialists
+            <UiCopy value="Specialists"/>
           </span>
           <div className="text-2xl font-medium text-[#0B1F3A] tabular-nums">
             {doctorCount}
           </div>
           <span className="text-sm font-semibold text-[#0B5C4C]">
-            Specialist directory
+            <UiCopy value="Specialist directory"/>
           </span>
         </div>
         <div className="p-4 space-y-0.5">
           <span className="text-sm font-medium uppercase tracking-wider text-slate-400">
-            Packages
+            <UiCopy value="Packages"/>
           </span>
           <div className="text-2xl font-medium text-[#0B5C4C] tabular-nums">
             {costCount}
           </div>
-          <span className="text-sm text-slate-500">Treatment estimates</span>
+          <span className="text-sm text-slate-500"><UiCopy value="Treatment estimates"/></span>
         </div>
         <div className="p-4 space-y-0.5">
           <span className="text-sm font-medium uppercase tracking-wider text-slate-400">
-            Profile reviews
+            <UiCopy value="Profile reviews"/>
           </span>
           <div className="text-2xl font-medium text-[#D99B26] tabular-nums">
             {complianceCount}
           </div>
           <span className="text-sm text-[#9A6B11] font-medium">
-            Content decisions
+            <UiCopy value="Content decisions"/>
           </span>
         </div>
         <div className="p-4 space-y-0.5">
           <span className="text-sm font-medium uppercase tracking-wider text-slate-400">
-            Cases
+            <UiCopy value="Cases"/>
           </span>
           <div className="text-2xl font-medium text-[#0B1F3A] tabular-nums">
             {caseCount}
           </div>
-          <span className="text-sm text-slate-500">Care requests</span>
+          <span className="text-sm text-slate-500"><UiCopy value="Care requests"/></span>
         </div>
       </div>
 
@@ -328,7 +332,7 @@ export function AdminClient({
         <div className="rounded-xl border border-slate-200/80 bg-white overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between text-sm">
             <span className="font-medium text-[#0B1F3A]">
-              Directory sources
+              <UiCopy value="Directory sources"/>
             </span>
             <span className="text-slate-400">Tier 1 &amp; Tier 2</span>
           </div>
@@ -336,11 +340,11 @@ export function AdminClient({
             <table className="w-full text-left text-sm">
               <thead className="bg-[#FAFAF9] border-b border-slate-200/80 text-sm font-medium uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="p-3.5">Source</th>
-                  <th className="p-3.5">Tier</th>
-                  <th className="p-3.5">Base URL</th>
-                  <th className="p-3.5">Update schedule</th>
-                  <th className="p-3.5">Status</th>
+                  <th className="p-3.5"><UiCopy value="Source"/></th>
+                  <th className="p-3.5"><UiCopy value="Tier"/></th>
+                  <th className="p-3.5"><UiCopy value="Base URL"/></th>
+                  <th className="p-3.5"><UiCopy value="Update schedule"/></th>
+                  <th className="p-3.5"><UiCopy value="Status"/></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -358,7 +362,7 @@ export function AdminClient({
                       {src.base_url}
                     </td>
                     <td className="p-3.5 text-slate-500">
-                      Every {src.scrape_frequency_hours}h
+                      <UiCopy value="Every"/> {src.scrape_frequency_hours}h
                     </td>
                     <td className="p-3.5">
                       <Toggle
@@ -381,7 +385,7 @@ export function AdminClient({
         <div className="rounded-xl border border-slate-200/80 bg-white overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between text-sm">
             <span className="font-medium text-[#0B1F3A]">
-              Medical Specialties
+              <UiCopy value="Medical Specialties"/>
             </span>
             <button
               type="button"
@@ -389,17 +393,17 @@ export function AdminClient({
               className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-3 py-1.5 rounded-lg font-semibold text-sm inline-flex items-center gap-1 cursor-pointer"
             >
               <Plus strokeWidth={1.35} className="w-3.5 h-3.5" />
-              <span>Add Specialty</span>
+              <span><UiCopy value="Add Specialty"/></span>
             </button>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-[#FAFAF9] border-b border-slate-200/80 text-sm font-medium uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="p-3.5">Specialty</th>
-                  <th className="p-3.5">Category</th>
-                  <th className="p-3.5">Slug</th>
-                  <th className="p-3.5">Clinical Scope</th>
+                  <th className="p-3.5"><UiCopy value="Specialty"/></th>
+                  <th className="p-3.5"><UiCopy value="Category"/></th>
+                  <th className="p-3.5"><UiCopy value="Slug"/></th>
+                  <th className="p-3.5"><UiCopy value="Clinical Scope"/></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -432,16 +436,16 @@ export function AdminClient({
         <div className="rounded-xl border border-slate-200/80 bg-white overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between text-sm">
             <span className="font-medium text-[#0B1F3A]">
-              Partner applications
+              <UiCopy value="Partner applications"/>
             </span>
             <span className="text-sm text-[#0B5C4C] font-semibold inline-flex items-center gap-1">
               <Building2 strokeWidth={1.35} className="w-3.5 h-3.5" />
-              Applications awaiting a decision
+              <UiCopy value="Applications awaiting a decision"/>
             </span>
           </div>
           <div className="grid gap-4 border-b border-slate-200 p-4 sm:grid-cols-3">
             <label className="text-sm">
-              Partner type
+              <UiCopy value="Partner type"/>
               <select
                 className="editorial-field mt-2"
                 value={applicationType}
@@ -456,7 +460,7 @@ export function AdminClient({
               </select>
             </label>
             <label className="text-sm">
-              Status
+              <UiCopy value="Status"/>
               <select
                 className="editorial-field mt-2"
                 value={applicationStatus}
@@ -469,7 +473,7 @@ export function AdminClient({
               </select>
             </label>
             <label className="text-sm">
-              Sort by
+              <UiCopy value="Sort by"/>
               <select
                 className="editorial-field mt-2"
                 value={applicationSort}
@@ -486,12 +490,12 @@ export function AdminClient({
               <table className="w-full text-left text-sm">
                 <thead className="bg-[#FAFAF9] border-b border-slate-200/80 text-sm font-medium uppercase tracking-wider text-slate-500">
                   <tr>
-                    <th className="p-3.5">Organization</th>
-                    <th className="p-3.5">Partner Type</th>
-                    <th className="p-3.5">City / Country</th>
-                    <th className="p-3.5">Status</th>
-                    <th className="p-3.5">Submitted</th>
-                    <th className="p-3.5">Decision</th>
+                    <th className="p-3.5"><UiCopy value="Organization"/></th>
+                    <th className="p-3.5"><UiCopy value="Partner Type"/></th>
+                    <th className="p-3.5"><UiCopy value="City / Country"/></th>
+                    <th className="p-3.5"><UiCopy value="Status"/></th>
+                    <th className="p-3.5"><UiCopy value="Submitted"/></th>
+                    <th className="p-3.5"><UiCopy value="Decision"/></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -532,7 +536,7 @@ export function AdminClient({
                                 decideApplication(app.id, "approved")
                               }
                             >
-                              Approve
+                              <UiCopy value="Approve"/>
                             </button>
                             <button
                               disabled={!!reviewingApplication}
@@ -541,7 +545,7 @@ export function AdminClient({
                                 decideApplication(app.id, "rejected")
                               }
                             >
-                              Reject
+                              <UiCopy value="Reject"/>
                             </button>
                           </div>
                         ) : (
@@ -555,7 +559,7 @@ export function AdminClient({
             </div>
           ) : (
             <div className="p-10 text-center text-sm text-slate-500">
-              No partner applications to display.
+              <UiCopy value="No partner applications to display."/>
             </div>
           )}
         </div>
@@ -619,7 +623,7 @@ export function AdminClient({
                     decideApplication(selectedApplication.id, "approved")
                   }
                 >
-                  Approve application
+                  <UiCopy value="Approve application"/>
                 </button>
                 <button
                   disabled={!!reviewingApplication}
@@ -628,13 +632,12 @@ export function AdminClient({
                     decideApplication(selectedApplication.id, "rejected")
                   }
                 >
-                  Reject application
+                  <UiCopy value="Reject application"/>
                 </button>
               </div>
             )}
             <p className="text-xs leading-6 text-slate-500">
-              Approval records a review decision. It does not create login
-              credentials or publish a hospital automatically.
+              <UiCopy value="Approval records a review decision. It does not create login credentials or publish a hospital automatically."/>
             </p>
           </div>
         )}
@@ -643,7 +646,7 @@ export function AdminClient({
       {activeTab === "audit" && (
         <div className="rounded-xl border border-slate-200/80 bg-white overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
-            <span className="font-medium text-[#0B1F3A]">Activity log</span>
+            <span className="font-medium text-[#0B1F3A]"><UiCopy value="Activity log"/></span>
             <div className="relative w-full sm:w-64">
               <Search
                 strokeWidth={1.35}
@@ -653,7 +656,7 @@ export function AdminClient({
                 type="text"
                 value={auditSearch}
                 onChange={(e) => setAuditSearch(e.target.value)}
-                placeholder="Filter action or entity..."
+                placeholder={uiLabel("Filter action or entity...")}
                 className="w-full pl-8 pr-3 py-1.5 bg-[#FAFAF9] border border-slate-200/80 rounded-lg text-sm focus:border-[#0B5C4C] focus:outline-none"
               />
             </div>
@@ -663,10 +666,10 @@ export function AdminClient({
             <table className="w-full text-left text-sm">
               <thead className="bg-[#FAFAF9] border-b border-slate-200/80 text-sm font-medium uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="p-3.5">Action</th>
-                  <th className="p-3.5">Entity</th>
-                  <th className="p-3.5">Metadata</th>
-                  <th className="p-3.5">Timestamp</th>
+                  <th className="p-3.5"><UiCopy value="Action"/></th>
+                  <th className="p-3.5"><UiCopy value="Entity"/></th>
+                  <th className="p-3.5"><UiCopy value="Metadata"/></th>
+                  <th className="p-3.5"><UiCopy value="Timestamp"/></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -708,7 +711,7 @@ export function AdminClient({
           <div className="bg-white rounded-xl border border-slate-200/80 max-w-md w-full p-5  space-y-4 text-sm">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
               <h3 className="font-medium text-sm text-[#0B1F3A]">
-                Add Clinical Specialty
+                <UiCopy value="Add Clinical Specialty"/>
               </h3>
               <button
                 onClick={() => setShowAddSpecialty(false)}
@@ -720,7 +723,7 @@ export function AdminClient({
             <form onSubmit={handleCreateSpecialty} className="space-y-3">
               <div>
                 <label className="block font-semibold text-[#0B1F3A] mb-1">
-                  Specialty Name
+                  <UiCopy value="Specialty Name"/>
                 </label>
                 <input
                   type="text"
@@ -732,7 +735,7 @@ export function AdminClient({
               </div>
               <div>
                 <label className="block font-semibold text-[#0B1F3A] mb-1">
-                  Category
+                  <UiCopy value="Category"/>
                 </label>
                 <input
                   type="text"
@@ -744,7 +747,7 @@ export function AdminClient({
               </div>
               <div>
                 <label className="block font-semibold text-[#0B1F3A] mb-1">
-                  Clinical Scope
+                  <UiCopy value="Clinical Scope"/>
                 </label>
                 <textarea
                   rows={3}
@@ -759,14 +762,14 @@ export function AdminClient({
                   onClick={() => setShowAddSpecialty(false)}
                   className="px-3.5 py-1.5 border border-slate-200/80 rounded-lg text-slate-600 font-semibold"
                 >
-                  Cancel
+                  <UiCopy value="Cancel"/>
                 </button>
                 <button
                   type="submit"
                   disabled={savingSpecialty}
                   className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-4 py-1.5 rounded-lg font-semibold"
                 >
-                  {savingSpecialty ? "Saving..." : "Save Specialty"}
+                  {savingSpecialty ? uiLabel("Saving...") : uiLabel("Save Specialty")}
                 </button>
               </div>
             </form>

@@ -1,4 +1,8 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {FeedbackMessage} from "@/components/feedback";
+import {UiCopy} from "@/components/ui-copy";
 import {useState} from "react";
 import {CareCalendar} from "./care-calendar";
 import {dateKeyInZone} from "@/lib/calendar-grid";
@@ -10,6 +14,7 @@ const usd=(v:number)=>"USD "+(v/100).toFixed(2);
 const labels:Record<string,string>={deposit:"Deposit due",instalment:"Instalment due",payment:"External payment",refund:"External refund",increase:"Additional charge",credit:"Bill reduction",attended:"Attended",missed:"Missed",excused:"Excused"};
 
 export function CareRecords({scope,source,label}:{scope:"billing"|"rehab";source:string;label:string}){
+  const {t:uiLabel}=useInterfaceLanguage();
  const {t}=useLanguage();
  const billing=scope==="billing";
  const [data,setData]=useState<Statement|null>(null);
@@ -41,25 +46,25 @@ export function CareRecords({scope,source,label}:{scope:"billing"|"rehab";source
  const due=rows.filter(r=>["deposit","instalment"].includes(r.action)&&r.day<=today).reduce((n,r)=>n+r.cents,0);
  return <details className="my-4 rounded-2xl border border-slate-200 bg-white p-4 text-sm" onToggle={e=>{if(e.currentTarget.open)void refresh()}}>
    <summary className="cursor-pointer font-medium text-[#0B5C4C]">{t(billing?"Payment schedule and statement":"Session attendance")}</summary>
-   {busy&&<p role="status">Loading…</p>}
-   {error&&<p role="alert">{error} <button className="underline" onClick={()=>refresh()}>Retry</button></p>}
+   {busy&&<p role="status"><UiCopy value="Loading…"/></p>}
+   {error&&<p role="alert"><FeedbackMessage role="alert">{error}</FeedbackMessage> <button className="underline" onClick={()=>refresh()}>Retry</button></p>}
    {data&&<div className="mt-4 space-y-3">
      <h3 className="font-medium">{label}</h3>
-     {billing?<><p>External transactions only. This statement does not transfer funds or amend the accepted quote.</p>
+     {billing?<><p><UiCopy value="External transactions only. This statement does not transfer funds or amend the accepted quote."/></p>
        <div className="grid gap-2 rounded-xl bg-[#F4F5F4] p-4 sm:grid-cols-2">
-         <span>Adjusted bill · {usd(billed)}</span><span>Net paid · {usd(paid)}</span>
-         <span>Scheduled and unpaid to date · {usd(Math.max(0,Math.min(due,billed)-paid))}</span>
-         <strong>{paid>billed?"Credit":"Remaining"} · {usd(Math.abs(billed-paid))}</strong>
+         <span><UiCopy value="Adjusted bill ·"/> {usd(billed)}</span><span><UiCopy value="Net paid ·"/> {usd(paid)}</span>
+         <span><UiCopy value="Scheduled and unpaid to date ·"/> {usd(Math.max(0,Math.min(due,billed)-paid))}</span>
+         <strong>{paid>billed?uiLabel("Credit"):uiLabel("Remaining")} · {usd(Math.abs(billed-paid))}</strong>
        </div>
-       {sum("deposit")+sum("instalment")>billed&&<p role="status">Schedule exceeds revised bill. Confirm revised dates with the hospital.</p>}
-     </>:<p>Attended · {rows.filter(r=>r.action==="attended").length} / {rows.length} recorded sessions</p>}
+       {sum("deposit")+sum("instalment")>billed&&<p role="status"><UiCopy value="Schedule exceeds revised bill. Confirm revised dates with the hospital."/></p>}
+     </>:<p><UiCopy value="Attended ·"/> {rows.filter(r=>r.action==="attended").length} / {rows.length} <UiCopy value="recorded sessions"/></p>}
      {rows.length>0&&<CareCalendar title={billing?"Statement":"Attendance"} entries={rows.map(r=>({id:r.id,at:r.day,title:t(labels[r.action])+(billing?" · "+usd(r.cents):""),status:r.detail}))}/>}
-     {!rows.length&&<p>No entries yet.</p>}
+     {!rows.length&&<p><UiCopy value="No entries yet."/></p>}
      {data.writable&&<form className="grid gap-3 print:hidden sm:grid-cols-2" onSubmit={e=>{e.preventDefault();void refresh(e.currentTarget)}}>
-       <label>Entry<select className="editorial-field" name="action">{(billing?Object.keys(labels).slice(0,6):["attended","missed","excused"]).map(k=><option key={k} value={k}>{t(labels[k])}</option>)}</select></label>
-       <label>Date · IST<input className="editorial-field" type="date" defaultValue={today} max={billing?undefined:today} required name="day"/></label>
+       <label><UiCopy value="Entry"/><select className="editorial-field" name="action">{(billing?Object.keys(labels).slice(0,6):["attended","missed","excused"]).map(k=><option key={k} value={k}>{t(labels[k])}</option>)}</select></label>
+       <label><UiCopy value="Date · IST"/><input className="editorial-field" type="date" defaultValue={today} max={billing?undefined:today} required name="day"/></label>
        {billing&&<label>USD<input type="number" required min="0.01" max="99999999.99" step="0.01" className="editorial-field" name="amount"/></label>}
-       <label>{billing?"Unique reference and reason":"Session note visible to patient"}<input required maxLength={160} className="editorial-field" name="detail"/></label>
+       <label>{billing?uiLabel("Unique reference and reason"):uiLabel("Session note visible to patient")}<input required maxLength={160} className="editorial-field" name="detail"/></label>
        <button disabled={busy} className="editorial-button">{t("Save")}</button>
      </form>}
      <PrintRecord title={label} lines={[...(billing?["Adjusted bill "+usd(billed),"Net paid "+usd(paid),"Balance "+usd(billed-paid),"External transactions recorded by the hospital."]:[]),...rows.map(r=>[r.day,labels[r.action],billing?usd(r.cents):"",r.detail].join(" · "))]}/>

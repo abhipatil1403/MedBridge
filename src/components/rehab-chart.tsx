@@ -1,4 +1,5 @@
 "use client";
+import {UiCopy} from "@/components/ui-copy";
 import { useId } from "react";
 import { parseAssessmentScores } from "@/lib/operations-metrics";
 import { csvCell } from "@/lib/journey-planning";
@@ -65,11 +66,11 @@ export function RehabChart({
         <div className="flex items-center gap-4 text-[#475569]">
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-2 w-2 rounded-full bg-[#0B1F3A]" />
-            Pain (lower is better)
+            <UiCopy value="Pain (lower is better)"/>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-2 w-2 rounded-full bg-[#0B5C4C]" />
-            Mobility (higher is better)
+            <UiCopy value="Mobility (higher is better)"/>
           </span>
         </div>
         <button
@@ -77,7 +78,7 @@ export function RehabChart({
           onClick={downloadCsv}
           className="editorial-button-outline px-3 py-1 text-xs print:hidden"
         >
-          Export CSV
+          <UiCopy value="Export CSV"/>
         </button>
       </div>
       {points.length >= 2 && (

@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow } from "@/components/action-arrow";
 import { PageHeading } from "@/components/page-heading";
 import { notFound } from "next/navigation";
@@ -50,14 +51,14 @@ export default async function Page({
     <div className="editorial-page">
       <header className="grid items-center gap-10 lg:grid-cols-2">
         <div>
-          <p className="editorial-eyebrow">India care hubs</p>
+          <p className="editorial-eyebrow"><UiCopy value="India care hubs"/></p>
           <PageHeading className="editorial-title">
             Find your care
             <br />
             in {city.name}.
           </PageHeading>
           <p className="mt-5 text-slate-500">
-            Explore hospitals, specialists and travel options in one place.
+            <UiCopy value="Explore hospitals, specialists and travel options in one place."/>
           </p>
           <Link
             href={"/book-flights?city=" + encodeURIComponent(city.name)}
@@ -76,18 +77,18 @@ export default async function Page({
         />
       </header>
       <section className="mt-14">
-        <h2 className="mb-6 text-2xl font-medium">Hospitals in {city.name}</h2>
+        <h2 className="mb-6 text-2xl font-medium"><UiCopy value="Hospitals in"/> {city.name}</h2>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {h.data?.map((h) => (
             <HospitalCard key={h.id} hospital={h} />
           ))}
         </div>
         {!h.data?.length && (
-          <p className="text-slate-500">No hospitals currently listed.</p>
+          <p className="text-slate-500"><UiCopy value="No hospitals currently listed."/></p>
         )}
       </section>
       <section className="mt-14">
-        <h2 className="text-2xl font-medium">Meet the specialists</h2>
+        <h2 className="text-2xl font-medium"><UiCopy value="Meet the specialists"/></h2>
         {d.data?.slice(0, 12).map((d) => (
           <SpecialistRow key={d.id} doctor={d} />
         ))}

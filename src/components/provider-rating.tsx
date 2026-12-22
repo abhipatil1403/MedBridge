@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import snapshots from "@/data/provider-ratings.json";
 import { Star } from "@/components/ui-icons";
 type RatingRecord={ rating:number; count:number; source:string; checkedAt:string; best:number };
@@ -18,6 +19,6 @@ export function ProviderRating({provider}:{provider:{source_url?:string|null;pub
       const fill=Math.round(Math.max(0,Math.min(1,score-index))*10000)/100;
       return <span className="provider-rating-star" key={index}><Star size={17} strokeWidth={1.2} fill="currentColor" /><span className="provider-rating-star-fill" style={{width:`${fill}%`}}><Star size={17} strokeWidth={1.2} fill="currentColor" /></span></span>;
     })}</span>
-    <strong>{score.toFixed(1)}</strong><span>({count.toLocaleString("en")} reviews)</span>
+    <strong>{score.toFixed(1)}</strong><span>({count.toLocaleString("en")} <UiCopy value="reviews)"/></span>
   </div>;
 }

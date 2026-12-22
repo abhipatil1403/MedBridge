@@ -1,8 +1,12 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow } from "@/components/action-arrow";
 import Link from "@/components/workspace-link";
 import { PriceDisplay } from "@/components/price-display";
 export function CarePackagesClient() {
+  const {t:uiLabel}=useInterfaceLanguage();
   return (
     <>
       <div className="grid gap-8 md:grid-cols-3">
@@ -50,7 +54,7 @@ export function CarePackagesClient() {
             <div className="mt-5">
               <PriceDisplay amountUsd={p.fee} />
               <span className="ml-2 text-xs text-slate-500">
-                {p.fee ? "coordination plan" : "to explore"}
+                {p.fee ? uiLabel("coordination plan") : uiLabel("to explore")}
               </span>
             </div>
             <ul className="my-7 divide-y divide-slate-200/70 text-sm text-slate-500">
@@ -82,8 +86,7 @@ export function CarePackagesClient() {
         ))}
       </div>
       <p className="mt-6 border-t border-slate-200/80 pt-5 text-xs text-slate-500">
-        Hospital treatment, travel, stays and third-party services are quoted
-        separately. Scope and charges are confirmed before booking.
+        <UiCopy value="Hospital treatment, travel, stays and third-party services are quoted separately. Scope and charges are confirmed before booking."/>
       </p>
     </>
   );

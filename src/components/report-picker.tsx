@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { useEffect, useMemo, useState } from "react";
@@ -30,6 +33,7 @@ export function ReportPicker({
   saveNew?: boolean;
   onSaveNew?: (value: boolean) => void;
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [docs, setDocs] = useState<VaultDocument[]>([]),
     [query, setQuery] = useState(""),
     [signedIn, setSignedIn] = useState(false),
@@ -75,13 +79,13 @@ export function ReportPicker({
   return (
     <section
       className="space-y-4 rounded-2xl border border-slate-200 bg-[#f5f8f6] p-4"
-      aria-label="Optional medical reports"
+      aria-label={uiLabel("Optional medical reports")}
     >
       <div className="flex gap-2 text-[#0b5c4c]">
         <FileText size={20} />
         <h3 className="text-base font-medium">
-          Reports to support your request{" "}
-          <span className="text-sm font-normal">· optional</span>
+          <UiCopy value="Reports to support your request"/>{" "}
+          <span className="text-sm font-normal"><UiCopy value="· optional"/></span>
         </h3>
       </div>
       <div className="space-y-2">
@@ -95,14 +99,12 @@ export function ReportPicker({
           ))}
         </ul>
         <p className="text-xs leading-6 text-slate-500">
-          Share only records you already have. You can continue without reports.
-          Your specialist confirms what is relevant; do not arrange new tests
-          just to submit this request.
+          <UiCopy value="Share only records you already have. You can continue without reports. Your specialist confirms what is relevant; do not arrange new tests just to submit this request."/>
         </p>
       </div>
       {onFile && (
         <label className="block text-sm">
-          Upload a report{" "}
+          <UiCopy value="Upload a report"/>{" "}
           <input
             type="file"
             name="file"
@@ -111,7 +113,7 @@ export function ReportPicker({
             onChange={(e) => onFile(e.target.files?.[0] || null)}
           />
           <span className="mt-1 block text-xs text-slate-500">
-            PDF, JPG, PNG or TXT · up to 20 MB
+            <UiCopy value="PDF, JPG, PNG or TXT · up to 20 MB"/>
           </span>
         </label>
       )}
@@ -123,7 +125,7 @@ export function ReportPicker({
             onChange={(e) => onSaveNew(e.target.checked)}
             className="mt-1"
           />
-          Also save the new upload privately in my vault for future use.
+          <UiCopy value="Also save the new upload privately in my vault for future use."/>
         </label>
       )}
       {signedIn && (
@@ -131,17 +133,17 @@ export function ReportPicker({
           <div className="flex items-center justify-between gap-3">
             <h4 className="flex items-center gap-2 text-sm font-medium">
               <FolderHeart size={18} />
-              Use a saved report
+              <UiCopy value="Use a saved report"/>
             </h4>
             <Link href="/profile/reports" className="text-xs text-[#0b5c4c]">
-              Manage vault <ActionArrow />
+              <UiCopy value="Manage vault"/> <ActionArrow />
             </Link>
           </div>
           {docs.length > 0 ? (
             <>
               <input
-                aria-label="Search saved reports"
-                placeholder="Search name, group, tags or your saved notes"
+                aria-label={uiLabel("Search saved reports")}
+                placeholder={uiLabel("Search name, group, tags or your saved notes")}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 className="editorial-field"
@@ -179,7 +181,7 @@ export function ReportPicker({
                       )}
                       {reportRelevance(d, condition) > 0 && (
                         <span className="mt-1 block text-xs text-[#0b5c4c]">
-                          Matches the details you saved
+                          <UiCopy value="Matches the details you saved"/>
                         </span>
                       )}
                     </span>
@@ -189,13 +191,11 @@ export function ReportPicker({
             </>
           ) : (
             <p className="text-sm text-slate-500">
-              Your vault is empty. Save reports here or add them from your
-              profile.
+              <UiCopy value="Your vault is empty. Save reports here or add them from your profile."/>
             </p>
           )}
           <p className="text-xs leading-5 text-slate-500">
-            Only reports you select are copied to this case and shared with its
-            authorised care team. Your other vault files stay private.
+            <UiCopy value="Only reports you select are copied to this case and shared with its authorised care team. Your other vault files stay private."/>
           </p>
         </div>
       )}

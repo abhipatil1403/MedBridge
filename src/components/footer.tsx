@@ -1,4 +1,5 @@
 "use client";
+import {UiCopy} from "@/components/ui-copy";
 import { TranslatedText } from "@/components/translated-text";
 import Link from "@/components/workspace-link";
 import { usePathname } from "next/navigation";
@@ -56,7 +57,7 @@ export function Footer() {
               href="/"
               className="text-lg font-semibold tracking-tight text-[#0B1F3A]"
             >
-              MedBridge India
+              <UiCopy value="MedBridge India"/>
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-6">
               <TranslatedText text={"A clearer path to care in India."} />
@@ -101,7 +102,7 @@ export function Footer() {
             />
           </p>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
-            <span>© {new Date().getFullYear()} MedBridge India</span>
+            <span>© {new Date().getFullYear()} <UiCopy value="MedBridge India"/></span>
             <Link href="/privacy-policy">
               <TranslatedText text={"Privacy"} />
             </Link>
@@ -111,7 +112,7 @@ export function Footer() {
             <Link href="/medical-disclaimer">
               <TranslatedText text={"Medical disclaimer"} />
             </Link>
-            <Link href="/provider-data">Provider sources · © OpenStreetMap contributors</Link>
+            <Link href="/provider-data"><UiCopy value="Provider sources · © OpenStreetMap contributors"/></Link>
           </div>
         </div>
       </div>

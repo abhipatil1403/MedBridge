@@ -1,4 +1,8 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {FeedbackMessage} from "@/components/feedback";
+import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow, ActionLabel } from "@/components/action-arrow";
 
 import { useState, useId } from "react";
@@ -118,6 +122,7 @@ export function TravelBookingEngine({
   initialFlightNo = "",
   onSaved,
 }: TravelBookingEngineProps) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [activeTab, setActiveTab] = useState<"flights" | "hotels">(initialTab);
 
   // Flight Search State
@@ -338,7 +343,7 @@ export function TravelBookingEngine({
     <div className="space-y-8">
       <div
         role="tablist"
-        aria-label="Travel search"
+        aria-label={uiLabel("Travel search")}
         className="flex gap-8 border-b border-slate-200/80"
       >
         {["flights", "hotels"].map((tab) => (
@@ -356,7 +361,7 @@ export function TravelBookingEngine({
             }
             onClick={() => setActiveTab(tab as "flights" | "hotels")}
           >
-            {tab === "flights" ? "Flights" : "Stays"}
+            {tab === "flights" ? uiLabel("Flights") : uiLabel("Stays")}
           </button>
         ))}
       </div>
@@ -370,7 +375,7 @@ export function TravelBookingEngine({
           <>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               <label className="text-sm">
-                From
+                <UiCopy value="From"/>
                 <select
                   value={origin}
                   onChange={(e) => setOrigin(e.target.value)}
@@ -384,7 +389,7 @@ export function TravelBookingEngine({
                 </select>
               </label>
               <label className="text-sm">
-                To
+                <UiCopy value="To"/>
                 <select
                   value={destHub}
                   onChange={(e) => {
@@ -409,7 +414,7 @@ export function TravelBookingEngine({
                 </select>
               </label>
               <label className="text-sm">
-                Departure
+                <UiCopy value="Departure"/>
                 <input
                   type="date"
                   min={new Date().toISOString().slice(0, 10)}
@@ -423,7 +428,7 @@ export function TravelBookingEngine({
                 />
               </label>
               <label className="text-sm">
-                Return
+                <UiCopy value="Return"/>
                 <input
                   type="date"
                   disabled={!roundTrip}
@@ -434,7 +439,7 @@ export function TravelBookingEngine({
                 />
               </label>
               <label className="text-sm">
-                Passengers
+                <UiCopy value="Passengers"/>
                 <input
                   type="number"
                   min={1}
@@ -449,7 +454,7 @@ export function TravelBookingEngine({
                 />
               </label>
               <label className="text-sm">
-                Cabin
+                <UiCopy value="Cabin"/>
                 <select
                   value={cabinClass}
                   onChange={(e) =>
@@ -470,7 +475,7 @@ export function TravelBookingEngine({
                   checked={roundTrip}
                   onChange={(e) => setRoundTrip(e.target.checked)}
                 />
-                Return flight
+                <UiCopy value="Return flight"/>
               </label>
             </div>
             <div className="grid gap-x-8 sm:grid-cols-2">
@@ -489,7 +494,7 @@ export function TravelBookingEngine({
                 >
                   <ServiceBrand name={label} />
                   <span className="text-sm text-[#0B5C4C]">
-                    Search flights <ActionArrow external />
+                    <UiCopy value="Search flights"/> <ActionArrow external />
                   </span>
                 </a>
               ))}
@@ -497,11 +502,11 @@ export function TravelBookingEngine({
             {caseId && (
               <div className="space-y-5 border-t border-slate-200/80 pt-6">
                 <h3 className="text-lg font-medium">
-                  Already booked? Share your arrival.
+                  <UiCopy value="Already booked? Share your arrival."/>
                 </h3>
                 <div className="grid gap-5 sm:grid-cols-2">
                   <label className="text-sm">
-                    Flight number
+                    <UiCopy value="Flight number"/>
                     <input
                       value={flightNumber}
                       onChange={(e) => setFlightNumber(e.target.value)}
@@ -553,12 +558,10 @@ export function TravelBookingEngine({
                   onClick={handleSaveFlightPlan}
                   className="editorial-button"
                 >
-                  <ActionLabel>{savingFlight ? "Saving…" : "Save to my case →"}</ActionLabel>
+                  <ActionLabel>{savingFlight ? uiLabel("Saving…") : uiLabel("Save to my case →")}</ActionLabel>
                 </button>
                 {flightSavedMsg && (
-                  <p role="status" className="text-sm text-slate-500">
-                    {flightSavedMsg}
-                  </p>
+                  <FeedbackMessage role="status">{flightSavedMsg}</FeedbackMessage>
                 )}
               </div>
             )}
@@ -567,7 +570,7 @@ export function TravelBookingEngine({
           <>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               <label className="text-sm">
-                Hospital city
+                <UiCopy value="Hospital city"/>
                 <select
                   value={destHub}
                   onChange={(e) => {
@@ -590,7 +593,7 @@ export function TravelBookingEngine({
                 </select>
               </label>
               <label className="text-sm">
-                Hospital area
+                <UiCopy value="Hospital area"/>
                 <input
                   value={hospitalArea}
                   onChange={(e) => setHospitalArea(e.target.value)}
@@ -598,7 +601,7 @@ export function TravelBookingEngine({
                 />
               </label>
               <label className="text-sm">
-                Check in
+                <UiCopy value="Check in"/>
                 <input
                   type="date"
                   value={checkIn}
@@ -610,7 +613,7 @@ export function TravelBookingEngine({
                 />
               </label>
               <label className="text-sm">
-                Check out
+                <UiCopy value="Check out"/>
                 <input
                   type="date"
                   min={checkIn}
@@ -620,7 +623,7 @@ export function TravelBookingEngine({
                 />
               </label>
               <label className="text-sm">
-                Guests
+                <UiCopy value="Guests"/>
                 <input
                   type="number"
                   min={1}
@@ -633,7 +636,7 @@ export function TravelBookingEngine({
                 />
               </label>
               <label className="text-sm">
-                Rooms
+                <UiCopy value="Rooms"/>
                 <input
                   type="number"
                   min={1}
@@ -660,7 +663,7 @@ export function TravelBookingEngine({
                   className="flex items-center justify-between gap-4 border-t border-slate-200/80 py-6"
                 >
                   <ServiceBrand name={label} />
-                  <span className="text-sm text-[#0B5C4C]">Find stays <ActionArrow external /></span>
+                  <span className="text-sm text-[#0B5C4C]"><UiCopy value="Find stays"/> <ActionArrow external /></span>
                 </a>
               ))}
             </div>
@@ -699,12 +702,10 @@ export function TravelBookingEngine({
                   onClick={handleSaveHotelRequest}
                   className="editorial-button"
                 >
-                  <ActionLabel>{savingHotel ? "Saving…" : "Request a stay through my case →"}</ActionLabel>
+                  <ActionLabel>{savingHotel ? uiLabel("Saving…") : uiLabel("Request a stay through my case →")}</ActionLabel>
                 </button>
                 {hotelSavedMsg && (
-                  <p role="status" className="text-sm text-slate-500">
-                    {hotelSavedMsg}
-                  </p>
+                  <FeedbackMessage role="status">{hotelSavedMsg}</FeedbackMessage>
                 )}
               </div>
             )}
@@ -712,9 +713,7 @@ export function TravelBookingEngine({
         )}
       </section>
       <p className="border-t border-slate-200/80 pt-5 text-xs leading-relaxed text-slate-500">
-        You’ll continue on the booking provider’s website. Availability,
-        pricing, accessibility and cancellation terms are confirmed by the
-        provider. Medical assistance must be arranged with the airline.
+        <UiCopy value="You’ll continue on the booking provider’s website. Availability, pricing, accessibility and cancellation terms are confirmed by the provider. Medical assistance must be arranged with the airline."/>
       </p>
     </div>
   );

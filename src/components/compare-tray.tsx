@@ -1,4 +1,5 @@
 "use client";
+import {UiCopy} from "@/components/ui-copy";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowRight, X } from "@/components/ui-icons";
@@ -56,18 +57,18 @@ export function CompareTray() {
                 </span>
               ))}
             </div>
-            <span className="text-sm sm:hidden">{items.length} selected</span>
+            <span className="text-sm sm:hidden">{items.length} <UiCopy value="selected"/></span>
             <button
               onClick={() => saveCompareItems([])}
               className="text-sm text-slate-500 hover:underline"
             >
-              Clear
+              <UiCopy value="Clear"/>
             </button>
             <button
               onClick={() => setOpen(true)}
               className="flex shrink-0 items-center gap-2 rounded-full bg-[#0B5C4C] px-4 py-2 text-sm text-white"
             >
-              Compare Now <ArrowRight size={16} strokeWidth={1.35} />
+              <UiCopy value="Compare Now"/> <ArrowRight size={16} strokeWidth={1.35} />
             </button>
           </div>
         )}

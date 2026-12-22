@@ -1,4 +1,5 @@
 "use client";
+import {UiCopy} from "@/components/ui-copy";
 import { TranslatedText, LocalizedInput } from "@/components/translated-text";
 import { useEffect, useState } from "react";
 import { QuoteButton } from "./provider-detail";
@@ -94,8 +95,7 @@ export function VisaChecklist() {
             />
           </div>
           <p className="mt-2 text-xs leading-6 text-slate-500">
-            Choose the country that issued your passport. Your current location
-            or country of residence does not establish your nationality.
+            <UiCopy value="Choose the country that issued your passport. Your current location or country of residence does not establish your nationality."/>
           </p>
         </label>
         <label className="block text-sm">

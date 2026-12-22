@@ -115,3 +115,7 @@ In staging with disposable accounts, grant family progress on a case with an act
 Run `node scripts/test-partner-schedule.mjs` with PostgreSQL tools on PATH. The test starts a disposable authenticated localhost database, backs up its synthetic fixture with pg_dump, restores to a separate empty database, compares a payment checksum, row counts, RLS and RPC permissions, and cleans up the fixture. It does not use hosted credentials. A separate protected production recovery exercise must include Auth, storage objects and deployment secrets.
 
 If the migration fails before commit, correct the missing prerequisite and retry. If committed, retain the data, roll back the app if needed and repair with a forward migration. Never rerun the creation script or reset the hosted database.
+
+## Interface languages and feedback
+
+Run `node scripts/ui-copy.mjs` then `node scripts/sync-ops-locales.mjs --strict` to measure missing static keys. Review output/ui-static.json for static text only before using `node scripts/localize-ui.mjs 400` with an approved free Groq account. Rerun sync after generation. No key is needed at runtime for these packs. Run `node scripts/check-notices.mjs` and rebuild both apps. No database change.

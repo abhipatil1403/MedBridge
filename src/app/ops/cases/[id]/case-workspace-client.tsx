@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { FeedbackMessage } from "@/components/feedback";
 import { uploadReport } from "@/lib/report-upload";
 import { EditorialDialog } from "@/components/editorial-dialog";
@@ -78,6 +81,7 @@ export function CaseWorkspaceClient({
   hospitals: any[];
   doctors: any[];
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [feedback, setFeedback] = useState("");
   const [currentCase, setCurrentCase] = useState<Case>(initialCase);
   const [quotes, setQuotes] = useState<Quote[]>(initialQuotes);
@@ -710,22 +714,22 @@ export function CaseWorkspaceClient({
           <div>
             <div className="flex flex-wrap items-center gap-3">
               <span className="bg-blue-50 text-blue-800 text-sm font-medium px-2 py-0.5 rounded-full border border-blue-200">
-                {currentCase.tier} care
+                {currentCase.tier} <UiCopy value="care"/>
               </span>
               <span className="bg-[#FAFAF9] text-[#0B5C4C] text-sm font-medium px-2 py-0.5 rounded-full border border-[#0B5C4C]/20">
                 {currentCase.target_specialty}
               </span>
             </div>
             <p className="text-sm text-slate-500 mt-0.5">
-              Case Ref:{" "}
+              <UiCopy value="Case Ref:"/>{" "}
               <strong className="text-slate-800 font-mono">
                 {currentCase.case_number}
               </strong>{" "}
-              · Passport Country:{" "}
+              <UiCopy value="· Passport Country:"/>{" "}
               <strong className="text-slate-700">
                 {currentCase.passport_country || "Not provided"}
               </strong>{" "}
-              · Preferred City:{" "}
+              <UiCopy value="· Preferred City:"/>{" "}
               <strong className="text-slate-700">
                 {currentCase.preferred_cities?.join(", ") || "Not provided"}
               </strong>
@@ -741,7 +745,7 @@ export function CaseWorkspaceClient({
             className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition"
           >
             <Send strokeWidth={1.35} className="w-3.5 h-3.5" />
-            <span>Request hospital quote</span>
+            <span><UiCopy value="Request hospital quote"/></span>
           </button>
 
           <button
@@ -750,7 +754,7 @@ export function CaseWorkspaceClient({
             className="bg-white hover:bg-slate-50 border border-slate-200/80 text-slate-800 px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 transition"
           >
             <Plus strokeWidth={1.35} className="w-3.5 h-3.5 text-[#0B5C4C]" />
-            <span>Create quote</span>
+            <span><UiCopy value="Create quote"/></span>
           </button>
 
           <button
@@ -761,7 +765,7 @@ export function CaseWorkspaceClient({
           >
             <Truck strokeWidth={1.35} className="w-3.5 h-3.5" />
             <span>
-              {dispatchingPartner ? "Dispatching..." : "Arrange transport"}
+              {dispatchingPartner ? uiLabel("Dispatching...") : uiLabel("Arrange transport")}
             </span>
           </button>
 
@@ -772,7 +776,7 @@ export function CaseWorkspaceClient({
               className="bg-[#25D366] hover:bg-[#1ebd5a] text-white px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition cursor-pointer"
             >
               <MessageCircle strokeWidth={1.35} className="w-3.5 h-3.5" />
-              <span>Simulate WhatsApp Inbound</span>
+              <span><UiCopy value="Simulate WhatsApp Inbound"/></span>
             </button>
           )}
         </div>
@@ -787,11 +791,11 @@ export function CaseWorkspaceClient({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-sm sm:text-base font-medium tracking-tight">
-                Find suitable hospitals
+                <UiCopy value="Find suitable hospitals"/>
               </h3>
             </div>
             <p className="text-sm text-slate-600 mt-0.5">
-              Review matched hospitals and approve quote requests.
+              <UiCopy value="Review matched hospitals and approve quote requests."/>
             </p>
           </div>
         </div>
@@ -808,7 +812,7 @@ export function CaseWorkspaceClient({
             <Sparkles strokeWidth={1.35} className="w-4 h-4" />
           )}
           <span>
-            {orchestrating ? "Finding matches…" : "Review hospital matches"}
+            {orchestrating ? uiLabel("Finding matches…") : uiLabel("Review hospital matches")}
           </span>
         </button>
       </div>
@@ -820,7 +824,7 @@ export function CaseWorkspaceClient({
           <div className="bg-white rounded-xl p-5 border border-slate-200/80 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200/80">
               <span className="text-sm font-medium uppercase tracking-wider text-[#0B5C4C]">
-                Clinical Summary
+                <UiCopy value="Clinical Summary"/>
               </span>
             </div>
 
@@ -832,7 +836,7 @@ export function CaseWorkspaceClient({
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <div className="p-2.5 border-t border-slate-200/80">
                   <span className="text-slate-400 block text-sm">
-                    Specialty
+                    <UiCopy value="Specialty"/>
                   </span>
                   <span className="font-medium text-slate-800">
                     {currentCase.target_specialty}
@@ -840,7 +844,7 @@ export function CaseWorkspaceClient({
                 </div>
                 <div className="p-2.5 border-t border-slate-200/80">
                   <span className="text-slate-400 block text-sm">
-                    Preferred city
+                    <UiCopy value="Preferred city"/>
                   </span>
                   <span className="font-medium text-slate-800">
                     {currentCase.preferred_cities?.join(", ") || "Delhi"}
@@ -849,7 +853,7 @@ export function CaseWorkspaceClient({
               </div>
 
               <div className="p-2.5 flex items-center justify-between border-t border-slate-200/80">
-                <span className="text-slate-400 text-sm">Budget Target:</span>
+                <span className="text-slate-400 text-sm"><UiCopy value="Budget Target:"/></span>
                 {currentCase.budget_min_usd != null ? (
                   <PriceDisplay
                     amount={currentCase.budget_min_usd}
@@ -857,7 +861,7 @@ export function CaseWorkspaceClient({
                     className="font-medium text-slate-900"
                   />
                 ) : (
-                  <span>Not provided</span>
+                  <span><UiCopy value="Not provided"/></span>
                 )}
               </div>
             </div>
@@ -866,8 +870,8 @@ export function CaseWorkspaceClient({
           {/* 10-Stage Workflow Control */}
           <div className="bg-white rounded-xl p-5 border border-slate-200/80 space-y-3 text-sm">
             <div className="flex items-center justify-between">
-              <h4 className="font-medium text-sm text-slate-900">Care stage</h4>
-              <span className="text-sm text-slate-400">Active Stage</span>
+              <h4 className="font-medium text-sm text-slate-900"><UiCopy value="Care stage"/></h4>
+              <span className="text-sm text-slate-400"><UiCopy value="Active Stage"/></span>
             </div>
             <select
               value={currentCase.stage}
@@ -885,7 +889,7 @@ export function CaseWorkspaceClient({
             <div className="pt-3 border-t border-slate-200/80 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="font-medium text-slate-700">
-                  e-Med Visa Invitation:
+                  <UiCopy value="e-Med Visa Invitation:"/>
                 </span>
                 <span
                   className={`text-sm font-medium px-2 py-0.5 rounded-full uppercase ${
@@ -911,7 +915,7 @@ export function CaseWorkspaceClient({
                     strokeWidth={1.35}
                     className="w-4 h-4 text-emerald-600"
                   />
-                  <span>Download Issued Visa Letter</span>
+                  <span><UiCopy value="Download Issued Visa Letter"/></span>
                   <ExternalLink
                     strokeWidth={1.35}
                     className="w-3.5 h-3.5 ml-1"
@@ -930,8 +934,8 @@ export function CaseWorkspaceClient({
                   <Plane strokeWidth={1.35} className="w-4 h-4" />
                   <span>
                     {requestingVisa
-                      ? "Requesting..."
-                      : "Request Visa Invitation from Hospital"}
+                      ? uiLabel("Requesting...")
+                      : uiLabel("Request Visa Invitation from Hospital")}
                   </span>
                 </button>
               )}
@@ -941,33 +945,33 @@ export function CaseWorkspaceClient({
             <div className="pt-3 border-t border-slate-200/80 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="font-medium text-slate-700">
-                  Patient Arrival Schedule
+                  <UiCopy value="Patient Arrival Schedule"/>
                 </span>
                 <span className="text-sm text-slate-400">Flight & Hotel</span>
               </div>
               <div className="p-3 space-y-1.5 text-sm border-t border-slate-200/80">
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Flight No:</span>
+                  <span className="text-slate-400"><UiCopy value="Flight No:"/></span>
                   <strong className="text-slate-800">
                     {currentCase.arrival_flight_number || "Not provided"}
                   </strong>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Arrival Time:</span>
+                  <span className="text-slate-400"><UiCopy value="Arrival Time:"/></span>
                   <strong className="text-slate-800">
                     {currentCase.arrival_datetime
                       ? new Date(currentCase.arrival_datetime).toLocaleString()
-                      : "Not provided"}
+                      : uiLabel("Not provided")}
                   </strong>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Companions:</span>
+                  <span className="text-slate-400"><UiCopy value="Companions:"/></span>
                   <strong className="text-slate-800">
-                    {currentCase.companion_count ?? 1} Attendant
+                    {currentCase.companion_count ?? 1} <UiCopy value="Attendant"/>
                   </strong>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Hotel Preference:</span>
+                  <span className="text-slate-400"><UiCopy value="Hotel Preference:"/></span>
                   <strong className="text-slate-800 truncate max-w-[150px]">
                     {currentCase.hotel_preference || "Hospital Guest House"}
                   </strong>
@@ -985,7 +989,7 @@ export function CaseWorkspaceClient({
                   className="w-4 h-4 text-[#0B5C4C]"
                 />
                 <h4 className="font-medium text-sm text-slate-900">
-                  Documents ({documents.length})
+                  <UiCopy value="Documents ("/>{documents.length})
                 </h4>
               </div>
               <label
@@ -999,13 +1003,13 @@ export function CaseWorkspaceClient({
                 className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-2.5 py-1 rounded-xl text-sm font-medium cursor-pointer transition flex items-center gap-1"
               >
                 <Upload strokeWidth={1.35} className="w-3 h-3" />
-                <span>{uploadingDoc ? "Uploading..." : "Upload"}</span>
+                <span>{uploadingDoc ? uiLabel("Uploading...") : uiLabel("Upload")}</span>
                 <input
                   type="file"
                   accept=".pdf,.png,.jpg,.jpeg,.txt"
                   disabled={uploadingDoc}
                   onChange={handleFileUpload}
-                  aria-label="Upload a case report"
+                  aria-label={uiLabel("Upload a case report")}
                   className="sr-only"
                 />
               </label>
@@ -1031,7 +1035,7 @@ export function CaseWorkspaceClient({
                       onClick={() => handleDownloadDoc(d)}
                       disabled={downloadingDocId === (d.id || d.name)}
                       className="p-1.5 rounded-lg bg-white border border-slate-200/80 hover:bg-slate-50 text-slate-700 flex-shrink-0"
-                      title="Download / View"
+                      title={uiLabel("Download / View")}
                     >
                       <Download
                         strokeWidth={1.35}
@@ -1042,7 +1046,7 @@ export function CaseWorkspaceClient({
                 ))
               ) : (
                 <p className="text-sm text-slate-400 italic text-center py-2">
-                  No documents in vault.
+                  <UiCopy value="No documents in vault."/>
                 </p>
               )}
             </div>
@@ -1060,7 +1064,7 @@ export function CaseWorkspaceClient({
                   className="w-4 h-4 text-[#0B5C4C]"
                 />
                 <h4 className="font-medium text-sm text-slate-900">
-                  Hospital requests ({quoteRequests.length})
+                  <UiCopy value="Hospital requests ("/>{quoteRequests.length})
                 </h4>
               </div>
               <button
@@ -1069,7 +1073,7 @@ export function CaseWorkspaceClient({
                 className="text-sm text-[#0B5C4C] font-medium hover:underline flex items-center gap-1"
               >
                 <Plus strokeWidth={1.35} className="w-3.5 h-3.5" />
-                <span>New quote request</span>
+                <span><UiCopy value="New quote request"/></span>
               </button>
             </div>
 
@@ -1086,7 +1090,7 @@ export function CaseWorkspaceClient({
                           {rfq.hospital?.name || "Accredited Hospital"}
                         </h5>
                         <p className="text-slate-500 text-sm">
-                          Specialist:{" "}
+                          <UiCopy value="Specialist:"/>{" "}
                           {rfq.preferred_doctor?.full_name ||
                             "Hospital IPD Chief"}
                         </p>
@@ -1115,9 +1119,8 @@ export function CaseWorkspaceClient({
               </div>
             ) : (
               <div className="p-4 text-center text-sm text-slate-500 border-t border-slate-200/80">
-                No quote requests dispatched yet. Click{" "}
-                <strong>"Request hospital quote"</strong> above to send clinical
-                summary to BLK-Max or Medanta.
+                <UiCopy value="No quote requests dispatched yet. Click"/>{" "}
+                <strong><UiCopy value="&quot;Request hospital quote&quot;"/></strong> <UiCopy value="above to send clinical summary to BLK-Max or Medanta."/>
               </div>
             )}
           </div>
@@ -1131,7 +1134,7 @@ export function CaseWorkspaceClient({
                   className="w-4 h-4 text-[#0B5C4C]"
                 />
                 <h4 className="font-medium text-sm text-slate-900">
-                  Hospital quotes ({quotes.length})
+                  <UiCopy value="Hospital quotes ("/>{quotes.length})
                 </h4>
               </div>
               <div className="flex items-center gap-2">
@@ -1153,7 +1156,7 @@ export function CaseWorkspaceClient({
                         className="w-3.5 h-3.5 text-[#0B5C4C]"
                       />
                     )}
-                    <span>Review quote differences</span>
+                    <span><UiCopy value="Review quote differences"/></span>
                   </button>
                 )}
                 <button
@@ -1162,7 +1165,7 @@ export function CaseWorkspaceClient({
                   className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-3 py-1.5 rounded-xl text-sm font-medium flex items-center gap-1 cursor-pointer"
                 >
                   <Plus strokeWidth={1.35} className="w-3.5 h-3.5" />
-                  <span>Create Quote</span>
+                  <span><UiCopy value="Create Quote"/></span>
                 </button>
               </div>
             </div>
@@ -1192,17 +1195,17 @@ export function CaseWorkspaceClient({
                           </h5>
                           {isDraft && (
                             <span className="bg-amber-200 text-amber-900 text-sm font-medium uppercase px-2 py-0.5 rounded-full">
-                              Draft from Hospital
+                              <UiCopy value="Draft from Hospital"/>
                             </span>
                           )}
                           {isAccepted && (
                             <span className="bg-emerald-200 text-emerald-900 text-sm font-medium uppercase px-2 py-0.5 rounded-full">
-                              Accepted by Patient
+                              <UiCopy value="Accepted by Patient"/>
                             </span>
                           )}
                         </div>
                         <p className="text-slate-500 text-sm mt-0.5">
-                          {q.hospital?.name || "Accredited Hospital"} · Doctor:{" "}
+                          {q.hospital?.name || "Accredited Hospital"} <UiCopy value="· Doctor:"/>{" "}
                           {q.doctor?.full_name || "Department Specialist"}
                         </p>
                       </div>
@@ -1214,14 +1217,14 @@ export function CaseWorkspaceClient({
 
                     <div className="text-sm text-slate-500 flex items-center justify-between">
                       <span>
-                        Stay: {q.estimated_stay_days} days · Status:{" "}
+                        <UiCopy value="Stay:"/> {q.estimated_stay_days} <UiCopy value="days · Status:"/>{" "}
                         <strong className="uppercase text-slate-700">
                           {q.status}
                         </strong>
                       </span>
                       {q.verified_at && (
                         <span className="text-emerald-700 font-semibold">
-                          ✓ Reviewed
+                          <UiCopy value="✓ Reviewed"/>
                         </span>
                       )}
                     </div>
@@ -1230,8 +1233,7 @@ export function CaseWorkspaceClient({
                     {isDraft && (
                       <div className="pt-2 border-t border-amber-200 flex items-center justify-between">
                         <span className="text-sm text-amber-800 font-semibold">
-                          ⚠️ Requires coordinator checklist review before
-                          patient can view.
+                          <UiCopy value="⚠️ Requires coordinator checklist review before patient can view."/>
                         </span>
                         <button
                           type="button"
@@ -1262,7 +1264,7 @@ export function CaseWorkspaceClient({
                     className="w-4 h-4 text-purple-600"
                   />
                   <h4 className="font-medium text-sm text-slate-900">
-                    Active Ground Logistics ({logisticsTasks.length})
+                    <UiCopy value="Active Ground Logistics ("/>{logisticsTasks.length})
                   </h4>
                 </div>
               </div>
@@ -1286,10 +1288,10 @@ export function CaseWorkspaceClient({
                     </p>
                     <div className="text-sm text-slate-500 flex justify-between pt-1">
                       <span>
-                        Scheduled:{" "}
+                        <UiCopy value="Scheduled:"/>{" "}
                         {new Date(task.scheduled_at).toLocaleDateString()}
                       </span>
-                      <span>Assigned Partner: Delhi Mobility Partner</span>
+                      <span><UiCopy value="Assigned Partner: Delhi Mobility Partner"/></span>
                     </div>
                   </div>
                 ))}
@@ -1300,7 +1302,7 @@ export function CaseWorkspaceClient({
           {/* Section 4: Messaging Box */}
           <div className="bg-white rounded-xl border border-slate-200/80 flex flex-col h-[350px] overflow-hidden">
             <div className="p-3.5 bg-slate-50 border-b border-slate-200/80 text-sm font-medium text-slate-800 flex items-center justify-between">
-              <span>Case messages</span>
+              <span><UiCopy value="Case messages"/></span>
             </div>
             <div className="flex-1 overflow-y-auto p-4 space-y-2.5 text-sm bg-[#FAFAF9]">
               {messages.map((m) => (
@@ -1314,8 +1316,8 @@ export function CaseWorkspaceClient({
                 >
                   <div className="text-sm opacity-75 font-semibold mb-0.5">
                     {m.sender_type === "coordinator"
-                      ? "You (Coordinator)"
-                      : "Patient / Family"}
+                      ? uiLabel("You (Coordinator)")
+                      : uiLabel("Patient / Family")}
                   </div>
                   {m.message_text}
                 </div>
@@ -1329,7 +1331,7 @@ export function CaseWorkspaceClient({
                 type="text"
                 value={newMessage}
                 onChange={(e) => setNewMessage(e.target.value)}
-                placeholder="Send guidance or updates to patient..."
+                placeholder={uiLabel("Send guidance or updates to patient...")}
                 className="flex-1 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
               />
               <button
@@ -1349,12 +1351,12 @@ export function CaseWorkspaceClient({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 font-medium text-[#0B5C4C]">
                 <Sparkles strokeWidth={1.35} className="w-4 h-4" />
-                <span>Intake review</span>
+                <span><UiCopy value="Intake review"/></span>
               </div>
             </div>
 
             <p className="text-slate-600 text-sm leading-relaxed">
-              Find missing intake details.
+              <UiCopy value="Find missing intake details."/>
             </p>
 
             <button
@@ -1364,8 +1366,8 @@ export function CaseWorkspaceClient({
               className="w-full bg-[#0B5C4C] hover:bg-[#094A3D] text-white py-2 rounded-xl font-medium flex items-center justify-center gap-1.5 transition "
             >
               {generatingQuestions
-                ? "Preparing…"
-                : "Suggest follow-up questions"}
+                ? uiLabel("Preparing…")
+                : uiLabel("Suggest follow-up questions")}
               <Sparkles strokeWidth={1.35} className="w-3.5 h-3.5" />
             </button>
 
@@ -1373,7 +1375,7 @@ export function CaseWorkspaceClient({
               <div className="space-y-3 pt-2 border-t border-slate-200">
                 <div className="space-y-1.5">
                   <span className="font-medium text-[#0B5C4C] text-sm block">
-                    Questions to Ask Patient:
+                    <UiCopy value="Questions to Ask Patient:"/>
                   </span>
                   <ul className="space-y-1.5 text-slate-700 pl-4 list-disc text-sm">
                     {nextQuestions.next_best_questions?.map(
@@ -1387,7 +1389,7 @@ export function CaseWorkspaceClient({
                 {nextQuestions.missing_clinical_checklist && (
                   <div className="space-y-1 pt-1 border-t border-slate-200">
                     <span className="font-medium text-amber-800 text-sm block">
-                      Missing Clinical Checklist:
+                      <UiCopy value="Missing Clinical Checklist:"/>
                     </span>
                     <ul className="space-y-1 text-slate-600 pl-4 list-disc text-sm">
                       {nextQuestions.missing_clinical_checklist.map(
@@ -1421,7 +1423,7 @@ export function CaseWorkspaceClient({
                   className="w-5 h-5 text-[#0B5C4C]"
                 />
                 <h3 className="font-medium text-base text-slate-900">
-                  Request a hospital quote
+                  <UiCopy value="Request a hospital quote"/>
                 </h3>
               </div>
               <button
@@ -1435,7 +1437,7 @@ export function CaseWorkspaceClient({
             <form onSubmit={handleSendRfq} className="space-y-3">
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  Target Accredited Hospital
+                  <UiCopy value="Target Accredited Hospital"/>
                 </label>
                 <select
                   value={rfqHospitalId}
@@ -1452,7 +1454,7 @@ export function CaseWorkspaceClient({
 
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  Preferred Specialist (Optional)
+                  <UiCopy value="Preferred Specialist (Optional)"/>
                 </label>
                 <select
                   value={rfqDoctorId}
@@ -1484,9 +1486,7 @@ export function CaseWorkspaceClient({
               </div>
 
               <div className="p-3 text-sm text-[#0B5C4C] border-t border-slate-200/80">
-                ℹ️ Once dispatched, the hospital IPD desk will receive this
-                inquiry in their Provider Portal to submit an itemized surgical
-                quote.
+                <UiCopy value="ℹ️ Once dispatched, the hospital IPD desk will receive this inquiry in their Provider Portal to submit an itemized surgical quote."/>
               </div>
 
               <div className="pt-2 flex justify-end gap-2">
@@ -1495,7 +1495,7 @@ export function CaseWorkspaceClient({
                   onClick={() => setShowRfqModal(false)}
                   className="px-4 py-2 border rounded-xl text-slate-600 font-semibold"
                 >
-                  Cancel
+                  <UiCopy value="Cancel"/>
                 </button>
                 <button
                   type="submit"
@@ -1503,8 +1503,8 @@ export function CaseWorkspaceClient({
                   className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium "
                 >
                   {dispatchingRfq
-                    ? "Dispatching..."
-                    : "Send quote request to Hospital IPD"}
+                    ? uiLabel("Dispatching...")
+                    : uiLabel("Send quote request to Hospital IPD")}
                 </button>
               </div>
             </form>
@@ -1529,7 +1529,7 @@ export function CaseWorkspaceClient({
                   className="w-5 h-5 text-[#0B5C4C]"
                 />
                 <h3 className="font-medium text-base text-slate-900">
-                  Verify hospital quote
+                  <UiCopy value="Verify hospital quote"/>
                 </h3>
               </div>
               <button
@@ -1545,18 +1545,17 @@ export function CaseWorkspaceClient({
                 {verifyingQuote.treatment_plan_summary}
               </div>
               <div className="text-slate-600">
-                Hospital:{" "}
-                <strong>{verifyingQuote.hospital?.name || "Hospital"}</strong> ·
-                Stay: {verifyingQuote.estimated_stay_days} days
+                <UiCopy value="Hospital:"/>{" "}
+                <strong>{verifyingQuote.hospital?.name || "Hospital"}</strong> <UiCopy value="· Stay:"/> {verifyingQuote.estimated_stay_days} <UiCopy value="days"/>
               </div>
               <div className="font-medium text-[#0B5C4C] text-sm pt-0.5">
-                Amount: ${verifyingQuote.total_amount_usd.toLocaleString()} USD
+                <UiCopy value="Amount: $"/>{verifyingQuote.total_amount_usd.toLocaleString()} USD
               </div>
             </div>
 
             <div className="space-y-2.5">
               <span className="font-medium text-slate-800 block text-sm">
-                Clinical Verification Requirements:
+                <UiCopy value="Clinical Verification Requirements:"/>
               </span>
 
               <label className="flex items-start gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 cursor-pointer">
@@ -1567,9 +1566,7 @@ export function CaseWorkspaceClient({
                   className="mt-0.5 accent-[#0B5C4C] w-4 h-4"
                 />
                 <span className="text-slate-800">
-                  <strong>Inclusions match diagnosis:</strong> Surgeon fees, OT
-                  charges, routine medications, and pre-op diagnostics are
-                  explicitly accounted for.
+                  <strong><UiCopy value="Inclusions match diagnosis:"/></strong> <UiCopy value="Surgeon fees, OT charges, routine medications, and pre-op diagnostics are explicitly accounted for."/>
                 </span>
               </label>
 
@@ -1581,9 +1578,8 @@ export function CaseWorkspaceClient({
                   className="mt-0.5 accent-[#0B5C4C] w-4 h-4"
                 />
                 <span className="text-slate-800">
-                  <strong>Inpatient stay validated:</strong>{" "}
-                  {verifyingQuote.estimated_stay_days} days is clinically
-                  sufficient for post-op monitoring before flight clearance.
+                  <strong><UiCopy value="Inpatient stay validated:"/></strong>{" "}
+                  {verifyingQuote.estimated_stay_days} <UiCopy value="days is clinically sufficient for post-op monitoring before flight clearance."/>
                 </span>
               </label>
 
@@ -1595,8 +1591,7 @@ export function CaseWorkspaceClient({
                   className="mt-0.5 accent-[#0B5C4C] w-4 h-4"
                 />
                 <span className="text-slate-800">
-                  <strong>Fair Price Benchmark:</strong> Package price conforms
-                  to regional standard without hidden patient surcharges.
+                  <strong><UiCopy value="Fair Price Benchmark:"/></strong> <UiCopy value="Package price conforms to regional standard without hidden patient surcharges."/>
                 </span>
               </label>
 
@@ -1608,15 +1603,14 @@ export function CaseWorkspaceClient({
                   className="mt-0.5 accent-[#0B5C4C] w-4 h-4"
                 />
                 <span className="text-slate-800">
-                  <strong>Specialist credentials active:</strong> Lead surgeon
-                  is verified on the State Medical Council registry.
+                  <strong><UiCopy value="Specialist credentials active:"/></strong> <UiCopy value="Lead surgeon is verified on the State Medical Council registry."/>
                 </span>
               </label>
             </div>
 
             <div>
               <label className="block font-semibold text-slate-700 mb-1">
-                Coordinator Verification Notes
+                <UiCopy value="Coordinator Verification Notes"/>
               </label>
               <textarea
                 rows={2}
@@ -1632,7 +1626,7 @@ export function CaseWorkspaceClient({
                 onClick={() => setVerifyingQuote(null)}
                 className="px-4 py-2 border rounded-xl text-slate-600 font-semibold"
               >
-                Cancel
+                <UiCopy value="Cancel"/>
               </button>
               <button
                 type="button"
@@ -1641,7 +1635,7 @@ export function CaseWorkspaceClient({
                 className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium "
               >
                 {submittingVerification
-                  ? "Releasing..."
+                  ? uiLabel("Releasing...")
                   : "Approve & Release to Patient"}
               </button>
             </div>
@@ -1661,7 +1655,7 @@ export function CaseWorkspaceClient({
           <div className="bg-white rounded-xl max-w-lg w-full p-6  space-y-4 text-sm">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-medium text-base text-slate-900">
-                Prepare hospital quote
+                <UiCopy value="Prepare hospital quote"/>
               </h3>
               <button
                 onClick={() => setShowQuoteModal(false)}
@@ -1674,7 +1668,7 @@ export function CaseWorkspaceClient({
             <form onSubmit={handleCreateDirectQuote} className="space-y-3">
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  Select Hospital
+                  <UiCopy value="Select Hospital"/>
                 </label>
                 <select
                   value={selectedHospitalId}
@@ -1691,7 +1685,7 @@ export function CaseWorkspaceClient({
 
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  Treatment / Procedure Plan
+                  <UiCopy value="Treatment / Procedure Plan"/>
                 </label>
                 <input
                   type="text"
@@ -1705,7 +1699,7 @@ export function CaseWorkspaceClient({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Total USD Package
+                    <UiCopy value="Total USD Package"/>
                   </label>
                   <input
                     type="number"
@@ -1717,7 +1711,7 @@ export function CaseWorkspaceClient({
                 </div>
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Hospital Stay (Days)
+                    <UiCopy value="Hospital Stay (Days)"/>
                   </label>
                   <input
                     type="number"
@@ -1735,14 +1729,14 @@ export function CaseWorkspaceClient({
                   onClick={() => setShowQuoteModal(false)}
                   className="px-4 py-2 border rounded-xl text-slate-600 font-semibold"
                 >
-                  Cancel
+                  <UiCopy value="Cancel"/>
                 </button>
                 <button
                   type="submit"
                   disabled={submittingQuote}
                   className="bg-[#0B5C4C] text-white px-5 py-2 rounded-xl font-medium "
                 >
-                  Deliver Quote to Patient
+                  <UiCopy value="Deliver Quote to Patient"/>
                 </button>
               </div>
             </form>
@@ -1770,7 +1764,7 @@ export function CaseWorkspaceClient({
                 </div>
                 <div>
                   <h3 className="font-medium text-base text-slate-900">
-                    Test WhatsApp intake
+                    <UiCopy value="Test WhatsApp intake"/>
                   </h3>
                   <p className="text-sm text-slate-500">
                     Demonstrate omnichannel message ingestion, deduplication &
@@ -1789,7 +1783,7 @@ export function CaseWorkspaceClient({
             {/* Quick Templates */}
             <div className="space-y-1.5">
               <span className="font-medium text-slate-600 text-sm block">
-                Quick Template Replies:
+                <UiCopy value="Quick Template Replies:"/>
               </span>
               <div className="flex flex-wrap gap-1.5">
                 <button
@@ -1812,7 +1806,7 @@ export function CaseWorkspaceClient({
                   }
                   className="bg-gray-100 hover:bg-gray-200 text-slate-800 px-2.5 py-1 rounded-lg text-sm font-semibold transition cursor-pointer"
                 >
-                  💊 Clinical Medication Query
+                  <UiCopy value="💊 Clinical Medication Query"/>
                 </button>
                 <button
                   type="button"
@@ -1823,7 +1817,7 @@ export function CaseWorkspaceClient({
                   }
                   className="bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 px-2.5 py-1 rounded-lg text-sm font-medium transition cursor-pointer"
                 >
-                  🚨 Emergency Screener Test
+                  <UiCopy value="🚨 Emergency Screener Test"/>
                 </button>
               </div>
             </div>
@@ -1832,7 +1826,7 @@ export function CaseWorkspaceClient({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Sender Name
+                    <UiCopy value="Sender Name"/>
                   </label>
                   <input
                     type="text"
@@ -1844,7 +1838,7 @@ export function CaseWorkspaceClient({
                 </div>
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Phone Number (E.164)
+                    <UiCopy value="Phone Number (E.164)"/>
                   </label>
                   <input
                     type="text"
@@ -1858,7 +1852,7 @@ export function CaseWorkspaceClient({
 
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  WhatsApp Message Body
+                  <UiCopy value="WhatsApp Message Body"/>
                 </label>
                 <textarea
                   rows={3}
@@ -1875,7 +1869,7 @@ export function CaseWorkspaceClient({
                   onClick={() => setShowWhatsAppModal(false)}
                   className="px-4 py-2 border rounded-xl text-slate-600 font-semibold cursor-pointer"
                 >
-                  Cancel
+                  <UiCopy value="Cancel"/>
                 </button>
                 <button
                   type="submit"
@@ -1884,7 +1878,7 @@ export function CaseWorkspaceClient({
                 >
                   <MessageCircle strokeWidth={1.35} className="w-3.5 h-3.5" />
                   <span>
-                    {simulatingWa ? "Delivering..." : "Fire Inbound WhatsApp"}
+                    {simulatingWa ? uiLabel("Delivering...") : uiLabel("Fire Inbound WhatsApp")}
                   </span>
                 </button>
               </div>
@@ -1912,7 +1906,7 @@ export function CaseWorkspaceClient({
                   </div>
                   <div>
                     <h3 className="font-medium text-base text-[#0B1F3A]">
-                      Care coordination · {currentCase.case_number}
+                      <UiCopy value="Care coordination ·"/> {currentCase.case_number}
                     </h3>
                   </div>
                 </div>
@@ -1932,7 +1926,7 @@ export function CaseWorkspaceClient({
                     <div className="flex items-center justify-between">
                       <span className="font-medium text-sm text-[#0B5C4C] uppercase tracking-wider">
                         Step 1 · Clinical & Document Synthesis (
-                        {orchestrationResult.documents_count || 0} Vault Files)
+                        {orchestrationResult.documents_count || 0} <UiCopy value="Vault Files)"/>
                       </span>
                       <span className="bg-white border border-[#0B5C4C]/20 text-[#0B1F3A] px-2.5 py-0.5 rounded-full font-medium text-sm">
                         {orchestrationResult.recommended_procedure}
@@ -1945,7 +1939,7 @@ export function CaseWorkspaceClient({
                     {orchestrationResult.missing_records?.length > 0 && (
                       <div className="pt-2 border-t border-[#0B5C4C]/15">
                         <span className="text-sm font-medium uppercase text-amber-800 block mb-1">
-                          Suggested Follow-up Checklist:
+                          <UiCopy value="Suggested Follow-up Checklist:"/>
                         </span>
                         <ul className="list-disc pl-4 space-y-0.5 text-sm text-slate-700">
                           {orchestrationResult.missing_records.map(
@@ -1966,8 +1960,8 @@ export function CaseWorkspaceClient({
                         requests
                       </span>
                       <span className="text-sm text-slate-500">
-                        {selectedRfqIndices.length} of{" "}
-                        {orchestrationResult.staged_rfqs?.length || 0} selected
+                        {selectedRfqIndices.length} <UiCopy value="of"/>{" "}
+                        {orchestrationResult.staged_rfqs?.length || 0} <UiCopy value="selected"/>
                       </span>
                     </div>
 
@@ -2011,7 +2005,7 @@ export function CaseWorkspaceClient({
                                     ·{" "}
                                     {rfq.preferredDoctorName
                                       ? `Specialist: ${rfq.preferredDoctorName}`
-                                      : "Department Chief"}
+                                      : uiLabel("Department Chief")}
                                   </div>
                                 </div>
                               </label>
@@ -2031,8 +2025,7 @@ export function CaseWorkspaceClient({
 
                             <div>
                               <label className="block text-sm font-medium text-slate-500 uppercase mb-1">
-                                Tailored Clinical quote request Brief (Editable
-                                before dispatch):
+                                <UiCopy value="Tailored Clinical quote request Brief (Editable before dispatch):"/>
                               </label>
                               <textarea
                                 rows={3}
@@ -2060,7 +2053,7 @@ export function CaseWorkspaceClient({
             {orchestrationResult && !orchestrating && (
               <div className="pt-4 border-t border-slate-200/80 flex items-center justify-between gap-3 sticky bottom-0 bg-white">
                 <span className="text-sm text-slate-500">
-                  Human-in-the-Loop Gate: Dispatch updates{" "}
+                  <UiCopy value="Human-in-the-Loop Gate: Dispatch updates"/>{" "}
                   <code className="font-mono">quote_requests</code> & notifies
                   Hospital IPD live.
                 </span>
@@ -2070,7 +2063,7 @@ export function CaseWorkspaceClient({
                     onClick={() => setShowOrchestratorDrawer(false)}
                     className="px-4 py-2 border border-slate-200/80 rounded-xl font-semibold text-slate-700"
                   >
-                    Cancel
+                    <UiCopy value="Cancel"/>
                   </button>
                   <button
                     type="button"
@@ -2083,7 +2076,7 @@ export function CaseWorkspaceClient({
                     <Send strokeWidth={1.35} className="w-3.5 h-3.5" />
                     <span>
                       {dispatchingAllRfqs
-                        ? "Dispatching..."
+                        ? uiLabel("Dispatching...")
                         : `Approve & Dispatch All ${selectedRfqIndices.length} quote requests`}
                     </span>
                   </button>
@@ -2113,10 +2106,10 @@ export function CaseWorkspaceClient({
                   </div>
                   <div>
                     <h3 className="font-medium text-base text-[#0B1F3A]">
-                      Review quote inclusions
+                      <UiCopy value="Review quote inclusions"/>
                     </h3>
                     <p className="text-sm text-slate-500">
-                      Compare scope and exclusions.
+                      <UiCopy value="Compare scope and exclusions."/>
                     </p>
                   </div>
                 </div>
@@ -2133,7 +2126,7 @@ export function CaseWorkspaceClient({
                 <div className="space-y-5">
                   <div className="p-4 space-y-1 border-t border-slate-200/80">
                     <span className="text-sm font-medium uppercase tracking-wider text-[#0B5C4C]">
-                      Executive Audit Findings
+                      <UiCopy value="Executive Audit Findings"/>
                     </span>
                     <p className="text-slate-800 leading-relaxed font-medium">
                       {auditResult.overall_findings}
@@ -2154,7 +2147,7 @@ export function CaseWorkspaceClient({
                                 {nq.hospital_name}
                               </h4>
                               <p className="text-sm text-slate-500">
-                                {nq.doctor_name} · {nq.stay_days}d Stay
+                                {nq.doctor_name} · {nq.stay_days}<UiCopy value="d Stay"/>
                               </p>
                             </div>
                             <div className="text-right">
@@ -2164,7 +2157,7 @@ export function CaseWorkspaceClient({
                                 className="text-[#0B5C4C]"
                               />
                               <div className="text-sm font-medium text-emerald-700">
-                                Transparency: {nq.transparency_score || 85}/100
+                                <UiCopy value="Transparency:"/> {nq.transparency_score || 85}/100
                               </div>
                             </div>
                           </div>
@@ -2183,7 +2176,7 @@ export function CaseWorkspaceClient({
                                 className="w-3 h-3 text-amber-600"
                               />
                               <span>
-                                Hidden Exclusion Risks (
+                                <UiCopy value="Hidden Exclusion Risks ("/>
                                 {nq.hidden_exclusions_warnings?.length || 0})
                               </span>
                             </span>
@@ -2202,7 +2195,7 @@ export function CaseWorkspaceClient({
                                       <div className="flex items-center justify-between gap-2 font-medium">
                                         <span>{w.item}</span>
                                         <span className="uppercase text-sm px-1.5 py-0.2 rounded bg-white/80">
-                                          {w.severity} risk
+                                          {w.severity} <UiCopy value="risk"/>
                                         </span>
                                       </div>
                                       <p className="text-sm opacity-85 mt-0.5">
@@ -2214,7 +2207,7 @@ export function CaseWorkspaceClient({
                               </div>
                             ) : (
                               <p className="text-sm text-emerald-700 font-medium">
-                                No major hidden exclusions flagged.
+                                <UiCopy value="No major hidden exclusions flagged."/>
                               </p>
                             )}
                           </div>
@@ -2227,10 +2220,10 @@ export function CaseWorkspaceClient({
                   <div className="p-4 space-y-2 border-t border-slate-200/80">
                     <div className="flex items-center justify-between">
                       <span className="font-medium text-sm text-[#0B1F3A]">
-                        Patient-Ready Comparison Brief (IMC Neutrality Checked)
+                        <UiCopy value="Patient-Ready Comparison Brief (IMC Neutrality Checked)"/>
                       </span>
                       <span className="text-sm text-slate-400">
-                        Editable before release
+                        <UiCopy value="Editable before release"/>
                       </span>
                     </div>
                     <textarea
@@ -2247,8 +2240,7 @@ export function CaseWorkspaceClient({
             {auditResult && !auditingQuotes && (
               <div className="pt-4 border-t border-slate-200/80 flex items-center justify-between gap-3 sticky bottom-0 bg-white">
                 <span className="text-sm text-slate-500">
-                  Verifies all draft quotes, advances case to Quote Sent, and
-                  delivers brief to Patient Portal.
+                  <UiCopy value="Verifies all draft quotes, advances case to Quote Sent, and delivers brief to Patient Portal."/>
                 </span>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
@@ -2256,7 +2248,7 @@ export function CaseWorkspaceClient({
                     onClick={() => setShowAuditDrawer(false)}
                     className="px-4 py-2 border border-slate-200/80 rounded-xl font-semibold text-slate-700"
                   >
-                    Close
+                    <UiCopy value="Close"/>
                   </button>
                   <button
                     type="button"
@@ -2267,7 +2259,7 @@ export function CaseWorkspaceClient({
                     <CheckCircle2 strokeWidth={1.35} className="w-4 h-4" />
                     <span>
                       {releasingBrief
-                        ? "Releasing..."
+                        ? uiLabel("Releasing...")
                         : "Verify & Release Brief to Patient"}
                     </span>
                   </button>

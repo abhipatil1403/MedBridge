@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import {useState} from "react";
 import {compareOffers,csvCell,forecast,type Offer,type Preferences} from "@/lib/journey-planning";
 import {TaskForm} from "./task-form";
@@ -7,6 +10,7 @@ type Route={hospital_id:string;source:string;receiver:string;kind:string;label:s
 export function JourneyTools({offers,totals,routes,initialBudget,today}:{
  offers:Offer[];totals:Record<string,number[]>;routes:Route[];initialBudget:number;today:string;
 }){
+  const {t:uiLabel}=useInterfaceLanguage();
  const {t,language}=useLanguage();
  const [prefs,set]=useState<Preferences>({city:"",budget:initialBudget,days:0,priority:"cost",strict:false,requiredTerms:[]});
  const [reserve,setReserve]=useState(10);
@@ -32,11 +36,11 @@ export function JourneyTools({offers,totals,routes,initialBudget,today}:{
   {!!offers.length&&<>
     <div className="grid gap-3 md:grid-cols-4">
      <label>{t("City")}<input className="editorial-field" value={prefs.city} onChange={e=>set({...prefs,city:e.target.value})}/></label>
-     {(["budget","days"] as const).map(k=><label key={k}>{k==="budget"?"Budget (USD)":"Maximum days"}<input className="editorial-field" type="number" min="0" placeholder="Any" value={prefs[k]||""} onChange={e=>set({...prefs,[k]:Math.max(0,Number(e.target.value))})}/></label>)}
-     <label>Prioritise<select className="editorial-field" value={prefs.priority} onChange={e=>set({...prefs,priority:e.target.value as Preferences["priority"]})}><option value="cost">Budget</option><option value="city">City</option><option value="stay">Stay</option></select></label>
+     {(["budget","days"] as const).map(k=><label key={k}>{k==="budget"?uiLabel("Budget (USD)"):uiLabel("Maximum days")}<input className="editorial-field" type="number" min="0" placeholder={uiLabel("Any")} value={prefs[k]||""} onChange={e=>set({...prefs,[k]:Math.max(0,Number(e.target.value))})}/></label>)}
+     <label><UiCopy value="Prioritise"/><select className="editorial-field" value={prefs.priority} onChange={e=>set({...prefs,priority:e.target.value as Preferences["priority"]})}><option value="cost">Budget</option><option value="city">City</option><option value="stay">Stay</option></select></label>
     </div>
     <fieldset className="flex flex-wrap gap-2 text-xs">
-      <legend className="mb-1 text-[#475569]">Must include (optional)</legend>
+      <legend className="mb-1 text-[#475569]"><UiCopy value="Must include (optional)"/></legend>
       {commonTerms.map(term=>{
         const active=(prefs.requiredTerms||[]).includes(term);
         return <button type="button" key={term} onClick={()=>toggleTerm(term)}
@@ -45,33 +49,33 @@ export function JourneyTools({offers,totals,routes,initialBudget,today}:{
         </button>;
       })}
     </fieldset>
-    <p className="text-xs text-[#475569]">Quotes within their stated dates appear first. Each matched requirement counts once (your priority counts twice), with evidence completeness breaking ties. Confirm price and availability with the hospital.</p>
-    <label><input type="checkbox" checked={prefs.strict} onChange={e=>set({...prefs,strict:e.target.checked})}/> Show only exact matches with current validity and recent records</label>
-    {!rows.length&&<button className="underline text-[#0B5C4C]" onClick={()=>set({...prefs,strict:false,requiredTerms:[]})}>No exact match. Relax filters and show alternatives</button>}
+    <p className="text-xs text-[#475569]"><UiCopy value="Quotes within their stated dates appear first. Each matched requirement counts once (your priority counts twice), with evidence completeness breaking ties. Confirm price and availability with the hospital."/></p>
+    <label><input type="checkbox" checked={prefs.strict} onChange={e=>set({...prefs,strict:e.target.checked})}/> <UiCopy value="Show only exact matches with current validity and recent records"/></label>
+    {!rows.length&&<button className="underline text-[#0B5C4C]" onClick={()=>set({...prefs,strict:false,requiredTerms:[]})}><UiCopy value="No exact match. Relax filters and show alternatives"/></button>}
     {rows.map(({o,reasons,issues,questions,completeness})=><div key={o.id} className="border-t pt-3 space-y-2">
      <div className="flex flex-wrap items-center justify-between gap-2">
        <strong className="text-[#0B1F3A]">{o.hospital?.name} · USD {o.total_amount_usd??"—"}</strong>
-       <span className="inline-flex rounded-full border border-slate-200 bg-[#FAFAF9] px-2.5 py-0.5 text-xs text-[#475569]">Evidence {completeness.percent}%</span>
+       <span className="inline-flex rounded-full border border-slate-200 bg-[#FAFAF9] px-2.5 py-0.5 text-xs text-[#475569]"><UiCopy value="Evidence"/> {completeness.percent}%</span>
      </div>
-     {!!reasons.length&&<p className="text-[#0B5C4C]">Matched · {reasons.join(" · ")}</p>}
-     {!!issues.length&&<p className="text-[#475569]">Needs review · {issues.join(" · ")}</p>}
-     {!!completeness.missing.length&&<p className="text-xs text-[#475569]">Missing quote fields · {completeness.missing.join(", ")}</p>}
-     {!!questions.length&&<p className="text-xs text-[#475569]">Excluded, conflicting or unspecified · {questions.join(", ")}</p>}
+     {!!reasons.length&&<p className="text-[#0B5C4C]"><UiCopy value="Matched ·"/> {reasons.join(" · ")}</p>}
+     {!!issues.length&&<p className="text-[#475569]"><UiCopy value="Needs review ·"/> {issues.join(" · ")}</p>}
+     {!!completeness.missing.length&&<p className="text-xs text-[#475569]"><UiCopy value="Missing quote fields ·"/> {completeness.missing.join(", ")}</p>}
+     {!!questions.length&&<p className="text-xs text-[#475569]"><UiCopy value="Excluded, conflicting or unspecified ·"/> {questions.join(", ")}</p>}
      {routes.filter(r=>r.hospital_id===o.hospital_id).map(r=><details key={r.receiver}>
-       <summary className="cursor-pointer text-[#0B5C4C]">Ask this hospital for clarification</summary>
+       <summary className="cursor-pointer text-[#0B5C4C]"><UiCopy value="Ask this hospital for clarification"/></summary>
        <TaskForm action="create" route={r} initial={("Please clarify the final cost and validity for quote "+o.id+" and any additional charges. "+questions.join(", ")).slice(0,1200)}/>
      </details>)}
     </div>)}
   </>}
   {!!Object.keys(totals).length&&<>
-    <label>Reserve percentage<input className="editorial-field" type="number" min="0" max="100" value={reserve} onChange={e=>setReserve(Math.min(100,Math.max(0,Number(e.target.value))))}/></label>
+    <label><UiCopy value="Reserve percentage"/><input className="editorial-field" type="number" min="0" max="100" value={reserve} onChange={e=>setReserve(Math.min(100,Math.max(0,Number(e.target.value))))}/></label>
     {Object.entries(totals).map(([currency,[p,s]])=>{
       const f=forecast(p,s,reserve);
-      return <p key={currency}>{currency} · Planned {money(p)} · With reserve {money(f.ceiling)} · Remaining {money(f.remaining)}
-       {f.overrun>0&&<strong className="text-red-800"> · Over plan by {money(f.overrun)}</strong>}</p>;
+      return <p key={currency}>{currency} <UiCopy value="· Planned"/> {money(p)} <UiCopy value="· With reserve"/> {money(f.ceiling)} <UiCopy value="· Remaining"/> {money(f.remaining)}
+       {f.overrun>0&&<strong className="text-red-800"> <UiCopy value="· Over plan by"/> {money(f.overrun)}</strong>}</p>;
     })}
   </>}
-  <div className="flex gap-3 flex-wrap print:hidden"><button onClick={download} className="editorial-button-outline">Export comparison CSV</button>
-  <button onClick={()=>window.print()} className="editorial-button-outline">Print journey / Save PDF</button></div>
+  <div className="flex gap-3 flex-wrap print:hidden"><button onClick={download} className="editorial-button-outline"><UiCopy value="Export comparison CSV"/></button>
+  <button onClick={()=>window.print()} className="editorial-button-outline"><UiCopy value="Print journey / Save PDF"/></button></div>
  </section>;
 }

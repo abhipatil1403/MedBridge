@@ -1,4 +1,5 @@
 "use client";
+import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { useState } from "react";
@@ -93,7 +94,7 @@ export function DemoRoleSwitcher() {
         onClick={() => setOpen(true)}
         className="rounded-full border border-slate-200/80 bg-white px-4 py-2 text-sm"
       >
-        Switch demo role
+        <UiCopy value="Switch demo role"/>
       </button>
       <EditorialDialog
         open={open}
@@ -105,7 +106,6 @@ export function DemoRoleSwitcher() {
           <FeedbackMessage
             role="alert"
             className="mb-4 text-sm text-red-700"
-            inline
           >
             {error}
           </FeedbackMessage>
@@ -142,7 +142,7 @@ export function DemoRoleSwitcher() {
               }}
             >
               {r.label}
-              <span className="text-[#0B5C4C]">Open <ActionArrow /></span>
+              <span className="text-[#0B5C4C]"><UiCopy value="Open"/> <ActionArrow /></span>
             </button>
           ))}
         </div>

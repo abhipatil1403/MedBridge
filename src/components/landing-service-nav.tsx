@@ -1,5 +1,7 @@
 "use client";
 
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
 import { useEffect, useState } from "react";
 import { FileHeart, MessagesSquare, Stethoscope, MapPin, Video, Activity, ShieldCheck } from "@/components/ui-icons";
 import { TranslatedText } from "./translated-text";
@@ -16,6 +18,7 @@ const services = [
 ];
 
 export function LandingServiceNav() {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [active, setActive] = useState("");
   useEffect(() => {
     const sections = services.map(({ id }) => document.getElementById(id)).filter((section): section is HTMLElement => !!section);
@@ -28,7 +31,7 @@ export function LandingServiceNav() {
     return () => window.removeEventListener("scroll", update);
   }, []);
   return (
-    <nav className="landing-section-nav" aria-label="Explore care services">
+    <nav className="landing-section-nav" aria-label={uiLabel("Explore care services")}>
       <div className="container-custom">
         {services.map(({ label, id, icon: Icon }) => (
           <a href={`#${id}`} key={id} aria-current={active === id ? "location" : undefined}>

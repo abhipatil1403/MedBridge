@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import Link from "@/components/workspace-link";
 import { formatZonedTime } from "@/lib/geography";
 import { ActionArrow } from "./action-arrow";
@@ -14,7 +15,7 @@ export function AdminOverview({ data }: { data: any }) {
   return (
     <div className="space-y-8">
       <section>
-        <h2 className="text-xl font-medium mb-5">Across your care network</h2>
+        <h2 className="text-xl font-medium mb-5"><UiCopy value="Across your care network"/></h2>
         <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {cards.map(([label, count, href, Icon], index) => (
             <Link
@@ -38,9 +39,9 @@ export function AdminOverview({ data }: { data: any }) {
       </section>
       <section>
         <div className="flex justify-between mb-4">
-          <h2 className="text-xl font-medium">Recent care cases</h2>
+          <h2 className="text-xl font-medium"><UiCopy value="Recent care cases"/></h2>
           <Link href="/admin/operations" className="text-sm text-[#0B5C4C]">
-            All cases
+            <UiCopy value="All cases"/>
           </Link>
         </div>
         <div className="divide-y divide-slate-100 border-y border-slate-200">
@@ -63,12 +64,12 @@ export function AdminOverview({ data }: { data: any }) {
               </Link>
             ))
           ) : (
-            <p className="py-6 text-slate-500">No care cases yet.</p>
+            <p className="py-6 text-slate-500"><UiCopy value="No care cases yet."/></p>
           )}
         </div>
       </section>
       <section>
-        <h2 className="text-xl font-medium mb-4">Recent appointments</h2>
+        <h2 className="text-xl font-medium mb-4"><UiCopy value="Recent appointments"/></h2>
         <div className="divide-y divide-slate-100 border-y border-slate-200">
           {data.appointments.length ? (
             data.appointments.map((a: any) => (
@@ -98,7 +99,7 @@ export function AdminOverview({ data }: { data: any }) {
               </Link>
             ))
           ) : (
-            <p className="py-6 text-slate-500">No appointments yet.</p>
+            <p className="py-6 text-slate-500"><UiCopy value="No appointments yet."/></p>
           )}
         </div>
       </section>

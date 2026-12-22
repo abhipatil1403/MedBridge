@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import {DriverLedger,DriverTime} from "@/components/driver-ledger";
 import {DispatchControls,type Transfer} from "@/components/dispatch-controls";
 import {CapacityBoard} from "@/components/capacity-board";
@@ -99,7 +100,7 @@ export default async function Operations(){
  return <PortalShell role={(a.role==="case_manager"?"coordinator":a.role) as PortalRole} title="Care operations">
   <div className="space-y-5 text-sm">
    <div className="print:hidden"><PushPreferences/>
-     {choices.error||delivery.error?<p>Notification history unavailable.</p>:<PushChoices key={a.id} initial={choices.data?.muted||[]} history={delivery.data||[]}/>}</div>
+     {choices.error||delivery.error?<p><UiCopy value="Notification history unavailable."/></p>:<PushChoices key={a.id} initial={choices.data?.muted||[]} history={delivery.data||[]}/>}</div>
    {(admin||doctor)&&<SpecialistStatement admin={admin}/>}
    {admin&&<ProviderReviews/>}
    {!!summaryCards.length&&<section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 print:hidden" aria-label="Operational summary">
@@ -109,22 +110,22 @@ export default async function Operations(){
      </div>)}
    </section>}
    {patient&&codes.map(p=><article key={p.task} className={box}>
-     <h2 className="text-lg font-medium text-[#0B1F3A]">Pickup · {p.mb_work?.label}</h2>
-     <p className="text-[#475569]">Only share this code after checking the vehicle and meeting the assigned driver.</p>
+     <h2 className="text-lg font-medium text-[#0B1F3A]"><UiCopy value="Pickup ·"/> {p.mb_work?.label}</h2>
+     <p className="text-[#475569]"><UiCopy value="Only share this code after checking the vehicle and meeting the assigned driver."/></p>
      <strong className="text-[#0B5C4C]">{p.verified_at?"Verified":p.code&&Date.parse(p.expires)>Date.now()?p.code+" · expires "+new Date(p.expires).toUTCString():"Ask the driver for a new code"}</strong>
    </article>)}
    {partner&&(vehicles.length>0||ledger?.data?.fees?.length>0||ledger?.data?.shifts?.length>0)&&<DriverLedger owner canOffer={vehicles.length>0} ledger={ledger?.data??null}/>}
    {partner&&<section className={box}>
      <h2 className="text-xl font-medium text-[#0B1F3A]"><TranslatedText text="Driver assignments"/></h2>
      {vehicles.length>0&&<Form kind="vehicle"/>}
-     {!trips.length&&<p className="text-[#475569]">No open transfers assigned to your account.</p>}
+     {!trips.length&&<p className="text-[#475569]"><UiCopy value="No open transfers assigned to your account."/></p>}
      {trips.length>0&&<CareCalendar title="Transfers" entries={trips.map(v=>({id:v.id,at:v.scheduled_at,title:v.city+" · "+v.task_type.replaceAll("_"," "),status:v.status}))}/>}
      {trips.map(v=>{
        const check=codes.find(c=>c.task===v.id);
        const assignment=(dispatch?.data as Transfer[]|null)?.find(trip=>trip.id===v.id);
        return <article key={v.id} className="border-t pt-4">
          <strong>{v.city} · <TranslatedText text={v.task_type==="airport_pickup"?"Airport pickup":"Hospital transfer"}/> · {v.scheduled_at?<DriverTime iso={v.scheduled_at}/>:<TranslatedText text="Time pending"/>} · <TranslatedText text={v.status==="assigned"?"Assigned":v.status==="delayed"?"Delayed":"En route"}/></strong>
-         {dispatch?.error?<p role="alert">Driver assignment unavailable. Check the dispatch migration.</p>:
+         {dispatch?.error?<p role="alert"><UiCopy value="Driver assignment unavailable. Check the dispatch migration."/></p>:
            (assignment||(!check&&approved.length>0&&v.status!=="en_route"))&&<DispatchControls slot={v.scheduled_at} shifts={ledger?.data?.shifts} task={v.id} trip={assignment} vehicles={approved}/>}
          {assignment?null:v.status!=="en_route"?<Form kind="en_route" source={v.id}/>:<>
            {check?.verified_at||(!check&&!approved.length)?<Form kind="completed" source={v.id}/>:check&&Date.parse(check.expires)>Date.now()?
@@ -134,16 +135,16 @@ export default async function Operations(){
        </article>;
      })}
      {!!completedTrips.length&&<details className="border-t pt-3">
-       <summary className="cursor-pointer font-medium text-[#0B5C4C]">Completed trip history ({completedTrips.length})</summary>
+       <summary className="cursor-pointer font-medium text-[#0B5C4C]"><UiCopy value="Completed trip history ("/>{completedTrips.length})</summary>
        <div className="mt-2 space-y-2">{completedTrips.map(t=><p key={t.id} className="border-t pt-2 text-[#475569]">
-         {t.city} · {t.task_type.replaceAll("_"," ")} · {t.scheduled_at||"Date not set"} · Completed
+         {t.city} · {t.task_type.replaceAll("_"," ")} · {t.scheduled_at||"Date not set"} <UiCopy value="· Completed"/>
        </p>)}</div>
      </details>}
    </section>}
    {hospital&&<section className={box}>
      <h2 className="text-xl font-medium text-[#0B1F3A]"><TranslatedText text="Ward allocations"/></h2>
-     <p className="text-[#475569]">Use a unique ward and bed identifier. Discharge releases the allocation.</p>
-     {capacity?.data?<CapacityBoard beds={capacity.data.beds} slots={capacity.data.slots} admissions={admissions}/>:<p role="alert">Capacity board unavailable. Check the capacity migration and hospital assignment.</p>}
+     <p className="text-[#475569]"><UiCopy value="Use a unique ward and bed identifier. Discharge releases the allocation."/></p>
+     {capacity?.data?<CapacityBoard beds={capacity.data.beds} slots={capacity.data.slots} admissions={admissions}/>:<p role="alert"><UiCopy value="Capacity board unavailable. Check the capacity migration and hospital assignment."/></p>}
      {active.length>0&&<div className="grid gap-3 sm:grid-cols-2">
        {[...new Set(active.map(b=>String(b.note||"Unspecified").split(" / ")[0].trim()))].map(name=>{
          const beds=active.filter(b=>String(b.note||"Unspecified").split(" / ")[0].trim()===name);
@@ -151,28 +152,28 @@ export default async function Operations(){
            {beds.map(b=><p className="pt-2" key={b.id}>{b.label} · {b.note}</p>)}</details>;
        })}
      </div>}
-     <details><summary className="cursor-pointer font-medium text-[#0B5C4C]">Allocation history</summary>
+     <details><summary className="cursor-pointer font-medium text-[#0B5C4C]"><UiCopy value="Allocation history"/></summary>
      <div className="grid gap-3 md:grid-cols-2 text-xs">
        <div className="rounded-xl border border-slate-200 bg-[#FAFAF9] p-3 space-y-1.5">
-         <strong className="text-[#0B5C4C]">Active bed census ({active.length})</strong>
-         {!active.length&&<p className="text-[#475569]">No beds currently allocated.</p>}
+         <strong className="text-[#0B5C4C]"><UiCopy value="Active bed census ("/>{active.length})</strong>
+         {!active.length&&<p className="text-[#475569]"><UiCopy value="No beds currently allocated."/></p>}
          {active.map(b=><p key={b.id} className="border-t pt-1.5 text-[#0B1F3A]"><strong>{b.label}</strong> · {b.note}</p>)}
        </div>
        <div className="rounded-xl border border-slate-200 bg-[#FAFAF9] p-3 space-y-1.5">
-         <strong className="text-[#0B1F3A]">Released beds ({releasedBeds.length})</strong>
-         {!releasedBeds.length&&<p className="text-[#475569]">No released allocations yet.</p>}
+         <strong className="text-[#0B1F3A]"><UiCopy value="Released beds ("/>{releasedBeds.length})</strong>
+         {!releasedBeds.length&&<p className="text-[#475569]"><UiCopy value="No released allocations yet."/></p>}
          {releasedBeds.slice(0,8).map(b=><p key={b.id} className="border-t pt-1.5 text-[#475569]">{b.label} · {b.note}</p>)}
        </div>
      </div>
      </details>
-     {!eligibleAdmissions.length&&<p className="text-[#475569]">No scheduled or active admissions currently awaiting a bed assignment.</p>}
+     {!eligibleAdmissions.length&&<p className="text-[#475569]"><UiCopy value="No scheduled or active admissions currently awaiting a bed assignment."/></p>}
      {eligibleAdmissions.map(e=>
        <details key={e.case_id} className="border-t pt-3"><summary className="cursor-pointer font-medium">{e.cases?.case_number||e.case_id} · {e.kind}</summary><Form kind="bed" source={e.case_id}/></details>)}
      {(()=>{
        const scheduledEvents=events.filter(e=>e.occurs_at&&["scheduled","follow_up"].includes(e.kind)).sort((x,y)=>String(x.occurs_at).localeCompare(String(y.occurs_at))).slice(0,20);
        return <div className="border-t pt-4 space-y-2">
          <h3 className="text-base font-medium text-[#0B1F3A]">Upcoming hospital procedure &amp; follow-up calendar</h3>
-         {!scheduledEvents.length?<p className="text-xs text-[#475569]">No dated admission or follow-up events scheduled yet.</p>:
+         {!scheduledEvents.length?<p className="text-xs text-[#475569]"><UiCopy value="No dated admission or follow-up events scheduled yet."/></p>:
          <ul className="divide-y divide-slate-100 text-xs">
            {scheduledEvents.map(ev=><li key={ev.id||ev.case_id+ev.occurs_at} className="flex flex-wrap items-center justify-between gap-2 py-2">
              <div><strong className="text-[#0B1F3A]">{ev.cases?.case_number||ev.case_id} · {ev.kind.replaceAll("_"," ")}</strong><p className="text-[#475569]">{ev.note}</p></div>
@@ -184,11 +185,11 @@ export default async function Operations(){
    </section>}
    {doctor&&<section className={box}>
     <h2 className="text-xl font-medium text-[#0B1F3A]">Clinical queue &amp; guides</h2>
-    <details className="border-t pt-3"><summary className="cursor-pointer font-medium text-[#0B5C4C]">Write a public condition guide</summary>
-      <p className="text-[#475569]">Use public information only. A second doctor must review the text and source before publication.</p><Form kind="guide"/>
+    <details className="border-t pt-3"><summary className="cursor-pointer font-medium text-[#0B5C4C]"><UiCopy value="Write a public condition guide"/></summary>
+      <p className="text-[#475569]"><UiCopy value="Use public information only. A second doctor must review the text and source before publication."/></p><Form kind="guide"/>
     </details>
-    {!visits.length&&<p className="text-[#475569]">No completed consultations available for rehabilitation assignment yet.</p>}
-    {visits.map(v=><details key={v.id} className="border-t pt-3"><summary className="cursor-pointer">{v.patient?.full_name} · {v.starts_at} · Rehabilitation</summary>
+    {!visits.length&&<p className="text-[#475569]"><UiCopy value="No completed consultations available for rehabilitation assignment yet."/></p>}
+    {visits.map(v=><details key={v.id} className="border-t pt-3"><summary className="cursor-pointer">{v.patient?.full_name} · {v.starts_at} <UiCopy value="· Rehabilitation"/></summary>
       <Form kind="programme" source={v.id}/></details>)}
    </section>}
    {programmes.map(p=>{
@@ -200,16 +201,16 @@ export default async function Operations(){
        <div className="flex flex-wrap items-center justify-between gap-2">
          <h2 className="text-xl font-medium text-[#0B1F3A]">{p.label} · {p.state}</h2>
          <div className="flex flex-wrap gap-2">
-           {alert?.triggered&&<span className={`${pill} border-red-300 bg-red-50 text-red-900`}>Threshold alert</span>}
-           {stats.overdue&&<span className={`${pill} border-amber-300 bg-amber-50 text-amber-900`}>Review overdue</span>}
+           {alert?.triggered&&<span className={`${pill} border-red-300 bg-red-50 text-red-900`}><UiCopy value="Threshold alert"/></span>}
+           {stats.overdue&&<span className={`${pill} border-amber-300 bg-amber-50 text-amber-900`}><UiCopy value="Review overdue"/></span>}
          </div>
        </div>
        {(doctor||patient)&&<CareRecords scope="rehab" source={p.id} label={p.label}/>}
        <CareCalendar title="Recovery calendar" entries={[...scores.map(s=>({id:s.id,at:s.due,title:"Check-in",status:s.label})),...(p.due?[{id:p.id,at:p.due,title:"Programme review",status:p.state}]:[])]}/>
-       {alert?.triggered&&<p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-900">Review flagged · {alert.reasons.join(" · ")}</p>}
-       <p className="text-[#475569]">{visits.find(v=>v.id===p.source)?.patient?.full_name} · Review {p.due} · {stats.count} {stats.count===1?"entry":"entries"}</p>
+       {alert?.triggered&&<p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-900"><UiCopy value="Review flagged ·"/> {alert.reasons.join(" · ")}</p>}
+       <p className="text-[#475569]">{visits.find(v=>v.id===p.source)?.patient?.full_name} <UiCopy value="· Review"/> {p.due} · {stats.count} {stats.count===1?"entry":"entries"}</p>
        {stats.count>0&&<p className="rounded-xl bg-[#F4F5F4] px-3 py-2 text-xs text-[#0B1F3A]">
-         Self-reported summary · Average pain {stats.avgPain}/10 · Average mobility {stats.avgMobility}/10 · Latest {stats.latestPain}/10 pain, {stats.latestMobility}/10 mobility
+         <UiCopy value="Self-reported summary · Average pain"/> {stats.avgPain}/10 · Average mobility {stats.avgMobility}/10 · Latest {stats.latestPain}/10 pain, {stats.latestMobility}/10 mobility
        </p>}
        {stats.count>0&&<RehabChart title={p.label} entries={scores}/>}
        <p className="whitespace-pre-wrap">{p.note}</p>
@@ -217,23 +218,23 @@ export default async function Operations(){
        {doctor&&p.state==="active"&&<Form kind="complete" source={p.id}/>}
        {scores.map(s=>{const [pain,mobility]=s.label.split("/");return <div key={s.id} className="border-t py-2">
          <p>{s.due} · {s.note}</p>
-         <label>Pain {pain}/10 <progress max={10} value={pain}/></label>{" "}
-         <label>Mobility {mobility}/10 <progress max={10} value={mobility}/></label>
+         <label><UiCopy value="Pain"/> {pain}/10 <progress max={10} value={pain}/></label>{" "}
+         <label><UiCopy value="Mobility"/> {mobility}/10 <progress max={10} value={mobility}/></label>
        </div>;})}
      </article>;
    })}
    {admin&&staleGuides.length>0&&<section className={box}>
-     <h2 className="text-xl font-medium">Clinical guides due for review · {staleGuides.length}</h2>
-     <p>Review date missing or older than 180 days. Ask a clinician to review before replacing a guide.</p>
+     <h2 className="text-xl font-medium"><UiCopy value="Clinical guides due for review ·"/> {staleGuides.length}</h2>
+     <p><UiCopy value="Review date missing or older than 180 days. Ask a clinician to review before replacing a guide."/></p>
      {staleGuides.map(g=><a key={g.id} href={"#work-"+g.id} className="block text-[#0B5C4C] underline">{g.label} · {g.decided_at?.slice(0,10)||"Undated"}</a>)}
    </section>}
    {admin&&<section className={box}>
-    <h2 className="text-xl font-medium text-[#0B1F3A]">Reconciliation and privacy</h2>
+    <h2 className="text-xl font-medium text-[#0B1F3A]"><UiCopy value="Reconciliation and privacy"/></h2>
     {pendingSettlements.map(e=><details key={e.id} className="border-t pt-3">
-     <summary className="cursor-pointer">Match external payment · {e.source_id} · {e.details.Currency}</summary><Form kind="invoice" source={e.id}/></details>)}
-    {requests.map(r=><details key={r.id} className="border-t pt-3"><summary className="cursor-pointer">Delete sign-in · {r.sender}</summary><p>{r.body}</p><Form kind="closure" source={r.id}/></details>)}
+     <summary className="cursor-pointer"><UiCopy value="Match external payment ·"/> {e.source_id} · {e.details.Currency}</summary><Form kind="invoice" source={e.id}/></details>)}
+    {requests.map(r=><details key={r.id} className="border-t pt-3"><summary className="cursor-pointer"><UiCopy value="Delete sign-in ·"/> {r.sender}</summary><p>{r.body}</p><Form kind="closure" source={r.id}/></details>)}
     {retries.map(r=><article key={r.request} className="border-t pt-3">{r.subject}<Form kind="retry" source={r.request}/></article>)}
-    {!pendingSettlements.length&&!requests.length&&!retries.length&&<p className="text-[#475569]">No pending reconciliations or account removal approvals.</p>}
+    {!pendingSettlements.length&&!requests.length&&!retries.length&&<p className="text-[#475569]"><UiCopy value="No pending reconciliations or account removal approvals."/></p>}
    </section>}
    {items.filter(i=>!["programme","assessment"].includes(i.kind)).map(w=>{
      const expiry=w.kind==="vehicle"&&w.state==="approved"?vehicleExpiryStatus(w.due,today):null;
@@ -241,29 +242,29 @@ export default async function Operations(){
      return <article className={box} id={"work-"+w.id} key={w.id}>
        <div className="flex flex-wrap items-center justify-between gap-2">
          <strong className="text-[#0B1F3A]">{w.kind} · {w.label} · {w.state}</strong>
-         {expiry?.status==="expired"&&<span className={`${pill} border-red-300 bg-red-50 text-red-900`}>Expired — renew before verification</span>}
-         {expiry?.status==="expiring_soon"&&<span className={`${pill} border-amber-300 bg-amber-50 text-amber-900`}>Expiring in {expiry.daysRemaining}d</span>}
-         {expiry?.status==="valid"&&<span className={`${pill} border-[#0B5C4C]/30 bg-[#eff7f3] text-[#0B5C4C]`}>Valid</span>}
+         {expiry?.status==="expired"&&<span className={`${pill} border-red-300 bg-red-50 text-red-900`}><UiCopy value="Expired — renew before verification"/></span>}
+         {expiry?.status==="expiring_soon"&&<span className={`${pill} border-amber-300 bg-amber-50 text-amber-900`}><UiCopy value="Expiring in"/> {expiry.daysRemaining}d</span>}
+         {expiry?.status==="valid"&&<span className={`${pill} border-[#0B5C4C]/30 bg-[#eff7f3] text-[#0B5C4C]`}><UiCopy value="Valid"/></span>}
        </div>
        {settlement?<div className="overflow-x-auto rounded-xl border border-slate-200 bg-[#FAFAF9] p-3">
          <table className="w-full text-left text-xs">
-           <thead><tr className="text-[#475569]"><th className="py-1 pr-3">Reference</th><th className="py-1 pr-3">Currency</th><th className="py-1 pr-3">Gross</th><th className="py-1 pr-3">Fee</th><th className="py-1">Net</th></tr></thead>
+           <thead><tr className="text-[#475569]"><th className="py-1 pr-3"><UiCopy value="Reference"/></th><th className="py-1 pr-3"><UiCopy value="Currency"/></th><th className="py-1 pr-3"><UiCopy value="Gross"/></th><th className="py-1 pr-3"><UiCopy value="Fee"/></th><th className="py-1"><UiCopy value="Net"/></th></tr></thead>
            <tbody><tr className="border-t border-slate-200 font-medium text-[#0B1F3A]">
              <td className="py-2 pr-3">{w.label}</td><td className="py-2 pr-3">{settlement.currency}</td><td className="py-2 pr-3">{settlement.gross}</td><td className="py-2 pr-3">{settlement.fee}</td><td className="py-2">{settlement.net}</td>
            </tr></tbody>
          </table>
-         <p className="mt-2 text-xs text-[#475569]">Statement {w.id} · External settlement record only — not a tax invoice or transfer receipt.</p>
+         <p className="mt-2 text-xs text-[#475569]"><UiCopy value="Statement"/> {w.id} <UiCopy value="· External settlement record only — not a tax invoice or transfer receipt."/></p>
        </div>:<p className="whitespace-pre-wrap">{w.note}</p>}
        <p className="text-xs text-[#475569]">{w.source||w.id} · {w.created_at} {w.due&&" · Expiry "+w.due}</p>
        {w.kind==="bed"&&hospital&&w.state==="active"&&<Form kind="release" source={w.id}/>}
        {w.state==="pending"&&a.id!==w.author&&((admin&&w.kind==="vehicle")||(doctor&&w.kind==="guide"))&&<>
-         <p className="text-[#475569]">Check the submitted reference independently before approving.</p>
+         <p className="text-[#475569]"><UiCopy value="Check the submitted reference independently before approving."/></p>
          <Form kind="approve" source={w.id}/><Form kind="reject" source={w.id}/>
        </>}
        {["vehicle","guide"].includes(w.kind)&&w.state==="approved"&&<Form kind="retire" source={w.id}/>}
      </article>;
    })}
-   {patient&&!items.length&&!codes.length&&<p className="text-[#475569]">Room assignments, pickup codes and rehabilitation programmes will appear here when assigned.</p>}
+   {patient&&!items.length&&!codes.length&&<p className="text-[#475569]"><UiCopy value="Room assignments, pickup codes and rehabilitation programmes will appear here when assigned."/></p>}
    <PrintReport/>
   </div>
  </PortalShell>;

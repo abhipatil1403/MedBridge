@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import { patientScope } from "@/lib/workflow";
 import Link from "@/components/workspace-link";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -102,7 +103,7 @@ export default async function PatientCasesPage() {
           className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-1.5 transition "
         >
           <Sparkles strokeWidth={1.35} className="w-4 h-4" />
-          <span>New inquiry</span>
+          <span><UiCopy value="New inquiry"/></span>
         </PortalActionButton>
       }
     >
@@ -118,10 +119,10 @@ export default async function PatientCasesPage() {
       <div className="space-y-4">
         {!!cases?.length && (
           <div className="workspace-stats" aria-label="Your case overview">
-            <div><p>Total care requests</p><strong>{cases.length}</strong></div>
-            <div><p>Active journeys</p><strong>{cases.filter(c => c.stage !== "10_closed").length}</strong></div>
-            <div><p>Completed journeys</p><strong>{cases.filter(c => c.stage === "10_closed").length}</strong></div>
-            <div><p>With a coordinator</p><strong>{cases.filter(c => !!c.assigned_coordinator_id).length}</strong></div>
+            <div><p><UiCopy value="Total care requests"/></p><strong>{cases.length}</strong></div>
+            <div><p><UiCopy value="Active journeys"/></p><strong>{cases.filter(c => c.stage !== "10_closed").length}</strong></div>
+            <div><p><UiCopy value="Completed journeys"/></p><strong>{cases.filter(c => c.stage === "10_closed").length}</strong></div>
+            <div><p><UiCopy value="With a coordinator"/></p><strong>{cases.filter(c => !!c.assigned_coordinator_id).length}</strong></div>
           </div>
         )}
         {cases && cases.length > 0 ? (
@@ -147,11 +148,11 @@ export default async function PatientCasesPage() {
                         <span
                           className={`text-sm font-semibold px-2 py-0.5 rounded-md ${stageInfo.color}`}
                         >
-                          Stage {stageInfo.step}/10: {stageInfo.name}
+                          <UiCopy value="Stage"/> {stageInfo.step}/10: {stageInfo.name}
                         </span>
                       </div>
                       <p className="text-sm text-slate-500 font-medium">
-                        {c.target_specialty} Care Pathway
+                        {c.target_specialty} <UiCopy value="Care Pathway"/>
                       </p>
                     </div>
                   </div>
@@ -160,7 +161,7 @@ export default async function PatientCasesPage() {
                     {c.assigned_coordinator_id && (
                       <div className="text-right hidden sm:block">
                         <div className="text-sm text-slate-400">
-                          Coordinator
+                          <UiCopy value="Coordinator"/>
                         </div>
                         <div className="text-sm font-semibold text-[#0B1F3A]">
                           {c.coordinator?.full_name || "Care team assigned"}
@@ -171,7 +172,7 @@ export default async function PatientCasesPage() {
                       href={`/patient/cases/${c.id}`}
                       className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-3.5 py-2 rounded-lg text-sm font-semibold flex items-center gap-1.5 transition"
                     >
-                      <span>View case</span>
+                      <span><UiCopy value="View case"/></span>
                       <ArrowRight strokeWidth={1.35} className="w-3.5 h-3.5" />
                     </Link>
                   </div>
@@ -181,7 +182,7 @@ export default async function PatientCasesPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
                   <div>
                     <span className="text-slate-400 block mb-0.5 font-medium">
-                      Clinical Summary:
+                      <UiCopy value="Clinical Summary:"/>
                     </span>
                     <p className="font-medium text-slate-800 line-clamp-2">
                       {c.condition_summary}
@@ -196,7 +197,7 @@ export default async function PatientCasesPage() {
                       {c.preferred_cities?.join(", ") || "Not provided"}
                     </p>
                     <div className="text-slate-500 text-sm flex items-center gap-1 mt-0.5">
-                      <span>Target:</span>
+                      <span><UiCopy value="Target:"/></span>
                       {c.budget_min_usd != null ? (
                         <PriceDisplay
                           amount={c.budget_min_usd}
@@ -204,14 +205,14 @@ export default async function PatientCasesPage() {
                           className="font-semibold text-slate-700"
                         />
                       ) : (
-                        <span>Not provided</span>
+                        <span><UiCopy value="Not provided"/></span>
                       )}
                     </div>
                   </div>
 
                   <div>
                     <span className="text-slate-400 block mb-0.5 font-medium">
-                      Medical Visa Status:
+                      <UiCopy value="Medical Visa Status:"/>
                     </span>
                     <div className="flex items-center gap-1.5 font-semibold text-[#0B5C4C]">
                       <Plane strokeWidth={1.35} className="w-3.5 h-3.5" />
@@ -220,7 +221,7 @@ export default async function PatientCasesPage() {
                       </span>
                     </div>
                     <p className="text-slate-400 text-sm mt-0.5">
-                      Timeline: {c.travel_timeline || "Pending Review"}
+                      <UiCopy value="Timeline:"/> {c.travel_timeline || "Pending Review"}
                     </p>
                   </div>
                 </div>
@@ -234,12 +235,10 @@ export default async function PatientCasesPage() {
             </div>
             <div className="space-y-1">
               <h4 className="font-medium text-lg text-slate-900">
-                Start Your Medical Journey
+                <UiCopy value="Start Your Medical Journey"/>
               </h4>
               <p className="text-sm text-slate-500 max-w-md mx-auto">
-                You do not have any active medical cases yet. Submit an inquiry
-                to our care team to request hospital estimates and specialist
-                matches.
+                <UiCopy value="You do not have any active medical cases yet. Submit an inquiry to our care team to request hospital estimates and specialist matches."/>
               </p>
             </div>
             <PortalActionButton
@@ -247,7 +246,7 @@ export default async function PatientCasesPage() {
               className="inline-flex items-center gap-2 bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-5 py-2.5 rounded-xl font-medium text-sm transition "
             >
               <Sparkles strokeWidth={1.35} className="w-4 h-4" />
-              <span>Ask for help</span>
+              <span><UiCopy value="Ask for help"/></span>
             </PortalActionButton>
           </div>
         )}

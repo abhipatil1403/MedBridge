@@ -1,4 +1,6 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AiWorkspace } from "./ai-workspace";
@@ -11,6 +13,7 @@ export function PatientAIChat({
   isFloating?: boolean;
   initialPrompt?: string;
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [actor, setActor] = useState<any>(null),
     [error, setError] = useState("");
   useEffect(() => {
@@ -31,12 +34,12 @@ export function PatientAIChat({
       <div className="p-6 text-sm text-slate-600">
         {error || ""}
         <Link className="ml-2 text-[#0B5C4C]" href="/login?next=/ai">
-          {error ? "Sign in to use your care assistant" : ""}
+          {error ? uiLabel("Sign in to use your care assistant") : ""}
         </Link>
         {!error && (
           <div
             className="ai-message-skeleton"
-            aria-label="Loading conversation"
+            aria-label={uiLabel("Loading conversation")}
           >
             <i />
             <i />

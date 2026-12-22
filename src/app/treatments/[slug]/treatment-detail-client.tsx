@@ -1,4 +1,8 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {FeedbackMessage} from "@/components/feedback";
+import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow } from "@/components/action-arrow";
 
 import React, { useState, useRef } from "react";
@@ -37,6 +41,7 @@ export function TreatmentDetailClient({
   hospitals: any[];
   doctors: any[];
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   // Quote Form State inside sticky card
   const [patientName, setPatientName] = useState("");
   const [patientEmail, setPatientEmail] = useState("");
@@ -142,13 +147,11 @@ export function TreatmentDetailClient({
   return (
     <>
       {documentWarning && (
-        <p role="alert" className="mb-4 text-sm text-amber-700">
-          {documentWarning}
-        </p>
+        <FeedbackMessage role="alert">{documentWarning}</FeedbackMessage>
       )}
       {trackerUrl && (
         <Link href={trackerUrl} className="editorial-button mb-4">
-          Open your case tracker
+          <UiCopy value="Open your case tracker"/>
         </Link>
       )}
 
@@ -159,10 +162,10 @@ export function TreatmentDetailClient({
           <section className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-4">
             <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#0B5C4C]">
               <Sparkles strokeWidth={1.35} className="w-4 h-4" />
-              <span>Surgical Procedure Overview</span>
+              <span><UiCopy value="Surgical Procedure Overview"/></span>
             </div>
             <h2 className="text-xl sm:text-2xl font-medium text-[#0B1F3A]">
-              What Does {treatment.shortName} Involve in India?
+              <UiCopy value="What Does"/> {treatment.shortName} <UiCopy value="Involve in India?"/>
             </h2>
             <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
               {treatment.procedureOverview}
@@ -170,7 +173,7 @@ export function TreatmentDetailClient({
 
             <div className="pt-3 border-t border-slate-200/80">
               <h3 className="font-medium text-xs sm:text-sm text-slate-900 mb-2">
-                Advanced Surgical Techniques Deployed
+                <UiCopy value="Advanced Surgical Techniques Deployed"/>
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {treatment.surgicalTechniques.map((tech, idx) => (
@@ -193,15 +196,13 @@ export function TreatmentDetailClient({
           <section className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-4">
             <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#0B5C4C]">
               <FileText strokeWidth={1.35} className="w-4 h-4" />
-              <span>Diagnostic Requirements</span>
+              <span><UiCopy value="Diagnostic Requirements"/></span>
             </div>
             <h2 className="text-xl sm:text-2xl font-medium text-[#0B1F3A]">
               Pre-Operative Tests & Scans Required
             </h2>
             <p className="text-xs text-slate-600">
-              Patients may submit prior scans from their home country for
-              initial medical board review. Upon arrival at the accredited
-              hospital, standard validation repeats will be performed.
+              <UiCopy value="Patients may submit prior scans from their home country for initial medical board review. Upon arrival at the accredited hospital, standard validation repeats will be performed."/>
             </p>
             <div className="space-y-2">
               {treatment.diagnosticWorkup.map((diag, idx) => (
@@ -222,10 +223,10 @@ export function TreatmentDetailClient({
           <section className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-4">
             <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#0B5C4C]">
               <ShieldCheck strokeWidth={1.35} className="w-4 h-4" />
-              <span>Transparent Price Breakdown</span>
+              <span><UiCopy value="Transparent Price Breakdown"/></span>
             </div>
             <h2 className="text-xl sm:text-2xl font-medium text-[#0B1F3A]">
-              What Is Included in the Surgical Package?
+              <UiCopy value="What Is Included in the Surgical Package?"/>
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
@@ -236,7 +237,7 @@ export function TreatmentDetailClient({
                     strokeWidth={1.35}
                     className="w-4 h-4 text-[#0B5C4C]"
                   />
-                  <span>Standard Inclusions</span>
+                  <span><UiCopy value="Standard Inclusions"/></span>
                 </div>
                 <ul className="space-y-2 text-xs text-slate-700">
                   {treatment.standardInclusions.map((inc, i) => (
@@ -255,7 +256,7 @@ export function TreatmentDetailClient({
                     strokeWidth={1.35}
                     className="w-4 h-4 text-rose-600"
                   />
-                  <span>Standard Exclusions</span>
+                  <span><UiCopy value="Standard Exclusions"/></span>
                 </div>
                 <ul className="space-y-2 text-xs text-slate-700">
                   {treatment.standardExclusions.map((exc, i) => (
@@ -273,7 +274,7 @@ export function TreatmentDetailClient({
           <section className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-4">
             <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#0B5C4C]">
               <Clock strokeWidth={1.35} className="w-4 h-4" />
-              <span>Post-Op Milestones</span>
+              <span><UiCopy value="Post-Op Milestones"/></span>
             </div>
             <h2 className="text-xl sm:text-2xl font-medium text-[#0B1F3A]">
               Expected Hospital & Recovery Timeline in India
@@ -302,17 +303,17 @@ export function TreatmentDetailClient({
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-xs font-medium uppercase tracking-wider text-[#0B5C4C]">
-                    Accredited Centers
+                    <UiCopy value="Accredited Centers"/>
                   </span>
                   <h2 className="text-xl sm:text-2xl font-medium text-[#0B1F3A]">
-                    Top Hospitals for {treatment.shortName}
+                    <UiCopy value="Top Hospitals for"/> {treatment.shortName}
                   </h2>
                 </div>
                 <Link
                   href="/hospitals"
                   className="text-xs font-medium text-[#0B5C4C] hover:underline hidden sm:inline"
                 >
-                  View All Hospitals <ActionArrow />
+                  <UiCopy value="View All Hospitals"/> <ActionArrow />
                 </Link>
               </div>
 
@@ -325,7 +326,7 @@ export function TreatmentDetailClient({
                     <div>
                       <div className="flex items-center justify-between">
                         <span className="bg-white text-emerald-800 text-xs font-medium px-2 py-0.5 rounded-md border border-emerald-200">
-                          {hosp.city}, India
+                          {hosp.city}<UiCopy value=", India"/>
                         </span>
                         <div className="text-xs font-medium text-[#0B5C4C]">
                           <ProviderRating provider={hosp} />
@@ -337,7 +338,7 @@ export function TreatmentDetailClient({
                       <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">
                         {hosp.accreditations?.join(" · ") ||
                           "JCI & NABH Accredited"}{" "}
-                        · {hosp.bed_count || 650} Beds
+                        · {hosp.bed_count || 650} <UiCopy value="Beds"/>
                       </p>
                     </div>
 
@@ -346,14 +347,14 @@ export function TreatmentDetailClient({
                         href={`/hospital/${hosp.slug}`}
                         className="flex-1 text-center py-2 bg-white hover:bg-gray-100 text-slate-800 rounded-xl text-xs font-medium border border-slate-200/80 transition"
                       >
-                        Hospital Profile
+                        <UiCopy value="Hospital Profile"/>
                       </Link>
                       <button
                         type="button"
                         onClick={() => openQuoteWithHospital(hosp)}
                         className="flex-1 py-2 bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white rounded-xl text-xs font-medium transition shadow-xs"
                       >
-                        Get Quote
+                        <UiCopy value="Get Quote"/>
                       </button>
                     </div>
                   </div>
@@ -368,17 +369,17 @@ export function TreatmentDetailClient({
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-xs font-medium uppercase tracking-wider text-[#0B5C4C]">
-                    Surgical Specialists
+                    <UiCopy value="Surgical Specialists"/>
                   </span>
                   <h2 className="text-xl sm:text-2xl font-medium text-[#0B1F3A]">
-                    Vetted Surgeons for {treatment.shortName}
+                    <UiCopy value="Vetted Surgeons for"/> {treatment.shortName}
                   </h2>
                 </div>
                 <Link
                   href="/doctors"
                   className="text-xs font-medium text-[#0B5C4C] hover:underline hidden sm:inline"
                 >
-                  View All Specialists <ActionArrow />
+                  <UiCopy value="View All Specialists"/> <ActionArrow />
                 </Link>
               </div>
 
@@ -403,7 +404,7 @@ export function TreatmentDetailClient({
                           {doc.full_name}
                         </h4>
                         <div className="text-xs text-slate-500 font-medium">
-                          {doc.experience_years || 20}+ Yrs ·{" "}
+                          {doc.experience_years || 20}<UiCopy value="+ Yrs ·"/>{" "}
                           {doc.hospital_affiliation_name ||
                             "Accredited Hospital"}
                         </div>
@@ -411,7 +412,7 @@ export function TreatmentDetailClient({
                     </div>
 
                     <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-200/80">
-                      <span className="text-slate-500">Video Consult:</span>
+                      <span className="text-slate-500"><UiCopy value="Video Consult:"/></span>
                       <PriceDisplay
                         amountUsd={doc.teleconsult_fee_usd || 35}
                         size="xs"
@@ -424,14 +425,14 @@ export function TreatmentDetailClient({
                         href={`/doctor/${doc.slug}`}
                         className="flex-1 text-center py-1.5 bg-slate-50 hover:bg-gray-100 text-slate-800 rounded-xl text-xs font-medium border border-slate-200/80 transition"
                       >
-                        Profile
+                        <UiCopy value="Profile"/>
                       </Link>
                       <button
                         type="button"
                         onClick={() => openQuoteWithDoctor(doc)}
                         className="flex-1 py-1.5 bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white rounded-xl text-xs font-medium transition shadow-xs"
                       >
-                        Book Consult
+                        <UiCopy value="Book Consult"/>
                       </button>
                     </div>
                   </div>
@@ -446,59 +447,53 @@ export function TreatmentDetailClient({
           <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
             <div className="space-y-1">
               <span className="bg-emerald-50 text-[#0B5C4C] text-xs font-medium px-2 py-0.5 rounded-full border border-emerald-200">
-                Direct Hospital Board Review
+                <UiCopy value="Direct Hospital Board Review"/>
               </span>
               <h3 className="font-medium text-lg text-[#0B1F3A] leading-snug">
-                Get Itemized Hospital quotes
+                <UiCopy value="Get Itemized Hospital quotes"/>
               </h3>
               <p className="text-xs text-slate-500 leading-relaxed">
-                Receive non-binding treatment estimates from top JCI Indian
-                hospitals within 24 to 48 hours.
+                <UiCopy value="Receive non-binding treatment estimates from top JCI Indian hospitals within 24 to 48 hours."/>
               </p>
             </div>
 
             {!createdCaseNumber ? (
               <form onSubmit={handleCardSubmit} className="space-y-3 text-xs">
                 {formError && (
-                  <p
-                    role="alert"
-                    className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
-                  >
-                    {formError}
-                  </p>
+                  <FeedbackMessage role="alert">{formError}</FeedbackMessage>
                 )}
 
                 <div>
                   <label className="font-medium text-slate-700 block mb-1">
-                    Your Full Name *
+                    <UiCopy value="Your Full Name *"/>
                   </label>
                   <input
                     type="text"
                     required
                     value={patientName}
                     onChange={(e) => setPatientName(e.target.value)}
-                    placeholder="e.g., Amara Al-Mansoor"
+                    placeholder={uiLabel("e.g., Amara Al-Mansoor")}
                     className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0B5C4C]"
                   />
                 </div>
 
                 <div>
                   <label className="font-medium text-slate-700 block mb-1">
-                    Email (for Quotes) *
+                    <UiCopy value="Email (for Quotes) *"/>
                   </label>
                   <input
                     type="email"
                     required
                     value={patientEmail}
                     onChange={(e) => setPatientEmail(e.target.value)}
-                    placeholder="e.g., amara@example.com"
+                    placeholder={uiLabel("e.g., amara@example.com")}
                     className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0B5C4C]"
                   />
                 </div>
 
                 <div>
                   <label className="font-medium text-slate-700 block mb-1">
-                    WhatsApp / Phone *
+                    <UiCopy value="WhatsApp / Phone *"/>
                   </label>
                   <input
                     type="tel"
@@ -512,7 +507,7 @@ export function TreatmentDetailClient({
 
                 <div>
                   <label className="font-medium text-slate-700 block mb-1">
-                    Country *
+                    <UiCopy value="Country *"/>
                   </label>
                   <select
                     value={patientCountry}
@@ -540,13 +535,13 @@ export function TreatmentDetailClient({
 
                 <div>
                   <label className="font-medium text-slate-700 block mb-1">
-                    Medical Notes (Optional)
+                    <UiCopy value="Medical Notes (Optional)"/>
                   </label>
                   <textarea
                     rows={2}
                     value={medicalNotes}
                     onChange={(e) => setMedicalNotes(e.target.value)}
-                    placeholder="Any prior diagnoses or medical questions..."
+                    placeholder={uiLabel("Any prior diagnoses or medical questions...")}
                     className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0B5C4C]"
                   />
                 </div>
@@ -554,18 +549,18 @@ export function TreatmentDetailClient({
                 {/* File Attachment */}
                 <div>
                   <label className="font-medium text-slate-700 block mb-1">
-                    Attach Scans / Reports (Optional)
+                    <UiCopy value="Attach Scans / Reports (Optional)"/>
                   </label>
                   <input
                     ref={fileInputRef}
                     type="file"
-                    aria-label="Attach scans or reports"
+                    aria-label={uiLabel("Attach scans or reports")}
                     accept=".pdf,.jpg,.jpeg,.png,.txt"
                     onChange={handleFileChange}
                     className="block w-full"
                   />
                   <p className="mt-2 text-sm text-slate-500">
-                    Maximum 20 MB. PDF, JPG, PNG or TXT.
+                    <UiCopy value="Maximum 20 MB. PDF, JPG, PNG or TXT."/>
                   </p>
                 </div>
 
@@ -575,11 +570,11 @@ export function TreatmentDetailClient({
                   className="w-full bg-[#0B5C4C] hover:bg-[#0B5C4C] disabled:opacity-50 text-white font-medium text-xs py-3 rounded-xl transition shadow-sm flex items-center justify-center gap-2 cursor-pointer mt-2"
                 >
                   {submitting ? (
-                    <span>Registering Case...</span>
+                    <span><UiCopy value="Registering Case..."/></span>
                   ) : (
                     <>
                       <Sparkles strokeWidth={1.35} className="w-3.5 h-3.5" />
-                      <span>Request 24-48h Hospital quotes</span>
+                      <span><UiCopy value="Request 24-48h Hospital quotes"/></span>
                     </>
                   )}
                 </button>
@@ -593,10 +588,10 @@ export function TreatmentDetailClient({
                 />
                 <div>
                   <div className="text-xs font-medium text-[#0B5C4C] uppercase tracking-wider">
-                    Inquiry Created
+                    <UiCopy value="Inquiry Created"/>
                   </div>
                   <h4 className="font-medium text-sm text-slate-900 mt-0.5">
-                    Case Tracking Reference
+                    <UiCopy value="Case Tracking Reference"/>
                   </h4>
                   <div className="flex items-center justify-center gap-2 mt-1">
                     <span className="font-mono text-base font-medium text-[#0B5C4C]">
@@ -606,7 +601,7 @@ export function TreatmentDetailClient({
                       type="button"
                       onClick={copyCode}
                       className="p-1 text-slate-500 hover:text-[#0B5C4C]"
-                      title="Copy code"
+                      title={uiLabel("Copy code")}
                     >
                       {copied ? (
                         <Check
@@ -620,8 +615,7 @@ export function TreatmentDetailClient({
                   </div>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Coordinator Priya Sharma will review your details and issue
-                  itemized hospital options shortly.
+                  <UiCopy value="Coordinator Priya Sharma will review your details and issue itemized hospital options shortly."/>
                 </p>
                 <div className="pt-1">
                   <a
@@ -633,7 +627,7 @@ export function TreatmentDetailClient({
                     className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] text-white py-2 px-3 rounded-xl font-medium text-xs shadow-xs"
                   >
                     <PhoneCall strokeWidth={1.35} className="w-3.5 h-3.5" />
-                    <span>WhatsApp Coordinator Now</span>
+                    <span><UiCopy value="WhatsApp Coordinator Now"/></span>
                   </a>
                 </div>
               </div>
@@ -642,7 +636,7 @@ export function TreatmentDetailClient({
             {/* Helpline Footer */}
             <div className="border-t border-slate-200/80 pt-3 text-center space-y-1">
               <div className="text-xs text-slate-500">
-                Need immediate clinical consultation?
+                <UiCopy value="Need immediate clinical consultation?"/>
               </div>
               <div className="text-xs font-medium text-[#0B1F3A] flex items-center justify-center gap-1.5">
                 <PhoneCall

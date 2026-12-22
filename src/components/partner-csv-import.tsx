@@ -1,4 +1,8 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {FeedbackMessage} from "@/components/feedback";
+import {UiCopy} from "@/components/ui-copy";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { responseJson } from "@/lib/http-response";
@@ -47,6 +51,7 @@ export function PartnerCsvImport({
   category: string;
   existingTitles: string[];
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const router = useRouter();
   const [rows, setRows] = useState<ParsedListing[]>([]);
   const [busy, setBusy] = useState(false);
@@ -130,11 +135,11 @@ export function PartnerCsvImport({
     <details className="rounded-2xl border border-slate-200 bg-white p-5 text-sm space-y-3">
       <summary className="cursor-pointer font-medium text-[#0B5C4C]">Bulk import listings from CSV (preview &amp; validate)</summary>
       <p className="text-[#475569]">
-        Columns: <code>title,description,city,country,price,currency,priceUnit</code> (up to 25 rows). Category is automatically set to <strong>{category}</strong>. Every imported listing awaits admin approval.
+        <UiCopy value="Columns:"/> <code>title,description,city,country,price,currency,priceUnit</code> <UiCopy value="(up to 25 rows). Category is automatically set to"/> <strong>{category}</strong>. Every imported listing awaits admin approval.
       </p>
       <textarea
         rows={4}
-        placeholder="Airport Sedan Transfer,Private AC sedan pickup from airport to hospital or hotel,Pune,India,1800,INR,per trip"
+        placeholder={uiLabel("Airport Sedan Transfer,Private AC sedan pickup from airport to hospital or hotel,Pune,India,1800,INR,per trip")}
         disabled={busy} className="editorial-field bg-white"
         onChange={(e) => parseInput(e.target.value)}
       />
@@ -144,10 +149,10 @@ export function PartnerCsvImport({
             <thead>
               <tr className="border-b border-slate-200 text-[#475569]">
                 <th className="py-1 pr-2">#</th>
-                <th className="py-1 pr-2">Title</th>
-                <th className="py-1 pr-2">City</th>
-                <th className="py-1 pr-2">Price</th>
-                <th className="py-1">Check</th>
+                <th className="py-1 pr-2"><UiCopy value="Title"/></th>
+                <th className="py-1 pr-2"><UiCopy value="City"/></th>
+                <th className="py-1 pr-2"><UiCopy value="Price"/></th>
+                <th className="py-1"><UiCopy value="Check"/></th>
               </tr>
             </thead>
             <tbody>
@@ -156,7 +161,7 @@ export function PartnerCsvImport({
                   <td className="py-1 pr-2">{r.row}</td>
                   <td className="py-1 pr-2 font-medium text-[#0B1F3A]">{r.title || "—"}</td>
                   <td className="py-1 pr-2">{r.city || "—"}</td>
-                  <td className="py-1 pr-2">{r.price ? `${r.currency} ${r.price}` : "On request"}</td>
+                  <td className="py-1 pr-2">{r.price ? `${r.currency} ${r.price}` : uiLabel("On request")}</td>
                   <td className={r.error ? "py-1 text-red-700" : "py-1 text-[#0B5C4C]"}>{r.error || "Ready"}</td>
                 </tr>
               ))}
@@ -166,9 +171,9 @@ export function PartnerCsvImport({
       )}
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" disabled={busy || validCount === 0} onClick={() => void submitValid()} className="editorial-button-outline">
-          {busy ? "Submitting…" : `Submit ${validCount} valid listing(s) for review`}
+          {busy ? uiLabel("Submitting…") : `Submit ${validCount} valid listing(s) for review`}
         </button>
-        {status && <p role="status" className="text-[#0B1F3A]">{status}</p>}
+        {status && <FeedbackMessage role="status">{status}</FeedbackMessage>}
       </div>
     </details>
   );

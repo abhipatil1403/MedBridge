@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import { PageHeading } from "@/components/page-heading";
 import { TranslatedText } from "@/components/translated-text";
 import { notFound } from "next/navigation";
@@ -103,7 +104,7 @@ export default async function Page({
                   {g.label}
                   {freshness.stale && (
                     <span className="ml-2 inline-flex rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs text-amber-900">
-                      Due for review
+                      <UiCopy value="Due for review"/>
                     </span>
                   )}
                 </summary>
@@ -112,7 +113,7 @@ export default async function Page({
                 </p>
                 {freshness.date && (
                   <p className="text-xs text-[#475569]">
-                    Reviewed {freshness.date}
+                    <UiCopy value="Reviewed"/> {freshness.date}
                   </p>
                 )}
                 {!!sources.length && (
@@ -125,7 +126,7 @@ export default async function Page({
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        Source reference {idx + 1}
+                        <UiCopy value="Source reference"/> {idx + 1}
                       </a>
                     ))}
                   </div>

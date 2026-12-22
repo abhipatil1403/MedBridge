@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import Link from "next/link";
 export function BrandLink() {
   return (
@@ -9,7 +10,7 @@ export function BrandLink() {
     >
       <img src="/medbridge-logo.webp" alt="" width={28} height={28} />
       <span className="hidden sm:inline">
-        MedBridge <span className="text-[#0B5C4C]">India</span>
+        <UiCopy value="MedBridge"/> <span className="text-[#0B5C4C]"><UiCopy value="India"/></span>
       </span>
     </Link>
   );

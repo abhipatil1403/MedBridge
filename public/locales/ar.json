@@ -1218,5 +1218,20 @@
   "Evidence reference": "مرجع الإثبات",
   "Close hospital listing": "إغلاق إدراج المستشفى",
   "Granted": "مُنح",
-  "Renewed": "جُدد"
+  "Renewed": "جُدد",
+  "Notifications": "الإشعارات",
+  "Mark all read": "تحديد الكل كمقروء",
+  "Agent team": "فريق الوكلاء",
+  "Run history": "سجل التشغيل",
+  "Review inbox": "صندوق المراجعة",
+  "Finance watch": "المراقبة المالية",
+  "Care enquiries": "استفسارات الرعاية",
+  "Partner success": "نجاح الشركاء",
+  "Quality findings": "نتائج الجودة",
+  "Source registry": "سجل المصادر",
+  "Provider review": "مراجعة مقدمي الخدمة",
+  "Evidence library": "مكتبة الأدلة",
+  "Outreach desk": "التواصل",
+  "Content studio": "استوديو المحتوى",
+  "Settings & audit": "الإعدادات والتدقيق"
 }

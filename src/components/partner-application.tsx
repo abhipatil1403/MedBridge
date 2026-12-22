@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow, ActionLabel } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { useEffect, useRef, useState } from "react";
@@ -34,6 +37,7 @@ export function PartnerApplication({
   onCategoryChange?: (value: string) => void;
   onSaved?: () => void;
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [country, setCountry] = useState(
       profile?.country_code || profile?.country || "",
     ),
@@ -66,11 +70,9 @@ export function PartnerApplication({
   if (profile && profile.role !== "local_partner")
     return (
       <section className="rounded-2xl border border-slate-200 bg-[#f5f8f6] p-6">
-        <h2 className="text-xl font-medium">Use a dedicated partner account</h2>
+        <h2 className="text-xl font-medium"><UiCopy value="Use a dedicated partner account"/></h2>
         <p className="mt-3 text-sm leading-7 text-slate-500">
-          You are signed in to your {profile.role.replaceAll("_", " ")} account.
-          Patient and staff access stays separate from business listings. Use a
-          different business email to create your partner account.
+          <UiCopy value="You are signed in to your"/> {profile.role.replaceAll("_", " ")} <UiCopy value="account. Patient and staff access stays separate from business listings. Use a different business email to create your partner account."/>
         </p>
         <button
           className="editorial-button-outline mt-5"
@@ -89,9 +91,9 @@ export function PartnerApplication({
             }
           }}
         >
-          {busy ? "Switching accounts…" : "Sign out and create a partner account"}
+          {busy ? uiLabel("Switching accounts…") : uiLabel("Sign out and create a partner account")}
         </button>
-        {error && <FeedbackMessage role="alert" inline className="mt-4 text-sm text-rose-700">{error}</FeedbackMessage>}
+        {error && <FeedbackMessage role="alert" className="mt-4 text-sm text-rose-700">{error}</FeedbackMessage>}
       </section>
     );
   if (done)
@@ -100,17 +102,15 @@ export function PartnerApplication({
         role="status"
         className="rounded-2xl border border-[#dce6df] bg-[#f2f6f3] p-6"
       >
-        <h2 className="text-xl font-medium">Your application is saved.</h2>
+        <h2 className="text-xl font-medium"><UiCopy value="Your application is saved."/></h2>
         <p className="mt-3 text-sm leading-7 text-slate-600">
-          Check your email to confirm your account if requested, then sign in to
-          your partner dashboard. You can prepare service listings while your
-          business is reviewed. Services become public only after approval.
+          <UiCopy value="Check your email to confirm your account if requested, then sign in to your partner dashboard. You can prepare service listings while your business is reviewed. Services become public only after approval."/>
         </p>
         <Link
           href="/login?next=/partner/services"
           className="editorial-button mt-5"
         >
-          Open partner sign-in <ActionArrow />
+          <UiCopy value="Open partner sign-in"/> <ActionArrow />
         </Link>
       </div>
     );
@@ -161,14 +161,14 @@ export function PartnerApplication({
         </p>
       ) : (
         <h2 className="text-2xl font-medium tracking-tight">
-          {profile ? "List your business" : "Create your partner workspace"}
+          {profile ? uiLabel("List your business") : uiLabel("Create your partner workspace")}
         </h2>
       )}
       {!profile && (
         <>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-sm">
-              Your full name
+              <UiCopy value="Your full name"/>
               <input
                 name="applicant_name"
                 required
@@ -178,7 +178,7 @@ export function PartnerApplication({
               />
             </label>
             <label className="text-sm">
-              Business email
+              <UiCopy value="Business email"/>
               <input
                 name="email"
                 required
@@ -190,7 +190,7 @@ export function PartnerApplication({
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2 text-sm sm:col-span-2">
-              Country
+              <UiCopy value="Country"/>
               <CountrySelect
                 value={country}
                 onChange={(code) => {
@@ -201,7 +201,7 @@ export function PartnerApplication({
               />
             </div>
             <label className="text-sm sm:col-span-2 min-w-0">
-              Phone
+              <UiCopy value="Phone"/>
               <div className="phone-field-row">
                 <SearchableSelect
                   label="Calling code"
@@ -230,7 +230,7 @@ export function PartnerApplication({
             </label>
           </div>
           <label className="block text-sm">
-            Create a password
+            <UiCopy value="Create a password"/>
             <input
               name="password"
               required
@@ -242,7 +242,7 @@ export function PartnerApplication({
             />
           </label>
           <div className="space-y-2 text-sm">
-            Your timezone
+            <UiCopy value="Your timezone"/>
             <TimezoneSelect value={zone} onChange={setZone} />
           </div>
           <button
@@ -270,7 +270,7 @@ export function PartnerApplication({
             }}
           >
             {locating
-              ? "Checking location…"
+              ? uiLabel("Checking location…")
               : "Use my location to fill country & calling code"}
           </button>
           {locationNote && (
@@ -282,7 +282,7 @@ export function PartnerApplication({
       )}
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="text-sm">
-          Business / organization name
+          <UiCopy value="Business / organization name"/>
           <input
             required
             name="name"
@@ -292,7 +292,7 @@ export function PartnerApplication({
           />
         </label>
         <label className="text-sm">
-          Service type
+          <UiCopy value="Service type"/>
           <select
             name="category"
             value={category}
@@ -305,7 +305,7 @@ export function PartnerApplication({
           </select>
         </label>
         <label className="text-sm">
-          Main city / service area
+          <UiCopy value="Main city / service area"/>
           <input
             required
             name="city"
@@ -314,17 +314,17 @@ export function PartnerApplication({
           />
         </label>
         <label className="text-sm">
-          Website <span className="text-slate-500">(optional)</span>
+          <UiCopy value="Website"/> <span className="text-slate-500"><UiCopy value="(optional)"/></span>
           <input
             name="website"
             type="url"
-            placeholder="https://"
+            placeholder={uiLabel("https://")}
             className="editorial-field mt-2"
           />
         </label>
       </div>
       <label className="block text-sm">
-        Services and credentials
+        <UiCopy value="Services and credentials"/>
         <textarea
           required
           name="description"
@@ -334,11 +334,11 @@ export function PartnerApplication({
           minLength={20}
           maxLength={3000}
           className="editorial-field mt-2"
-          placeholder="Describe what you provide, where you operate and the credentials our review team should check."
+          placeholder={uiLabel("Describe what you provide, where you operate and the credentials our review team should check.")}
         />
       </label>
       {category && <p className="text-xs leading-5 text-slate-500">
-        We agree commercial terms individually. A listing does not imply a technical integration or endorsement.
+        <UiCopy value="We agree commercial terms individually. A listing does not imply a technical integration or endorsement."/>
       </p>}
       <label className="flex items-start gap-3 text-sm leading-6 text-slate-600">
         <input
@@ -348,26 +348,25 @@ export function PartnerApplication({
           required
           className="mt-1"
         />
-        I am authorized to represent this business and consent to credential
-        checks and processing these details for this application. I agree to the{" "}
+        <UiCopy value="I am authorized to represent this business and consent to credential checks and processing these details for this application. I agree to the"/>{" "}
         <Link href="/terms-of-service" className="underline">
-          platform terms
+          <UiCopy value="platform terms"/>
         </Link>
         .
       </label>
       {error && (
-        <FeedbackMessage role="alert" className="text-sm text-rose-700" inline>
+        <FeedbackMessage role="alert" className="text-sm text-rose-700">
           {error}
         </FeedbackMessage>
       )}
       <button className="editorial-button w-full" disabled={busy}>
-        <ActionLabel>{busy ? "Saving your application…" : "Submit for review →"}</ActionLabel>
+        <ActionLabel>{busy ? uiLabel("Saving your application…") : uiLabel("Submit for review →")}</ActionLabel>
       </button>
       {!profile && (
         <p className="text-sm text-slate-500">
-          Already a partner?{" "}
+          <UiCopy value="Already a partner?"/>{" "}
           <Link className="text-[#0b5c4c]" href="/login?next=/partner/services">
-            Sign in to your dashboard
+            <UiCopy value="Sign in to your dashboard"/>
           </Link>
         </p>
       )}

@@ -1512,7 +1512,7 @@ dialog[open] {
 }
 #toast {
   position: fixed;
-  right: 24px;
+  inset-inline-end: 24px;
   bottom: 24px;
   width: min(440px, calc(100vw - 32px));
   z-index: 300;
@@ -1750,3 +1750,9 @@ dialog[open] {
 .topbar { position: fixed; inset: 0 0 auto; width: 100%; }
 .workspace { padding-top: 64px; }
 html { scroll-padding-top: 80px; overscroll-behavior-y: none; }
+
+#toast .toast-message[data-tone=success]{--accent:#23835f;background:#effaf4;border-color:#c0e4d1;color:#10543e}
+#toast .toast-message[data-tone=error]{--accent:#ca544e;background:#fff3f2;border-color:#f5cecb;color:#912b26}
+#toast .toast-message[data-tone=info]{--accent:#4d8197;background:#f1f7fb;border-color:#ccdfeb;color:#244e66}
+#toast .toast-message[data-tone]{border-inline-start:4px solid var(--accent);border-radius:16px;box-shadow:0 6px 24px #0b1f3a12}
+#toast .toast-message>span{max-height:35dvh;overflow:auto}

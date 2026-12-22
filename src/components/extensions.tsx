@@ -1,4 +1,5 @@
 "use client";
+import {FeedbackMessage} from "@/components/feedback";
 import {useState,type ReactNode} from "react";
 import {useLanguage} from "@/context/language-context";
 import {OperationForm} from "./operation-form";
@@ -35,7 +36,7 @@ function Panel<T>({title,op,id,task,children}:{title:string;op:string;id?:string
  }
  return <details className={box} onToggle={e=>{if(e.currentTarget.open)void run();else set(null)}}>
    <summary className="cursor-pointer font-medium text-[#0B5C4C]">{t(title)}</summary>
-   <p role="status">{busy?"…":t(msg)}</p>
+   <FeedbackMessage role="status">{!busy&&msg}</FeedbackMessage>
    <fieldset className="min-w-0 space-y-3" disabled={busy}>
      {data!==null&&children(data,run)}
      <button type="button" className="text-[#0B5C4C] underline" onClick={()=>run()}>{t("Refresh")}</button>

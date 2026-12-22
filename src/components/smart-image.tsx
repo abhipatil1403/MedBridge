@@ -1,4 +1,5 @@
 "use client";
+import {UiCopy} from "@/components/ui-copy";
 import { useEffect, useId, useRef, useState } from "react";
 import { providerPhoto } from "@/lib/catalogue-media";
 import { Building2 } from "@/components/ui-icons";
@@ -149,7 +150,7 @@ export function SmartMedicalImage({
         >
           <Building2 size={40} strokeWidth={1.1} />
           <span className="max-w-xs text-base font-medium">{alt}</span>
-          <span className="text-xs text-[#7b8f82]">Photo unavailable</span>
+          <span className="text-xs text-[#7b8f82]"><UiCopy value="Photo unavailable"/></span>
         </div>
       ) : (
         <Architecture />

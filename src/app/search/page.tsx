@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow } from "@/components/action-arrow";
 import { PageHeading } from "@/components/page-heading";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -59,7 +60,7 @@ export default async function Page({
   return (
     <div className="editorial-page">
       <header className="mb-10">
-        <p className="editorial-eyebrow">Find your care</p>
+        <p className="editorial-eyebrow"><UiCopy value="Find your care"/></p>
         <PageHeading className="editorial-title">Explore the directory.</PageHeading>
       </header>
       <form className="mb-10 flex flex-wrap gap-3">
@@ -81,12 +82,12 @@ export default async function Page({
           <option value="doctors">Specialists</option>
           <option value="treatments">Treatments</option>
         </select>
-        <button className="editorial-button">Search <ActionArrow /></button>
+        <button className="editorial-button"><UiCopy value="Search"/> <ActionArrow /></button>
       </form>
       {["all", "hospitals"].includes(tab) && (
         <section className="mb-12">
           <h2 className="mb-6 text-2xl font-medium">
-            Hospitals{" "}
+            <UiCopy value="Hospitals"/>{" "}
             <span className="text-sm text-slate-500">({hospitals.length})</span>
           </h2>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -99,7 +100,7 @@ export default async function Page({
       {["all", "doctors"].includes(tab) && (
         <section className="mb-12">
           <h2 className="text-2xl font-medium">
-            Specialists{" "}
+            <UiCopy value="Specialists"/>{" "}
             <span className="text-sm text-slate-500">({doctors.length})</span>
           </h2>
           {doctors.slice(0, 12).map((d) => (
@@ -110,7 +111,7 @@ export default async function Page({
       {["all", "treatments"].includes(tab) && (
         <section>
           <h2 className="text-2xl font-medium">
-            Treatments{" "}
+            <UiCopy value="Treatments"/>{" "}
             <span className="text-sm text-slate-500">({costs.length})</span>
           </h2>
           <PackageRows costs={costs.slice(0, 12)} />
@@ -118,7 +119,7 @@ export default async function Page({
       )}
       {!hospitals.length && !doctors.length && !costs.length && (
         <p className="text-slate-500">
-          No matching results. Try a city or specialty.
+          <UiCopy value="No matching results. Try a city or specialty."/>
         </p>
       )}
     </div>

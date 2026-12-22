@@ -5526,8 +5526,13 @@ html {
 @media(max-width:600px) { .directory-filter-panel { grid-template-columns:minmax(0,1fr); padding:16px; } .readiness-request-card .readiness-actions > button { flex:1 1 140px; } }
 @media(prefers-reduced-motion:reduce) { .workspace-loading-bar { animation:none; } }
 
-.feedback-toast:is(.feedback-info,.feedback-success,.feedback-error) { background:#fff; border-color:#d8dde3; color:#344054; }
-.feedback-toast.feedback-error { color:#a3342c; }
+.feedback-stack { z-index:2147483000; }
+.feedback-toast.feedback-success { --accent:#23835f; background:#effaf4; border-color:#c0e4d1; color:#10543e; }
+.feedback-toast.feedback-error { --accent:#ca544e; background:#fff3f2; border-color:#f5cecb; color:#912b26; }
+.feedback-toast.feedback-info { --accent:#4d8197; background:#f1f7fb; border-color:#ccdfeb; color:#244e66; }
+.feedback-toast:is(.feedback-success,.feedback-error,.feedback-info) { border-inline-start:4px solid var(--accent); border-radius:16px; box-shadow:0 6px 24px #0b1f3a12; }
+.feedback-toast .feedback-copy { max-height:35dvh; overflow:auto; }
+.feedback-toast button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 body:has([data-compare-tray]) .feedback-stack { bottom:156px; }
 .editorial-button-outline.consultation-cancel-button { border:1px solid #ce8e88; color:#a4322a; background:#fff; }
 .editorial-button-outline.consultation-cancel-button:hover { border-color:#b35249; color:#8e2922; background:#fff; box-shadow:0 1px 3px #8e292212; }

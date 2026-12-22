@@ -1,3 +1,4 @@
+import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow } from "@/components/action-arrow";
 import Link from "next/link";
 import { PageHeading } from "@/components/page-heading";
@@ -16,11 +17,10 @@ export default async function Page() {
   return (
     <div className="editorial-page space-y-8">
       <header className="public-page-heading">
-        <p className="editorial-eyebrow">Care insights</p>
+        <p className="editorial-eyebrow"><UiCopy value="Care insights"/></p>
         <PageHeading>Clarity for the journey ahead.</PageHeading>
         <p>
-          Reviewed, source-linked articles to help you prepare questions and
-          understand care coordination.
+          <UiCopy value="Reviewed, source-linked articles to help you prepare questions and understand care coordination."/>
         </p>
       </header>
       <div className="grid gap-5 md:grid-cols-2">
@@ -45,21 +45,18 @@ export default async function Page() {
               href={"/insights/" + article.slug}
               className="text-sm text-[#0b5c4c]"
             >
-              Read article <ActionArrow />
+              <UiCopy value="Read article"/> <ActionArrow />
             </Link>
           </article>
         ))}
       </div>
       {!result.data.length && (
         <p className="rounded-2xl border border-dashed border-slate-300 bg-[#f5f8f6] p-8 text-sm leading-7 text-slate-500">
-          New articles will appear after evidence and editorial review. You can
-          explore hospitals, specialists and second opinions while the library
-          grows.
+          <UiCopy value="New articles will appear after evidence and editorial review. You can explore hospitals, specialists and second opinions while the library grows."/>
         </p>
       )}
       <p className="max-w-3xl text-xs leading-6 text-slate-500">
-        General education, not personalised medical advice. Your treating
-        specialist confirms what applies to your situation.
+        <UiCopy value="General education, not personalised medical advice. Your treating specialist confirms what applies to your situation."/>
       </p>
     </div>
   );

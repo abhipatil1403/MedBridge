@@ -343,3 +343,18 @@ test("each stacked message expires on its own timer", async () => {
   assert.equal(w.document.querySelectorAll(".toast-message").length, 0);
   dom.window.close();
 });
+
+test("modal feedback remains in the top layer until close",async()=>{
+  const {dom,w}=await dashboard();
+  try {
+    w.dialog("Review","");
+    w.toast("Failed",true);
+    w.toast("Saved");
+    const d=w.document.querySelector("#dialog");
+    assert.ok(d.querySelector('#toast [role="alert"][data-tone="error"]'));
+    assert.ok(d.querySelector('#toast [role="status"][data-tone="success"]'));
+    d.close();
+    d.dispatchEvent(new w.Event("close"));
+    assert.ok(w.document.querySelector("body > #toast"));
+  } finally { dom.window.close(); }
+});

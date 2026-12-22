@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { useCallback, useEffect, useState } from "react";
@@ -10,6 +13,7 @@ export function RecoveryCheckins({
   caseId: string;
   eligible: boolean;
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [rows, setRows] = useState<any[]>([]),
     [date, setDate] = useState(""),
     [id, setId] = useState(""),
@@ -62,16 +66,14 @@ export function RecoveryCheckins({
   return (
     <section className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8">
       <h3 className="text-xl font-medium tracking-tight">
-        Your recovery, over time
+        <UiCopy value="Your recovery, over time"/>
       </h3>
       <p className="mt-2 text-sm leading-7 text-slate-500">
-        Share updates at 7, 30, 90, 180 and 365 days, then annually. Your
-        workspace stays available for future check-ins. This is care
-        coordination; contact your treating clinician for medical advice.
+        <UiCopy value="Share updates at 7, 30, 90, 180 and 365 days, then annually. Your workspace stays available for future check-ins. This is care coordination; contact your treating clinician for medical advice."/>
       </p>
       {!eligible ? (
         <p className="mt-5 text-sm text-slate-500">
-          Set up your recovery schedule after treatment begins.
+          <UiCopy value="Set up your recovery schedule after treatment begins."/>
         </p>
       ) : (
         <>
@@ -83,7 +85,7 @@ export function RecoveryCheckins({
             }}
           >
             <label className="text-sm">
-              Treatment date
+              <UiCopy value="Treatment date"/>
               <input
                 required
                 className="editorial-field mt-2"
@@ -94,7 +96,7 @@ export function RecoveryCheckins({
               />
             </label>
             <button className="editorial-button" disabled={busy || !date}>
-              {rows.length ? "Update schedule" : "Set up check-ins"}
+              {rows.length ? uiLabel("Update schedule") : uiLabel("Set up check-ins")}
             </button>
           </form>
           {rows.length > 0 && (
@@ -112,7 +114,7 @@ export function RecoveryCheckins({
                   <p className="mt-1 text-xs text-slate-500">
                     {new Date(r.due_on).toLocaleDateString()} ·{" "}
                     {r.status === "pending"
-                      ? "Upcoming"
+                      ? uiLabel("Upcoming")
                       : r.status === "review_requested"
                         ? "Care team review requested"
                         : "Saved"}
@@ -123,12 +125,12 @@ export function RecoveryCheckins({
                       className="mt-3 text-sm text-[#0B5C4C]"
                       onClick={() => setId(r.id)}
                     >
-                      Share update <ActionArrow />
+                      <UiCopy value="Share update"/> <ActionArrow />
                     </button>
                   ) : (
                     r.notes && (
                       <section className="mt-3 text-xs text-slate-600">
-                        <header>Your update</header>
+                        <header><UiCopy value="Your update"/></header>
                         <p className="mt-2 whitespace-pre-wrap leading-6">
                           {r.notes}
                         </p>
@@ -159,7 +161,7 @@ export function RecoveryCheckins({
               }}
             >
               <label className="block text-sm">
-                How are you feeling?
+                <UiCopy value="How are you feeling?"/>
                 <textarea
                   className="editorial-field mt-2"
                   required
@@ -171,12 +173,10 @@ export function RecoveryCheckins({
               </label>
               <div>
                 <p className="text-sm">
-                  Measurements from your report (optional)
+                  <UiCopy value="Measurements from your report (optional)"/>
                 </p>
                 <p className="mt-1 text-xs leading-6 text-slate-500">
-                  Use the same measurement name and unit as your earlier
-                  check-in. Changes of 20% or more are sent for human review,
-                  without classifying the result as normal or abnormal.
+                  <UiCopy value="Use the same measurement name and unit as your earlier check-in. Changes of 20% or more are sent for human review, without classifying the result as normal or abnormal."/>
                 </p>
                 {labs.map((l, i) => (
                   <div
@@ -210,7 +210,7 @@ export function RecoveryCheckins({
                     ))}
                     <button
                       type="button"
-                      aria-label="Remove measurement"
+                      aria-label={uiLabel("Remove measurement")}
                       onClick={() =>
                         setLabs((all) => all.filter((_, j) => j !== i))
                       }
@@ -230,7 +230,7 @@ export function RecoveryCheckins({
                     ])
                   }
                 >
-                  + Add measurement
+                  <UiCopy value="+ Add measurement"/>
                 </button>
               </div>
               <label className="flex items-center gap-3 text-sm">
@@ -239,14 +239,14 @@ export function RecoveryCheckins({
                   checked={review}
                   onChange={(e) => setReview(e.target.checked)}
                 />
-                I’d like the care team to arrange a clinician review.
+                <UiCopy value="I’d like the care team to arrange a clinician review."/>
               </label>
               <div className="flex gap-3">
                 <button className="editorial-button" disabled={busy}>
-                  {busy ? "Saving…" : "Save check-in"}
+                  {busy ? uiLabel("Saving…") : uiLabel("Save check-in")}
                 </button>
                 <button type="button" disabled={busy} onClick={() => setId("")}>
-                  Cancel
+                  <UiCopy value="Cancel"/>
                 </button>
               </div>
             </form>

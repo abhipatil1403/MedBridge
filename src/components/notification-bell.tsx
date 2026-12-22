@@ -1,4 +1,9 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {FeedbackMessage} from "@/components/feedback";
+import {UiCopy} from "@/components/ui-copy";
+import {useLanguage} from "@/context/language-context";
 import { notify } from "@/components/feedback";
 import { workspaceHref } from "@/lib/workspace-navigation";
 
@@ -10,6 +15,8 @@ import { InAppNotification } from "@/types/database";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 
 export function NotificationBell() {
+  const {t:uiLabel}=useInterfaceLanguage();
+  const {t}=useLanguage();
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState<InAppNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -155,8 +162,8 @@ export function NotificationBell() {
           if (!open) fetchNotifications();
         }}
         className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-slate-50 border border-slate-200/80 text-slate-700 hover:text-[#0B5C4C] hover:bg-[#f0fdfa] flex items-center justify-center transition shadow-2xs shrink-0 cursor-pointer"
-        title="Notifications"
-        aria-label="View notifications"
+        title={uiLabel("Notifications")}
+        aria-label={uiLabel("View notifications")}
       >
         <Bell strokeWidth={1.35} className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
         {unreadCount > 0 && (
@@ -173,11 +180,11 @@ export function NotificationBell() {
           <div className="p-3.5 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <h4 className="font-medium text-sm text-[#0B1F3A]">
-                Notifications
+                <UiCopy value="Notifications"/>
               </h4>
               {unreadCount > 0 && (
                 <span className="bg-[#0B5C4C] text-white text-xs font-medium px-2 py-0.5 rounded-full">
-                  {unreadCount} new
+                  {unreadCount} <UiCopy value="new"/>
                 </span>
               )}
             </div>
@@ -190,15 +197,15 @@ export function NotificationBell() {
                 className="text-xs text-[#0B5C4C] hover:text-[#0B5C4C] font-semibold flex items-center gap-1 transition cursor-pointer"
               >
                 <CheckCheck strokeWidth={1.35} className="w-3.5 h-3.5" />
-                <span>Mark all read</span>
+                <span><UiCopy value="Mark all read"/></span>
               </button>
             )}
           </div>
 
           {/* Notifications List */}
           {error && (
-            <p role="alert" className="px-4 py-3 text-sm text-red-700">
-              {error}{" "}
+            <p className="px-4 py-3 text-sm text-[#0B5C4C]">
+              <FeedbackMessage role="alert">{error}</FeedbackMessage>{" "}
               <button
                 type="button"
                 className="underline"
@@ -235,7 +242,7 @@ export function NotificationBell() {
                         <h5
                           className={`font-medium truncate text-xs ${isUnread ? "text-[#0B1F3A]" : "text-slate-700"}`}
                         >
-                          {notif.title}
+                          {t(notif.title)}
                         </h5>
                         <span className="text-xs text-slate-400 shrink-0 font-medium">
                           {formatRelativeTime(notif.created_at)}
@@ -243,12 +250,12 @@ export function NotificationBell() {
                       </div>
 
                       <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                        {notif.body}
+                        {notif.body?t(notif.body):null}
                       </p>
 
                       {notif.link_url && (
                         <span className="text-xs text-[#0B5C4C] font-semibold flex items-center gap-0.5 pt-0.5">
-                          <span>View Details</span>
+                          <span><UiCopy value="View Details"/></span>
                           <ExternalLink
                             strokeWidth={1.35}
                             className="w-2.5 h-2.5"
@@ -266,11 +273,10 @@ export function NotificationBell() {
                   className="w-8 h-8 text-gray-300 mx-auto"
                 />
                 <p className="text-xs font-semibold text-slate-700">
-                  All caught up!
+                  <UiCopy value="All caught up!"/>
                 </p>
                 <p className="text-xs text-slate-400">
-                  New quotes, visa letters, and message updates will appear
-                  here.
+                  <UiCopy value="New quotes, visa letters, and message updates will appear here."/>
                 </p>
               </div>
             )}

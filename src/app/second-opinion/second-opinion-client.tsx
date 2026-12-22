@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow } from "@/components/action-arrow";
 import { useMemo, useState } from "react";
 import Link from "@/components/workspace-link";
@@ -119,6 +122,7 @@ const questions = [
   ],
 ];
 export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [query, setQuery] = useState("");
   const [discipline, setDiscipline] = useState("");
   const [limit, setLimit] = useState(6);
@@ -172,21 +176,19 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
       <section className="opinion-hero">
         <div className="container-custom opinion-hero-grid">
           <div>
-            <p className="editorial-eyebrow">Second opinion</p>
+            <p className="editorial-eyebrow"><UiCopy value="Second opinion"/></p>
             <PageHeading className="editorial-title">
               A big decision deserves another perspective.
             </PageHeading>
             <p className="opinion-lead">
-              Make room for your questions before making your next care
-              decision. Share your records with a specialist, understand the
-              written review and keep the conversation together.
+              <UiCopy value="Make room for your questions before making your next care decision. Share your records with a specialist, understand the written review and keep the conversation together."/>
             </p>
             <div className="opinion-hero-actions">
               <button
                 className="editorial-button"
                 onClick={() => jump("opinion-brief")}
               >
-                Prepare my second opinion <ArrowRight size={16} />
+                <UiCopy value="Prepare my second opinion"/> <ArrowRight size={16} />
               </button>
               <button
                 className="opinion-quiet-link"
@@ -197,20 +199,20 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
             </div>
             <div className="opinion-hero-trust">
               <span>
-                <ShieldCheck size={18} /> Private care workspace
+                <ShieldCheck size={18} /> <UiCopy value="Private care workspace"/>
               </span>
               <span>
-                <Stethoscope size={18} /> Specialist-written reviews
+                <Stethoscope size={18} /> <UiCopy value="Specialist-written reviews"/>
               </span>
               <span>
-                <Globe2 size={18} /> Start from home
+                <Globe2 size={18} /> <UiCopy value="Start from home"/>
               </span>
             </div>
           </div>
           <div className="opinion-hero-visual">
             <img
               src="/images/teleconsult-doctor.webp"
-              alt="A doctor speaking with a patient in an online consultation"
+              alt={uiLabel("A doctor speaking with a patient in an online consultation")}
               fetchPriority="high"
             />
             <div className="opinion-hero-note">
@@ -218,8 +220,8 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
                 <ClipboardCheck size={20} />
               </span>
               <div>
-                <strong>Your questions, in focus.</strong>
-                <p>One brief. A human review. A place to return.</p>
+                <strong><UiCopy value="Your questions, in focus."/></strong>
+                <p><UiCopy value="One brief. A human review. A place to return."/></p>
               </div>
             </div>
           </div>
@@ -227,7 +229,7 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
       </section>
       <nav
         className="opinion-section-links container-custom"
-        aria-label="Second opinion sections"
+        aria-label={uiLabel("Second opinion sections")}
       >
         {[
           ["Why another review", "opinion-why"],
@@ -244,17 +246,15 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
       <section className="opinion-section container-custom" id="opinion-why">
         <div className="opinion-section-heading">
           <div>
-            <p className="editorial-eyebrow">Why it matters</p>
+            <p className="editorial-eyebrow"><UiCopy value="Why it matters"/></p>
             <h2>
-              Understand the plan.
+              <UiCopy value="Understand the plan."/>
               <br />
-              Make space for the questions.
+              <UiCopy value="Make space for the questions."/>
             </h2>
           </div>
           <p>
-            A second opinion can confirm a plan or introduce questions about
-            other options. The value is a clearer discussion with your treating
-            team.
+            <UiCopy value="A second opinion can confirm a plan or introduce questions about other options. The value is a clearer discussion with your treating team."/>
           </p>
         </div>
         <div className="opinion-three-grid">
@@ -286,13 +286,13 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
           })}
         </div>
         <p className="opinion-source">
-          Learn more about second opinions in cancer care:{" "}
+          <UiCopy value="Learn more about second opinions in cancer care:"/>{" "}
           <a
             href="https://www.cancer.gov/about-cancer/managing-care/finding-cancer-care"
             target="_blank"
             rel="noopener noreferrer"
           >
-            National Cancer Institute <ActionArrow external />
+            <UiCopy value="National Cancer Institute"/> <ActionArrow external />
           </a>
         </p>
       </section>
@@ -301,12 +301,12 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
           <div className="opinion-section-heading">
             <div>
               <p className="editorial-eyebrow">
-                Different situations. A useful conversation.
+                <UiCopy value="Different situations. A useful conversation."/>
               </p>
-              <h2>What could your review clarify?</h2>
+              <h2><UiCopy value="What could your review clarify?"/></h2>
             </div>
             <p>
-              These are possible discussion scenarios, not promised outcomes.
+              <UiCopy value="These are possible discussion scenarios, not promised outcomes."/>
             </p>
           </div>
           <div className="opinion-three-grid">
@@ -340,7 +340,7 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
                     jump("opinion-brief");
                   }}
                 >
-                  Add to my questions <ArrowUpRight size={16} />
+                  <UiCopy value="Add to my questions"/> <ArrowUpRight size={16} />
                 </button>
               </article>
             ))}
@@ -353,92 +353,87 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
       >
         <div className="opinion-section-heading">
           <div>
-            <p className="editorial-eyebrow">A clear scope before you commit</p>
+            <p className="editorial-eyebrow"><UiCopy value="A clear scope before you commit"/></p>
             <h2>
-              Choose the conversation
+              <UiCopy value="Choose the conversation"/>
               <br />
-              you need.
+              <UiCopy value="you need."/>
             </h2>
           </div>
           <p>
-            Written-review fees and delivery dates are confirmed by the
-            provider. Video prices are shown per specialist. Your request starts
-            the discussion.
+            <UiCopy value="Written-review fees and delivery dates are confirmed by the provider. Video prices are shown per specialist. Your request starts the discussion."/>
           </p>
         </div>
         <div className="opinion-three-grid">
           <article className="opinion-price-card">
             <FileText size={24} />
-            <p className="opinion-kicker">Read, review, reflect</p>
-            <h3>Written specialist opinion</h3>
-            <p className="opinion-price">Provider-confirmed quote</p>
+            <p className="opinion-kicker"><UiCopy value="Read, review, reflect"/></p>
+            <h3><UiCopy value="Written specialist opinion"/></h3>
+            <p className="opinion-price"><UiCopy value="Provider-confirmed quote"/></p>
             <p>
-              A review of the records and questions you submit, with a written
-              specialist response in your workspace.
+              <UiCopy value="A review of the records and questions you submit, with a written specialist response in your workspace."/>
             </p>
             <ul>
               <li>
-                <Check /> Your existing reports and decision brief
+                <Check /> <UiCopy value="Your existing reports and decision brief"/>
               </li>
               <li>
-                <Check /> Questions and priorities shared together
+                <Check /> <UiCopy value="Questions and priorities shared together"/>
               </li>
               <li>
-                <Check /> Written review kept with your request
+                <Check /> <UiCopy value="Written review kept with your request"/>
               </li>
             </ul>
             <button
               className="editorial-button-outline"
               onClick={() => jump("opinion-brief")}
             >
-              Prepare a written review <ArrowRight size={16} />
+              <UiCopy value="Prepare a written review"/> <ArrowRight size={16} />
             </button>
           </article>
           <article className="opinion-price-card is-featured">
             <Video size={24} />
-            <p className="opinion-kicker">Ask, listen, understand</p>
-            <h3>Online consultation</h3>
-            <p className="opinion-price">Specialist-specific fee</p>
+            <p className="opinion-kicker"><UiCopy value="Ask, listen, understand"/></p>
+            <h3><UiCopy value="Online consultation"/></h3>
+            <p className="opinion-price"><UiCopy value="Specialist-specific fee"/></p>
             <p>
-              Request a live appointment to discuss your questions. Confirm the
-              time and review payment before joining.
+              <UiCopy value="Request a live appointment to discuss your questions. Confirm the time and review payment before joining."/>
             </p>
             <ul>
               <li>
-                <Check /> Fees visible on each specialist card
+                <Check /> <UiCopy value="Fees visible on each specialist card"/>
               </li>
               <li>
-                <Check /> Private room and appointment reminders
+                <Check /> <UiCopy value="Private room and appointment reminders"/>
               </li>
               <li>
-                <Check /> Written-review requests priced separately
+                <Check /> <UiCopy value="Written-review requests priced separately"/>
               </li>
             </ul>
             <button
               className="editorial-button"
               onClick={() => jump("opinion-specialists")}
             >
-              <Video size={16} /> Find a video consultation
+              <Video size={16} /> <UiCopy value="Find a video consultation"/>
             </button>
           </article>
           <article className="opinion-price-card">
             <HeartHandshake size={24} />
-            <p className="opinion-kicker">When care needs coordination</p>
-            <h3>A more complex review</h3>
-            <p className="opinion-price">Scope agreed with your care team</p>
+            <p className="opinion-kicker"><UiCopy value="When care needs coordination"/></p>
+            <h3><UiCopy value="A more complex review"/></h3>
+            <p className="opinion-price"><UiCopy value="Scope agreed with your care team"/></p>
             <p>
-              Ask for help organising records or exploring a hospital-led review
-              across more than one specialty.
+              <UiCopy value="Ask for help organising records or exploring a hospital-led review across more than one specialty."/>
             </p>
             <ul>
               <li>
-                <Check /> Your needs reviewed by a coordinator
+                <Check /> <UiCopy value="Your needs reviewed by a coordinator"/>
               </li>
               <li>
-                <Check /> Specialist availability confirmed first
+                <Check /> <UiCopy value="Specialist availability confirmed first"/>
               </li>
               <li>
-                <Check /> Team, fees and timing agreed individually
+                <Check /> <UiCopy value="Team, fees and timing agreed individually"/>
               </li>
             </ul>
             <LandingInquiryButton
@@ -454,12 +449,11 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
         <div className="container-custom">
           <div className="opinion-section-heading">
             <div>
-              <p className="editorial-eyebrow">Find the relevant expertise</p>
-              <h2>Start with your specialty.</h2>
+              <p className="editorial-eyebrow"><UiCopy value="Find the relevant expertise"/></p>
+              <h2><UiCopy value="Start with your specialty."/></h2>
             </div>
             <p>
-              Explore individual specialists in the current directory.
-              Multi-specialty panels require separate hospital confirmation.
+              <UiCopy value="Explore individual specialists in the current directory. Multi-specialty panels require separate hospital confirmation."/>
             </p>
           </div>
           <div className="opinion-specialty-grid">
@@ -471,7 +465,7 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
                   <strong>{d.name}</strong>
                   <span>{d.description}</span>
                   <em>
-                    Explore specialists <ArrowUpRight size={16} />
+                    <UiCopy value="Explore specialists"/> <ArrowUpRight size={16} />
                   </em>
                 </button>
               ))}
@@ -481,15 +475,14 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
       <section className="opinion-network">
         <div className="container-custom">
           <div>
-            <p className="opinion-kicker">The directory behind your options</p>
+            <p className="opinion-kicker"><UiCopy value="The directory behind your options"/></p>
             <h2>
-              Reach a specialist in India.
+              <UiCopy value="Reach a specialist in India."/>
               <br />
-              Begin from wherever you are.
+              <UiCopy value="Begin from wherever you are."/>
             </h2>
             <p>
-              Your records can be shared remotely. The specialist confirms what
-              can be assessed without an in-person visit.
+              <UiCopy value="Your records can be shared remotely. The specialist confirms what can be assessed without an in-person visit."/>
             </p>
           </div>
           <div className="opinion-stats">
@@ -515,26 +508,25 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
             ))}
           </div>
           <p className="opinion-stat-note">
-            Counts describe the active specialists loaded from our directory.
-            They are not clinical outcome or accreditation statistics.
+            <UiCopy value="Counts describe the active specialists loaded from our directory. They are not clinical outcome or accreditation statistics."/>
           </p>
         </div>
       </section>
       <section className="opinion-section container-custom">
         <div className="opinion-section-heading">
           <div>
-            <p className="editorial-eyebrow">From question to written review</p>
+            <p className="editorial-eyebrow"><UiCopy value="From question to written review"/></p>
             <h2>
-              A straightforward next step.
+              <UiCopy value="A straightforward next step."/>
               <br />
-              At each stage.
+              <UiCopy value="At each stage."/>
             </h2>
           </div>
           <button
             className="editorial-button-outline"
             onClick={() => jump("opinion-brief")}
           >
-            Build my brief <ArrowRight size={16} />
+            <UiCopy value="Build my brief"/> <ArrowRight size={16} />
           </button>
         </div>
         <div className="opinion-process">
@@ -566,23 +558,19 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
       <section className="opinion-section opinion-soft" id="opinion-brief">
         <div className="container-custom opinion-brief-layout">
           <div>
-            <p className="editorial-eyebrow">Your decision brief</p>
+            <p className="editorial-eyebrow"><UiCopy value="Your decision brief"/></p>
             <h2>
-              A review shaped
+              <UiCopy value="A review shaped"/>
               <br />
-              around your questions.
+              <UiCopy value="around your questions."/>
             </h2>
             <p className="opinion-lead">
-              Bring your starting point, priorities and records into one
-              request. Your brief stays with the specialist's response so you
-              can return to both perspectives.
+              <UiCopy value="Bring your starting point, priorities and records into one request. Your brief stays with the specialist's response so you can return to both perspectives."/>
             </p>
             <div className="opinion-brief-note">
               <ClipboardCheck size={24} />
               <p>
-                This preparation tool organises what you share. Your specialist
-                assesses the clinical information and confirms whether more
-                records are needed.
+                <UiCopy value="This preparation tool organises what you share. Your specialist assesses the clinical information and confirms whether more records are needed."/>
               </p>
             </div>
           </div>
@@ -605,7 +593,7 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
             }}
           >
             <label>
-              Current diagnosis or proposed plan
+              <UiCopy value="Current diagnosis or proposed plan"/>
               <textarea
                 className="editorial-field"
                 rows={3}
@@ -613,11 +601,11 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
                 maxLength={1800}
                 value={currentPlan}
                 onChange={(e) => setCurrentPlan(e.target.value)}
-                placeholder="What has your treating doctor explained or recommended?"
+                placeholder={uiLabel("What has your treating doctor explained or recommended?")}
               />
             </label>
             <fieldset>
-              <legend>What matters to you?</legend>
+              <legend><UiCopy value="What matters to you?"/></legend>
               <div className="opinion-choice-chips">
                 {priorities.map((goal) => (
                   <label
@@ -635,7 +623,7 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
               </div>
             </fieldset>
             <label>
-              Your questions for the specialist
+              <UiCopy value="Your questions for the specialist"/>
               <textarea
                 className="editorial-field"
                 rows={3}
@@ -643,11 +631,11 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
                 maxLength={1800}
                 value={patientQuestions}
                 onChange={(e) => setPatientQuestions(e.target.value)}
-                placeholder="What would you like another specialist to clarify?"
+                placeholder={uiLabel("What would you like another specialist to clarify?")}
               />
             </label>
             <fieldset>
-              <legend>Which records can you share?</legend>
+              <legend><UiCopy value="Which records can you share?"/></legend>
               <div className="opinion-record-list">
                 {recordOptions.map((record) => (
                   <label key={record}>
@@ -661,12 +649,11 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
                 ))}
               </div>
               <p>
-                {records.length} of {recordOptions.length} record categories
-                marked available · Attach your files in the next step.
+                {records.length} <UiCopy value="of"/> {recordOptions.length} <UiCopy value="record categories marked available · Attach your files in the next step."/>
               </p>
             </fieldset>
             <label>
-              Choose your reviewing specialist
+              <UiCopy value="Choose your reviewing specialist"/>
               <select
                 required
                 className="editorial-field"
@@ -682,11 +669,10 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
               </select>
             </label>
             <button className="editorial-button" disabled={!doctors.length}>
-              Continue with my brief <ArrowRight size={16} />
+              <UiCopy value="Continue with my brief"/> <ArrowRight size={16} />
             </button>
             <p className="opinion-form-note">
-              Review and submit after signing in. Your brief is saved with the
-              consultation request; no payment is taken now.
+              <UiCopy value="Review and submit after signing in. Your brief is saved with the consultation request; no payment is taken now."/>
             </p>
           </form>
         </div>
@@ -698,20 +684,20 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
         <div className="opinion-section-heading">
           <div>
             <p className="editorial-eyebrow">
-              Meet the person reviewing your care
+              <UiCopy value="Meet the person reviewing your care"/>
             </p>
-            <h2>Choose your specialist.</h2>
+            <h2><UiCopy value="Choose your specialist."/></h2>
           </div>
           <Link className="editorial-button-outline" href="/doctors">
-            Browse the full directory <ArrowUpRight size={16} />
+            <UiCopy value="Browse the full directory"/> <ArrowUpRight size={16} />
           </Link>
         </div>
         <div className="opinion-directory-filters">
           <label>
             <Search size={16} />
             <input
-              aria-label="Search second-opinion specialists"
-              placeholder="Name, specialty or hospital"
+              aria-label={uiLabel("Search second-opinion specialists")}
+              placeholder={uiLabel("Name, specialty or hospital")}
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
@@ -720,7 +706,7 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
             />
           </label>
           <select
-            aria-label="Filter specialty"
+            aria-label={uiLabel("Filter specialty")}
             className="editorial-field"
             value={discipline}
             onChange={(e) => {
@@ -733,7 +719,7 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
               <option key={d.name}>{d.name}</option>
             ))}
           </select>
-          <span aria-live="polite">{filtered.length} specialists</span>
+          <span aria-live="polite">{filtered.length} <UiCopy value="specialists"/></span>
         </div>
         <div className="opinion-doctor-grid">
           {filtered.slice(0, limit).map((d) => (
@@ -760,7 +746,7 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
                 <small>
                   {d.years_of_experience != null
                     ? d.years_of_experience + " years of experience listed"
-                    : "Experience details on profile"}
+                    : uiLabel("Experience details on profile")}
                 </small>
                 <button
                   className="editorial-button-outline"
@@ -768,11 +754,11 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
                     setBooking({ doctor: d, type: "written_opinion" })
                   }
                 >
-                  <FileText size={16} /> Request written review
+                  <FileText size={16} /> <UiCopy value="Request written review"/>
                 </button>
                 <div className="opinion-doctor-video">
                   <span>
-                    Video consultation
+                    <UiCopy value="Video consultation"/>
                     <br />
                     {d.teleconsult_fee_usd != null ? (
                       <PriceDisplay
@@ -787,7 +773,7 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
                     className="editorial-button"
                     onClick={() => setBooking({ doctor: d, type: "video" })}
                   >
-                    <Video size={16} /> Book consult
+                    <Video size={16} /> <UiCopy value="Book consult"/>
                   </button>
                 </div>
               </div>
@@ -796,7 +782,7 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
         </div>
         {!filtered.length && (
           <p className="consultation-empty">
-            No matching specialists. Try another specialty or search term.
+            <UiCopy value="No matching specialists. Try another specialty or search term."/>
           </p>
         )}
         {filtered.length > limit && (
@@ -804,7 +790,7 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
             className="editorial-button-outline opinion-more"
             onClick={() => setLimit(limit + 6)}
           >
-            Show more specialists
+            <UiCopy value="Show more specialists"/>
           </button>
         )}
       </section>
@@ -812,16 +798,15 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
         <div className="container-custom">
           <div className="opinion-section-heading">
             <div>
-              <p className="editorial-eyebrow">Why review with MedBridge?</p>
+              <p className="editorial-eyebrow"><UiCopy value="Why review with MedBridge?"/></p>
               <h2>
-                The details stay with you.
+                <UiCopy value="The details stay with you."/>
                 <br />
-                So does the conversation.
+                <UiCopy value="So does the conversation."/>
               </h2>
             </div>
             <p>
-              Preparation, human expertise and follow-through in one care
-              journey.
+              <UiCopy value="Preparation, human expertise and follow-through in one care journey."/>
             </p>
           </div>
           <div className="opinion-advantages">
@@ -864,17 +849,17 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
         id="opinion-faq"
       >
         <div>
-          <p className="editorial-eyebrow">Before you begin</p>
+          <p className="editorial-eyebrow"><UiCopy value="Before you begin"/></p>
           <h2>
-            A few questions,
+            <UiCopy value="A few questions,"/>
             <br />
-            answered.
+            <UiCopy value="answered."/>
           </h2>
           <button
             className="editorial-button-outline"
             onClick={() => jump("opinion-brief")}
           >
-            Start with your questions
+            <UiCopy value="Start with your questions"/>
           </button>
         </div>
         <div>
@@ -889,18 +874,18 @@ export function SecondOpinionClient({ doctors }: { doctors: Doctor[] }) {
       <section className="opinion-closing">
         <div className="container-custom">
           <div>
-            <p className="opinion-kicker">Your next step can start here.</p>
+            <p className="opinion-kicker"><UiCopy value="Your next step can start here."/></p>
             <h2>
-              Bring your questions.
+              <UiCopy value="Bring your questions."/>
               <br />
-              Take a clearer conversation forward.
+              <UiCopy value="Take a clearer conversation forward."/>
             </h2>
           </div>
           <button
             className="editorial-button"
             onClick={() => jump("opinion-brief")}
           >
-            Prepare my second opinion <ArrowRight size={16} />
+            <UiCopy value="Prepare my second opinion"/> <ArrowRight size={16} />
           </button>
         </div>
       </section>

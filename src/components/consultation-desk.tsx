@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
 import { ConsultationFollowthrough } from "./consultation-followthrough";
@@ -75,6 +78,7 @@ export function ConsultationDesk({
   bookingType?: "video" | "written_opinion";
   caseId?: string;
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const { t } = useLanguage(),
     router = useRouter();
   const [items, setItems] = useState(initialAppointments),
@@ -279,7 +283,7 @@ export function ConsultationDesk({
         {paymentReview && (
           <div className="space-y-5">
             <p className="text-sm text-slate-500">
-              Specialist consultation with{" "}
+              <UiCopy value="Specialist consultation with"/>{" "}
               {paymentReview.appointment.doctor?.full_name || "your specialist"}
             </p>
             <p className="text-3xl font-medium">
@@ -292,23 +296,21 @@ export function ConsultationDesk({
               </span>
             </p>
             <p className="text-sm leading-7 text-slate-600">
-              This is the exact amount sent to Razorpay.{" "}
+              <UiCopy value="This is the exact amount sent to Razorpay."/>{" "}
               {paymentReview.order.currency === "INR"
-                ? "Your card issuer may convert this INR charge into your card's billing currency and apply its own exchange rate or fees. Eligible international cards can pay when cross-border payments are supported."
-                : "Your card issuer may apply conversion or international transaction fees if your card bills in another currency."}
+                ? uiLabel("Your card issuer may convert this INR charge into your card's billing currency and apply its own exchange rate or fees. Eligible international cards can pay when cross-border payments are supported.")
+                : uiLabel("Your card issuer may apply conversion or international transaction fees if your card bills in another currency.")}
             </p>
             {selectedCurrency !== paymentReview.order.currency && (
               <p className="rounded-xl bg-[#f2f6f3] p-3 text-sm text-slate-600">
-                Your display preference is {selectedCurrency}. This checkout
-                uses {paymentReview.order.currency}; the amount above is what
-                you will authorize.
+                <UiCopy value="Your display preference is"/> {selectedCurrency}. This checkout
+                uses {paymentReview.order.currency}<UiCopy value="; the amount above is what you will authorize."/>
               </p>
             )}
             {error && (
               <FeedbackMessage
                 role="alert"
                 className="text-sm text-rose-700"
-                inline
               >
                 {error}
               </FeedbackMessage>
@@ -318,18 +320,13 @@ export function ConsultationDesk({
               disabled={!!busy}
               onClick={() => void pay(paymentReview.appointment, true)}
             >
-              {busy ? "Opening checkout…" : "Continue to secure checkout"}
+              {busy ? uiLabel("Opening checkout…") : uiLabel("Continue to secure checkout")}
             </button>
           </div>
         )}
       </EditorialDialog>
       {error && (
-        <p className="ai-inline-error" role="alert">
-          {error}
-          <button onClick={() => setError("")} aria-label={t("Dismiss")}>
-            ×
-          </button>
-        </p>
+        <FeedbackMessage role="alert">{error}</FeedbackMessage>
       )}
       {!detail && (
         <div className="workspace-stats" aria-label={t("Appointment overview")}>
@@ -347,18 +344,18 @@ export function ConsultationDesk({
         return (
           <div className="mb-4 rounded-2xl border border-slate-200 bg-[#FAFAF9] px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3">
             <div>
-              <strong className="text-[#0B1F3A]">Consultation fee ledger (recorded USD fees)</strong>
-              <p className="text-[#475569]">Completed paid visits: {paidCompleted.length} · Upcoming paid visits: {paidUpcoming.length}. Settlement transfers are tracked separately by administration.</p>
+              <strong className="text-[#0B1F3A]"><UiCopy value="Consultation fee ledger (recorded USD fees)"/></strong>
+              <p className="text-[#475569]"><UiCopy value="Completed paid visits:"/> {paidCompleted.length} <UiCopy value="· Upcoming paid visits:"/> {paidUpcoming.length}. Settlement transfers are tracked separately by administration.</p>
             </div>
             <div className="flex flex-wrap gap-4">
-              <span><span className="text-[#475569]">Completed:</span> <strong className="text-[#0B5C4C]">USD {completedUsd.toFixed(2)}</strong></span>
-              <span><span className="text-[#475569]">Upcoming:</span> <strong className="text-[#0B1F3A]">USD {upcomingUsd.toFixed(2)}</strong></span>
+              <span><span className="text-[#475569]"><UiCopy value="Completed:"/></span> <strong className="text-[#0B5C4C]">USD {completedUsd.toFixed(2)}</strong></span>
+              <span><span className="text-[#475569]"><UiCopy value="Upcoming:"/></span> <strong className="text-[#0B1F3A]">USD {upcomingUsd.toFixed(2)}</strong></span>
             </div>
           </div>
         );
       })()}
       {attendanceNotice && (
-        <p className="mb-3 rounded-xl border border-[#0B5C4C]/30 bg-[#eff7f3] px-4 py-2 text-xs text-[#0B5C4C]" role="status">{attendanceNotice}</p>
+        <FeedbackMessage role="status">{attendanceNotice}</FeedbackMessage>
       )}
       {!detail && (
         <div className="consultation-toolbar">
@@ -366,7 +363,7 @@ export function ConsultationDesk({
             <p>
               {items.length} {t("appointments")}
             </p>
-            <div className="inline-flex rounded-full border border-slate-200 bg-white p-0.5 text-xs" role="tablist" aria-label="Appointment view">
+            <div className="inline-flex rounded-full border border-slate-200 bg-white p-0.5 text-xs" role="tablist" aria-label={uiLabel("Appointment view")}>
               <button type="button" role="tab" aria-selected={viewMode === "calendar"} onClick={() => setViewMode("calendar")} className={`mb-filter rounded-full px-3 py-1 transition ${viewMode === "calendar" ? "bg-[#0B5C4C] text-white font-medium" : "text-[#475569]"}`}>{t("Calendar")}</button>
               <button type="button" role="tab" aria-selected={viewMode === "list"} onClick={() => setViewMode("list")} className={`mb-filter rounded-full px-3 py-1 transition ${viewMode === "list" ? "bg-[#0B5C4C] text-white font-medium" : "text-[#475569]"}`}>{t("List")}</button>
             </div>
@@ -745,7 +742,7 @@ export function ConsultationDesk({
                     !["completed", "cancelled"].includes(c.status) &&
                     c.payment_status !== "paid" && (
                       <p className="w-full text-xs text-[#475569]">
-                        Waiting for patient payment verification before this video consultation can be marked completed.
+                        <UiCopy value="Waiting for patient payment verification before this video consultation can be marked completed."/>
                       </p>
                     )}
                   {(patient || manage) &&
@@ -806,7 +803,7 @@ export function ConsultationDesk({
         busy={!!busy}
       >
         {error && (
-          <FeedbackMessage className="ai-inline-error" role="alert" inline>
+          <FeedbackMessage className="ai-inline-error" role="alert">
             {error}
           </FeedbackMessage>
         )}
@@ -825,7 +822,7 @@ export function ConsultationDesk({
           }}
         >
           <div className="space-y-2 text-sm">
-            Scheduling timezone
+            <UiCopy value="Scheduling timezone"/>
             <TimezoneSelect value={scheduleZone} onChange={setScheduleZone} />
           </div>
           <label className="block text-sm">
@@ -880,7 +877,7 @@ export function ConsultationDesk({
         busy={!!busy}
         onClose={() => !busy && setCancel(null)}
       >
-        {error && <p className="ai-inline-error">{error}</p>}
+        {error && <FeedbackMessage role="alert">{error}</FeedbackMessage>}
         <p>
           {t(
             "All participants will be notified. Captured payments will be marked for a full refund.",
@@ -918,7 +915,7 @@ export function ConsultationDesk({
             {t("Add attendance evidence without clinical details.")}
             <textarea className="editorial-field mt-2" required minLength={5} maxLength={1000} rows={3} name="note"/>
           </label>
-          {error && <p role="alert" className="ai-inline-error">{error}</p>}
+          {error && <FeedbackMessage role="alert">{error}</FeedbackMessage>}
           <div className="flex flex-wrap gap-2">
             <button value="attended" disabled={!!busy} className="editorial-button">{t("Mark attended")}</button>
             <button value="patient_no_show" disabled={!!busy} className="editorial-button-outline">{t("No-show")}</button>
@@ -931,7 +928,7 @@ export function ConsultationDesk({
         busy={!!busy}
         onClose={() => !busy && setCompleting(null)}
       >
-        {error && <p className="ai-inline-error">{error}</p>}
+        {error && <FeedbackMessage role="alert">{error}</FeedbackMessage>}
         <form
           className="space-y-4"
           onSubmit={(e) => {
@@ -940,7 +937,7 @@ export function ConsultationDesk({
           }}
         >
           <p className="text-xs text-[#475569]">
-            Saving your specialist summary closes the video room, marks this consultation completed, notifies the patient, and unlocks follow-up rehabilitation plans and patient reviews.
+            <UiCopy value="Saving your specialist summary closes the video room, marks this consultation completed, notifies the patient, and unlocks follow-up rehabilitation plans and patient reviews."/>
           </p>
           <div className="flex flex-wrap gap-2 text-xs">
             <button
@@ -950,7 +947,7 @@ export function ConsultationDesk({
                 setNotes((prev) => prev || "Consultation completed.\n\n1. Clinical review:\n2. Recommended investigations / next steps:\n3. Follow-up timing:\n\nNote: Discuss any urgent or changing symptoms with a local emergency service.")
               }
             >
-              Insert summary template
+              <UiCopy value="Insert summary template"/>
             </button>
           </div>
           <textarea
@@ -972,11 +969,9 @@ export function ConsultationDesk({
         title={t("Link specialist accounts")}
         onClose={() => setAccounts(null)}
       >
-        {error && <p className="ai-inline-error">{error}</p>}
+        {error && <FeedbackMessage role="alert">{error}</FeedbackMessage>}
         {mailNotice && (
-          <p className="consultation-next-step" role="status">
-            {mailNotice}
-          </p>
+          <FeedbackMessage role="status">{mailNotice}</FeedbackMessage>
         )}
         <button
           type="button"

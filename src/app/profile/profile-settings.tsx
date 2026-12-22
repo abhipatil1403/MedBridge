@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow } from "@/components/action-arrow";
 import { notify } from "@/components/feedback";
 import { FeedbackMessage } from "@/components/feedback";
@@ -36,6 +39,7 @@ export function ProfileSettings({
   profile: UserProfile;
   hospitalName: string | null;
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [signingOut, setSigningOut] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
@@ -133,8 +137,7 @@ export function ProfileSettings({
           <p className="editorial-eyebrow">Account & preferences</p>
           <PageHeading className="editorial-title">Your account.</PageHeading>
           <p className="mt-5 text-base text-slate-500">
-            Your contact details, personal preferences and care workspace,
-            together.
+            <UiCopy value="Your contact details, personal preferences and care workspace, together."/>
           </p>
         </div>
         <button
@@ -144,14 +147,13 @@ export function ProfileSettings({
           className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full border border-slate-200/80 bg-white px-5 py-2.5 text-sm text-slate-600 hover:border-slate-400 disabled:opacity-50"
         >
           <LogOut className="h-4 w-4" />
-          {signingOut ? "Signing out…" : "Sign out"}
+          {signingOut ? uiLabel("Signing out…") : uiLabel("Sign out")}
         </button>
       </header>
       {error && (
         <FeedbackMessage
           role="alert"
           className="mt-6 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"
-          inline
         >
           {error}
         </FeedbackMessage>
@@ -164,7 +166,7 @@ export function ProfileSettings({
                 id="account-details-title"
                 className="text-2xl font-medium tracking-tight"
               >
-                Personal details
+                <UiCopy value="Personal details"/>
               </h2>
               <span className="rounded-full border border-slate-200/80 px-3 py-1 text-sm text-slate-500">
                 {roleName}
@@ -189,13 +191,13 @@ export function ProfileSettings({
               id="display-preferences-title"
               className="text-2xl font-medium tracking-tight"
             >
-              Display preferences
+              <UiCopy value="Display preferences"/>
             </h2>
             <div className="mt-6 flex items-center justify-between gap-5 border-y border-slate-200/70 py-5">
               <div>
-                <h3 className="text-base font-medium">Display currency</h3>
+                <h3 className="text-base font-medium"><UiCopy value="Display currency"/></h3>
                 <p className="mt-1 text-sm text-slate-500">
-                  Use your preferred currency when comparing estimates.
+                  <UiCopy value="Use your preferred currency when comparing estimates."/>
                 </p>
               </div>
               <CurrencySelector />
@@ -215,28 +217,26 @@ export function ProfileSettings({
               </div>
               <div className="profile-vault-card">
                 <div>
-                  <h3 className="font-medium">Your private report vault</h3>
+                  <h3 className="font-medium"><UiCopy value="Your private report vault"/></h3>
                   <p className="mt-2 text-sm text-slate-600">
-                    Keep reports organised and reuse them when requesting care
-                    or booking a consultation.
+                    <UiCopy value="Keep reports organised and reuse them when requesting care or booking a consultation."/>
                   </p>
                 </div>
                 <Link
                   href="/profile/reports"
                   className="editorial-button-outline"
                 >
-                  Open report vault <ActionArrow />
+                  <UiCopy value="Open report vault"/> <ActionArrow />
                 </Link>
               </div>
               <div className="mt-6 space-y-7 border-t border-slate-200/70 pt-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div className="max-w-md">
                     <h3 className="text-base font-medium">
-                      Download your records
+                      <UiCopy value="Download your records"/>
                     </h3>
                     <p className="mt-2 text-base text-slate-500">
-                      Export your account information and available case records
-                      as a JSON file.
+                      <UiCopy value="Export your account information and available case records as a JSON file."/>
                     </p>
                   </div>
                   <button
@@ -246,17 +246,16 @@ export function ProfileSettings({
                     className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-slate-200/80 bg-white px-5 py-2.5 text-sm hover:border-[#0B5C4C] disabled:opacity-50"
                   >
                     <Download className="h-4 w-4" />
-                    {exporting ? "Preparing download…" : "Download records"}
+                    {exporting ? uiLabel("Preparing download…") : uiLabel("Download records")}
                   </button>
                 </div>
                 <div className="flex flex-col justify-between gap-4 border-t border-slate-200/70 pt-7 sm:flex-row sm:items-center">
                   <div className="max-w-md">
                     <h3 className="text-base font-medium">
-                      Request account deletion
+                      <UiCopy value="Request account deletion"/>
                     </h3>
                     <p className="mt-2 text-base text-slate-500">
-                      Ask the care team to review deletion of your account and
-                      saved records.
+                      <UiCopy value="Ask the care team to review deletion of your account and saved records."/>
                     </p>
                   </div>
                   <button
@@ -267,7 +266,7 @@ export function ProfileSettings({
                     }}
                     className="min-h-11 shrink-0 rounded-full border border-rose-200 bg-white px-5 py-2.5 text-sm text-rose-700 hover:bg-rose-50"
                   >
-                    Request deletion
+                    <UiCopy value="Request deletion"/>
                   </button>
                 </div>
                 {deleteMessage && (
@@ -292,18 +291,18 @@ export function ProfileSettings({
               id="your-workspace-title"
               className="text-2xl font-medium tracking-tight"
             >
-              Your dashboard
+              <UiCopy value="Your dashboard"/>
             </h2>
             <p className="mt-3 text-base text-slate-600">
               {patient
-                ? "Follow your inquiries, hospital quotes, appointments and travel plans."
-                : "Return to the workspace assigned to your account."}
+                ? uiLabel("Follow your inquiries, hospital quotes, appointments and travel plans.")
+                : uiLabel("Return to the workspace assigned to your account.")}
             </p>
             <Link href={dashboard} className="editorial-button mt-6 w-full">
-              Open dashboard
+              <UiCopy value="Open dashboard"/>
             </Link>
             <p className="mt-4 text-sm text-slate-500">
-              {profile.is_active ? "Active account" : "Inactive account"} ·{" "}
+              {profile.is_active ? uiLabel("Active account") : uiLabel("Inactive account")} ·{" "}
               {roleName}
             </p>
           </section>
@@ -320,15 +319,13 @@ export function ProfileSettings({
                 Family & companion support
               </h2>
               <p className="mt-3 text-base leading-relaxed text-slate-500">
-                Companion requests are managed for each case. Open a case and
-                choose Companion support to ask your care team to review your
-                companion’s details and consent.
+                <UiCopy value="Companion requests are managed for each case. Open a case and choose Companion support to ask your care team to review your companion’s details and consent."/>
               </p>
               <Link
                 href="/patient/cases"
                 className="mt-5 inline-flex min-h-11 items-center text-sm font-medium text-[#0B5C4C] underline decoration-[#0B5C4C]/30 underline-offset-4"
               >
-                Manage case support
+                <UiCopy value="Manage case support"/>
               </Link>
             </section>
           )}
@@ -341,14 +338,12 @@ export function ProfileSettings({
         title="Request account deletion"
       >
         <p className="mb-6 text-base text-slate-500">
-          This sends a review request to the care team. Your account and saved
-          records remain available while it is reviewed.
+          <UiCopy value="This sends a review request to the care team. Your account and saved records remain available while it is reviewed."/>
         </p>
         {deleteError && (
           <FeedbackMessage
             role="alert"
             className="mb-5 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700"
-            inline
           >
             {deleteError}
           </FeedbackMessage>
@@ -360,7 +355,7 @@ export function ProfileSettings({
             onClick={() => setShowDelete(false)}
             className="rounded-full border border-slate-200 px-5 py-2.5 text-sm disabled:opacity-50"
           >
-            Cancel
+            <UiCopy value="Cancel"/>
           </button>
           <button
             type="button"
@@ -368,7 +363,7 @@ export function ProfileSettings({
             disabled={deleting}
             className="rounded-full bg-rose-700 px-5 py-2.5 text-sm text-white disabled:opacity-50"
           >
-            {deleting ? "Sending request…" : "Send deletion request"}
+            {deleting ? uiLabel("Sending request…") : uiLabel("Send deletion request")}
           </button>
         </div>
       </EditorialDialog>

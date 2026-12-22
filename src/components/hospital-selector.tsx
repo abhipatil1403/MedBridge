@@ -1,4 +1,5 @@
 "use client";
+import {UiCopy} from "@/components/ui-copy";
 import { usePathname, useRouter } from "next/navigation";
 export function HospitalSelector({
   hospitals,
@@ -11,7 +12,7 @@ export function HospitalSelector({
     pathname = usePathname();
   return (
     <label className="block text-sm mb-6">
-      Hospital
+      <UiCopy value="Hospital"/>
       <select
         className="editorial-field mt-2"
         value={selected}

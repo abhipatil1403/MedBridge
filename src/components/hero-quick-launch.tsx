@@ -1,5 +1,6 @@
 "use client";
 
+import {UiCopy} from "@/components/ui-copy";
 import Link from "@/components/workspace-link";
 import {
   Bot,
@@ -106,7 +107,7 @@ export function HeroQuickLaunch() {
           className="bg-[#0B5C4C] hover:bg-[#0B5C4C] text-white px-6 py-3 rounded-full text-sm font-medium shadow-sm hover:shadow-sm transition-all duration-200 flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
         >
           <Bot strokeWidth={1.35} className="w-4 h-4 text-emerald-200" />
-          <span>Talk to AI Care Assistant</span>
+          <span><UiCopy value="Talk to AI Care Assistant"/></span>
         </button>
 
         <Link
@@ -114,7 +115,7 @@ export function HeroQuickLaunch() {
           className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/80 hover:border-gray-400 px-6 py-3 rounded-full text-sm font-medium shadow-2xs transition flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98]"
         >
           <Building2 strokeWidth={1.35} className="w-4 h-4 text-[#0B5C4C]" />
-          <span>Explore 105+ Hospitals</span>
+          <span><UiCopy value="Explore 105+ Hospitals"/></span>
           <ArrowRight
             strokeWidth={1.35}
             className="w-3.5 h-3.5 text-slate-400"

@@ -1,4 +1,6 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
 import { TranslatedText, LocalizedInput } from "@/components/translated-text";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useLanguage } from "@/context/language-context";
@@ -23,6 +25,7 @@ export function HeroTriageBar({
 }: {
   suggestions?: SearchSuggestion[];
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const router = useRouter();
   const { t } = useLanguage();
   const [voiceOpen, setVoiceOpen] = useState(false);
@@ -202,7 +205,7 @@ export function HeroTriageBar({
                   }
                 />
               </p>
-              <ul id={id} role="listbox" aria-label="Search suggestions">
+              <ul id={id} role="listbox" aria-label={uiLabel("Search suggestions")}>
                 {matches.map((option, i) => (
                   <li
                     key={option.label}
@@ -267,7 +270,7 @@ export function HeroTriageBar({
               ref={cityListRef}
               id={cityMenuId}
               role="menu"
-              aria-label="Choose a city"
+              aria-label={uiLabel("Choose a city")}
               className="hero-city-menu"
               onKeyDown={(event) => {
                 if (event.key === "Escape") {

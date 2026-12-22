@@ -1,5 +1,6 @@
 "use client";
 
+import {FeedbackMessage} from "@/components/feedback";
 import {tripDate,type Shift} from "./driver-ledger";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -76,6 +77,6 @@ export function DispatchControls({ task, trip, vehicles, shifts=[], slot }: {
         </> : button("pickup")}
       {trip?.status !== "delayed" && button("delayed",true)}
     </>}
-    {notice && <p role="status" className="w-full text-sm text-[#475569]">{notice}</p>}
+    {notice && <FeedbackMessage role="status">{notice}</FeedbackMessage>}
   </form>;
 }

@@ -1,4 +1,7 @@
 "use client";
+
+import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
+import {UiCopy} from "@/components/ui-copy";
 import { FeedbackMessage } from "@/components/feedback";
 import { ConsultationDesk } from "@/components/consultation-desk";
 
@@ -57,6 +60,7 @@ export function ProviderClient({
   checkins?: any[];
   pendingReviewIds?: string[];
 }) {
+  const {t:uiLabel}=useInterfaceLanguage();
   const [feedback, setFeedback] = useState("");
   const [activeTab, setActiveTab] = useWorkspaceTab(
     ["rfps", "doctors", "consultations", "visa", "facilities"] as const,
@@ -461,13 +465,13 @@ export function ProviderClient({
               </span>
             </div>
             <p className="text-sm text-slate-500 mt-0.5">
-              City:{" "}
+              <UiCopy value="City:"/>{" "}
               <strong className="text-[#0B1F3A] font-semibold">
-                {hospital.city}, India
+                {hospital.city}<UiCopy value=", India"/>
               </strong>{" "}
-              · Beds:{" "}
+              <UiCopy value="· Beds:"/>{" "}
               <strong className="text-[#0B1F3A] font-semibold tabular-nums">
-                {hospital.bed_count ?? "Not provided"} Beds
+                {hospital.bed_count ?? "Not provided"} <UiCopy value="Beds"/>
               </strong>{" "}
             </p>
           </div>
@@ -477,7 +481,7 @@ export function ProviderClient({
         <div className="provider-summary-metrics flex items-center gap-2.5 text-sm">
           <div className="px-3 py-1.5 text-center border-t border-slate-200/80">
             <span className="text-sm text-slate-500 block font-medium">
-              Awaiting response
+              <UiCopy value="Awaiting response"/>
             </span>
             <span className="font-medium text-[#D99B26] text-sm tabular-nums">
               {
@@ -488,7 +492,7 @@ export function ProviderClient({
           </div>
           <div className="px-3 py-1.5 text-center border-t border-slate-200/80">
             <span className="text-sm text-slate-500 block font-medium">
-              Specialists
+              <UiCopy value="Specialists"/>
             </span>
             <span className="font-medium text-[#0B5C4C] text-sm tabular-nums">
               {doctors.length}
@@ -496,7 +500,7 @@ export function ProviderClient({
           </div>
           <div className="px-3 py-1.5 text-center border-t border-slate-200/80">
             <span className="text-sm text-slate-500 block font-medium">
-              Teleconsults
+              <UiCopy value="Teleconsults"/>
             </span>
             <span className="font-medium text-[#0B1F3A] text-sm tabular-nums">
               {teleconsultations.length}
@@ -518,7 +522,7 @@ export function ProviderClient({
           }`}
         >
           <Send className="w-3.5 h-3.5 text-[#0B5C4C]" strokeWidth={1.35} />
-          <span>Quote requests ({quoteRequests.length})</span>
+          <span><UiCopy value="Quote requests ("/>{quoteRequests.length})</span>
         </button>
 
         <button
@@ -535,7 +539,7 @@ export function ProviderClient({
             className="w-3.5 h-3.5 text-[#0B5C4C]"
             strokeWidth={1.35}
           />
-          <span>Specialists ({doctors.length})</span>
+          <span><UiCopy value="Specialists ("/>{doctors.length})</span>
         </button>
 
         <button
@@ -549,7 +553,7 @@ export function ProviderClient({
           }`}
         >
           <Video className="w-3.5 h-3.5 text-[#0B5C4C]" strokeWidth={1.35} />
-          <span>Teleconsultations ({teleconsultations.length})</span>
+          <span><UiCopy value="Teleconsultations ("/>{teleconsultations.length})</span>
         </button>
 
         <button
@@ -566,7 +570,7 @@ export function ProviderClient({
             className="w-3.5 h-3.5 text-[#0B5C4C]"
             strokeWidth={1.35}
           />
-          <span>Visa Letters ({visaCases.length})</span>
+          <span><UiCopy value="Visa Letters ("/>{visaCases.length})</span>
         </button>
 
         <button
@@ -580,7 +584,7 @@ export function ProviderClient({
           }`}
         >
           <Bed className="w-3.5 h-3.5 text-[#0B5C4C]" strokeWidth={1.35} />
-          <span>Facilities</span>
+          <span><UiCopy value="Facilities"/></span>
         </button>
       </div>
 
@@ -593,7 +597,7 @@ export function ProviderClient({
                 Department Specialists & Consultants
               </h3>
               <p className="text-sm text-slate-500">
-                Availability, fees and credentials.
+                <UiCopy value="Availability, fees and credentials."/>
               </p>
             </div>
 
@@ -607,7 +611,7 @@ export function ProviderClient({
               className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-1.5 transition "
             >
               <Plus strokeWidth={1.35} className="w-4 h-4" />
-              <span>Add New Specialist</span>
+              <span><UiCopy value="Add New Specialist"/></span>
             </button>
           </div>
 
@@ -660,15 +664,15 @@ export function ProviderClient({
                   <div className="p-3 space-y-1.5 text-sm border-t border-slate-200/80">
                     <div className="flex items-center justify-between">
                       <span className="text-slate-400 text-sm">
-                        Experience:
+                        <UiCopy value="Experience:"/>
                       </span>
                       <strong className="text-slate-800">
-                        {doc.years_of_experience ?? "Not provided"}+ Years
+                        {doc.years_of_experience ?? "Not provided"}<UiCopy value="+ Years"/>
                       </strong>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-slate-400 text-sm">
-                        Teleconsult Fee:
+                        <UiCopy value="Teleconsult Fee:"/>
                       </span>
                       {doc.teleconsult_fee_usd != null ? (
                         <PriceDisplay
@@ -676,15 +680,15 @@ export function ProviderClient({
                           className="font-medium text-[#0B5C4C]"
                         />
                       ) : (
-                        <span>Not provided</span>
+                        <span><UiCopy value="Not provided"/></span>
                       )}
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400 text-sm">Languages:</span>
+                      <span className="text-slate-400 text-sm"><UiCopy value="Languages:"/></span>
                       <span className="text-slate-700 font-medium text-sm truncate max-w-[140px]">
                         {Array.isArray(doc.languages_spoken)
                           ? doc.languages_spoken.join(", ")
-                          : "Not provided"}
+                          : uiLabel("Not provided")}
                       </span>
                     </div>
                   </div>
@@ -695,7 +699,7 @@ export function ProviderClient({
                     <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse" />
                     <span>
                       {pendingReviewIds.includes(doc.id)
-                        ? "Awaiting review"
+                        ? uiLabel("Awaiting review")
                         : doc.verification === "Disputed"
                           ? "Held from public listing"
                           : doc.is_claimed
@@ -712,7 +716,7 @@ export function ProviderClient({
                       strokeWidth={1.35}
                       className="w-3 h-3 text-[#0B5C4C]"
                     />
-                    <span>Edit Profile</span>
+                    <span><UiCopy value="Edit Profile"/></span>
                   </button>
                 </div>
               </div>
@@ -727,10 +731,10 @@ export function ProviderClient({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="font-medium text-base text-slate-900">
-                Hospital quote requests ({quoteRequests.length})
+                <UiCopy value="Hospital quote requests ("/>{quoteRequests.length})
               </h3>
               <p className="text-sm text-slate-500">
-                Review quote requests and submit quotes.
+                <UiCopy value="Review quote requests and submit quotes."/>
               </p>
             </div>
           </div>
@@ -763,23 +767,23 @@ export function ProviderClient({
                             }`}
                           >
                             {isPending
-                              ? "Awaiting quote"
+                              ? uiLabel("Awaiting quote")
                               : rfq.status === "quote_submitted"
                                 ? "Quote submitted"
                                 : rfq.status?.replaceAll("_", " ")}
                           </span>
                         </div>
                         <p className="text-sm text-slate-600 mt-0.5">
-                          Patient:{" "}
+                          <UiCopy value="Patient:"/>{" "}
                           <strong>
                             {(c?.patient as any)?.full_name ||
                               "International Patient"}
                           </strong>{" "}
-                          · Passport Country:{" "}
+                          <UiCopy value="· Passport Country:"/>{" "}
                           <strong>
                             {c?.passport_country || "Not provided"}
                           </strong>{" "}
-                          · Dispatched:{" "}
+                          <UiCopy value="· Dispatched:"/>{" "}
                           {new Date(rfq.created_at).toLocaleDateString()}
                         </p>
                       </div>
@@ -802,7 +806,7 @@ export function ProviderClient({
                           className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition "
                         >
                           <Plus strokeWidth={1.35} className="w-3.5 h-3.5" />
-                          <span>Submit Itemized Quote</span>
+                          <span><UiCopy value="Submit Itemized Quote"/></span>
                         </button>
                       )}
                     </div>
@@ -810,7 +814,7 @@ export function ProviderClient({
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                       <div className="p-3.5 space-y-1 border-t border-slate-200/80">
                         <span className="text-slate-400 block font-semibold text-sm">
-                          Patient Clinical Summary:
+                          <UiCopy value="Patient Clinical Summary:"/>
                         </span>
                         <p className="text-slate-800 leading-relaxed">
                           {c?.condition_summary ||
@@ -820,7 +824,7 @@ export function ProviderClient({
 
                       <div className="p-3.5 space-y-1 border-t border-slate-200/80">
                         <span className="text-[#0B5C4C] block font-semibold text-sm">
-                          Coordinator Notes for Hospital:
+                          <UiCopy value="Coordinator Notes for Hospital:"/>
                         </span>
                         <p className="text-slate-800 leading-relaxed">
                           {rfq.clinical_notes_for_hospital ||
@@ -839,12 +843,10 @@ export function ProviderClient({
                 className="w-10 h-10 text-gray-300 mx-auto"
               />
               <h4 className="font-medium text-base text-slate-800">
-                No quote requests yet
+                <UiCopy value="No quote requests yet"/>
               </h4>
               <p className="text-sm max-w-sm mx-auto">
-                No quote requests have been sent to {hospital.name} yet.
-                Requests appear here after a patient or coordinator selects this
-                hospital.
+                <UiCopy value="No quote requests have been sent to"/> {hospital.name} <UiCopy value="yet. Requests appear here after a patient or coordinator selects this hospital."/>
               </p>
             </div>
           )}
@@ -867,11 +869,11 @@ export function ProviderClient({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="font-medium text-base text-slate-900">
-                Indian Medical Visa (e-Med) Invitation Letters (
+                <UiCopy value="Indian Medical Visa (e-Med) Invitation Letters ("/>
                 {visaCases.length})
               </h3>
               <p className="text-sm text-slate-500">
-                Upload hospital invitation letters.
+                <UiCopy value="Upload hospital invitation letters."/>
               </p>
             </div>
           </div>
@@ -905,18 +907,18 @@ export function ProviderClient({
                         >
                           {hasLetter
                             ? "✓ Letter Issued & Uploaded"
-                            : "Awaiting Hospital Letter"}
+                            : uiLabel("Awaiting Hospital Letter")}
                         </span>
                       </div>
                       <p className="text-sm text-slate-600 mt-0.5">
-                        Patient:{" "}
+                        <UiCopy value="Patient:"/>{" "}
                         <strong>
                           {(vc.patient as any)?.full_name ||
                             "International Patient"}
                         </strong>{" "}
-                        · Passport Country:{" "}
+                        <UiCopy value="· Passport Country:"/>{" "}
                         <strong>{vc.passport_country || "Not provided"}</strong>{" "}
-                        · Companions: <strong>{vc.companion_count ?? 0}</strong>
+                        <UiCopy value="· Companions:"/> <strong>{vc.companion_count ?? 0}</strong>
                       </p>
                     </div>
 
@@ -932,7 +934,7 @@ export function ProviderClient({
                             strokeWidth={1.35}
                             className="w-3.5 h-3.5 text-emerald-600"
                           />
-                          <span>View Official Letter</span>
+                          <span><UiCopy value="View Official Letter"/></span>
                           <ExternalLink
                             strokeWidth={1.35}
                             className="w-3 h-3 ml-0.5"
@@ -951,7 +953,7 @@ export function ProviderClient({
                           className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition "
                         >
                           <Plus strokeWidth={1.35} className="w-3.5 h-3.5" />
-                          <span>Issue Official Visa Letter</span>
+                          <span><UiCopy value="Issue Official Visa Letter"/></span>
                         </button>
                       )}
                     </div>
@@ -960,17 +962,17 @@ export function ProviderClient({
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
                     <div className="p-3 border-t border-slate-200/80">
                       <span className="text-slate-400 block text-sm">
-                        Proposed Arrival:
+                        <UiCopy value="Proposed Arrival:"/>
                       </span>
                       <strong className="text-slate-800">
                         {vc.arrival_datetime
                           ? new Date(vc.arrival_datetime).toLocaleDateString()
-                          : "Not provided"}
+                          : uiLabel("Not provided")}
                       </strong>
                     </div>
                     <div className="p-3 border-t border-slate-200/80">
                       <span className="text-slate-400 block text-sm">
-                        Flight No:
+                        <UiCopy value="Flight No:"/>
                       </span>
                       <strong className="text-slate-800">
                         {vc.arrival_flight_number || "Not provided"}
@@ -978,10 +980,10 @@ export function ProviderClient({
                     </div>
                     <div className="p-3 border-t border-slate-200/80">
                       <span className="text-slate-400 block text-sm">
-                        Hospital Desk Status:
+                        <UiCopy value="Hospital Desk Status:"/>
                       </span>
                       <strong className="text-emerald-700">
-                        Check booking details
+                        <UiCopy value="Check booking details"/>
                       </strong>
                     </div>
                   </div>
@@ -1001,8 +1003,7 @@ export function ProviderClient({
                 Hospital Infrastructure & Bed Capacities
               </h3>
               <p className="text-sm text-slate-500">
-                Update verified bed inventory and facility credentials on the
-                national registry.
+                <UiCopy value="Update verified bed inventory and facility credentials on the national registry."/>
               </p>
             </div>
           </div>
@@ -1018,7 +1019,7 @@ export function ProviderClient({
                     <h4 className="font-medium text-base text-slate-900">
                       {h.name}
                     </h4>
-                    <p className="text-sm text-slate-500">{h.city}, India</p>
+                    <p className="text-sm text-slate-500">{h.city}<UiCopy value=", India"/></p>
                   </div>
                   <span className="bg-[#FAFAF9] text-[#0B5C4C] text-sm font-medium px-3 py-1 rounded-full border border-[#0B5C4C]/20">
                     {h.accreditation?.join(" + ") || "JCI Accredited"}
@@ -1028,10 +1029,10 @@ export function ProviderClient({
                 <div className="p-4 flex items-center justify-between border-t border-slate-200/80">
                   <div>
                     <span className="text-sm text-slate-400 block">
-                      Total Certified Beds
+                      <UiCopy value="Total Certified Beds"/>
                     </span>
                     <strong className="text-2xl font-medium text-slate-900">
-                      {h.bed_count ?? "Not provided"} Beds
+                      {h.bed_count ?? "Not provided"} <UiCopy value="Beds"/>
                     </strong>
                   </div>
                   <button
@@ -1047,7 +1048,7 @@ export function ProviderClient({
                       strokeWidth={1.35}
                       className="w-3.5 h-3.5 text-[#0B5C4C]"
                     />
-                    <span>Update Capacity</span>
+                    <span><UiCopy value="Update Capacity"/></span>
                   </button>
                 </div>
               </div>
@@ -1073,7 +1074,7 @@ export function ProviderClient({
                   className="w-5 h-5 text-[#0B5C4C]"
                 />
                 <h3 className="font-medium text-base text-slate-900">
-                  Add specialist
+                  <UiCopy value="Add specialist"/>
                 </h3>
               </div>
               <button
@@ -1088,12 +1089,12 @@ export function ProviderClient({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Doctor Full Name
+                    <UiCopy value="Doctor Full Name"/>
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Dr. Rajesh Sharma"
+                    placeholder={uiLabel("e.g. Dr. Rajesh Sharma")}
                     value={docName}
                     onChange={(e) => setDocName(e.target.value)}
                     className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
@@ -1101,12 +1102,12 @@ export function ProviderClient({
                 </div>
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Registration / License No.
+                    <UiCopy value="Registration / License No."/>
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. MCI-18492"
+                    placeholder={uiLabel("e.g. MCI-18492")}
                     value={docRegNumber}
                     onChange={(e) => setDocRegNumber(e.target.value)}
                     className="w-full bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#0B5C4C] focus:outline-none"
@@ -1117,7 +1118,7 @@ export function ProviderClient({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Specialty
+                    <UiCopy value="Specialty"/>
                   </label>
                   <input
                     type="text"
@@ -1129,7 +1130,7 @@ export function ProviderClient({
                 </div>
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Sub-Specialty
+                    <UiCopy value="Sub-Specialty"/>
                   </label>
                   <input
                     type="text"
@@ -1143,7 +1144,7 @@ export function ProviderClient({
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Qualifications
+                    <UiCopy value="Qualifications"/>
                   </label>
                   <input
                     type="text"
@@ -1155,7 +1156,7 @@ export function ProviderClient({
                 </div>
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Experience (Yrs)
+                    <UiCopy value="Experience (Yrs)"/>
                   </label>
                   <input
                     type="number"
@@ -1167,7 +1168,7 @@ export function ProviderClient({
                 </div>
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Teleconsult (USD)
+                    <UiCopy value="Teleconsult (USD)"/>
                   </label>
                   <input
                     type="number"
@@ -1181,7 +1182,7 @@ export function ProviderClient({
 
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  Spoken Languages (Comma separated)
+                  <UiCopy value="Spoken Languages (Comma separated)"/>
                 </label>
                 <input
                   type="text"
@@ -1206,8 +1207,8 @@ export function ProviderClient({
                     <Sparkles strokeWidth={1.35} className="w-3.5 h-3.5" />
                     <span>
                       {scanningDocBio
-                        ? "Scanning..."
-                        : "Review profile wording"}
+                        ? uiLabel("Scanning...")
+                        : uiLabel("Review profile wording")}
                     </span>
                   </button>
                 </div>
@@ -1235,7 +1236,7 @@ export function ProviderClient({
                             className="w-4 h-4 text-rose-600"
                           />
                           <span>
-                            Clause 6.1 Flagged: Prohibited Superlatives Found
+                            <UiCopy value="Clause 6.1 Flagged: Prohibited Superlatives Found"/>
                           </span>
                         </>
                       ) : (
@@ -1245,7 +1246,7 @@ export function ProviderClient({
                             className="w-4 h-4 text-emerald-600"
                           />
                           <span>
-                            Clause 6.1 Compliant (Zero Prohibited Claims)
+                            <UiCopy value="Clause 6.1 Compliant (Zero Prohibited Claims)"/>
                           </span>
                         </>
                       )}
@@ -1253,13 +1254,13 @@ export function ProviderClient({
                     {docBioScanResult.flagged_terms &&
                       docBioScanResult.flagged_terms.length > 0 && (
                         <div className="text-sm">
-                          <strong>Prohibited Words:</strong>{" "}
+                          <strong><UiCopy value="Prohibited Words:"/></strong>{" "}
                           {docBioScanResult.flagged_terms.join(", ")}
                         </div>
                       )}
                     {docBioScanResult.suggested_rewrite && (
                       <div className="bg-white p-2.5 rounded-xl border border-slate-200/80 text-sm text-slate-800">
-                        <strong>Suggested Rewrite:</strong>{" "}
+                        <strong><UiCopy value="Suggested Rewrite:"/></strong>{" "}
                         {docBioScanResult.suggested_rewrite}
                       </div>
                     )}
@@ -1273,14 +1274,14 @@ export function ProviderClient({
                   onClick={() => setShowAddDoctorModal(false)}
                   className="px-4 py-2 border rounded-xl text-slate-600 font-semibold"
                 >
-                  Cancel
+                  <UiCopy value="Cancel"/>
                 </button>
                 <button
                   type="submit"
                   disabled={addingDoctor}
                   className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium "
                 >
-                  {addingDoctor ? "Onboarding..." : "Confirm & Add Specialist"}
+                  {addingDoctor ? uiLabel("Onboarding...") : "Confirm & Add Specialist"}
                 </button>
               </div>
             </form>
@@ -1300,7 +1301,7 @@ export function ProviderClient({
           <div className="bg-white rounded-xl max-w-md w-full p-6  space-y-4 text-sm">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-medium text-base text-slate-900">
-                Edit Specialist: {editingDoctor.full_name}
+                <UiCopy value="Edit Specialist:"/> {editingDoctor.full_name}
               </h3>
               <button
                 onClick={() => setEditingDoctor(null)}
@@ -1313,7 +1314,7 @@ export function ProviderClient({
             <form onSubmit={handleSaveDoctorEdit} className="space-y-3">
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  Teleconsult Fee (USD)
+                  <UiCopy value="Teleconsult Fee (USD)"/>
                 </label>
                 <input
                   type="number"
@@ -1326,7 +1327,7 @@ export function ProviderClient({
 
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  Years of Experience
+                  <UiCopy value="Years of Experience"/>
                 </label>
                 <input
                   type="number"
@@ -1355,14 +1356,14 @@ export function ProviderClient({
                   onClick={() => setEditingDoctor(null)}
                   className="px-4 py-2 border rounded-xl text-slate-600 font-semibold"
                 >
-                  Cancel
+                  <UiCopy value="Cancel"/>
                 </button>
                 <button
                   type="submit"
                   disabled={savingDoctorEdit}
                   className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium "
                 >
-                  {savingDoctorEdit ? "Saving..." : "Save Changes"}
+                  {savingDoctorEdit ? uiLabel("Saving...") : uiLabel("Save Changes")}
                 </button>
               </div>
             </form>
@@ -1389,7 +1390,7 @@ export function ProviderClient({
               <div className="flex items-center gap-2">
                 <Send strokeWidth={1.35} className="w-5 h-5 text-[#0B5C4C]" />
                 <h3 className="font-medium text-base text-slate-900">
-                  Submit Itemized Surgical Quote (quote request:{" "}
+                  <UiCopy value="Submit Itemized Surgical Quote (quote request:"/>{" "}
                   {selectedRfq.case?.case_number})
                 </h3>
               </div>
@@ -1408,7 +1409,7 @@ export function ProviderClient({
             </div>
 
             <div className="p-3 space-y-1 border-t border-slate-200/80">
-              <span className="text-slate-400 block text-sm">Patient:</span>
+              <span className="text-slate-400 block text-sm"><UiCopy value="Patient:"/></span>
               <strong className="text-slate-900">
                 {(selectedRfq.case?.patient as any)?.full_name ||
                   "International Patient"}
@@ -1425,11 +1426,11 @@ export function ProviderClient({
                     strokeWidth={1.35}
                     className="w-3.5 h-3.5 text-[#0B5C4C]"
                   />
-                  <span>Prepare a quote draft</span>
+                  <span><UiCopy value="Prepare a quote draft"/></span>
                 </div>
                 <p className="text-sm text-slate-600">
                   Pre-fill specialist, USD cost, stay days & exclusions from{" "}
-                  {hospital.name} catalog.
+                  {hospital.name} <UiCopy value="catalog."/>
                 </p>
               </div>
               <button
@@ -1444,8 +1445,8 @@ export function ProviderClient({
                 />
                 <span>
                   {autoDraftingQuote
-                    ? "Preparing…"
-                    : "Prepare from hospital catalogue"}
+                    ? uiLabel("Preparing…")
+                    : uiLabel("Prepare from hospital catalogue")}
                 </span>
               </button>
             </div>
@@ -1463,7 +1464,7 @@ export function ProviderClient({
             <form onSubmit={handleSubmitItemizedQuote} className="space-y-3.5">
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  Attending Specialist
+                  <UiCopy value="Attending Specialist"/>
                 </label>
                 <select
                   value={quoteDoctorId}
@@ -1480,7 +1481,7 @@ export function ProviderClient({
 
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  Procedure / Treatment Plan Title
+                  <UiCopy value="Procedure / Treatment Plan Title"/>
                 </label>
                 <input
                   type="text"
@@ -1494,7 +1495,7 @@ export function ProviderClient({
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Total USD Package
+                    <UiCopy value="Total USD Package"/>
                   </label>
                   <input
                     type="number"
@@ -1506,7 +1507,7 @@ export function ProviderClient({
                 </div>
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Inpatient Stay (Days)
+                    <UiCopy value="Inpatient Stay (Days)"/>
                   </label>
                   <input
                     type="number"
@@ -1518,7 +1519,7 @@ export function ProviderClient({
                 </div>
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    ICU Stay (Days)
+                    <UiCopy value="ICU Stay (Days)"/>
                   </label>
                   <input
                     type="number"
@@ -1532,7 +1533,7 @@ export function ProviderClient({
 
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  Inclusions (Comma separated)
+                  <UiCopy value="Inclusions (Comma separated)"/>
                 </label>
                 <textarea
                   rows={2}
@@ -1545,7 +1546,7 @@ export function ProviderClient({
 
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  Exclusions (Comma separated)
+                  <UiCopy value="Exclusions (Comma separated)"/>
                 </label>
                 <textarea
                   rows={2}
@@ -1557,9 +1558,8 @@ export function ProviderClient({
               </div>
 
               <div className="p-3 text-sm text-[#0B5C4C] border-t border-slate-200/80">
-                ℹ️ Once submitted, the quote enters <strong>draft</strong>{" "}
-                status for MedBridge clinical coordinator verification before
-                release to the patient.
+                <UiCopy value="ℹ️ Once submitted, the quote enters"/> <strong><UiCopy value="draft"/></strong>{" "}
+                <UiCopy value="status for MedBridge clinical coordinator verification before release to the patient."/>
               </div>
 
               <div className="pt-2 flex justify-end gap-2">
@@ -1572,7 +1572,7 @@ export function ProviderClient({
                   }
                   className="px-4 py-2 border rounded-xl text-slate-600 font-semibold"
                 >
-                  Cancel
+                  <UiCopy value="Cancel"/>
                 </button>
                 <button
                   type="submit"
@@ -1580,8 +1580,8 @@ export function ProviderClient({
                   className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium "
                 >
                   {submittingQuote
-                    ? "Submitting..."
-                    : "Submit Quote to Coordinator"}
+                    ? uiLabel("Submitting...")
+                    : uiLabel("Submit Quote to Coordinator")}
                 </button>
               </div>
             </form>
@@ -1606,7 +1606,7 @@ export function ProviderClient({
                   className="w-5 h-5 text-[#0B5C4C]"
                 />
                 <h3 className="font-medium text-base text-slate-900">
-                  Issue Hospital Visa Letter: {issuingVisaCase.case_number}
+                  <UiCopy value="Issue Hospital Visa Letter:"/> {issuingVisaCase.case_number}
                 </h3>
               </div>
               <button
@@ -1620,7 +1620,7 @@ export function ProviderClient({
             <form onSubmit={handleIssueVisaLetter} className="space-y-3">
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  Visa Reference Number
+                  <UiCopy value="Visa Reference Number"/>
                 </label>
                 <input
                   type="text"
@@ -1633,7 +1633,7 @@ export function ProviderClient({
 
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  Authorized Hospital Signatory
+                  <UiCopy value="Authorized Hospital Signatory"/>
                 </label>
                 <input
                   type="text"
@@ -1646,7 +1646,7 @@ export function ProviderClient({
 
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  Official Visa Letterhead PDF URL
+                  <UiCopy value="Official Visa Letterhead PDF URL"/>
                 </label>
                 <input
                   type="url"
@@ -1663,14 +1663,14 @@ export function ProviderClient({
                   onClick={() => setIssuingVisaCase(null)}
                   className="px-4 py-2 border rounded-xl text-slate-600 font-semibold"
                 >
-                  Cancel
+                  <UiCopy value="Cancel"/>
                 </button>
                 <button
                   type="submit"
                   disabled={issuingVisa}
                   className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium "
                 >
-                  {issuingVisa ? "Issuing..." : "Issue & Send to Patient"}
+                  {issuingVisa ? uiLabel("Issuing...") : "Issue & Send to Patient"}
                 </button>
               </div>
             </form>
@@ -1690,7 +1690,7 @@ export function ProviderClient({
           <div className="bg-white rounded-xl max-w-sm w-full p-6  space-y-4 text-sm">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-medium text-base text-slate-900">
-                Update Bed Count
+                <UiCopy value="Update Bed Count"/>
               </h3>
               <button
                 onClick={() => setEditingHospital(null)}
@@ -1703,7 +1703,7 @@ export function ProviderClient({
             <form onSubmit={handleUpdateBedCapacity} className="space-y-3">
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
-                  Certified Inpatient Beds
+                  <UiCopy value="Certified Inpatient Beds"/>
                 </label>
                 <input
                   type="number"
@@ -1720,14 +1720,14 @@ export function ProviderClient({
                   onClick={() => setEditingHospital(null)}
                   className="px-4 py-2 border rounded-xl text-slate-600 font-semibold"
                 >
-                  Cancel
+                  <UiCopy value="Cancel"/>
                 </button>
                 <button
                   type="submit"
                   disabled={savingCapacity}
                   className="bg-[#0B5C4C] hover:bg-[#094A3D] text-white px-5 py-2 rounded-xl font-medium "
                 >
-                  {savingCapacity ? "Updating..." : "Save"}
+                  {savingCapacity ? uiLabel("Updating...") : uiLabel("Save")}
                 </button>
               </div>
             </form>
