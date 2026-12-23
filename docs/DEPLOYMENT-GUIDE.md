@@ -123,3 +123,7 @@ Run `node scripts/ui-copy.mjs` then `node scripts/sync-ops-locales.mjs --strict`
 ## Care planning and operations update
 
 No additional SQL for this increment. Keep the existing schema through 202612300001_extensions.sql. Redeploy the web app and any standalone agent worker. Run node scripts/care-demo.mjs for an offline fixture, then open output/care-demo.html. Run node_modules/.bin/tsx scripts/care-benchmark.ts for synthetic scheduling results. Run scripts/check-roles-browser.mjs only on disposable staging with separate authenticated storage states.
+
+## Coordination release
+
+Apply 202612310001_coordination.sql before deploying the new web application. Run supabase/verify-coordination.sql before release. See the [rollout guide](COORDINATION-ROLLOUT.md).

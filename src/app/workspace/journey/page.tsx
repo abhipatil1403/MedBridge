@@ -1,3 +1,4 @@
+import {Changes,PassportAccess} from "@/components/coordination";
 import {CarePreview} from "@/components/care-preview";
 import {UiCopy} from "@/components/ui-copy";
 import {CareRecords,PrintRecord} from "@/components/care-records";
@@ -126,6 +127,7 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
         <Link className="partner-text-link" href="/workspace/services"><UiCopy value="Service bookings"/></Link>
       </div>}
     </header>
+    {patient&&<><Changes key={"changes"+c.id} caseId={c.id}/><PassportAccess key={"pass"+c.id} caseId={c.id}/></>}
     {patient&&progress&&<CarePreview key={c.id} items={timeline} steps={progress.milestones} docs={docChecklist} offers={plans.data as any} reference={c.case_number} procedure={(theatre?.data||[]).map((s:{starts:string})=>s.starts).filter((v:string)=>v>=todayIso).sort()[0]||""} today={todayIso} caseId={c.id}/>}
     {patient&&progress&&<section className={panel}>
       <div className="flex flex-wrap items-center justify-between gap-2">

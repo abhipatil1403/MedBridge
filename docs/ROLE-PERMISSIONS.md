@@ -67,3 +67,7 @@ Patient grant owners alone can enable or disable family recovery writes. View-on
 ## Care planning and operations update
 
 Only the patient view of their own case receives the new care preview. Inbox columns reuse the viewer query. Admin and capacity summaries inherit the existing route permissions. Local demonstration controls never impersonate a live account.
+
+## Coordination release
+
+Hospital owners can move their own procedures. Case owners select partner requests and control passport sharing. Current partner owners approve or decline. Any active signed-in link holder receives a limited passport view. Only admins manage locations or access aggregate financial reports. See the [rollout guide](COORDINATION-ROLLOUT.md).

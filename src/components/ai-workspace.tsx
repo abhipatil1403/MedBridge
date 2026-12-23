@@ -1,5 +1,7 @@
 "use client";
 
+import {coordinate} from "@/lib/coordination-client";
+import type {Step} from "@/lib/plan-progress";
 import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
 import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow } from "@/components/action-arrow";
@@ -93,7 +95,7 @@ export function AiWorkspace({
     [sessionId, setSessionId] = useState(initialSession || ""),
     [selectedCase, setSelectedCase] = useState(caseId || ""),
     [prompt, setPrompt] = useState(""),
-    [plan,setPlan]=useState<string[]>([]),
+    [plan,setPlan]=useState<Step[]>([]),[revision,setRevision]=useState<string|null>(null),[saving,setSaving]=useState(false),
     [busy, setBusy] = useState(false),
     [loading, setLoading] = useState(false),
     [error, setError] = useState(""),
@@ -126,7 +128,7 @@ export function AiWorkspace({
       await fetch("/api/ai/sessions", { cache: "no-store" }),
     );
     if (data.actor.id !== actor.id || data.actor.role !== actor.role) {
-      setPlan([]);setMessages([]);
+      setPlan([]);setRevision(null);setMessages([]);
       setSessions([]);
       window.location.replace("/ai");
       throw new Error("Your account changed. Reopening the assistant.");
@@ -149,7 +151,8 @@ export function AiWorkspace({
         );
         if (version !== loadVersion.current) return;
         sid.current = id;
-        setPlan([]);setSessionId(id);
+        setPlan([]);setRevision(null);setSessionId(id);
+        void coordinate("plan",{id,action:"read"}).then(d=>{if(version===loadVersion.current&&sid.current===id){setPlan(d.steps);setRevision(d.revision)}}).catch(()=>{if(sid.current===id)setError("Saved plan unavailable.")});
         setSelectedCase(data.session.case_id || "");
         setMessages(data.messages);
         setIsImported(!!data.session.import_key);
@@ -293,7 +296,7 @@ export function AiWorkspace({
       if (!reader) throw Error(t("The reply could not be loaded."));
       let buffer = "";
       const decoder = new TextDecoder();
-      let destination = "";
+      let destination = "",answered=false;
       while (true) {
         const result = await reader.read();
         if (result.done) break;
@@ -310,7 +313,7 @@ export function AiWorkspace({
             ]);
           if (data.type === "error") setError(data.error);
           if (data.type === "answer") {
-            if(planned)setPlan(previous=>previous[0]===text?previous.slice(1):previous);
+            answered=true;
             setMessages((m) => [...m, data.message]);
             setActivity([]);
             const card = data.message.cards?.find(
@@ -329,6 +332,7 @@ export function AiWorkspace({
         lastAuto.current = requestId;
         navigate(destination);
       }
+      return answered;
     } catch (e) {
       setError(
         controller.signal.aborted
@@ -344,6 +348,28 @@ export function AiWorkspace({
       input.current?.focus();
     }
   };
+  async function planAction(action:string,index?:number){
+    if(saving||busy)return;
+    setSaving(true);
+    try{
+      const id=await ensure();
+      const data=await coordinate("plan",{id,revision,action,index,lines:action==="create"?prompt.trim().split(/\r?\n/).map(v=>v.trim()).filter(Boolean):undefined});
+      if(id!==sid.current)return;
+      setPlan(data.steps);setRevision(data.revision);
+      if(action==="create")setPrompt("");
+      return data;
+    }catch{setError("Check dependencies and refresh the plan. A running step can be retried after three minutes.")}finally{setSaving(false)}
+  }
+  async function runStep(index:number){
+    const id=sid.current;
+    const started=await planAction("start",index);
+    if(!started||!id||sid.current!==id)return;
+    const ok=await send(plan[index].text,true);
+    try{
+      const next=await coordinate("plan",{id,revision:started.revision,index,action:ok?"answered":"failed"});
+      if(sid.current===id){setRevision(next.revision);setPlan(next.steps)}
+    }catch{setError("Refresh to check saved progress.")}
+  }
   const sendRef = useRef(send);
   sendRef.current = send;
   useEffect(() => {
@@ -428,7 +454,7 @@ export function AiWorkspace({
     loadVersion.current++;
     setLoading(false);
     sid.current = "";
-    setPlan([]);setSessionId("");
+    setPlan([]);setRevision(null);setSessionId("");
     setIsImported(false);
     setMessages([]);
     setSelectedCase(caseId);
@@ -851,13 +877,18 @@ export function AiWorkspace({
           {error && (
             <FeedbackMessage role="alert">{error}</FeedbackMessage>
           )}
-          {plan.length>0?<details open className="max-h-40 overflow-auto rounded-2xl border bg-white p-3 text-sm">
-            <summary>{t("Review requests")} · {plan.length}</summary>
-            <ol>{plan.map((step,index)=><li key={index} className="break-words py-1">{index+1}. {step}</li>)}</ol>
-            <button className="partner-text-link" disabled={busy||loading||!ready||!!prompt} type="button" onClick={()=>void send(plan[0],true)}>{t("Ask about next step")}</button>
-            <button className="ms-4" disabled={busy} type="button" onClick={()=>{setPrompt(plan.join("\n"));setPlan([])}} hidden={!!prompt}>{t("Edit")}</button>
-            <button className="ms-4" disabled={busy} type="button" onClick={()=>setPlan([])}>{t("Clear")}</button>
-          </details>:prompt.includes("\n")&&<button className="partner-text-link" type="button" disabled={busy} onClick={()=>{const lines=prompt.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);setPlan([...new Set(lines)]);setPrompt("")}}>{t("Plan one request per line")}</button>}
+          {plan.length>0?<details open className="max-h-48 overflow-auto rounded-2xl border bg-white p-3 text-sm">
+           <summary>{t("Review requests")} · {plan.filter(s=>s.state==="done").length}/{plan.length}</summary>
+           <p>Check the result and any action confirmations before marking a step complete.</p>
+           <ol>{plan.map((step,index)=><li key={index} className="break-words border-b py-2">{index+1}. {step.text} · {step.state} ({step.attempts}/4)
+            {step.after.length>0&&<small> · After {step.after.map(n=>n+1).join(", ")}</small>}
+            {step.state==="answered"?<div><button disabled={busy||saving} type="button" className="partner-text-link" onClick={()=>void planAction("confirm",index)}>Mark complete</button>
+             <button className="ms-4" type="button" disabled={busy||saving||step.attempts>=4} onClick={()=>void planAction("retry",index)}>Prepare retry</button></div>:
+             step.state!=="done"&&<button type="button" className="partner-text-link block" disabled={!!prompt||busy||loading||saving||!ready||step.attempts>=4||step.after.some(i=>plan[i].state!=="done")} onClick={()=>void runStep(index)}>{step.attempts?"Retry request":t("Ask about next step")}</button>}
+           </li>)}</ol>
+           <button type="button" disabled={busy||saving} onClick={()=>{if(window.confirm("Remove saved plan?"))void planAction("clear")}}>{t("Clear")}</button>
+          </details>:prompt.includes("\n")&&<div className="text-sm">Steps run in order. Prefix a step with [1,2] to require steps 1 and 2.
+          <button disabled={busy||saving||loading||!ready} className="partner-text-link ms-2" type="button" onClick={()=>void planAction("create")}>{t("Plan one request per line")}</button></div>}
           <form
             className="ai-composer"
             onSubmit={(e) => {

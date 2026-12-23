@@ -118,3 +118,7 @@ Added supplementary UI dictionaries, agent operations language assets, localized
 ## Care planning and operations update
 
 Added a patient planning preview, ward totals, inbox columns, hospital city map, queue summaries, device check, stepwise assistant requests, bounded provider fallback and synthetic demo and evaluation scripts.
+
+## Coordination release
+
+Added transactional procedure moves, approval of related partner time changes, expiring QR access, persistent assistant steps, mapped branches and admin financial summaries. See the [rollout guide](COORDINATION-ROLLOUT.md).

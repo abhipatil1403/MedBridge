@@ -80,3 +80,7 @@ The language provider combines the main locale with a supplementary static dicti
 ## Care planning and operations update
 
 CarePreview consumes the patient-only data assembled by the existing journey handler. No new database permissions. The inbox groups only the current viewer page. Optional refresh calls the current route every two minutes when visible. Map view embeds an OpenStreetMap city map. The external map receives the browser request only when the view is selected.
+
+## Coordination release
+
+The coordination API authenticates the current actor and checks request origin and rate limits. Its database function handles calendar and sharing operations. Only the server can access coordination tables. AI plan updates compare revisions and verify session ownership. See the [rollout guide](COORDINATION-ROLLOUT.md).

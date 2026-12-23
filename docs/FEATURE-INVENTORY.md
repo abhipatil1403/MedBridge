@@ -77,3 +77,7 @@ The site and operations console use local static translations. Missing phrases r
 ## Care planning and operations update
 
 Journey → priorities, timeline links, document count, date review, quote coverage, recovery and printable care passport. Inbox → Board. Hospitals → Map. Capacity → ward occupancy grouped by slash-prefixed labels. Admin → queue workload. AI → enter multiple lines and review one request at a time.
+
+## Coordination release
+
+The new controls appear in Hospital capacity, Care journey, partner Services, AI conversations, Hospitals → Map and Admin overview. See the [rollout guide](COORDINATION-ROLLOUT.md).

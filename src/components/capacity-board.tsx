@@ -1,4 +1,5 @@
 "use client";
+import {MoveSlot} from "./coordination";
 import {wardSummary} from "@/lib/care-preview";
 import {FeedbackMessage} from "@/components/feedback";
 import {useState,type ReactNode} from "react";
@@ -79,7 +80,7 @@ export function CapacityBoard({beds,slots,admissions}:{beds:Bed[];slots:Slot[];a
     </Command>
    </details>
    {slots.map(s=><details className="border-t py-2 print:hidden" key={s.id}><summary className="cursor-pointer">{s.room.toUpperCase()} · {name(s.caseId)} · {new Date(s.starts).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST</summary>
-     <Command op="cancel" id={s.id} label="Cancel reservation"/></details>)}
+     {s.caseId&&<MoveSlot id={s.id} previous={s.starts}/>}<Command op="cancel" id={s.id} label="Cancel reservation"/></details>)}
   </div>
  </div>;
 }

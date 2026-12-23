@@ -51,3 +51,7 @@ Review machine translations with native speakers, particularly clinical and perm
 ## Care planning and operations update
 
 Verify signed-in handoffs on disposable staging, push receipt, agent output and provider discovery on real sources. Complete translation gaps and native review. Scheduling previews need authoritative dependencies and availability before any automatic rebooking. The printed summary has no shared QR. City maps do not establish provider coordinates.
+
+## Coordination release
+
+The earlier notes about preview-only moves and absent QR access are superseded for the supported scope. Verify the isolated signed-in browser matrix, curate exact branch pins for the remaining hospitals and test notifications on real devices. See the [rollout guide](COORDINATION-ROLLOUT.md).

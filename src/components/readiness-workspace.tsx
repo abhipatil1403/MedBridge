@@ -1,4 +1,5 @@
 "use client";
+import {Changes} from "./coordination";
 import {UiCopy} from "@/components/ui-copy";
 import {FamilyRecovery} from "./extensions";
 import { confirmAction } from "@/components/confirmation-provider";
@@ -336,6 +337,7 @@ export function ReadinessWorkspace({
     );
   return (
     <div className="readiness-workspace" aria-busy={loading}>
+      {section==="services"&&actor.role==="local_partner"&&<Changes/>}
       {loadError && (
         <div className="workspace-load-error" role="alert">
           <p>{t(loadError)}</p>

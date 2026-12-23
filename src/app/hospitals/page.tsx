@@ -21,6 +21,7 @@ export default async function HospitalsPage({
         ? resolvedParams.q
         : "";
 
+  const {data:locations}=await supabaseAdmin.from("mb_points").select("hospital_id,lat,lon,evidence,reviewed_at");
   const { data: hospitals } = await supabaseAdmin
     .from("hospitals")
     .select("*, cost_estimates(*)")
@@ -55,6 +56,7 @@ export default async function HospitalsPage({
         <HospitalsDirectoryClient
           initialHospitals={(hospitals || []).map((h) => ({
             ...h,
+            point:locations?.find(p=>p.hospital_id===h.id)??null,
             cost_estimates: (h.cost_estimates || []).filter(hospitalProcedure),
           }))}
           initialCity={initialCity}

@@ -56,3 +56,7 @@ Operation cards request current eligible records for assessments, programmes, be
 ## Care planning and operations update
 
 Multiline requests can become a temporary deduplicated queue. Each step requires a separate user click and uses the existing authenticated orchestrator. An answer removes the question from the queue. It does not prove a booking or payment succeeded.
+
+## Coordination release
+
+The saved plan replaces the temporary queue. A step requires prior dependencies to be confirmed. Answered and completed are distinct states. A retry requires user action and a new attempt. Conversation ownership, role and revision are checked before saving. See the [rollout guide](COORDINATION-ROLLOUT.md).

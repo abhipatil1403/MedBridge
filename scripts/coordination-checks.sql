@@ -1,0 +1,75 @@
+set plpgsql.check_asserts=on;
+set role service_role;
+do $$
+declare
+ patient uuid:=gen_random_uuid(); owner uuid:=gen_random_uuid(); staff uuid:=gen_random_uuid();
+ partner uuid:=gen_random_uuid(); outsider uuid:=gen_random_uuid(); org uuid:=gen_random_uuid();
+ h uuid; c uuid:=gen_random_uuid(); slot uuid; booking uuid:=gen_random_uuid(); ord uuid:=gen_random_uuid();
+ st timestamptz:=now()+interval '3 days'; payload jsonb; res jsonb; request_id uuid; pass uuid; person uuid; role_name text;
+begin
+ select hospital_id into strict h from mb_points;
+ insert into user_profiles(id,role,affiliated_hospital_id) values(patient,'patient',null),(owner,'provider_owner',h),(staff,'admin',null),(partner,'local_partner',null),(outsider,'patient',null);
+ insert into cases values(c,patient);
+ insert into quotes values(c,h,'accepted',true,300);
+ insert into journey_events(case_id,hospital_id,kind) values(c,h,'scheduled');
+ insert into mb_care_records values('billing','payment',500),('billing','refund',50);
+ res:=mb_coordinate(staff,'{"op":"analytics"}');
+ assert res@>'{"cases":1,"accepted":1,"quoted":1,"value":300,"payments":500,"refunds":50}';
+ perform mb_capacity(owner,jsonb_build_object('op','book','case_id',c,'unit','OR','team','A','start',st,'end',st+interval '1 hour'));
+ select id into strict slot from mb_theatre_slots;
+ perform mb_capacity(owner,jsonb_build_object('op','maintenance','unit','or','start',st+interval '1 day','end',st+interval '25 hours'));
+ payload:=jsonb_build_object('op','move','id',slot,'previous',st,'start',st+interval '1 day');
+ res:=mb_coordinate(owner,payload||'{"op":"check"}');
+ assert res->>'available'='false' and jsonb_array_length(res->'alternatives')=4;
+ begin perform mb_coordinate(owner,payload);assert false;exception when raise_exception then null;end;
+ assert (select cancelled_at is null from mb_theatre_slots where id=slot);
+ payload:=payload||jsonb_build_object('start',st+interval '2 days');
+ begin perform mb_coordinate(patient,payload);assert false;exception when raise_exception or no_data_found then null;end;
+ perform mb_coordinate(owner,payload);
+ begin perform mb_coordinate(owner,payload);assert false;exception when raise_exception or no_data_found then null;end;
+ assert (select count(*)=1 from mb_moves);
+ insert into partner_businesses values(org,partner,'approved','Travel agent');
+ insert into workspace_items values(ord,org,patient,'partner_order','accepted',c,'Test');
+ insert into partner_sessions(id,order_id,status,starts,ends) values(booking,ord,'confirmed',st,st+interval '1 hour');
+ res:=mb_coordinate(patient,jsonb_build_object('op','dependencies','id',c));
+ assert jsonb_array_length(res)=1;
+ payload:=jsonb_build_object('op','request','id',res->0->>'id','booking',booking,'previous',st);
+ begin perform mb_coordinate(outsider,payload);assert false;exception when raise_exception then null;end;
+ perform mb_coordinate(patient,payload);
+ begin perform mb_coordinate(patient,payload);assert false;exception when unique_violation then null;end;
+ select id into strict request_id from mb_adjustments;
+ payload:=jsonb_build_object('op','approve','id',request_id);
+ update partner_businesses set owner_id=outsider;
+ begin perform mb_coordinate(partner,payload);assert false;exception when raise_exception then null;end;
+ update partner_businesses set owner_id=partner;
+ insert into partner_sessions(id,order_id,status,starts,ends) values(gen_random_uuid(),ord,'confirmed',st+interval '2 days',st+interval '49 hours');
+ begin perform mb_coordinate(partner,payload);assert false;exception when raise_exception then null;end;
+ assert (select state='pending' from mb_adjustments where id=request_id);
+ update partner_sessions set status='cancelled' where id<>booking;
+ perform mb_coordinate(partner,payload);
+ assert (select starts=st+interval '2 days' from partner_sessions where id=booking);
+ res:=mb_coordinate(patient,jsonb_build_object('op','share','id',c,'digest','sample'));
+ pass:=(res->0->>'id')::uuid;
+ assert jsonb_array_length(mb_coordinate(outsider,'{"op":"view","digest":"sample"}')->'schedule')=1;
+ perform mb_coordinate(patient,jsonb_build_object('op','revoke','id',c,'pass',pass));
+ begin perform mb_coordinate(outsider,'{"op":"view","digest":"sample"}');assert false;exception when no_data_found then null;end;
+ foreach person in array array[patient,owner,partner,outsider] loop
+ begin perform mb_coordinate(person,'{"op":"analytics"}');assert false;exception when raise_exception then null;end;
+ end loop;
+ foreach role_name in array array['patient','doctor','admin','coordinator','provider_owner','case_manager','local_partner','family_co_decider','compliance_reviewer','driver'] loop
+ person:=gen_random_uuid();
+ insert into user_profiles(id,role) values(person,role_name);
+ begin perform mb_coordinate(person,jsonb_build_object('op','share','id',c,'digest','not-allowed'));assert false;exception when raise_exception or no_data_found then null;end;
+ begin perform mb_coordinate(person,jsonb_build_object('op','move','id',slot));assert false;exception when raise_exception or no_data_found then null;end;
+ if role_name<>'admin' then
+ begin perform mb_coordinate(person,'{"op":"analytics"}');assert false;exception when raise_exception then null;end;
+ end if;
+ update user_profiles set is_active=false where id=person;
+ begin perform mb_coordinate(person,'{"op":"analytics"}');assert false;exception when no_data_found then null;end;
+ end loop;
+ perform mb_coordinate(patient,jsonb_build_object('op','share','id',c,'digest','expired'));
+ update mb_passes set expires_at=now()-interval '2 seconds' where digest='expired';
+ begin perform mb_coordinate(outsider,'{"op":"view","digest":"expired"}');assert false;exception when no_data_found then null;end;
+ assert not has_function_privilege('authenticated','public.mb_coordinate(uuid,jsonb)','execute');
+end $$;
+select 'CHECKS PASSED';

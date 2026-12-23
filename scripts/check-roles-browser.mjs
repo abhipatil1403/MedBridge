@@ -13,10 +13,24 @@ const files=roles.map(role=>{
  return file;
 });
 const browser=await chromium.launch({channel:process.env.MB_BROWSER||"chrome",headless:true});
-const pages={};
+const pages={}, identities=new Set();
 try{
  for(const [i,role] of roles.entries()){
    const context=await browser.newContext({storageState:files[i]});
+   const identity=await context.request.get(origin+"/api/auth/current-user");
+   const {profile,isAuthenticated}=await identity.json();
+   assert.ok(isAuthenticated&&profile?.is_active&&profile?.id,"Missing active staging identity: "+role);
+   assert.equal(profile.role,role==="other"?"patient":role);
+   assert.ok(!identities.has(profile.id),"Use separate staging accounts for "+role);
+   identities.add(profile.id);
+   const call=op=>context.request.post(origin+"/api/coordination",{headers:{Origin:origin},data:{op}});
+   const analytics=await call("analytics");
+   const locations=await call("locations");
+   const pending=await call("pending");
+   assert.equal(analytics.status(),role==="admin"?200:403,role+" analytics");
+   assert.equal(locations.status(),role==="admin"?200:403,role+" location review");
+   assert.equal(pending.status(),role==="local_partner"?200:403,role+" partner changes");
+   console.log("Verified role and report permissions",role);
    const page=await context.newPage();
    page.on("dialog",d=>d.accept());
    pages[role]=page;
