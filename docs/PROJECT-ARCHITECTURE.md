@@ -84,3 +84,7 @@ CarePreview consumes the patient-only data assembled by the existing journey han
 ## Coordination release
 
 The coordination API authenticates the current actor and checks request origin and rate limits. Its database function handles calendar and sharing operations. Only the server can access coordination tables. AI plan updates compare revisions and verify session ownership. See the [rollout guide](COORDINATION-ROLLOUT.md).
+
+## [Care tools](CARE-TOOLS.md)
+
+The coordination endpoint dispatches authenticated operations to mb_care_tools. The protected consultation reminder invokes mb_offer_openings. Simulation and OCR run on device.

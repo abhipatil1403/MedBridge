@@ -586,6 +586,12 @@ export function AiWorkspace({
             <p className="ai-section-label">{t("Recent conversations")}</p>
             {recent}
             <p className="ai-section-label">{t("Your care")}</p>
+            {actor.role==="patient"&&context.cases.length>0&&<button className="ai-task-item" onClick={()=>{
+              const due=context.checkins.find((v:any)=>Date.parse(v.due_on)<=Date.now());
+              const pending=context.escalations.find((v:any)=>v.status!=="resolved");
+              fresh(due?.case_id||pending?.case_id||selectedCase||context.cases[0].id);
+              setPrompt(t(due?"Help me complete my recovery check-in.":pending?"Help me prepare a follow-up on my pending coordinator request.":"Review the next steps for this case and identify what is still missing."));
+            }}>{t(String("Prepare my next step"))} · {context.checkins.filter((v:any)=>Date.parse(v.due_on)<=Date.now()).length} {t(String("check-ins due"))}</button>}
             {context.cases.map((c: any) => (
               <button
                 className="ai-case-item"

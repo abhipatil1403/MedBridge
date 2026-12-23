@@ -67,6 +67,7 @@ export function ServiceSchedule({mode,order,role,active=true}:{
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
+  const [nights,stay]=useState(1);
   const [day,setDay]=useState(()=>dayKey(new Date()));
   const [revision,setRevision]=useState(0);
   const title=mode==="hospital"?"Partner visit requests":mode==="inventory"?"Resources & availability":"Service schedule";
@@ -94,7 +95,7 @@ export function ServiceSchedule({mode,order,role,active=true}:{
   const resources=data?.resources || [];
   const slots=data?.sessions || [];
   const from=new Date(day+"T00:00");
-  const until=new Date(from); until.setDate(from.getDate()+1);
+  const until=new Date(from); until.setDate(from.getDate()+(data?.category==='Accommodation'?nights:1));
   const onDay=(s:Slot)=>new Date(s.starts)<until && new Date(s.ends)>from;
   const visible=inventory?slots.filter(onDay):slots;
   const isRecovery=["Rehabilitation","Care coordination"].includes(data?.category || "");
@@ -121,13 +122,20 @@ export function ServiceSchedule({mode,order,role,active=true}:{
                 </label>
                 <button disabled={busy} className="editorial-button"><UiCopy value="Add"/> {unit.toLowerCase()}</button>
               </form>
+              {data?.category==="Accommodation"&&<label>{uiLabel("Nights")}<input type="number" className="editorial-field" min={1} max={90} value={nights} onChange={e=>stay(Math.max(1,Math.min(90,Math.floor(+e.target.value))))}/></label>}
+              <p className="text-[#0B5C4C]">{uiLabel("No scheduled conflicts")} · {resources.filter(r=>r.active&&!current.some(s=>onDay(s)&&s.resource===r.label)).map(r=>r.label).join(", ")||"—"}</p>
               {resources.map(r=><div key={r.id} className="flex items-center justify-between border-b py-2">
-                <span>{r.label} · {!r.active?uiLabel("Paused"):visible.some(s=>s.resource===r.label)?"Reserved times below":"Available"}</span>
+                <span>{r.label} · {!r.active?uiLabel("Paused"):current.some(s=>onDay(s)&&s.resource===r.label)?"Reserved times below":"Available"}</span>
                 <button className="partner-text-link" disabled={busy} onClick={()=>change({action:"toggle",resource:r.id,active:!r.active})}>{r.active?uiLabel("Pause"):uiLabel("Activate")}</button>
               </div>)}
             </>}
             <a className="partner-text-link block" href="/workspace/services"><UiCopy value="Schedule an accepted booking →"/></a>
           </>}
+          {isRecovery&&!inventory&&current.length>0&&<div className="rounded-2xl bg-[#f4f5f4] p-4">
+            <progress className="w-full accent-[#0B5C4C]" aria-label={uiLabel("Attendance")} max={current.length} value={current.filter(s=>s.status==="completed").length}/>
+            <p>{uiLabel("Past sessions without completion")} · {current.filter(s=>s.status!=="completed"&&Date.parse(s.ends)<Date.now()).length}</p>
+            <p>{uiLabel("Next session")} · {current.filter(s=>s.status!=="completed"&&Date.parse(s.starts)>Date.now()).sort((a,b)=>Date.parse(a.starts)-Date.parse(b.starts)).map(s=>new Date(s.starts).toLocaleString())[0]||"—"}</p>
+          </div>}
           {isRecovery && !inventory && current.length>0 && <p>{current.filter(s=>s.status==="completed").length} <UiCopy value="of"/> {current.length} <UiCopy value="sessions completed"/></p>}
           {!visible.length && <p><UiCopy value="No scheduled items"/>{inventory?" for this day":""}.</p>}
           {visible.map(s=>{

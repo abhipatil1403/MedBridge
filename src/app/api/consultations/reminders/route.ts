@@ -21,7 +21,10 @@ export async function POST(req: NextRequest) {
     const refunds = await refundPendingPayments().catch(() => ({
       pending: true,
     }));
-    return NextResponse.json({ ...(await processConsultationMail()), refunds, push });
+    const mail=await processConsultationMail();
+    const {supabaseAdmin}=await import("@/lib/supabase/admin");
+    const openings=await supabaseAdmin.rpc("mb_offer_openings",{doc:null});
+    return NextResponse.json({ ...mail, refunds, push, openings:openings.error?"pending":openings.data });
   } catch {
     return NextResponse.json(
       { error: "The reminder worker could not finish." },

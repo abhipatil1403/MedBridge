@@ -71,3 +71,7 @@ Only the patient view of their own case receives the new care preview. Inbox col
 ## Coordination release
 
 Hospital owners can move their own procedures. Case owners select partner requests and control passport sharing. Current partner owners approve or decline. Any active signed-in link holder receives a limited passport view. Only admins manage locations or access aggregate financial reports. See the [rollout guide](COORDINATION-ROLLOUT.md).
+
+## [Care tools](CARE-TOOLS.md)
+
+Patients own estimates and alerts. Transport partners edit current dispatch stops, assigned drivers read them, and admins record commission snapshots. Browser database roles cannot invoke the RPCs directly.

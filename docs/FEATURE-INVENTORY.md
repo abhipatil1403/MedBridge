@@ -81,3 +81,7 @@ Journey → priorities, timeline links, document count, date review, quote cover
 ## Coordination release
 
 The new controls appear in Hospital capacity, Care journey, partner Services, AI conversations, Hospitals → Map and Admin overview. See the [rollout guide](COORDINATION-ROLLOUT.md).
+
+## [Care tools](CARE-TOOLS.md)
+
+The care tools rollout maps twenty additions and extensions to their screens and limitations.

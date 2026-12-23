@@ -79,3 +79,7 @@ Increment from 1e83525. The patient journey preview, inbox board, city map, agen
 ## Coordination release
 
 Changes after b38ba10 require the coordination migration. Synthetic database checks and browser fixtures do not establish hosted migration or signed-in staging success. See the [rollout guide](COORDINATION-ROLLOUT.md).
+
+## [Care tools](CARE-TOOLS.md)
+
+Local application and database changes require migration, deployment and separate authenticated staging checks.

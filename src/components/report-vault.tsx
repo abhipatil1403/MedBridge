@@ -1,4 +1,5 @@
 "use client";
+import {ReportReview} from "@/components/care-tools";
 
 import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
 import {UiCopy} from "@/components/ui-copy";
@@ -73,6 +74,7 @@ export function ReportVault() {
   );
   return (
     <div className="space-y-6">
+      <ReportReview/>
       <div className="rounded-2xl border border-[#dce6df] bg-[#f5f8f6] p-5">
         <h2 className="flex items-center gap-2 text-xl font-medium">
           <FolderHeart size={24} />

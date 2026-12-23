@@ -127,3 +127,7 @@ No additional SQL for this increment. Keep the existing schema through 202612300
 ## Coordination release
 
 Apply 202612310001_coordination.sql before deploying the new web application. Run supabase/verify-coordination.sql before release. See the [rollout guide](COORDINATION-ROLLOUT.md).
+
+## [Care tools](CARE-TOOLS.md)
+
+Use scripts/publish-care-tools.ps1 after coordination. The existing consultation reminder worker also checks specialist openings.

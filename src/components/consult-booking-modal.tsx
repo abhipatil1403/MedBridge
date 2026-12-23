@@ -1,4 +1,5 @@
 "use client";
+import {Waitlist} from "@/components/care-tools";
 import {UiCopy} from "@/components/ui-copy";
 import { ActionArrow } from "@/components/action-arrow";
 import { FeedbackMessage } from "@/components/feedback";
@@ -298,6 +299,7 @@ export function ConsultBookingModal({
                       : "Checking provider readiness…",
                 )}
               </strong>
+              {video&&actor?.role==="patient"&&availability?.onboarded&&<Waitlist key={current.id} id={current.id} choose={start=>{request.current="";setZone("UTC");setDate(new Date(start).toISOString().slice(0,16))}}/>}
               {availability?.error && <p>{availability.error}</p>}
               {availability?.availability
                 ?.filter((s: any) => s.kind === "available")

@@ -402,6 +402,13 @@ function overview() {
     c = d.counts;
   return (
     pageHeader(button("Refresh", "refresh")) +
+    `<details class="panel"><summary>Agent performance · latest ${d.recent_runs.length} runs across the team</summary>
+    <ul class="activity-list">${d.agents.map(a=>{
+      const rows=d.recent_runs.filter(r=>r.agent_id===a.id);
+      const done=rows.filter(r=>r.status==="succeeded");
+      const output=done.filter(r=>Object.entries(r.summary||{}).some(([key,n])=>/^(drafted|created|published|inserted|findings|evidence|outputs|alerts|flagged|imported)$/.test(key)&&typeof n==="number"&&n>0));
+      return `<li><strong>${esc(a.name||a.id)}</strong><small>${rows.length?done.length+" succeeded · "+rows.filter(r=>r.status==="failed").length+" failed · "+output.length+" with positive output counters":"No runs in this sample"}</small></li>`;
+    }).join("")}</ul><small>Missing counters cannot establish whether work was produced.</small></details>` +
     `<div class="stats">${[
       [
         c.review,

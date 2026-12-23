@@ -3,7 +3,7 @@
 import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
 import {UiCopy} from "@/components/ui-copy";
 import { FeedbackMessage } from "@/components/feedback";
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import Link from "next/link";
 import { Building2, Tag, ExternalLink } from "@/components/ui-icons";
 import { EditorialDialog } from "./editorial-dialog";
@@ -25,6 +25,20 @@ export function PublicPartnerServices({
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [notice, setNotice] = useState("");
+  const [journey,link]=useState("");
+  useEffect(()=>{
+    if(profile?.role!=="patient")return;
+    const params=new URLSearchParams(location.search);
+    const service=listings.find(l=>l.id===params.get("service"));
+    if(!service)return;
+    const units=params.get("units");
+    setSelected(service);
+    if(units&&/^[1-9][0-9]{0,2}$/.test(units))setMessage("Please confirm availability and pricing for "+units+" × "+service.title+".");
+    const key=sessionStorage.getItem("package-case");
+    if(profile.cases?.some((c:any)=>c.id===key))link(key||"");
+    sessionStorage.removeItem("package-case");
+    history.replaceState(history.state,"",location.pathname+"#partner-services");
+  },[profile,listings]);
   const shown = listings.filter(
     (l) =>
       (!type || l.category === type) &&
@@ -141,7 +155,7 @@ export function PublicPartnerServices({
                 <button
                   className="editorial-button"
                   onClick={() => {
-                    setSelected(l);
+                    link("");setSelected(l);
                     setMessage("");
                     setConsent(false);
                     setError("");
@@ -223,7 +237,7 @@ export function PublicPartnerServices({
               {selected?.title} · {selected?.business?.name}
             </p>
             <label className="block text-sm">
-              {profile?.cases?.length>0 && <select aria-label={uiLabel("Link to care journey")} className="editorial-field mb-4" name="journey">
+              {profile?.cases?.length>0 && <select aria-label={uiLabel("Link to care journey")} className="editorial-field mb-4" name="journey" defaultValue={journey}>
                 <option value="">No linked case</option>
                 {profile.cases.map((c:any)=><option key={c.id} value={c.id}>{c.case_number}</option>)}
               </select>}

@@ -1,4 +1,5 @@
 "use client";
+import {Revenue} from "@/components/care-tools";
 import {useState,useEffect} from "react";
 import {coordinate} from "@/lib/coordination-client";
 import {notify} from "./feedback";
@@ -10,6 +11,7 @@ export function OperationsInsights(){
  useEffect(()=>{void refresh()},[]);
  return <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 text-sm">
  <div className="flex justify-between items-center"><h2 className="text-xl">Conversion and payments</h2><button className="partner-text-link" onClick={refresh}>Refresh</button></div>
+ <Revenue/>
  {metrics&&<>
  <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[
  ["Cases",metrics.cases],["Verified offers · cases",metrics.quoted],["Accepted · cases",metrics.accepted],["Case conversion",metrics.cases?(100*metrics.accepted/metrics.cases).toFixed(1)+"%":"—"],

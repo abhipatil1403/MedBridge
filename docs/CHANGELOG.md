@@ -122,3 +122,7 @@ Added a patient planning preview, ward totals, inbox columns, hospital city map,
 ## Coordination release
 
 Added transactional procedure moves, approval of related partner time changes, expiring QR access, persistent assistant steps, mapped branches and admin financial summaries. See the [rollout guide](COORDINATION-ROLLOUT.md).
+
+## [Care tools](CARE-TOOLS.md)
+
+Added patient estimates and opening alerts, meeting points, scheduling, report excerpts, commission snapshots and agent scorecards.

@@ -93,6 +93,15 @@ export function PortalShell({
         : hideHeading && /\/tools\/[^/]+\/[^/]+$/.test(pathname) && contentTitle
           ? contentTitle
           : title;
+  const privacy=useRef<HTMLDialogElement>(null);
+  const [offline,disconnect]=useState(false);
+  useEffect(()=>{
+    const update=()=>disconnect(!navigator.onLine);
+    update();
+    window.addEventListener("online",update);
+    window.addEventListener("offline",update);
+    return ()=>{window.removeEventListener("online",update);window.removeEventListener("offline",update)};
+  },[]);
   const [collapsed, setCollapsed] = useState(false);
   const sidebarRef = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -211,6 +220,8 @@ export function PortalShell({
           <WorkspaceSearch items={[...config.items,...sharedDestinations(role,pathname)]}/>
           <LanguageSelector />
           <CurrencySelector />
+          <button className="rounded-full border px-2 py-1 text-xs" onClick={()=>privacy.current?.showModal()}>{uiLabel("Hide")}</button>
+          <dialog ref={privacy} className="m-auto rounded-2xl p-6 backdrop:bg-[#0B1F3A]"><button className="editorial-button" onClick={()=>privacy.current?.close()}>{uiLabel("Show workspace")}</button></dialog>
           <NotificationBell />
           <div className="relative">
             <button
@@ -357,6 +368,7 @@ export function PortalShell({
           </div>
         )}
         <main className="workspace-main">
+          {offline&&<p role="status" className="rounded-xl bg-amber-50 p-3">{uiLabel("Offline. Reconnect before saving.")}</p>}
           {parent && (
             <Link href={parent.href} className="workspace-return">
               <ChevronLeft size={16} />

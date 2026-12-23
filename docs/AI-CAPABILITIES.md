@@ -60,3 +60,7 @@ Multiline requests can become a temporary deduplicated queue. Each step requires
 ## Coordination release
 
 The saved plan replaces the temporary queue. A step requires prior dependencies to be confirmed. Answered and completed are distinct states. A retry requires user action and a new attempt. Conversation ownership, role and revision are checked before saving. See the [rollout guide](COORDINATION-ROLLOUT.md).
+
+## [Care tools](CARE-TOOLS.md)
+
+The patient next-step control prepares a prompt from existing check-ins, escalations and case context. It neither sends nor commits a change.

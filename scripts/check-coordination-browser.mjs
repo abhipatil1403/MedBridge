@@ -5,7 +5,9 @@ const fixture=await build({stdin:{contents:`
 import {createRoot} from "react-dom/client";
 import {PassportAccess,SharedPass,MoveSlot,Changes} from "./src/components/coordination";
 import {OperationsInsights} from "./src/components/operations-insights";
+import {Waitlist,PackageBuilder,ReportReview,Simulation} from "./src/components/care-tools";
 const component={
+ "/tools":<><Waitlist id="doc" choose={()=>{}}/><PackageBuilder id="case" offers={[]} today="2030-01-01" budget={0}/><ReportReview/></>,
  "/patient":<><PassportAccess caseId="case"/><Changes caseId="case"/></>,
  "/care-pass":<SharedPass/>,
  "/provider":<MoveSlot id="slot" previous="2030-01-01T00:00:00Z"/>,
@@ -38,7 +40,7 @@ try{
    if(op==="move")moved=true;
    if(op==="view"&&(!active||secret!==token))return r.fulfill({status:403,json:{}});
    const passes=active?[{id:"pass",views:0,expires:time}]:[];
-   return r.fulfill({json:({share:{token,passes},passes,revoke:[],view:{hospitals:["Test facility"],expires:time},check:{available:true,alternatives:[]},dependencies:moved&&!linked?[row]:[],pending:linked&&!approved?[row]:[],analytics:{cases:10,quoted:4,accepted:2,value:600,payments:30000,refunds:1000},locations:[]})[op]??true});
+   return r.fulfill({json:({packages:{services:[],saved:[]},audit:{months:[],cities:[{city:"Pune"}],queue:1},queue:{},join:{id:"entry"},leave:{},share:{token,passes},passes,revoke:[],view:{hospitals:["Test facility"],expires:time},check:{available:true,alternatives:[]},dependencies:moved&&!linked?[row]:[],pending:linked&&!approved?[row]:[],analytics:{cases:10,quoted:4,accepted:2,value:600,payments:30000,refunds:1000},locations:[]})[op]??true});
  });
  const goto=path=>page.goto("https://fixture.invalid"+path);
  const click=name=>page.getByRole("button",{name,exact:true}).click();
@@ -53,6 +55,11 @@ try{
  await goto("/care-pass#"+token);await page.getByText(/Link expired/).waitFor();
  await goto("/partner");await click("approve");await page.waitForLoadState("networkidle");assert.ok(approved);
  await goto("/admin");await page.getByText("20.0%").waitFor();await page.getByText("$290.00").waitFor();
+ await page.getByText("Revenue, demand and catalogue quality").click();
+ await page.getByText("Pune").waitFor();
+ await goto("/tools");await click("Notify me of openings");await click("Leave waiting list");
+ await page.getByText("Build a care package").click();await page.getByText("A verified quote is required.").waitFor();
+ await page.locator("textarea").fill("Date 12/02/2029");await page.locator("li").getByText("Date 12/02/2029").waitFor();await page.locator("section").getByText("Clear").click();
  console.log("Mocked coordination browser checks passed",width);
  await page.close();
  }

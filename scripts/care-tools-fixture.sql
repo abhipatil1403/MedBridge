@@ -1,0 +1,14 @@
+reset role;
+alter table hospitals add retrieved_at timestamptz;
+alter table quotes add valid_until date default current_date+3;
+alter table mb_work add due date;
+create table logistics_tasks(id uuid primary key,partner_id uuid,status text);
+create table mb_driver_dispatch(task uuid primary key,driver_id uuid,owner_id uuid,vehicle uuid);
+alter table quotes add id uuid default gen_random_uuid() unique;
+alter table user_profiles add affiliated_doctor_id uuid;
+alter table mb_care_records add day date;
+create table doctors(id uuid primary key,is_active boolean,deleted_at timestamptz,compliance text,verification text);
+create table doctor_availability(doctor_id uuid,starts_at timestamptz,ends_at timestamptz,kind text);
+create table teleconsultations(doctor_id uuid,patient_id uuid,status text,payment_status text,payment_due_at timestamptz,starts_at timestamptz,duration_minutes int);
+create table partner_service_listings(id uuid,business_id uuid,status text,is_active boolean,offer_expires_at timestamptz,title text,category text,city text,price numeric,currency text,price_unit text,created_at timestamptz default now());
+grant all on all tables in schema public to service_role;

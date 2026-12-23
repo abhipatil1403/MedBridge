@@ -53,7 +53,7 @@ export default async function Operations(){
    admin?rows(db.from("mb_privacy").select("request,subject").eq("state","approved")):[]
  ]);
  const capacity=hospital&&a.affiliated_hospital_id?await db.rpc("mb_capacity",{actor:a.id,p:{op:"list"}}):null;
- const admissions=events.filter((e,i)=>events.findIndex(v=>v.case_id===e.case_id)===i&&["scheduled","admitted","treatment"].includes(e.kind)).map(e=>({id:e.case_id,label:e.cases?.case_number||e.case_id}));
+ const admissions=events.filter((e,i)=>events.findIndex(v=>v.case_id===e.case_id)===i&&["scheduled","admitted","treatment"].includes(e.kind)).map(e=>({id:e.case_id,stage:e.kind,at:e.occurs_at,label:e.cases?.case_number||e.case_id}));
  const programmes=items.filter(i=>i.kind==="programme");
  const assessments=items.filter(i=>i.kind==="assessment");
  const active=items.filter(i=>i.state==="active"&&i.kind==="bed");

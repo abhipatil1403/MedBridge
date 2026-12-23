@@ -1,4 +1,5 @@
 "use client";
+import {Simulation} from "@/components/care-tools";
 import {MoveSlot} from "./coordination";
 import {wardSummary} from "@/lib/care-preview";
 import {FeedbackMessage} from "@/components/feedback";
@@ -10,7 +11,7 @@ import {useLanguage} from "@/context/language-context";
 
 type Bed={label:string;unavailable:boolean;allocation:string|null;source:string|null};
 type Slot={id:string;room:string;team:string|null;starts:string;ends:string;caseId:string|null};
-type Admission={id:string;label:string};
+type Admission={id:string;label:string;stage?:string;at?:string};
 function Command({op,label,unit,id,children}:{op:string;label:string;unit?:string;id?:string;children?:ReactNode}){
  const {t}=useLanguage();
  const router=useRouter();
@@ -35,6 +36,7 @@ function Command({op,label,unit,id,children}:{op:string;label:string;unit?:strin
 }
 
 export function CapacityBoard({beds,slots,admissions}:{beds:Bed[];slots:Slot[];admissions:Admission[]}){
+ const [room,filter]=useState("");
  const [selected,select]=useState(""),[maintenance,setMaintenance]=useState(false);
  const {t}=useLanguage();
  const bed=beds.find(b=>b.label===selected);
@@ -42,6 +44,11 @@ export function CapacityBoard({beds,slots,admissions}:{beds:Bed[];slots:Slot[];a
  const occupied=beds.filter(b=>b.allocation).length,blocked=beds.filter(b=>b.unavailable).length;
  const name=(id:string|null)=>admissions.find(a=>a.id===id)?.label||t("Maintenance");
  return <div className="space-y-5">
+  <div className="grid gap-3 sm:grid-cols-3">{["scheduled","admitted","treatment"].map(stage=><section key={stage} className="rounded-2xl border bg-white p-4">
+  <h3 className="font-medium capitalize">{t(stage)}</h3>
+  {admissions.filter(a=>a.stage===stage).sort((a,b)=>String(a.at).localeCompare(String(b.at))).map(a=><div key={a.id} className="border-t py-2">{a.label} · {beds.find(b=>b.source===a.id)?.label||t(String("Awaiting bed"))}</div>)}
+  </section>)}</div>
+  {open.length>0&&<p>{t(String("Unassigned"))} · {open.length} {beds.find(b=>!b.unavailable&&!b.allocation)&&<button className="partner-text-link" onClick={()=>select(beds.find(b=>!b.unavailable&&!b.allocation)!.label)}>{t(String("Review first open bed"))}</button>}</p>}
   <div className="grid gap-3 sm:grid-cols-3">{wardSummary(beds).map(([name,w])=><div key={name} className="rounded-2xl border p-4">
   <strong>{t(name)}</strong><p>{t("Available")} · {w.total-w.occupied-w.blocked} / {w.total}</p>
   <progress className="w-full accent-[#0B5C4C]" aria-label={t("Occupied")} max={w.total} value={w.occupied}/>
@@ -67,7 +74,9 @@ export function CapacityBoard({beds,slots,admissions}:{beds:Bed[];slots:Slot[];a
     </>}
   </div>}
   <div className="border-t border-slate-200 pt-5">
-   <CareCalendar title={t("Operating theatres")} entries={slots.map(s=>({id:s.id,at:s.starts,end:s.ends,title:s.room.toUpperCase()+" · "+name(s.caseId),status:s.team||undefined}))}/>
+   <select className="editorial-field" aria-label={t("Operating theatres")} value={room} onChange={e=>filter(e.target.value)}><option value="">{t("All")}</option>{Array.from(new Set(slots.map(s=>s.room))).map(r=><option key={r}>{r}</option>)}</select>
+   <Simulation slots={slots}/>
+   <CareCalendar title={t("Operating theatres")} entries={slots.filter(s=>!room||s.room===room).map(s=>({id:s.id,at:s.starts,end:s.ends,title:s.room.toUpperCase()+" · "+name(s.caseId),status:s.team||undefined}))}/>
    <details className="my-3 print:hidden"><summary className="cursor-pointer font-medium text-[#0B5C4C]">{t("Reserve theatre")}</summary>
     <label className="my-4 flex items-center gap-2"><input type="checkbox" checked={maintenance} onChange={e=>setMaintenance(e.target.checked)}/>{t("Maintenance")}</label>
     <Command key={String(maintenance)} op={maintenance?"maintenance":"book"} label={maintenance?"Start maintenance":"Reserve theatre"}>

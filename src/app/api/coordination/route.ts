@@ -16,6 +16,12 @@ export async function POST(req:NextRequest){
   await limitRequest("coordinate:"+a.id,60,60);
   const p=await req.json();
   if(!p||typeof p.op!=="string"||JSON.stringify(p).length>24000)return fail(400);
+  if(["join","queue","leave","take","save","delete","packages","audit","commission","route","stops"].includes(p.op)){
+   const allowed=["audit","commission"].includes(p.op)?["admin"]:p.op==="route"?["local_partner"]:p.op==="stops"?["driver","local_partner"]:["patient"];
+   if(!allowed.includes(a.role))return fail(403);
+   const {data,error}=await db.rpc("mb_care_tools",{actor:a.id,p});
+   return error?fail():reply(data);
+  }
   const roles:Record<string,string[]>={
    analytics:["admin"],locations:["admin"],verify:["admin"],remove:["admin"],
    request:["patient"],withdraw:["patient"],passes:["patient"],dependencies:["patient"],share:["patient"],revoke:["patient"],

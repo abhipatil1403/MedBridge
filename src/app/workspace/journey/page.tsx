@@ -1,4 +1,5 @@
 import {Changes,PassportAccess} from "@/components/coordination";
+import {PackageBuilder,CommunicationHub} from "@/components/care-tools";
 import {CarePreview} from "@/components/care-preview";
 import {UiCopy} from "@/components/ui-copy";
 import {CareRecords,PrintRecord} from "@/components/care-records";
@@ -176,6 +177,7 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
       </section>;
     })}
     <div id="hospital-events" className="scroll-mt-24"/>
+    {patient&&<PackageBuilder key={c.id} id={c.id} offers={(plans.data||[]).map(o=>({...o,hospital:Array.isArray(o.hospital)?o.hospital[0]||null:o.hospital}))} budget={Number(c.budget_max_usd)||0} today={todayIso}/>}
     {patient&&<JourneyTools offers={plans.data as any} totals={totals} routes={links} initialBudget={Number(c.budget_max_usd)||0} today={todayIso}/>}
     <div className="grid gap-4 md:grid-cols-2">{plans.data.map((q:any)=><article className={panel} key={q.id}>
       <h3 className="text-lg">{q.hospital?.name} · {q.status}</h3>
@@ -215,17 +217,7 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
     {patient && <section className={panel}>
       <h3 className="text-xl font-medium text-[#0B1F3A]"><UiCopy value="Communication history"/></h3>
       <p className="text-xs text-[#475569]"><UiCopy value="Combined recent case messages, care-team requests and task inbox threads."/></p>
-      {!communications.length&&<p className="text-[#475569]"><UiCopy value="No messages recorded on this case yet."/></p>}
-      <ul className="divide-y divide-slate-200">
-        {communications.map(entry=><li key={entry.id} className="py-2.5 space-y-1">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <strong className="text-[#0B5C4C]">{entry.kind} · {entry.label}</strong>
-            <span className="text-[#475569]">{entry.at?date(entry.at):""}</span>
-          </div>
-          <p className="text-[#0B1F3A] whitespace-pre-wrap break-words">{entry.body}</p>
-          <Link className="partner-text-link text-xs" href={entry.href}><UiCopy value="Open thread"/></Link>
-        </li>)}
-      </ul>
+      <CommunicationHub entries={communications}/>
     </section>}
     {patient && <section className={panel}>
       <h3 className="text-xl"><UiCopy value="Private trip journal"/></h3>

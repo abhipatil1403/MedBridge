@@ -1,5 +1,6 @@
 "use client";
 
+import {RouteStops} from "./care-tools";
 import {FeedbackMessage} from "@/components/feedback";
 import {tripDate,type Shift} from "./driver-ledger";
 import { useState } from "react";
@@ -77,6 +78,7 @@ export function DispatchControls({ task, trip, vehicles, shifts=[], slot }: {
         </> : button("pickup")}
       {trip?.status !== "delayed" && button("delayed",true)}
     </>}
+    {trip&&<RouteStops key={task} id={task} editable={!!vehicles}/>}
     {notice && <FeedbackMessage role="status">{notice}</FeedbackMessage>}
   </form>;
 }

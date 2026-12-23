@@ -55,3 +55,7 @@ Verify signed-in handoffs on disposable staging, push receipt, agent output and 
 ## Coordination release
 
 The earlier notes about preview-only moves and absent QR access are superseded for the supported scope. Verify the isolated signed-in browser matrix, curate exact branch pins for the remaining hospitals and test notifications on real devices. See the [rollout guide](COORDINATION-ROLLOUT.md).
+
+## [Care tools](CARE-TOOLS.md)
+
+Verify staging accounts and cron delivery, translated copy and actual provider coverage. No automatic payouts, live traffic routing or autonomous clinical changes are included.
