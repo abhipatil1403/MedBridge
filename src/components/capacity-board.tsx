@@ -1,5 +1,6 @@
 "use client";
 import {Simulation} from "@/components/care-tools";
+import {Ward} from "./followthrough";
 import {MoveSlot} from "./coordination";
 import {wardSummary} from "@/lib/care-preview";
 import {FeedbackMessage} from "@/components/feedback";
@@ -44,6 +45,7 @@ export function CapacityBoard({beds,slots,admissions}:{beds:Bed[];slots:Slot[];a
  const occupied=beds.filter(b=>b.allocation).length,blocked=beds.filter(b=>b.unavailable).length;
  const name=(id:string|null)=>admissions.find(a=>a.id===id)?.label||t("Maintenance");
  return <div className="space-y-5">
+  <Ward beds={beds} select={select}/>
   <div className="grid gap-3 sm:grid-cols-3">{["scheduled","admitted","treatment"].map(stage=><section key={stage} className="rounded-2xl border bg-white p-4">
   <h3 className="font-medium capitalize">{t(stage)}</h3>
   {admissions.filter(a=>a.stage===stage).sort((a,b)=>String(a.at).localeCompare(String(b.at))).map(a=><div key={a.id} className="border-t py-2">{a.label} · {beds.find(b=>b.source===a.id)?.label||t(String("Awaiting bed"))}</div>)}

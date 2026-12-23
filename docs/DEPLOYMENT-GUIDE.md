@@ -135,3 +135,7 @@ Use scripts/publish-care-tools.ps1 after coordination. The existing consultation
 ## [Workspace rollout](WORKSPACE-ROLLOUT.md)
 
 After the care tools migration run scripts/publish-workspace.ps1. See the release checklist and recovery instructions.
+
+## Workspace follow-up
+
+Apply 202701030001_followthrough.sql after 202701020001_workspace.sql before publishing. The new actor checks depend on this migration. See [deployment and role checks](FOLLOWTHROUGH.md).

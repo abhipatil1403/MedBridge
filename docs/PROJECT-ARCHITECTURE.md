@@ -92,3 +92,7 @@ The coordination endpoint dispatches authenticated operations to mb_care_tools. 
 ## [Workspace rollout](WORKSPACE-ROLLOUT.md)
 
 The coordination route calls mb_workspace with the session identity. Browser-only display settings contain no case records. The existing notification worker is reused without offline caching of authenticated responses.
+
+## Workspace follow-up
+
+Shared actor checks use the authenticated session ID with mb_device_access. The coordination endpoint routes follow-up operations to mb_followthrough. Both functions require service access. See [deployment and role checks](FOLLOWTHROUGH.md).

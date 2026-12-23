@@ -63,3 +63,7 @@ Verify staging accounts and cron delivery, translated copy and actual provider c
 ## [Workspace rollout](WORKSPACE-ROLLOUT.md)
 
 See the per-item scope matrix. Pending work includes external data quality, localisation, clinical handoffs, live device and staging verification and cross-service integrations.
+
+## Workspace follow-up
+
+Check isolated role accounts, external booking confirmations, provider coverage and translations with native speakers. App session blocking does not globally invalidate authentication tokens. See [deployment and role checks](FOLLOWTHROUGH.md).

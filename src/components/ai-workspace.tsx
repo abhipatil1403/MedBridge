@@ -480,6 +480,16 @@ export function AiWorkspace({
   }
   const recent = (
     <div className="ai-history-list">
+      {sessions.some(s=>s.id===sessionId?plan.length:s.progress?.length)&&<details className="mb-3 rounded-xl border p-3 text-sm">
+       <summary>{t(String("Action centre"))}</summary>
+       {sessions.map(s=>{
+        const states:string[]=s.id===sessionId?plan.map(v=>v.state):s.progress||[];
+        if(!states.length)return null;
+        return <button key={s.id} type="button" disabled={busy||saving} className="block w-full border-t py-3 text-start" onClick={()=>{if(s.id!==sessionId)void choose(s.id);setHistoryOpen(false)}}>
+         <strong>{s.title}</strong><span className="block">{Array.from(new Set(states)).map(k=>t(k)+" · "+states.filter(v=>v===k).length).join(" / ")}</span>
+        </button>
+       })}
+      </details>}
       {sessions.map((s) => (
         <div
           className={

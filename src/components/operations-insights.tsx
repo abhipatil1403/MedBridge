@@ -1,4 +1,5 @@
 "use client";
+import {Monitor} from "./followthrough";
 import {AdminReport} from "./ops-extension";
 import {Revenue} from "@/components/care-tools";
 import {useState,useEffect} from "react";
@@ -12,7 +13,7 @@ export function OperationsInsights(){
  useEffect(()=>{void refresh()},[]);
  return <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 text-sm">
  <div className="flex justify-between items-center"><h2 className="text-xl">Conversion and payments</h2><button className="partner-text-link" onClick={refresh}>Refresh</button></div>
- <Revenue/>
+ <Revenue/><Monitor/>
  {metrics&&<>
  <AdminReport metrics={metrics}/>
  <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[

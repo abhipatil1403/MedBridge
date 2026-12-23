@@ -87,3 +87,7 @@ Local application and database changes require migration, deployment and separat
 ## [Workspace rollout](WORKSPACE-ROLLOUT.md)
 
 Baseline 3d56190. Changes require the workspace migration, application deployments and isolated role checks.
+
+## Workspace follow-up
+
+Local follow-up against 76081f1. No hosted migration or staging verification is implied. See [deployment and role checks](FOLLOWTHROUGH.md).

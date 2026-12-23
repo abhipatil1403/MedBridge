@@ -130,3 +130,7 @@ Added patient estimates and opening alerts, meeting points, scheduling, report e
 ## [Workspace rollout](WORKSPACE-ROLLOUT.md)
 
 Extended travel, family progress, discharge, provider templates, booking change requests, calendar views, admin reporting, agent views and browser settings.
+
+## Workspace follow-up
+
+Added session controls, bed layouts, service receipts, case replay, schedule estimates, booking conflict previews and administrative reporting. See [deployment and role checks](FOLLOWTHROUGH.md).

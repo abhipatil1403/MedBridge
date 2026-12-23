@@ -89,3 +89,7 @@ The care tools rollout maps twenty additions and extensions to their screens and
 ## [Workspace rollout](WORKSPACE-ROLLOUT.md)
 
 The release checklist records the scope and limits of all 48 requested items.
+
+## Workspace follow-up
+
+Added account session blocking, plan retrieval, queue estimates, service disputes, partner alternatives, ward layout editing and commission corrections. See [deployment and role checks](FOLLOWTHROUGH.md).

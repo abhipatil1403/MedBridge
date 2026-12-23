@@ -1,3 +1,4 @@
+import {deviceAllowed} from "./device-access";
 import { cookies } from "next/headers";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -37,6 +38,7 @@ export const getActor = cache(async function getActor() {
       Error("Complete two-step verification at /profile/security."),
       { status: 403 },
     );
+  if(data?.is_active&&claimsData?.claims?.sub&&!await deviceAllowed(id,claimsData.claims.session_id))return null;
   return data;
 });
 export async function requireRole(roles: string[]) {

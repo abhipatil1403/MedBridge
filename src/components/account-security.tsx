@@ -1,4 +1,5 @@
 "use client";
+import {Devices} from "./followthrough";
 import { confirmAction } from "@/components/confirmation-provider";
 import { FeedbackMessage } from "@/components/feedback";
 import { useEffect, useState } from "react";
@@ -130,6 +131,7 @@ export function AccountSecurity() {
   }, []);
   return (
     <div className="space-y-8 max-w-2xl">
+      <Devices/>
       <section className="readiness-card">
         <h2>{t("Two-step verification")}</h2>
         <p>

@@ -1,5 +1,6 @@
 "use client";
 
+import {waitingTimes} from "@/lib/arrival-estimates";
 import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
 import {UiCopy} from "@/components/ui-copy";
 import { useMemo, useState } from "react";
@@ -46,6 +47,12 @@ function statusLabel(state: string) {
   );
 }
 
+import {useEffect as useQueueEffect} from "react";
+function useQueueClock(){
+ const [clock,tick]=useState<number|null>(null);
+ useQueueEffect(()=>{const refresh=()=>tick(Date.now());refresh();const timer=setInterval(refresh,60000);return()=>clearInterval(timer)},[]);
+ return clock;
+}
 export function ConsultationCalendar({
   appointments,
   viewerZone,
@@ -86,6 +93,11 @@ export function ConsultationCalendar({
   )).filter(Number.isFinite);
   const firstHour = Math.min(7, ...slots);
   const HOURS = Array.from({ length: Math.max(21, ...slots) - firstHour + 1 }, (_, i) => firstHour + i);
+  const clock=useQueueClock();
+  const dayAppointments=byDay[anchorKey]||[];
+  const queue=dayAppointments.filter(v=>!["completed","cancelled"].includes(v.workflow_state||v.status) && Number.isFinite(Date.parse(v.starts_at||v.confirmed_slot||"")));
+  const cancelled=dayAppointments.filter(v=>(v.workflow_state||v.status)==="cancelled").length;
+  const estimates=clock&&anchorKey===todayKey?waitingTimes(byDay[anchorKey]||[],clock):null;
   const heading = useMemo(() => {
     const dt = parseDateKey(anchorKey);
     if (view === "month") {
@@ -119,9 +131,9 @@ export function ConsultationCalendar({
   return (
     <div className="space-y-4">
       <details className="space-y-3 rounded-2xl border bg-white p-4 text-sm">
-        <summary>{uiLabel("Appointment queue")} · {anchorKey} · {(byDay[anchorKey]||[]).length}</summary>
-        <p>{uiLabel("Scheduled minutes")} · {(byDay[anchorKey]||[]).filter(v=>v.status!=="cancelled").reduce((n,v)=>n+(v.duration_minutes||30),0)}</p>
-        {[...(byDay[anchorKey]||[])].filter(v=>!["completed","cancelled"].includes(v.workflow_state||v.status||"")).sort((a,b)=>Date.parse(a.starts_at||a.confirmed_slot||"")-Date.parse(b.starts_at||b.confirmed_slot||"")).map((v,i)=><button key={v.id} onClick={()=>setSelected(v)} className="block w-full border-t py-2 text-start text-[#0B5C4C]">#{i+1} · {v.patient?.full_name||uiLabel("Consultation")} · {new Date(v.starts_at||v.confirmed_slot||"").toLocaleTimeString(language,{timeZone:viewerZone,hour:"2-digit",minute:"2-digit"})} · {v.workflow_state||v.status}</button>)}
+        <summary>{uiLabel("Appointment queue")} · {anchorKey} · {queue.length}</summary>
+        <p>{uiLabel("Scheduled minutes")} · {dayAppointments.filter(v=>["completed","scheduled","confirmed","in_progress","checked_in","live"].includes(v.workflow_state||v.status)).reduce((n,v)=>n+(v.duration_minutes||30),0)} · {t(statusLabel("cancelled"))} · {cancelled}</p>
+        {queue.sort((a,b)=>Date.parse(a.starts_at||a.confirmed_slot||"")-Date.parse(b.starts_at||b.confirmed_slot||"")).map((v,i)=><button key={v.id} onClick={()=>setSelected(v)} className="block w-full border-t py-2 text-start text-[#0B5C4C]">#{i+1} · {v.patient?.full_name||uiLabel("Consultation")} · {new Date(v.starts_at||v.confirmed_slot||"").toLocaleTimeString(language,{timeZone:viewerZone,hour:"2-digit",minute:"2-digit"})} · {t(statusLabel(v.workflow_state||v.status))}{estimates?.has(v.id)&&<span className="block text-xs text-[#475569]">{uiLabel("Estimated wait from this schedule")} · {estimates.get(v.id)} min</span>}</button>)}
       </details>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
         <section className="rounded-2xl border border-slate-200 bg-white overflow-hidden">

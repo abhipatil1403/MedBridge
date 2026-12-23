@@ -1,4 +1,5 @@
 "use client";
+import {useLanguage} from "@/context/language-context";
 import {useEffect,useState,useCallback} from "react";
 import {QRCodeSVG} from "qrcode.react";
 import {useRouter} from "next/navigation";
@@ -37,8 +38,9 @@ export function MoveSlot({id,previous}:{id:string;previous:string}){
 }
 
 export function Changes({caseId}:{caseId?:string}){
+ const {t:tr}=useLanguage();
  const [chosen,choose]=useState<string[]>([]);
- const {data,load}=useRecords(caseId?"dependencies":"pending",caseId);
+ const {data,load}=useRecords(caseId?"impact":"pending",caseId);
  const [busy,lock]=useState(false);
  const router=useRouter();
  if(data===false)return <button className={button} onClick={load}>Retry booking changes</button>;
@@ -53,8 +55,12 @@ export function Changes({caseId}:{caseId?:string}){
  }
  return <section className={panel}><h2 className="text-lg">Booking changes</h2>
  {caseId&&<p>Your procedure moved. Select only related bookings. Current times remain in effect until the partner approves.</p>}
+ {caseId&&<div className="flex flex-wrap items-center gap-3">
+ <button type="button" className="partner-text-link" onClick={()=>choose(data.filter((r:any)=>!r.state&&!r.blocked).map((r:any)=>r.id+":"+r.booking))}>{tr("Select available changes")}</button>
+ <button type="button" className="partner-text-link" onClick={()=>{choose([]);void load()}}>{tr("Recheck schedules")}</button>
+ </div>}
  {caseId&&<button className={button} disabled={busy||!chosen.length} onClick={async()=>{
- const rows=data.filter((r:any)=>!r.state&&chosen.includes(r.id+":"+r.booking));
+ const rows=data.filter((r:any)=>!r.state&&!r.blocked&&chosen.includes(r.id+":"+r.booking));
  if(!rows.length||!confirm("Send "+rows.length+" booking requests for partner approval?"))return;
  lock(true);let sent=0;
  try{
@@ -64,10 +70,10 @@ export function Changes({caseId}:{caseId?:string}){
  choose([]);await load();router.refresh();notify(sent+" of "+rows.length+" requests sent. Review remaining bookings.",sent===rows.length?"success":"error");
  }finally{lock(false)}
  }}>Request selected changes · {chosen.length}</button>}
- {data.map((r:any)=><div key={r.id+(r.booking||"")} className="border-t pt-3 space-y-2">{caseId&&!r.state&&<input type="checkbox" className="me-2" disabled={busy} aria-label={r.label} checked={chosen.includes(r.id+":"+r.booking)} onChange={e=>{const k=r.id+":"+r.booking;choose(e.target.checked?[...chosen,k]:chosen.filter(x=>x!==k))}}/>}<strong>{r.label}</strong>
+ {data.map((r:any)=><div key={r.id+(r.booking||"")} className="border-t pt-3 space-y-2">{caseId&&!r.state&&r.blocked&&<p className="text-amber-900">{tr("Schedule conflict. Contact the partner before changing this booking.")}</p>}{caseId&&!r.state&&!r.blocked&&<input type="checkbox" className="me-2" disabled={busy} aria-label={r.label} checked={chosen.includes(r.id+":"+r.booking)} onChange={e=>{const k=r.id+":"+r.booking;choose(e.target.checked?[...chosen,k]:chosen.filter(x=>x!==k))}}/>}<strong>{r.label}</strong>
  {caseId&&<p>Procedure · {date(r.before)} → {date(r.after)}</p>}
  <p>{r.state==="approved"?date(r.original):date(r.original)+" → "+date(r.suggestion||r.proposed)} · {r.state||"Proposed"}</p>
- {(caseId?(r.state==="pending"?["withdraw"]:r.state?[]:["request"]):["approve","decline"]).map(op=><button type="button" key={op} disabled={busy} className={button+" me-2 capitalize"} onClick={()=>decide(op,r)}>{op}</button>)}
+ {(caseId?(r.state==="pending"?["withdraw"]:r.state||r.blocked?[]:["request"]):["approve","decline"]).map(op=><button type="button" key={op} disabled={busy} className={button+" me-2 capitalize"} onClick={()=>decide(op,r)}>{op}</button>)}
  </div>)}</section>
 }
 

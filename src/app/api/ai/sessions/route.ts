@@ -48,8 +48,14 @@ export async function GET(req: NextRequest) {
       actor.role === "patient" ? aiContext(actor.id) : { cases: [], escalations: [], checkins: [] },
     ]);
     if (sessions.error) throw sessions.error;
+    const plans=sessions.data.length?await db.from("mb_plans").select("session_id,steps").eq("owner_id",actor.id).eq("actor_role",actor.role).in("session_id",sessions.data.map(s=>s.id)):{data:[],error:null};
+    if(plans.error)throw plans.error;
+    const records=sessions.data.map(s=>{
+      const steps=plans.data.find(v=>v.session_id===s.id)?.steps;
+      return {...s,progress:Array.isArray(steps)?steps.map(v=>v.state):[]};
+    });
     return NextResponse.json(
-      { actor, sessions: sessions.data, context },
+      { actor, sessions: records, context },
       { headers: { "Cache-Control": "private, no-store" } },
     );
   } catch (e) {

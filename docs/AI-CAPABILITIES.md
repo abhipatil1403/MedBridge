@@ -68,3 +68,7 @@ The patient next-step control prepares a prompt from existing check-ins, escalat
 ## [Workspace rollout](WORKSPACE-ROLLOUT.md)
 
 Patients can explicitly insert their saved preference fields in the composer before sending. Travel change previews and request submission remain separate manual steps.
+
+## Workspace follow-up
+
+Reopen plans across recent conversations scoped to the signed-in account and current role. Existing approval gates remain. See [deployment and role checks](FOLLOWTHROUGH.md).

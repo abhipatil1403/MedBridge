@@ -79,3 +79,7 @@ Patients own estimates and alerts. Transport partners edit current dispatch stop
 ## [Workspace rollout](WORKSPACE-ROLLOUT.md)
 
 Patients own travel records and assistant preferences. Provider owners manage their own quote preset and update discharge tasks for active affiliated hospitals with a verified accepted case. Patients acknowledge only their own cases. Administrator reporting is aggregate only.
+
+## Workspace follow-up
+
+Owners manage their other sessions. Patients attest to their own completed orders. Hospital layout edits require facility access. Commission adjustments require an active admin. See [deployment and role checks](FOLLOWTHROUGH.md).

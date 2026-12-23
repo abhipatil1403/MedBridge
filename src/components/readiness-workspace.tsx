@@ -1,4 +1,5 @@
 "use client";
+import {Receipt,Replacements} from "./followthrough";
 import {Changes} from "./coordination";
 import {UiCopy} from "@/components/ui-copy";
 import {FamilyRecovery} from "./extensions";
@@ -1095,6 +1096,8 @@ export function ReadinessWorkspace({
                   </div>
                   <h2 className="mt-4">{w.title}</h2>
                   <p className="whitespace-pre-wrap">{w.description}</p>
+                  {w.kind==="partner_order"&&actor.role==="patient"&&["cancelled","declined","disputed"].includes(w.status)&&<Replacements id={w.id}/>}
+                  {w.kind==="partner_order"&&w.status==="completed"&&["local_partner","patient"].includes(actor.role)&&<Receipt id={w.id} patient={actor.role==="patient"}/>}
                   {w.kind==="partner_order" && actor.role==="patient" && w.status==="completed" &&
                     (data.rated?.includes(w.id)?<p><UiCopy value="Rating submitted"/></p>:<JourneyForm order={w.id} patient/>)}
                   {w.kind === "partner_order" && w.data?.quoteTerms && <p><UiCopy value="Quote terms ·"/> {w.data.quoteTerms}</p>}

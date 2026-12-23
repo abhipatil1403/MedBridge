@@ -8,7 +8,9 @@ import {OperationsInsights} from "./src/components/operations-insights";
 import {Waitlist,PackageBuilder,ReportReview,Simulation} from "./src/components/care-tools";
 import {TripPlanner,Handover} from "./src/components/journey-extension";
 import {RoomGrid} from "./src/components/ops-extension";
+import {Devices,CaseReplay,Ward,Receipt,Monitor} from "./src/components/followthrough";
 const component={
+ "/follow":<><Devices/><CaseReplay id="case"/><Ward beds={[{label:"Room A",allocation:null,unavailable:false},{label:"Room B",allocation:null,unavailable:false}]} select={()=>{}}/><Receipt id="booking" patient/><Monitor/></>,
  "/travel":<><TripPlanner id="c" events={[]} history={[]} today="2030-01-01" offers={[{name:"Branch",amount:800}]}/><Handover owner id="c" hospital="h"/><RoomGrid day="2030-01-01" rooms={["A1"]} slots={[]}/></>,
  "/tools":<><Waitlist id="doc" choose={()=>{}}/><PackageBuilder id="case" offers={[]} today="2030-01-01" budget={0}/><ReportReview/></>,
  "/patient":<><PassportAccess caseId="case"/><Changes caseId="case"/></>,
@@ -43,7 +45,7 @@ try{
    if(op==="move")moved=true;
    if(op==="view"&&(!active||secret!==token))return r.fulfill({status:403,json:{}});
    const passes=active?[{id:"pass",views:0,expires:time}]:[];
-   return r.fulfill({json:({insights:{hospitals:[],stages:[],unquoted:2,alerts:1},travel:{value:{passport:"2030-03-01"}},handover:{tasks:[]},packages:{services:[],saved:[]},audit:{months:[],cities:[{city:"Pune"}],queue:1},queue:{},join:{id:"entry"},leave:{},share:{token,passes},passes,revoke:[],view:{hospitals:["Test facility"],expires:time},check:{available:true,alternatives:[]},dependencies:moved&&!linked?[row]:[],pending:linked&&!approved?[row]:[],analytics:{cases:10,quoted:4,accepted:2,value:600,payments:30000,refunds:1000},locations:[]})[op]??true});
+   return r.fulfill({json:({devices:[{id:"mobile",platform:"Android",seen:time}],blockDevice:[],replay:[{event:"Admitted",at:time,responsible:"Hospital"}],floor:{positions:{},appointments:1,offers:3},place:{positions:request.postDataJSON().positions,version:"new"},receipt:{},attest:{state:"received",at:time},monitor:{reviews:[],ledger:[],partners:[]},insights:{hospitals:[],stages:[],unquoted:2,alerts:1},travel:{value:{passport:"2030-03-01"}},handover:{tasks:[]},packages:{services:[],saved:[]},audit:{months:[],cities:[{city:"Pune"}],queue:1},queue:{},join:{id:"entry"},leave:{},share:{token,passes},passes,revoke:[],view:{hospitals:["Test facility"],expires:time},check:{available:true,alternatives:[]},impact:moved&&!linked?[row]:[],dependencies:moved&&!linked?[row]:[],pending:linked&&!approved?[row]:[],analytics:{cases:10,quoted:4,accepted:2,value:600,payments:30000,refunds:1000},locations:[]})[op]??true});
  });
  const goto=path=>page.goto("https://fixture.invalid"+path);
  const click=name=>page.getByRole("button",{name,exact:true}).click();
@@ -77,6 +79,14 @@ try{
  await page.getByText("Conversion, bottlenecks and branch activity").click();
  await page.getByPlaceholder(/Ask about revenue/).fill("net revenue");
  await page.getByText(/Net recorded USD.*290/).waitFor();
+ await goto("/follow");
+ await page.getByText("Recent MedBridge sessions").click();await click("Block");
+ await page.getByText("Replay recorded case events").click();await page.getByText(/Admitted/).waitFor();
+ await page.getByText("Hospital activity and bed layout").click();
+ await click("Edit bed layout");await page.getByRole("button",{name:/Room A/}).click();await page.getByRole("button",{name:/Room B/}).click();await click("Save");
+ await page.waitForLoadState("networkidle");
+ assert.match(await page.getByRole("button",{name:/Room [AB]/}).first().innerText(),/Room B/);
+ await page.getByText("Service receipt").click();await click("Confirm receipt");await page.getByText(/received/).waitFor();
  console.log("Mocked coordination browser checks passed",width);
  await page.close();
  }

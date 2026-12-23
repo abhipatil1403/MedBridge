@@ -1,4 +1,5 @@
 import {Changes,PassportAccess} from "@/components/coordination";
+import {CaseReplay} from "@/components/followthrough";
 import {TripPlanner,Handover} from "@/components/journey-extension";
 import {PackageBuilder,CommunicationHub} from "@/components/care-tools";
 import {CarePreview} from "@/components/care-preview";
@@ -182,6 +183,7 @@ export default async function Journey({searchParams}:{searchParams:Promise<{case
      history={history.data.filter(e=>e.hospital_id&&e.occurs_at).map(e=>({title:e.kind.replaceAll("_"," "),status:"Hospital update",at:e.occurs_at,href:"#journey-events"}))}
      offers={plans.data.filter(q=>Number(q.total_amount_usd)>0&&q.valid_until>=todayIso).map(q=>({name:(Array.isArray(q.hospital)?q.hospital[0]:q.hospital)?.name||"Offer",amount:Number(q.total_amount_usd)}))}/>}
     {(patient||hospital)&&Array.from(new Set(accepted.map(q=>String(q.hospital_id)))).map(h=><Handover key={c.id+h} id={c.id} hospital={h} owner={hospital}/>)}
+    {(patient||hospital||a.role==="admin")&&<CaseReplay key={c.id+"history"} id={c.id}/>}
     <div id="journey-events"/>
     {patient&&<PackageBuilder key={c.id} id={c.id} offers={(plans.data||[]).map(o=>({...o,hospital:Array.isArray(o.hospital)?o.hospital[0]||null:o.hospital}))} budget={Number(c.budget_max_usd)||0} today={todayIso}/>}
     {patient&&<JourneyTools offers={plans.data as any} totals={totals} routes={links} initialBudget={Number(c.budget_max_usd)||0} today={todayIso}/>}

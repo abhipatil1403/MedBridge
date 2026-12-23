@@ -33,6 +33,7 @@ export async function checkAiRate(actorId: string) {
       429,
     );
 }
+import {deviceAllowed} from "./device-access";
 export const getAiActor = cache(async () => {
   const {
     data: { user },
@@ -53,6 +54,7 @@ export const getAiActor = cache(async () => {
   if (data?.role === "driver") throw new AiError("Use your driver dashboard.", 403);
   if (!data?.is_active) throw new AiError("Your account is unavailable.", 401);
   const { data: claims } = await (await createClient()).auth.getClaims();
+  if(claims?.claims?.sub!==user.id||!await deviceAllowed(user.id,claims?.claims?.session_id))throw new AiError("Sign in again.",403);
   const assurance = claims?.claims?.aal;
   if (
     needsMfa(data.role, assurance) ||

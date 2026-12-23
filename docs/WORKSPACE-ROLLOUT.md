@@ -62,3 +62,7 @@ Baseline 3d56190. Run scripts/publish-workspace.ps1 from Windows PowerShell. App
 Run npm test, python scripts/test-coordination.py, node scripts/check-coordination-browser.mjs, node --test agent-ops/test/dashboard.test.mjs and npm run build. For live verification follow scripts/check-roles-browser.mjs with isolated disposable accounts. Check the patient journey against a second patient, hospital changes against a revoked assignment and admin insights against a non-admin. Confirm prompts cannot silently send messages, and test each agent using docs/VERIFY-SEVEN-AGENTS-LIVE.md. Verify real device push, installation and native-language rendering separately.
 
 New rotation prioritises unscanned entries at each bounded cron tick. This is not a strict global FIFO guarantee. Keep verified provider evidence separate from discovery samples. After three consecutive standard map failures the next quota-permitted request narrows to one named facility category within 3.5 km. This remains a sample. Provider source reliability and nationwide coverage, localisation gaps, financial reconciliation and clinical milestone review remain outstanding.
+
+## Workspace follow-up
+
+The follow-up supersedes the earlier session, schedule, service receipt, bed layout and financial correction limitations where described. See [deployment and role checks](FOLLOWTHROUGH.md).

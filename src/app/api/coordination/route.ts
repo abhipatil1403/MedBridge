@@ -16,6 +16,17 @@ export async function POST(req:NextRequest){
   await limitRequest("coordinate:"+a.id,60,60);
   const p=await req.json();
   if(!p||typeof p.op!=="string"||JSON.stringify(p).length>24000)return fail(400);
+  if(["devices","blockDevice","impact","floor","place","receipt","attest","monitor","reconcile","replay","replacements"].includes(p.op)){
+   let sid:string|null=null;
+   if(["devices","blockDevice"].includes(p.op)){
+    const {createClient}=await import("@/lib/supabase/server");
+    const {data}=await (await createClient()).auth.getClaims();
+    if(data?.claims.sub!==a.id||typeof data?.claims.session_id!=="string")return fail(403);
+    sid=data.claims.session_id;
+   }
+   const {data,error}=await db.rpc("mb_followthrough",{actor:a.id,p,sid});
+   return error?fail():reply(data);
+  }
   if(["travel","preferences","template","handover","insights"].includes(p.op)){
    const allowed=p.op==="insights"?["admin"]:p.op==="template"?["provider_owner"]:p.op==="handover"?["patient","provider_owner"]:["patient"];
    if(!allowed.includes(a.role))return fail(403);
