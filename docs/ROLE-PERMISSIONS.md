@@ -75,3 +75,7 @@ Hospital owners can move their own procedures. Case owners select partner reques
 ## [Care tools](CARE-TOOLS.md)
 
 Patients own estimates and alerts. Transport partners edit current dispatch stops, assigned drivers read them, and admins record commission snapshots. Browser database roles cannot invoke the RPCs directly.
+
+## [Workspace rollout](WORKSPACE-ROLLOUT.md)
+
+Patients own travel records and assistant preferences. Provider owners manage their own quote preset and update discharge tasks for active affiliated hospitals with a verified accepted case. Patients acknowledge only their own cases. Administrator reporting is aggregate only.

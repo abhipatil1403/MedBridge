@@ -33,6 +33,7 @@ export async function GET(req: NextRequest) {
       .select("id,title,status,due_at")
       .eq("case_id", c.data.id)
       .in("kind", ["task", "aftercare", "opinion"]);
+    if(tasks.error)throw Error("Shared tasks unavailable.");
     let documents: any[] = [];
     if (g.data.scope === "reports") {
       const r = await db

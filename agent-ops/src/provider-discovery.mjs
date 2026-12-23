@@ -100,7 +100,20 @@ export function providerRequestUrl(source,failures){
     const u=new URL(target);
     const query=u.searchParams.get("data");
     if(u.origin==="https://overpass-api.de"&&u.pathname==="/api/interpreter"&&query?.includes("around:18000,")){
-      u.searchParams.set("data",query.replace("around:18000,",failures>1?"around:3500,":"around:8000,"));
+      let reduced=query.replace("around:18000,",failures>1?"around:3500,":"around:8000,");
+      // Bound work after repeated upstream failures. Never issue an extra request.
+      if(failures>=3){
+        const coords=query.match(/around:18000,(-?[\d.]+),(-?[\d.]+)\)/);
+        if(coords){
+          const [,lat,lon]=coords;
+          const expected=discoverySources({city:source.config.city,lat:Number(lat),lon:Number(lon)})[0];
+          if(new URL(expected.url).searchParams.get("data")===query){
+            const type=["hospital","clinic","doctors"][(failures-3)%3];
+            reduced=`[out:json][timeout:7];nwr(around:3500,${lat},${lon})["amenity"="${type}"]["name"];out center tags 25;`;
+          }
+        }
+      }
+      u.searchParams.set("data",reduced);
       target=u.href;
     }
    }

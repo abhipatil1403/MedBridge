@@ -88,3 +88,7 @@ The coordination API authenticates the current actor and checks request origin a
 ## [Care tools](CARE-TOOLS.md)
 
 The coordination endpoint dispatches authenticated operations to mb_care_tools. The protected consultation reminder invokes mb_offer_openings. Simulation and OCR run on device.
+
+## [Workspace rollout](WORKSPACE-ROLLOUT.md)
+
+The coordination route calls mb_workspace with the session identity. Browser-only display settings contain no case records. The existing notification worker is reused without offline caching of authenticated responses.

@@ -368,6 +368,11 @@ export function PortalShell({
           </div>
         )}
         <main className="workspace-main">
+          <details className="mb-3 text-sm text-[#475569] print:hidden">
+            <summary className="text-[#0B5C4C]">{uiLabel("Workspace guide")}</summary>
+            <p className="my-2">{uiLabel("Choose a destination below. Use Ctrl + K to find and pin tools or change display settings.")}</p>
+            <div className="flex flex-wrap gap-2">{config.items.slice(0,5).map((item,i)=><Link className="editorial-button-outline" key={item.href} href={item.href}>{i+1} · {uiLabel(item.label)}</Link>)}</div>
+          </details>
           {offline&&<p role="status" className="rounded-xl bg-amber-50 p-3">{uiLabel("Offline. Reconnect before saving.")}</p>}
           {parent && (
             <Link href={parent.href} className="workspace-return">
@@ -417,6 +422,25 @@ export function PortalShell({
 function WorkspaceSearch({items}:{items:{label:string;href:string}[]}){
   const dialog=useRef<HTMLDialogElement>(null);
   const [query,setQuery]=useState("");
+  const [pins,pin]=useState<string[]>([]);
+  const [previous,undo]=useState<string[]>();
+  const [large,enlarge]=useState(false),[contrast,boost]=useState(false);
+  useEffect(()=>{
+    try{
+      const saved=JSON.parse(localStorage.getItem("mb-ui")||"{}");
+      if(Array.isArray(saved.pins))pin(saved.pins.filter((v:unknown)=>typeof v==="string"));
+      enlarge(!!saved.large);boost(!!saved.contrast);
+    }catch{}
+  },[]);
+  useEffect(()=>{
+    const root=document.documentElement;
+    root.classList.toggle("mb-large",large);root.classList.toggle("mb-contrast",contrast);
+    return ()=>{root.classList.remove("mb-large","mb-contrast")};
+  },[large,contrast]);
+  function save(list:string[],size:boolean,high:boolean){
+    pin(list);enlarge(size);boost(high);
+    try{localStorage.setItem("mb-ui",JSON.stringify({pins:list,large:size,contrast:high}))}catch{}
+  }
   const {t}=useLanguage();
   useEffect(()=>{
     function shortcut(e:KeyboardEvent){
@@ -428,7 +452,7 @@ function WorkspaceSearch({items}:{items:{label:string;href:string}[]}){
     document.addEventListener("keydown",shortcut);
     return ()=>document.removeEventListener("keydown",shortcut);
   },[]);
-  const results=items.filter(i=>(t(i.label)+" "+i.label).toLowerCase().includes(query.trim().toLowerCase()));
+  const results=items.filter(i=>(t(i.label)+" "+i.label).toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>Number(pins.includes(b.href))-Number(pins.includes(a.href)));
   return <>
     <button type="button" className="rounded-full p-2 text-[#0B5C4C] hover:bg-[#F4F5F4]" aria-label={t("Search")} title={t("Search")+" (Ctrl+K)"} onClick={()=>dialog.current?.showModal()}><SearchIcon size={17}/></button>
     <dialog ref={dialog} aria-label={t("Search")} onClose={()=>setQuery("")} className="m-auto max-h-[75dvh] w-[min(28rem,92vw)] rounded-3xl bg-white p-5 text-[#0B1F3A] shadow-xl backdrop:bg-slate-900/25">
@@ -438,7 +462,12 @@ function WorkspaceSearch({items}:{items:{label:string;href:string}[]}){
       </div>
       <div className="mt-3 grid gap-1">
         {!results.length&&<span role="status">{t("Search")} · 0</span>}
-        {results.map(i=><Link key={i.href} href={i.href} onClick={()=>dialog.current?.close()} className="rounded-xl p-3 first:bg-[#eff7f3] hover:bg-[#F4F5F4]">{t(i.label)}</Link>)}
+        <div className="flex flex-wrap gap-3 border-b pb-3 text-sm">
+          <label><input type="checkbox" checked={large} onChange={e=>save(pins,e.target.checked,contrast)}/> {t(String("Large text"))}</label>
+          <label><input type="checkbox" checked={contrast} onChange={e=>save(pins,large,e.target.checked)}/> {t(String("High contrast"))}</label>
+          {previous&&<button onClick={()=>{save(previous,large,contrast);undo(undefined)}}>{t(String("Undo"))}</button>}
+        </div>
+        {results.map(i=><div className="flex items-center justify-between" key={i.href}><Link href={i.href} onClick={()=>dialog.current?.close()} className="rounded-xl p-3 first:bg-[#eff7f3] hover:bg-[#F4F5F4]">{t(i.label)}</Link><button className="partner-text-link text-xs" onClick={()=>{undo(pins);save(pins.includes(i.href)?pins.filter(v=>v!==i.href):[i.href,...pins],large,contrast)}}>{t(pins.includes(i.href)?"Unpin":"Pin")}</button></div>)}
       </div>
     </dialog>
   </>;

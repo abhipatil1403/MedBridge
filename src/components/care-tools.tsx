@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import {coordinate} from "@/lib/coordination-client";
+import {extractFields} from "@/lib/workspace-extensions";
 import {estimate,reportLines,nextGap,type Block,type Service} from "@/lib/care-tools";
 import {compareOffers,type Offer} from "@/lib/journey-planning";
 import {notify} from "./feedback";
@@ -72,6 +73,7 @@ export function ReportReview(){
  <p>{translate("English image recognition runs on this device. Check excerpts against the original. No interpretation or automatic sharing.")}</p>
  <input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;if(file.size>8000000)return notify("Image too large","error");lock(true);write("");try{write(await (await import("@/lib/report-ocr")).readReportImage(file))}catch{notify("Could not read this image.","error")}finally{lock(false)}}}/>
  <textarea className={field} disabled={busy} maxLength={12000} placeholder={translate(busy?"Reading…":"Paste or correct report text")} value={text} onChange={e=>write(e.target.value)}/>
+ {extractFields(text).map((row,i)=><p className="border-b py-2" key={i}><strong>{row.field}</strong> · <mark>{row.value}</mark></p>)}
  {text&&<><button className={action} onClick={()=>write("")}>{translate("Clear")}</button><p>{translate("Matching lines")} · {reportLines(text).length}</p><ul className="max-h-52 overflow-auto break-words">{reportLines(text).map((line,i)=><li key={i}>{line}</li>)}</ul></>}</section>
 }
 export function Simulation({slots}:{slots:Block[]}){

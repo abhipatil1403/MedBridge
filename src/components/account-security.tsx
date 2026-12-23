@@ -313,6 +313,11 @@ export function AccountSecurity() {
             </button>
           </form>
         )}
+        <button type="button" className="editorial-button-outline mt-4" onClick={async()=>{
+          if(!await confirmAction({title:"Sign out other devices?",message:"Other sessions cannot refresh. Existing access tokens can remain active until expiry.",label:"Sign out others"}))return;
+          const {error}=await client.auth.signOut({scope:"others"});
+          setMessage(error?error.message:"Other sessions signed out.");
+        }}>{t(String("Sign out other devices"))}</button>
         <button
           className="editorial-button-secondary mt-4 ms-3"
           onClick={async () => {

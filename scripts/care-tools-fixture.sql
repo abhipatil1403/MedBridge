@@ -1,4 +1,6 @@
 reset role;
+create table agent_ops_jobs(status text,finished_at timestamptz);
+create table mb_push_log(outcome text,happened_at timestamptz);
 alter table hospitals add retrieved_at timestamptz;
 alter table quotes add valid_until date default current_date+3;
 alter table mb_work add due date;

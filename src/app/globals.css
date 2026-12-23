@@ -5953,3 +5953,9 @@ body:has([data-compare-tray]) .feedback-stack { bottom:156px; }
  body.passport-print *:has(.passport){display:block!important;overflow:visible!important;height:auto!important;position:static!important;padding:0!important;margin:0!important}
  body.passport-print .passport button {display:none!important}
 }
+
+html.mb-large { font-size: 118.75%; }
+html.mb-contrast .portal-workspace :is(p,small,label,td,th) { font-weight: 600; }
+html.mb-contrast .portal-workspace :is(input,textarea,select,.border) { border-color:#475569; }
+html.mb-contrast .portal-workspace :focus-visible { outline:3px solid #0B5C4C; outline-offset:3px; }
+.portal-workspace summary { cursor:pointer; }

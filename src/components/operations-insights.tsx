@@ -1,4 +1,5 @@
 "use client";
+import {AdminReport} from "./ops-extension";
 import {Revenue} from "@/components/care-tools";
 import {useState,useEffect} from "react";
 import {coordinate} from "@/lib/coordination-client";
@@ -13,6 +14,7 @@ export function OperationsInsights(){
  <div className="flex justify-between items-center"><h2 className="text-xl">Conversion and payments</h2><button className="partner-text-link" onClick={refresh}>Refresh</button></div>
  <Revenue/>
  {metrics&&<>
+ <AdminReport metrics={metrics}/>
  <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[
  ["Cases",metrics.cases],["Verified offers · cases",metrics.quoted],["Accepted · cases",metrics.accepted],["Case conversion",metrics.cases?(100*metrics.accepted/metrics.cases).toFixed(1)+"%":"—"],
  ["Accepted quotes",usd(metrics.value)],["Recorded payments",usd(metrics.payments/100)],["Refunds",usd(metrics.refunds/100)],["Net recorded",usd((metrics.payments-metrics.refunds)/100)]

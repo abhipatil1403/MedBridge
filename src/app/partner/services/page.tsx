@@ -20,9 +20,18 @@ export default async function Page() {
     .maybeSingle();
   if (business.error) throw Error("Your partner business could not be loaded.");
   const bookings = business.data ? await db.from("workspace_items")
-    .select("status").eq("business_id",business.data.id)
+    .select("status,amount:data->>amount,currency:data->>currency").eq("business_id",business.data.id)
     .eq("kind","partner_order").limit(1000) : null;
   if (bookings?.error) throw Error("Booking count unavailable.");
+  const totals=new Map<string,number>();
+  let unknown=0;
+  for(const order of bookings?.data||[]){
+    if(order.status!=="completed")continue;
+    const currency=String(order.currency||"").toUpperCase();
+    const amount=Number(order.amount);
+    if(!/^[A-Z]{3}$/.test(currency)||!order.amount||!Number.isFinite(amount)||amount<0){unknown++;continue}
+    totals.set(currency,(totals.get(currency)||0)+Math.round(amount*100));
+  }
   const listings = business.data
     ? await db
         .from("partner_service_listings")
@@ -77,6 +86,12 @@ export default async function Page() {
               </div>
             ))}
           </div>
+          {business.data?.status==="approved"&&<details className="space-y-2 border-t pt-3">
+            <summary><UiCopy value="Completed order value"/></summary>
+            <p><UiCopy value="Recorded quotes across up to 1,000 orders. Check settlements separately."/></p>
+            {Array.from(totals).map(([unit,cents])=><p key={unit}>{unit} · {(cents/100).toFixed(2)}</p>)}
+            <p><UiCopy value="Completed without usable price"/> · {unknown}</p>
+          </details>}
           {business.data?.status === "approved" && (
             <PartnerCsvImport
               businessId={business.data.id}

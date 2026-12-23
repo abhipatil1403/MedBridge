@@ -1,3 +1,4 @@
+import {SiteTools} from "@/components/site-tools";
 import { ConfirmationProvider } from "@/components/confirmation-provider";
 import { cookies } from "next/headers";
 import { readFile } from "node:fs/promises";
@@ -90,6 +91,7 @@ export default async function RootLayout({
                   {/* Main Content Area */}
                   <main id="main-content" className="flex-1">
                     {children}
+                    <SiteTools/>
                   </main>
 
                   {/* Floating Side-by-Side Comparison Tray */}

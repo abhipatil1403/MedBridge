@@ -120,10 +120,12 @@ export default async function Operations(){
      {vehicles.length>0&&<Form kind="vehicle"/>}
      {!trips.length&&<p className="text-[#475569]"><UiCopy value="No open transfers assigned to your account."/></p>}
      {trips.length>0&&<CareCalendar title="Transfers" entries={trips.map(v=>({id:v.id,at:v.scheduled_at,title:v.city+" · "+v.task_type.replaceAll("_"," "),status:v.status}))}/>}
+     {trips.length>0&&<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{["Unassigned","Assigned","En route","Delayed"].map(stage=><section className="space-y-2 rounded-2xl border p-4" key={stage}><strong><UiCopy value={stage}/></strong>
+      {trips.filter(v=>(v.status==="delayed"?"Delayed":v.status==="en_route"?"En route":(dispatch?.data as Transfer[]|null)?.some(t=>t.id===v.id)?"Assigned":"Unassigned")===stage).map(v=><a className="block rounded-xl bg-[#eff7f3] p-3 text-sm" key={v.id} href={"#dispatch-"+v.id}>{v.city} · {v.scheduled_at&&<DriverTime iso={v.scheduled_at}/>}</a>)}</section>)}</div>}
      {trips.map(v=>{
        const check=codes.find(c=>c.task===v.id);
        const assignment=(dispatch?.data as Transfer[]|null)?.find(trip=>trip.id===v.id);
-       return <article key={v.id} className="border-t pt-4">
+       return <article id={"dispatch-"+v.id} key={v.id} className="scroll-mt-24 border-t pt-4">
          <strong>{v.city} · <TranslatedText text={v.task_type==="airport_pickup"?"Airport pickup":"Hospital transfer"}/> · {v.scheduled_at?<DriverTime iso={v.scheduled_at}/>:<TranslatedText text="Time pending"/>} · <TranslatedText text={v.status==="assigned"?"Assigned":v.status==="delayed"?"Delayed":"En route"}/></strong>
          {dispatch?.error?<p role="alert"><UiCopy value="Driver assignment unavailable. Check the dispatch migration."/></p>:
            (assignment||(!check&&approved.length>0&&v.status!=="en_route"))&&<DispatchControls slot={v.scheduled_at} shifts={ledger?.data?.shifts} task={v.id} trip={assignment} vehicles={approved}/>}

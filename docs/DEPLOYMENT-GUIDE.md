@@ -131,3 +131,7 @@ Apply 202612310001_coordination.sql before deploying the new web application. Ru
 ## [Care tools](CARE-TOOLS.md)
 
 Use scripts/publish-care-tools.ps1 after coordination. The existing consultation reminder worker also checks specialist openings.
+
+## [Workspace rollout](WORKSPACE-ROLLOUT.md)
+
+After the care tools migration run scripts/publish-workspace.ps1. See the release checklist and recovery instructions.

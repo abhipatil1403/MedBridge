@@ -6,7 +6,10 @@ import {createRoot} from "react-dom/client";
 import {PassportAccess,SharedPass,MoveSlot,Changes} from "./src/components/coordination";
 import {OperationsInsights} from "./src/components/operations-insights";
 import {Waitlist,PackageBuilder,ReportReview,Simulation} from "./src/components/care-tools";
+import {TripPlanner,Handover} from "./src/components/journey-extension";
+import {RoomGrid} from "./src/components/ops-extension";
 const component={
+ "/travel":<><TripPlanner id="c" events={[]} history={[]} today="2030-01-01" offers={[{name:"Branch",amount:800}]}/><Handover owner id="c" hospital="h"/><RoomGrid day="2030-01-01" rooms={["A1"]} slots={[]}/></>,
  "/tools":<><Waitlist id="doc" choose={()=>{}}/><PackageBuilder id="case" offers={[]} today="2030-01-01" budget={0}/><ReportReview/></>,
  "/patient":<><PassportAccess caseId="case"/><Changes caseId="case"/></>,
  "/care-pass":<SharedPass/>,
@@ -40,7 +43,7 @@ try{
    if(op==="move")moved=true;
    if(op==="view"&&(!active||secret!==token))return r.fulfill({status:403,json:{}});
    const passes=active?[{id:"pass",views:0,expires:time}]:[];
-   return r.fulfill({json:({packages:{services:[],saved:[]},audit:{months:[],cities:[{city:"Pune"}],queue:1},queue:{},join:{id:"entry"},leave:{},share:{token,passes},passes,revoke:[],view:{hospitals:["Test facility"],expires:time},check:{available:true,alternatives:[]},dependencies:moved&&!linked?[row]:[],pending:linked&&!approved?[row]:[],analytics:{cases:10,quoted:4,accepted:2,value:600,payments:30000,refunds:1000},locations:[]})[op]??true});
+   return r.fulfill({json:({insights:{hospitals:[],stages:[],unquoted:2,alerts:1},travel:{value:{passport:"2030-03-01"}},handover:{tasks:[]},packages:{services:[],saved:[]},audit:{months:[],cities:[{city:"Pune"}],queue:1},queue:{},join:{id:"entry"},leave:{},share:{token,passes},passes,revoke:[],view:{hospitals:["Test facility"],expires:time},check:{available:true,alternatives:[]},dependencies:moved&&!linked?[row]:[],pending:linked&&!approved?[row]:[],analytics:{cases:10,quoted:4,accepted:2,value:600,payments:30000,refunds:1000},locations:[]})[op]??true});
  });
  const goto=path=>page.goto("https://fixture.invalid"+path);
  const click=name=>page.getByRole("button",{name,exact:true}).click();
@@ -60,6 +63,20 @@ try{
  await goto("/tools");await click("Notify me of openings");await click("Leave waiting list");
  await page.getByText("Build a care package").click();await page.getByText("A verified quote is required.").waitFor();
  await page.locator("textarea").fill("Date 12/02/2029");await page.locator("li").getByText("Date 12/02/2029").waitFor();await page.locator("section").getByText("Clear").click();
+ await goto("/travel");
+ await page.getByText("Travel readiness and expiry dates").click();
+ await page.waitForFunction(()=>Array.from(document.querySelectorAll("input")).some(i=>i.value==="2030-03-01"));
+ await page.getByText(/Compare travel costs/).click();
+ await click("Branch · 800");
+ await page.getByText(/Scenario estimate.*800/).waitFor();
+ await page.getByText("Discharge checklist").click();
+ await page.getByLabel("transport",{exact:true}).check();
+ await click("Share update");
+ await page.getByText("A1",{exact:true}).last().waitFor();
+ await goto("/admin");
+ await page.getByText("Conversion, bottlenecks and branch activity").click();
+ await page.getByPlaceholder(/Ask about revenue/).fill("net revenue");
+ await page.getByText(/Net recorded USD.*290/).waitFor();
  console.log("Mocked coordination browser checks passed",width);
  await page.close();
  }

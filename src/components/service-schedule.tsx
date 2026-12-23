@@ -1,6 +1,7 @@
 "use client";
 
 
+import {RoomGrid} from "./ops-extension";
 import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
 import {FeedbackMessage} from "@/components/feedback";
 import {UiCopy} from "@/components/ui-copy";
@@ -108,6 +109,7 @@ export function ServiceSchedule({mode,order,role,active=true}:{
         {!data && !error && <p><UiCopy value="Loading schedule…"/></p>}
         {data && <>
           <p className="text-slate-600"><UiCopy value="Times in"/> {Intl.DateTimeFormat().resolvedOptions().timeZone}</p>
+          {inventory&&data?.category==="Accommodation"&&<RoomGrid rooms={resources.filter(r=>r.active).map(r=>r.label)} day={day} slots={slots}/>}
           {inventory && <>
             <label className="block"><UiCopy value="Availability on"/>
               <input type="date" className="editorial-field" value={day} onChange={e=>setDay(e.target.value || dayKey(new Date()))}/>

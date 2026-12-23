@@ -59,3 +59,7 @@ The earlier notes about preview-only moves and absent QR access are superseded f
 ## [Care tools](CARE-TOOLS.md)
 
 Verify staging accounts and cron delivery, translated copy and actual provider coverage. No automatic payouts, live traffic routing or autonomous clinical changes are included.
+
+## [Workspace rollout](WORKSPACE-ROLLOUT.md)
+
+See the per-item scope matrix. Pending work includes external data quality, localisation, clinical handoffs, live device and staging verification and cross-service integrations.

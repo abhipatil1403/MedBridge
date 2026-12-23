@@ -118,6 +118,11 @@ export function ConsultationCalendar({
 
   return (
     <div className="space-y-4">
+      <details className="space-y-3 rounded-2xl border bg-white p-4 text-sm">
+        <summary>{uiLabel("Appointment queue")} · {anchorKey} · {(byDay[anchorKey]||[]).length}</summary>
+        <p>{uiLabel("Scheduled minutes")} · {(byDay[anchorKey]||[]).filter(v=>v.status!=="cancelled").reduce((n,v)=>n+(v.duration_minutes||30),0)}</p>
+        {[...(byDay[anchorKey]||[])].filter(v=>!["completed","cancelled"].includes(v.workflow_state||v.status||"")).sort((a,b)=>Date.parse(a.starts_at||a.confirmed_slot||"")-Date.parse(b.starts_at||b.confirmed_slot||"")).map((v,i)=><button key={v.id} onClick={()=>setSelected(v)} className="block w-full border-t py-2 text-start text-[#0B5C4C]">#{i+1} · {v.patient?.full_name||uiLabel("Consultation")} · {new Date(v.starts_at||v.confirmed_slot||"").toLocaleTimeString(language,{timeZone:viewerZone,hour:"2-digit",minute:"2-digit"})} · {v.workflow_state||v.status}</button>)}
+      </details>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
         <section className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
           <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 bg-[#FAFAF9]">

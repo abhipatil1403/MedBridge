@@ -64,3 +64,7 @@ The saved plan replaces the temporary queue. A step requires prior dependencies 
 ## [Care tools](CARE-TOOLS.md)
 
 The patient next-step control prepares a prompt from existing check-ins, escalations and case context. It neither sends nor commits a change.
+
+## [Workspace rollout](WORKSPACE-ROLLOUT.md)
+
+Patients can explicitly insert their saved preference fields in the composer before sending. Travel change previews and request submission remain separate manual steps.

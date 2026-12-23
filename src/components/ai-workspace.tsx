@@ -1,5 +1,6 @@
 "use client";
 
+import {SavedFields} from "./journey-extension";
 import {coordinate} from "@/lib/coordination-client";
 import type {Step} from "@/lib/plan-progress";
 import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
@@ -586,6 +587,7 @@ export function AiWorkspace({
             <p className="ai-section-label">{t("Recent conversations")}</p>
             {recent}
             <p className="ai-section-label">{t("Your care")}</p>
+            {actor.role==="patient"&&<SavedFields apply={v=>setPrompt(old=>(old+" "+Object.entries(v).filter(([,x])=>x).map(([k,x])=>k+" = "+x).join(", ")).trim().slice(0,8000))}/>}
             {actor.role==="patient"&&context.cases.length>0&&<button className="ai-task-item" onClick={()=>{
               const due=context.checkins.find((v:any)=>Date.parse(v.due_on)<=Date.now());
               const pending=context.escalations.find((v:any)=>v.status!=="resolved");

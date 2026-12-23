@@ -16,6 +16,12 @@ export async function POST(req:NextRequest){
   await limitRequest("coordinate:"+a.id,60,60);
   const p=await req.json();
   if(!p||typeof p.op!=="string"||JSON.stringify(p).length>24000)return fail(400);
+  if(["travel","preferences","template","handover","insights"].includes(p.op)){
+   const allowed=p.op==="insights"?["admin"]:p.op==="template"?["provider_owner"]:p.op==="handover"?["patient","provider_owner"]:["patient"];
+   if(!allowed.includes(a.role))return fail(403);
+   const {data,error}=await db.rpc("mb_workspace",{actor:a.id,p});
+   return error?fail():reply(data);
+  }
   if(["join","queue","leave","take","save","delete","packages","audit","commission","route","stops"].includes(p.op)){
    const allowed=["audit","commission"].includes(p.op)?["admin"]:p.op==="route"?["local_partner"]:p.op==="stops"?["driver","local_partner"]:["patient"];
    if(!allowed.includes(a.role))return fail(403);

@@ -85,6 +85,10 @@ export function DriverLedger({ledger,owner=false,canOffer=false}:{ledger:Ledger|
     <section className={panel}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xl font-medium text-[#0B1F3A]">{t("Driver payouts")}</h2>
+        <button className="editorial-button-outline print:hidden" onClick={()=>{
+          const rows=ledger.fees.map(f=>[new Date(f.slot).toISOString(),f.state,Number(f.amount).toFixed(2)].join(","));
+          const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([["Slot UTC,Status,INR",...rows].join("\r\n")],{type:"text/csv"}));a.download="driver-statement.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+        }}>CSV</button>
         <button className="editorial-button-outline print:hidden" onClick={()=>window.print()}>{t("Print")}</button>
       </div>
       <p>{t("External payments only")}</p>

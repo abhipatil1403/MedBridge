@@ -1,5 +1,6 @@
 "use client";
 
+import {SavedFields} from "@/components/journey-extension";
 import {useLanguage as useInterfaceLanguage} from "@/context/language-context";
 import {UiCopy} from "@/components/ui-copy";
 import { FeedbackMessage } from "@/components/feedback";
@@ -1461,6 +1462,9 @@ export function ProviderClient({
               </div>
             )}
 
+            {actor.role==="provider_owner"&&<SavedFields template={{procedure:quoteProcedure,amount:quoteAmount,days:quoteStayDays,icu:quoteIcuDays,inclusions:quoteInclusions,exclusions:quoteExclusions}} apply={v=>{
+              setQuoteProcedure(v.procedure);setQuoteAmount(v.amount);setQuoteStayDays(v.days);setQuoteIcuDays(v.icu);setQuoteInclusions(v.inclusions);setQuoteExclusions(v.exclusions);
+            }}/>}
             <form onSubmit={handleSubmitItemizedQuote} className="space-y-3.5">
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">

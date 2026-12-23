@@ -48,4 +48,10 @@ test("failure fallback narrows only approved standard map requests", async()=>{
  assert.equal(providerRequestUrl(s,0),s.url);
  assert.match(new URL(providerRequestUrl(s,2)).searchParams.get("data"),/around:3500,/);
  assert.equal(providerRequestUrl({...s,kind:"official_providers"},3),s.url);
+ for(const [i,type] of ["hospital","clinic","doctors"].entries()){
+   const next=new URL(providerRequestUrl(s,i+3));
+   assert.equal(next.origin,new URL(s.url).origin);
+   assert.ok(next.searchParams.get("data").includes('["amenity"="'+type+'"]["name"]'));
+   assert.ok(next.searchParams.get("data").endsWith("out center tags 25;"));
+ }
 });

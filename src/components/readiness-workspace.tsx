@@ -1423,11 +1423,14 @@ export function ReadinessWorkspace({
           <p>
             {delegated?.case?.case_number} · {delegated?.case?.stage}
           </p>
-          {delegated?.tasks?.map((w: any) => (
-            <p key={w.id}>
-              {w.title} · {w.status}
-            </p>
-          ))}
+          {delegated?.tasks&&<div className="rounded-2xl bg-[#F4F5F4] p-4">
+            <p>{t(String("Completed tasks"))} · {delegated.tasks.filter((v:any)=>v.status==="completed").length}/{delegated.tasks.length}</p>
+            <progress className="w-full accent-[#0B5C4C]" max={delegated.tasks.length||1} value={delegated.tasks.filter((v:any)=>v.status==="completed").length}/>
+            {["Upcoming","Closed"].map((heading,index)=><section key={heading} className="mt-4">
+             <h3 className="font-medium text-[#0B5C4C]">{t(heading)}</h3>
+             {delegated.tasks.filter((v:any)=>Number(["completed","cancelled","closed","declined"].includes(v.status))===index).sort((a:any,b:any)=>String(a.due_at||"z").localeCompare(b.due_at||"z")).map((w:any)=><p className="border-t py-2" key={w.id}>{w.title} · {w.status} {w.due_at&&new Date(w.due_at).toLocaleDateString()}</p>)}
+            </section>)}
+          </div>}
           {delegated?.documents?.map((d: any) => (
             <a
               className="block text-[#0b5c4c]"

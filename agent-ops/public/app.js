@@ -516,7 +516,11 @@ function recordView() {
   if (tab === "providers")
     content = table(["Provider", "City", "State", "Actions"],d.map(r=>`<tr><td>${esc(r.record.name)}<div class="sub">${esc(r.record.kind)} · ${esc(r.record.attribution)}</div></td><td>${esc(r.record.discovery_city)}</td><td>${badge(r.status)}</td><td>${button("Review candidate","provider-review",r.id)}</td></tr>`),"No candidates yet","Register map discovery, then queue Source research. Source registry displays fetch failures.");
   else if (tab === "jobs")
-    content = table(
+    content = `<section class="panel"><h2>Outputs by agent</h2><small>Current page of runs · open a run to see the recorded results</small>
+    ${(state.overview?.agents||[]).map(a=>{
+      const runs=d.filter(r=>r.agent_id===a.id);
+      return `<details><summary>${esc(a.name||a.id)} · ${runs.length}</summary><ul class="activity-list">${runs.map(r=>`<li><div><strong>${date(r.created_at)} · ${esc(r.status)}</strong><small>${esc(runResult(r)||"Review progress")}</small></div>${button("View output","job",r.id,"text-button")}</li>`).join("")||"<li>No matching runs on this page</li>"}</ul></details>`;
+    }).join("")}</section>` + table(
       ["Agent / run", "State", "Attempt", "Started", "Actions"],
       d.map(
         (r) =>
@@ -524,7 +528,7 @@ function recordView() {
       ),
     );
   else if (tab === "actions")
-    content = table(
+    content = `<section class="panel"><h2>Review outcomes on this page</h2>${[...new Set(d.map(r=>r.status))].map(key=>`<span class="sub">${esc(key)} · ${d.filter(r=>r.status===key).length} &nbsp;</span>`).join("")}</section>` + table(
       ["Proposed action", "Agent", "Priority", "State", "Review"],
       d.map(
         (r) =>

@@ -85,3 +85,7 @@ The new controls appear in Hospital capacity, Care journey, partner Services, AI
 ## [Care tools](CARE-TOOLS.md)
 
 The care tools rollout maps twenty additions and extensions to their screens and limitations.
+
+## [Workspace rollout](WORKSPACE-ROLLOUT.md)
+
+The release checklist records the scope and limits of all 48 requested items.

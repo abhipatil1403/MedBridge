@@ -126,3 +126,7 @@ Added transactional procedure moves, approval of related partner time changes, e
 ## [Care tools](CARE-TOOLS.md)
 
 Added patient estimates and opening alerts, meeting points, scheduling, report excerpts, commission snapshots and agent scorecards.
+
+## [Workspace rollout](WORKSPACE-ROLLOUT.md)
+
+Extended travel, family progress, discharge, provider templates, booking change requests, calendar views, admin reporting, agent views and browser settings.

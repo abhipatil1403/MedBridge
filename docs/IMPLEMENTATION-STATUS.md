@@ -83,3 +83,7 @@ Changes after b38ba10 require the coordination migration. Synthetic database che
 ## [Care tools](CARE-TOOLS.md)
 
 Local application and database changes require migration, deployment and separate authenticated staging checks.
+
+## [Workspace rollout](WORKSPACE-ROLLOUT.md)
+
+Baseline 3d56190. Changes require the workspace migration, application deployments and isolated role checks.
